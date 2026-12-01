@@ -1,0 +1,74 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  direction: rtl;
+  font-family: Tahoma, Arial, sans-serif;
+  background: #111111;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+body > h1,
+body > p {
+  display: none;
+}
+
+body::before {
+  content: "رادین";
+  position: absolute;
+  top: 28px;
+  right: 28px;
+  color: #ff851b;
+  font-size: 30px;
+  font-weight: bold;
+}
+
+body::after {
+  content: "قیمت مناسب، کیفیت مطمئن";
+  position: absolute;
+  top: 75px;
+  right: 28px;
+  color: #bbbbbb;
+  font-size: 13px;
+}
+
+body {
+  flex-direction: column;
+}
+
+h1 {
+  display: block !important;
+  margin: 35px 0 12px;
+  padding: 30px 20px;
+  width: 100%;
+  max-width: 460px;
+  text-align: center;
+  font-size: 25px;
+  color: #ff851b;
+  background: #202020;
+  border: 1px solid #383838;
+  border-radius: 16px 16px 0 0;
+}
+
+p {
+  display: block !important;
+  width: 100%;
+  max-width: 460px;
+  margin: 0;
+  padding: 22px;
+  text-align: center;
+  color: #dddddd;
+  background: #202020;
+  border: 1px solid #383838;
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  font-size: 14px;
+}
