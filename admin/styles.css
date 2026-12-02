@@ -8,17 +8,13 @@ body {
   min-height: 100vh;
   direction: rtl;
   font-family: Tahoma, Arial, sans-serif;
-  background: #111111;
-  color: #ffffff;
+  background: #111;
+  color: #fff;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-}
-
-body > h1,
-body > p {
-  display: none;
+  padding: 120px 20px 30px;
 }
 
 body::before {
@@ -36,39 +32,110 @@ body::after {
   position: absolute;
   top: 75px;
   right: 28px;
-  color: #bbbbbb;
+  color: #bbb;
   font-size: 13px;
 }
 
-body {
-  flex-direction: column;
+#app {
+  width: 100%;
+  max-width: 460px;
+}
+
+.login-box,
+.dashboard {
+  width: 100%;
+  padding: 28px 22px;
+  background: #202020;
+  border: 1px solid #383838;
+  border-radius: 18px;
+}
+
+h1,
+h2 {
+  text-align: center;
+  color: #ff851b;
+  margin: 10px 0 25px;
 }
 
 h1 {
-  display: block !important;
-  margin: 35px 0 12px;
-  padding: 30px 20px;
-  width: 100%;
-  max-width: 460px;
-  text-align: center;
   font-size: 25px;
-  color: #ff851b;
-  background: #202020;
-  border: 1px solid #383838;
-  border-radius: 16px 16px 0 0;
+}
+
+h2 {
+  font-size: 22px;
 }
 
 p {
-  display: block !important;
-  width: 100%;
-  max-width: 460px;
-  margin: 0;
-  padding: 22px;
+  color: #ccc;
   text-align: center;
-  color: #dddddd;
-  background: #202020;
-  border: 1px solid #383838;
-  border-top: 0;
-  border-radius: 0 0 16px 16px;
+}
+
+input {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin: 14px 0;
+  border: 1px solid #444;
+  border-radius: 10px;
+  background: #111;
+  color: white;
+  font-size: 16px;
+  direction: rtl;
+}
+
+input:focus {
+  outline: 1px solid #ff851b;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #ff851b;
+  color: #111;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active {
+  opacity: 0.8;
+}
+
+#message {
+  min-height: 22px;
   font-size: 14px;
+  color: #ffb36b;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin: 25px 0;
+}
+
+.card {
+  padding: 18px;
+  margin: 12px 0;
+  background: #292929;
+  border: 1px solid #444;
+  border-radius: 12px;
+}
+
+.card h3 {
+  color: #ff851b;
+  margin-top: 0;
+  text-align: center;
+}
+
+#results {
+  margin-top: 20px;
+}
+
+#logoutBtn {
+  background: #444;
+  color: white;
 }
