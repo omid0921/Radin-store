@@ -86,7 +86,7 @@ app.post("/auth/bootstrap-owner", bootstrapLimiter, asyncRoute(async (req, res) 
   const passwordHash = await hashPassword(body.password);
   const staff = await prisma.$transaction(async (tx) => {
     // Serialize first-owner creation across concurrent requests on PostgreSQL.
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(74192831)`;
+await tx.$queryRaw`SELECT 1 FROM (SELECT pg_advisory_xact_lock(74192831)) AS lock`;
     const count = await tx.staff.count({ where: { role: "OWNER" } });
     if (count > 0) throw Object.assign(new Error("مدیر اصلی قبلاً ساخته شده است."), { status: 409 });
     return tx.staff.create({
