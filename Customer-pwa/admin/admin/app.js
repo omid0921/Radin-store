@@ -102,11 +102,42 @@ async function loadCategories(){
  const data=await api("/public/categories");
  categories=Array.isArray(data)?data:(data.categories||[]);
  return categories;
-}
 
 function mainCategories(){
  return categories.filter(c=>!c.parentId);
 }
+
+function childCategories(parentId){
+ return categories.filter(c=>c.parentId===parentId);
+}
+
+function flatCategories(){
+ const result=[];
+ const visited=new Set();
+
+ function walk(parentId,depth){
+  categories
+   .filter(c=>(c.parentId||null)===(parentId||null))
+   .sort((a,b)=>a.name.localeCompare(b.name,"fa"))
+   .forEach(c=>{
+    if(visited.has(c.id))return;
+    visited.add(c.id);
+    result.push({category:c,depth});
+    walk(c.id,depth+1);
+   });
+ }
+
+ walk(null,0);
+
+ categories.forEach(c=>{
+  if(!visited.has(c.id)){
+   result.push({category:c,depth:0});
+  }
+ });
+
+ return result;
+}
+
 
 function childCategories(parentId){
  return categories.filter(c=>c.parentId===parentId);
