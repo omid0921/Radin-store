@@ -1,117 +1,417 @@
 
 const API = "https://radin-store.onrender.com";
 let token = "";
+let categories = [];
 const app = document.getElementById("app");
 
 const css = document.createElement("style");
 css.textContent = `
-body{display:block;padding:24px 14px}#app{width:100%;max-width:900px;margin:auto}
+body{display:block;padding:24px 14px}
+#app{width:100%;max-width:950px;margin:auto}
 .panel{background:#202020;border:1px solid #383838;border-radius:14px;padding:17px;margin:14px 0}
 h1,h2{color:#ff851b}h1{font-size:24px}h2{font-size:19px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 .field{display:flex;flex-direction:column;gap:6px;margin:10px 0;color:#ddd;font-size:13px}
 input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #555;background:#151515;color:white;font:inherit}
-textarea{min-height:65px}.btn{border:0;border-radius:8px;padding:12px 16px;background:#ff851b;color:#171717;font-weight:bold;cursor:pointer;margin:4px}
-.btn.alt{background:#444;color:white}.btn:disabled{opacity:.6}
+textarea{min-height:65px}
+.btn{border:0;border-radius:8px;padding:12px 16px;background:#ff851b;color:#171717;font-weight:bold;cursor:pointer;margin:4px}
+.btn.alt{background:#444;color:white}
+.btn:disabled{opacity:.6}
 .item{background:#191919;border:1px solid #444;border-radius:10px;padding:12px;margin:9px 0}
-.muted{color:#aaa;font-size:13px;line-height:2}.message{color:#ffb36b;min-height:24px}
+.muted{color:#aaa;font-size:13px;line-height:2}
+.message{color:#ffb36b;min-height:24px}
 .header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .login{max-width:430px;margin:60px auto}
+.sub{margin-right:20px;border-right:2px solid #ff851b;padding-right:12px}
 `;
 document.head.appendChild(css);
 
 function loginPage(){
- app.innerHTML=`<section class="panel login"><h2>ورود مدیر رادین</h2>
+ app.innerHTML=`<section class="panel login">
+ <h2>ورود مدیر رادین</h2>
  <label class="field">شماره موبایل<input id="mobile" type="tel" autocomplete="username"></label>
  <label class="field">رمز عبور<input id="password" type="password" autocomplete="current-password"></label>
- <button class="btn" id="loginBtn">ورود به پنل</button><div id="message" class="message"></div></section>`;
+ <button class="btn" id="loginBtn">ورود به پنل</button>
+ <div id="message" class="message"></div></section>`;
  document.getElementById("loginBtn").onclick=login;
  document.getElementById("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
 }
+
 async function login(){
- const mobile=document.getElementById("mobile").value.trim(),password=document.getElementById("password").value;
- const msg=document.getElementById("message"),btn=document.getElementById("loginBtn");
+ const mobile=document.getElementById("mobile").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("message");
+ const btn=document.getElementById("loginBtn");
  if(!mobile||!password){msg.textContent="شماره موبایل و رمز عبور را وارد کنید.";return}
  btn.disabled=true;msg.textContent="در حال بررسی...";
  try{
-  const r=await fetch(API+"/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mobile,password})});
-  const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.message||"ورود ناموفق بود.");
-  token=d.token;await dashboard();
- }catch(e){msg.textContent=e.message||"ارتباط با سرور برقرار نشد."}finally{btn.disabled=false}
+  const r=await fetch(API+"/auth/login",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({mobile,password})
+  });
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw Error(d.message||"ورود ناموفق بود.");
+  token=d.token;
+  await dashboard();
+ }catch(e){
+  msg.textContent=e.message||"ارتباط با سرور برقرار نشد.";
+ }finally{btn.disabled=false}
 }
+
 async function api(path,options={}){
- const r=await fetch(API+path,{...options,headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,...options.headers}});
- const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.message||"خطا در دریافت اطلاعات");return d;
+ const r=await fetch(API+path,{
+  ...options,
+  headers:{
+   "Content-Type":"application/json",
+   Authorization:"Bearer "+token,
+   ...options.headers
+  }
+ });
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(d.message||"خطا در دریافت اطلاعات");
+ return d;
 }
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 const money=n=>new Intl.NumberFormat("fa-IR").format(Number(n||0))+" تومان";
+const quantity=n=>new Intl.NumberFormat("fa-IR").format(Number(n||0));
 
 async function dashboard(){
- app.innerHTML=`<header class="header"><div><h1>پنل مدیریت رادین</h1><div class="muted">قیمت مناسب، کیفیت مطمئن</div></div><button class="btn alt" id="logout">خروج</button></header>
- <nav><button class="btn" id="productsTab">محصولات</button><button class="btn alt" id="ordersTab">سفارش‌ها</button></nav><main id="main"></main>`;
+ app.innerHTML=`
+ <header class="header">
+  <div><h1>پنل مدیریت رادین</h1><div class="muted">قیمت مناسب، کیفیت مطمئن</div></div>
+  <button class="btn alt" id="logout">خروج</button>
+ </header>
+ <nav>
+  <button class="btn" id="productsTab">محصولات</button>
+  <button class="btn alt" id="categoriesTab">مدیریت دسته‌بندی‌ها</button>
+  <button class="btn alt" id="ordersTab">سفارش‌ها</button>
+ </nav>
+ <main id="main"></main>`;
  document.getElementById("logout").onclick=()=>{token="";loginPage()};
  document.getElementById("productsTab").onclick=productPage;
+ document.getElementById("categoriesTab").onclick=categoriesPage;
  document.getElementById("ordersTab").onclick=ordersPage;
  await productPage();
 }
+
+async function loadCategories(){
+ const data=await api("/public/categories");
+ categories=Array.isArray(data)?data:(data.categories||[]);
+ return categories;
+}
+
+function mainCategories(){
+ return categories.filter(c=>!c.parentId);
+}
+
+function childCategories(parentId){
+ return categories.filter(c=>c.parentId===parentId);
+}
+
 async function productPage(){
  const main=document.getElementById("main");
- main.innerHTML=`<section class="panel"><h2>ثبت محصول جدید</h2><form id="productForm">
- <div class="grid">
- <label class="field">نام محصول *<input name="name" required maxlength="180" placeholder="مثلاً هندزفری سیم‌دار"></label>
- <label class="field">برند<input name="brand" maxlength="120" placeholder="مثلاً سامسونگ"></label></div>
- <label class="field">دسته‌بندی<select name="categoryId" id="category"><option value="">بدون دسته‌بندی</option></select></label>
- <button type="button" class="btn alt" id="newCategory">افزودن دسته‌بندی</button>
- <label class="field">توضیحات<textarea name="description" maxlength="4000"></textarea></label>
- <h2>قیمت و موجودی</h2>
- <label class="field">عنوان تنوع *<input name="variantTitle" required value="معمولی" maxlength="120"></label>
- <div class="grid">
- <label class="field">قیمت فروش تکی (تومان) *<input name="retailPrice" type="number" min="0" step="1" required></label>
- <label class="field">قیمت همکاری (تومان)<input name="wholesalePrice" type="number" min="0" value="0"></label>
- <label class="field">قیمت خرید (تومان)<input name="purchasePrice" type="number" min="0" value="0"></label>
- <label class="field">موجودی اولیه<input name="stockQuantity" type="number" min="0" value="0"></label>
- <label class="field">هشدار کمبود موجودی<input name="minimumStock" type="number" min="0" value="3"></label></div>
- <p class="muted">قیمت‌ها را به تومان وارد کنید. در این مرحله برای هر محصول یک تنوع ثبت می‌شود.</p>
- <button class="btn" id="saveProduct" type="submit">ثبت محصول</button><div id="formMessage" class="message"></div>
- </form></section><section class="panel"><div class="header"><h2>فهرست محصولات</h2><button class="btn alt" id="refresh">به‌روزرسانی</button></div><div id="productList" class="muted">در حال دریافت...</div></section>`;
+ main.innerHTML=`
+ <section class="panel">
+  <h2>ثبت محصول جدید</h2>
+  <form id="productForm">
+   <div class="grid">
+    <label class="field">نام محصول *
+     <input name="name" required maxlength="180" placeholder="مثلاً هندزفری سیم‌دار">
+    </label>
+    <label class="field">برند
+     <input name="brand" maxlength="120" placeholder="مثلاً سامسونگ">
+    </label>
+   </div>
+   <label class="field">دسته اصلی
+    <select id="mainCategory">
+     <option value="">انتخاب دسته اصلی</option>
+    </select>
+   </label>
+   <label class="field">زیر‌دسته
+    <select id="subCategory" disabled>
+     <option value="">ابتدا دسته اصلی را انتخاب کنید</option>
+    </select>
+   </label>
+   <label class="field">توضیحات
+    <textarea name="description" maxlength="4000"></textarea>
+   </label>
+   <h2>قیمت و موجودی</h2>
+   <label class="field">عنوان تنوع *
+    <input name="variantTitle" required value="معمولی" maxlength="120">
+   </label>
+   <div class="grid">
+    <label class="field">قیمت فروش تکی (تومان) *
+     <input name="retailPrice" type="number" min="0" required>
+    </label>
+    <label class="field">قیمت همکاری (تومان)
+     <input name="wholesalePrice" type="number" min="0" value="0">
+    </label>
+    <label class="field">قیمت خرید (تومان)
+     <input name="purchasePrice" type="number" min="0" value="0">
+    </label>
+    <label class="field">موجودی اولیه
+     <input name="stockQuantity" type="number" min="0" value="0">
+    </label>
+    <label class="field">هشدار کمبود موجودی
+     <input name="minimumStock" type="number" min="0" value="3">
+    </label>
+   </div>
+   <p class="muted">قیمت‌ها را به تومان وارد کنید. در این مرحله برای هر محصول یک تنوع ثبت می‌شود.</p>
+   <button class="btn" id="saveProduct" type="submit">ثبت محصول</button>
+   <div id="formMessage" class="message"></div>
+  </form>
+ </section>
+ <section class="panel">
+  <div class="header">
+   <h2>فهرست محصولات</h2>
+   <button class="btn alt" id="refresh">به‌روزرسانی</button>
+  </div>
+  <div id="productList" class="muted">در حال دریافت...</div>
+ </section>`;
+
  document.getElementById("productForm").onsubmit=saveProduct;
- document.getElementById("newCategory").onclick=addCategory;
  document.getElementById("refresh").onclick=loadProducts;
- await loadCategories();await loadProducts();
+ document.getElementById("mainCategory").onchange=updateSubCategory;
+
+ try{
+  await loadCategories();
+  fillMainCategorySelect();
+ }catch(e){
+  document.getElementById("formMessage").textContent="دسته‌بندی‌ها بارگذاری نشد: "+e.message;
+ }
+ await loadProducts();
 }
-async function loadCategories(){
- const select=document.getElementById("category");
- try{const a=await api("/public/categories");select.innerHTML='<option value="">بدون دسته‌بندی</option>'+a.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}
- catch(e){document.getElementById("formMessage").textContent="دسته‌بندی‌ها بارگذاری نشد: "+e.message}
+
+function fillMainCategorySelect(){
+ const select=document.getElementById("mainCategory");
+ if(!select)return;
+ select.innerHTML='<option value="">انتخاب دسته اصلی</option>'+
+ mainCategories().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
 }
-async function addCategory(){
- const name=prompt("نام دسته‌بندی جدید را وارد کنید:");if(!name||!name.trim())return;
- try{await api("/admin/categories",{method:"POST",body:JSON.stringify({name:name.trim()})});await loadCategories();const s=document.getElementById("category");const o=[...s.options].find(x=>x.textContent===name.trim());if(o)s.value=o.value;document.getElementById("formMessage").textContent="دسته‌بندی اضافه شد."}
- catch(e){document.getElementById("formMessage").textContent=e.message}
+
+function updateSubCategory(){
+ const parentId=document.getElementById("mainCategory").value;
+ const sub=document.getElementById("subCategory");
+ const children=childCategories(parentId);
+ sub.innerHTML='<option value="">خود دسته اصلی</option>'+
+ children.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+ sub.disabled=!parentId||children.length===0;
 }
+
 async function saveProduct(e){
- e.preventDefault();const f=e.currentTarget,v=new FormData(f),btn=document.getElementById("saveProduct");
- const nums=["retailPrice","wholesalePrice","purchasePrice","stockQuantity","minimumStock"].map(k=>Number(v.get(k)||0));
- if(nums.some(n=>!Number.isSafeInteger(n)||n<0)){document.getElementById("formMessage").textContent="قیمت و موجودی باید عدد صحیح و غیرمنفی باشند.";return}
- const payload={name:String(v.get("name")).trim(),brand:String(v.get("brand")||"").trim()||null,description:String(v.get("description")||"").trim()||null,categoryId:String(v.get("categoryId")||"")||null,variants:[{title:String(v.get("variantTitle")).trim(),retailPrice:nums[0],wholesalePrice:nums[1],purchasePrice:nums[2],stockQuantity:nums[3],minimumStock:nums[4]}]};
- btn.disabled=true;btn.textContent="در حال ثبت...";
- const msg=document.getElementById("formMessage");msg.textContent="در حال ارسال اطلاعات به سرور...";
- try{const d=await api("/admin/products",{method:"POST",body:JSON.stringify(payload)});f.reset();f.elements.wholesalePrice.value=0;f.elements.purchasePrice.value=0;f.elements.stockQuantity.value=0;f.elements.minimumStock.value=3;f.elements.variantTitle.value="معمولی";msg.textContent="محصول «"+d.name+"» با موفقیت ثبت شد.";await loadProducts()}
- catch(err){msg.textContent="ثبت محصول انجام نشد: "+err.message}
- finally{btn.disabled=false;btn.textContent="ثبت محصول"}
+ e.preventDefault();
+ const f=e.currentTarget;
+ const v=new FormData(f);
+ const btn=document.getElementById("saveProduct");
+ const msg=document.getElementById("formMessage");
+
+ const nums=["retailPrice","wholesalePrice","purchasePrice","stockQuantity","minimumStock"]
+ .map(k=>Number(v.get(k)||0));
+
+ if(nums.some(n=>!Number.isSafeInteger(n)||n<0)){
+  msg.textContent="قیمت و موجودی باید عدد صحیح و غیرمنفی باشند.";
+  return;
+ }
+
+ const parentId=document.getElementById("mainCategory").value;
+ const childId=document.getElementById("subCategory").value;
+ const categoryId=childId||parentId||null;
+
+ const payload={
+  name:String(v.get("name")).trim(),
+  brand:String(v.get("brand")||"").trim()||null,
+  description:String(v.get("description")||"").trim()||null,
+  categoryId,
+  variants:[{
+   title:String(v.get("variantTitle")).trim(),
+   retailPrice:nums[0],
+   wholesalePrice:nums[1],
+   purchasePrice:nums[2],
+   stockQuantity:nums[3],
+   minimumStock:nums[4]
+  }]
+ };
+
+ btn.disabled=true;
+ btn.textContent="در حال ثبت...";
+ msg.textContent="در حال ارسال اطلاعات به سرور...";
+
+ try{
+  const d=await api("/admin/products",{
+   method:"POST",
+   body:JSON.stringify(payload)
+  });
+  f.reset();
+  document.getElementById("subCategory").disabled=true;
+  document.getElementById("subCategory").innerHTML='<option value="">ابتدا دسته اصلی را انتخاب کنید</option>';
+  f.elements.wholesalePrice.value=0;
+  f.elements.purchasePrice.value=0;
+  f.elements.stockQuantity.value=0;
+  f.elements.minimumStock.value=3;
+  f.elements.variantTitle.value="معمولی";
+  msg.textContent="محصول «"+d.name+"» با موفقیت ثبت شد.";
+  await loadProducts();
+ }catch(err){
+  msg.textContent="ثبت محصول انجام نشد: "+err.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent="ثبت محصول";
+ }
 }
+
 async function loadProducts(){
- const host=document.getElementById("productList");if(!host)return;host.textContent="در حال دریافت محصولات...";
- try{const d=await api("/admin/products"),a=Array.isArray(d)?d:(d.products||[]);
- if(!a.length){host.textContent="هنوز محصولی ثبت نشده است.";return}
- host.innerHTML=a.map(p=>`<article class="item"><strong>${esc(p.name)}</strong><div class="muted">دسته: ${esc(p.category?.name||"بدون دسته‌بندی")}<br>${(p.variants||[]).map(v=>`تنوع: ${esc(v.title)} | فروش: ${money(v.retailPrice)} | همکاری: ${money(v.wholesalePrice)} | موجودی: ${money(v.stockQuantity)} عدد`).join("<br>")}</div></article>`).join("")
- }catch(e){host.textContent="دریافت محصولات انجام نشد: "+e.message}
+ const host=document.getElementById("productList");
+ if(!host)return;
+ host.textContent="در حال دریافت محصولات...";
+ try{
+  const d=await api("/admin/products");
+  const a=Array.isArray(d)?d:(d.products||[]);
+  if(!a.length){host.textContent="هنوز محصولی ثبت نشده است.";return}
+  host.innerHTML=a.map(p=>`
+   <article class="item">
+    <strong>${esc(p.name)}</strong>
+    <div class="muted">
+     دسته: ${esc(p.category?.name||"بدون دسته‌بندی")}<br>
+     ${(p.variants||[]).map(v=>`
+      تنوع: ${esc(v.title)} |
+      فروش: ${money(v.retailPrice)} |
+      همکاری: ${money(v.wholesalePrice)} |
+      موجودی: ${quantity(v.stockQuantity)} عدد
+     `).join("<br>")}
+    </div>
+   </article>`).join("");
+ }catch(e){
+  host.textContent="دریافت محصولات انجام نشد: "+e.message;
+ }
 }
+
+async function categoriesPage(){
+ const main=document.getElementById("main");
+ main.innerHTML=`
+ <section class="panel">
+  <h2>افزودن دسته‌بندی جدید</h2>
+  <form id="categoryForm">
+   <label class="field">نام دسته‌بندی
+    <input name="name" required maxlength="120" placeholder="مثلاً لوازم جانبی موبایل">
+   </label>
+   <label class="field">نوع دسته‌بندی
+    <select name="parentId" id="categoryParent">
+     <option value="">دسته اصلی</option>
+    </select>
+   </label>
+   <p class="muted">برای ساخت زیر‌دسته، دسته اصلی مربوطه را انتخاب کنید. زیر‌دسته‌ها امکان زیر‌دسته‌سازی مجدد ندارند.</p>
+   <button class="btn" type="submit" id="saveCategory">افزودن دسته</button>
+   <div id="categoryMessage" class="message"></div>
+  </form>
+ </section>
+ <section class="panel">
+  <div class="header">
+   <h2>فهرست دسته‌بندی‌ها</h2>
+   <button class="btn alt" id="refreshCategories">به‌روزرسانی</button>
+  </div>
+  <div id="categoryList" class="muted">در حال دریافت...</div>
+ </section>`;
+
+ document.getElementById("categoryForm").onsubmit=saveCategory;
+ document.getElementById("refreshCategories").onclick=refreshCategoryList;
+
+ await refreshCategoryList();
+}
+
+async function refreshCategoryList(){
+ const host=document.getElementById("categoryList");
+ if(!host)return;
+ host.textContent="در حال دریافت دسته‌بندی‌ها...";
+ try{
+  await loadCategories();
+  const select=document.getElementById("categoryParent");
+  if(select){
+   select.innerHTML='<option value="">دسته اصلی</option>'+
+   mainCategories().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  }
+
+  const roots=mainCategories();
+  if(!roots.length){
+   host.textContent="هنوز دسته‌بندی‌ای ثبت نشده است.";
+   return;
+  }
+
+  host.innerHTML=roots.map(parent=>`
+   <article class="item">
+    <strong>📁 ${esc(parent.name)}</strong>
+    ${childCategories(parent.id).map(child=>`
+     <div class="sub muted">↳ ${esc(child.name)}</div>
+    `).join("")}
+   </article>
+  `).join("");
+ }catch(e){
+  host.textContent="دریافت دسته‌بندی‌ها انجام نشد: "+e.message;
+ }
+}
+
+async function saveCategory(e){
+ e.preventDefault();
+ const f=e.currentTarget;
+ const name=f.elements.name.value.trim();
+ const parentId=f.elements.parentId.value||null;
+ const btn=document.getElementById("saveCategory");
+ const msg=document.getElementById("categoryMessage");
+ if(!name)return;
+
+ btn.disabled=true;
+ btn.textContent="در حال ثبت...";
+ msg.textContent="";
+
+ try{
+  await api("/admin/categories",{
+   method:"POST",
+   body:JSON.stringify({name,parentId})
+  });
+  f.reset();
+  msg.textContent="دسته‌بندی «"+name+"» با موفقیت اضافه شد.";
+  await refreshCategoryList();
+ }catch(err){
+  msg.textContent="افزودن دسته انجام نشد: "+err.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent="افزودن دسته";
+ }
+}
+
 async function ordersPage(){
- const main=document.getElementById("main");main.innerHTML=`<section class="panel"><div class="header"><h2>سفارش‌ها</h2><button class="btn alt" id="refreshOrders">به‌روزرسانی</button></div><div id="ordersList" class="muted">در حال دریافت سفارش‌ها...</div></section>`;
- document.getElementById("refreshOrders").onclick=ordersPage;const host=document.getElementById("ordersList");
- try{const d=await api("/admin/orders"),a=Array.isArray(d)?d:(d.orders||[]);if(!a.length){host.textContent="هنوز سفارشی ثبت نشده است.";return}
- host.innerHTML=a.map(o=>`<article class="item"><strong>سفارش ${esc(o.orderNumber||o.id)}</strong><div class="muted">مشتری: ${esc(o.customerName)}<br>موبایل: ${esc(o.mobile)}<br>مبلغ: ${money(o.totalAmount)}<br>وضعیت: ${esc(o.status)}</div></article>`).join("")
- }catch(e){host.textContent="دریافت سفارش‌ها انجام نشد: "+e.message}
+ const main=document.getElementById("main");
+ main.innerHTML=`
+ <section class="panel">
+  <div class="header">
+   <h2>سفارش‌ها</h2>
+   <button class="btn alt" id="refreshOrders">به‌روزرسانی</button>
+  </div>
+  <div id="ordersList" class="muted">در حال دریافت سفارش‌ها...</div>
+ </section>`;
+ document.getElementById("refreshOrders").onclick=ordersPage;
+ const host=document.getElementById("ordersList");
+
+ try{
+  const d=await api("/admin/orders");
+  const a=Array.isArray(d)?d:(d.orders||[]);
+  if(!a.length){host.textContent="هنوز سفارشی ثبت نشده است.";return}
+  host.innerHTML=a.map(o=>`
+   <article class="item">
+    <strong>سفارش ${esc(o.orderNumber||o.id)}</strong>
+    <div class="muted">
+     مشتری: ${esc(o.customerName)}<br>
+     موبایل: ${esc(o.mobile)}<br>
+     مبلغ: ${money(o.totalAmount)}<br>
+     وضعیت: ${esc(o.status)}
+    </div>
+   </article>`).join("");
+ }catch(e){
+  host.textContent="دریافت سفارش‌ها انجام نشد: "+e.message;
+ }
 }
+
 loginPage();
