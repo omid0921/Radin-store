@@ -285,46 +285,7 @@ app.get("/public/categories", asyncRoute(async (_req, res) => {
 
   res.json(categories);
 }));
-  }).parse(req.body);
-
-  app.get("/public/categories", asyncRoute(async (_req, res) => {
-  const categories = await prisma.category.findMany({
-    where: { isActive: true },
-    select: {
-      id: true,
-      name: true,
-      parentId: true
-    },
-    orderBy: { name: "asc" }
-  });
-
-  res.json(categories);
-}));
-      return res.status(400).json({ message: "دسته اصلی معتبر نیست." });
-    }
-
-    if (parent.parentId) {
-      return res.status(400).json({ message: "زیر‌دسته بیشتر از دو سطح مجاز نیست." });
-    }
-  }
-
-  const category = await prisma.category.create({
-    data: {
-      name: body.name,
-      parentId: body.parentId || null
-    }
-  });
-
-  res.status(201).json(category);
-}));
-}));
-
-app.get("/public/categories", asyncRoute(async (_req, res) => {
-  const categories = await prisma.category.findMany({
-    where: { isActive: true }, select: { id: true, name: true }, orderBy: { name: "asc" }
-  });
-  res.json(categories);
-}));
+  // Customer checkout: prices are always read from the database, never trusted from the browser.
 
 // Customer checkout: prices are always read from the database, never trusted from the browser.
 // Orders are created unpaid and pending store review; no payment is claimed or collected here.
