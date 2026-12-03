@@ -139,7 +139,6 @@ function flatCategories(){
 }
 
 
-}
 
 async function productPage(){
  const main=document.getElementById("main");
