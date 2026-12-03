@@ -248,6 +248,45 @@ app.post("/admin/categories", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asy
     parentId: z.string().nullable().optional()
   }).parse(req.body);
 
+  if (body.parentId) {
+    const parent = await prisma.category.findUnique({
+      where: { id: body.parentId }
+    });
+
+    if (!parent || !parent.isActive) {
+      return res.status(400).json({ message: "دسته اصلی معتبر نیست." });
+    }
+
+    if (parent.parentId) {
+      return res.status(400).json({ message: "زیر‌دسته بیشتر از دو سطح مجاز نیست." });
+    }
+  }
+
+  const category = await prisma.category.create({
+    data: {
+      name: body.name,
+      parentId: body.parentId || null
+    }
+  });
+
+  res.status(201).json(category);
+}));
+
+app.get("/public/categories", asyncRoute(async (_req, res) => {
+  const categories = await prisma.category.findMany({
+    where: { isActive: true },
+    select: {
+      id: true,
+      name: true,
+      parentId: true
+    },
+    orderBy: { name: "asc" }
+  });
+
+  res.json(categories);
+}));
+  }).parse(req.body);
+
   app.get("/public/categories", asyncRoute(async (_req, res) => {
   const categories = await prisma.category.findMany({
     where: { isActive: true },
