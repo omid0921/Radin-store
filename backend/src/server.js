@@ -123,7 +123,7 @@ app.get("/public/products", asyncRoute(async (req, res) => {
   const products = await prisma.product.findMany({
     where: { isActive: true, variants: { some: { isActive: true } } },
     include: {
-      category: { select: { id: true, name: true } },
+      category: { select: { id: true, name: true, parentId: true } },
       variants: {
         where: { isActive: true },
         select: { id: true, title: true, sku: true, retailPrice: true, stockQuantity: true }
@@ -243,9 +243,41 @@ app.post("/admin/variants/:id/stock-movements", requireAuth, allowRoles("OWNER",
 }));
 
 app.post("/admin/categories", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
-  const body = z.object({ name: z.string().trim().min(2).max(100) }).parse(req.body);
-  const category = await prisma.category.create({ data: { name: body.name } });
+  const body = z.object({
+    name: z.string().trim().min(2).max(100),
+    parentId: z.string().nullable().optional()
+  }).parse(req.body);
+
+  app.get("/public/categories", asyncRoute(async (_req, res) => {
+  const categories = await prisma.category.findMany({
+    where: { isActive: true },
+    select: {
+      id: true,
+      name: true,
+      parentId: true
+    },
+    orderBy: { name: "asc" }
+  });
+
+  res.json(categories);
+}));
+      return res.status(400).json({ message: "دسته اصلی معتبر نیست." });
+    }
+
+    if (parent.parentId) {
+      return res.status(400).json({ message: "زیر‌دسته بیشتر از دو سطح مجاز نیست." });
+    }
+  }
+
+  const category = await prisma.category.create({
+    data: {
+      name: body.name,
+      parentId: body.parentId || null
+    }
+  });
+
   res.status(201).json(category);
+}));
 }));
 
 app.get("/public/categories", asyncRoute(async (_req, res) => {
