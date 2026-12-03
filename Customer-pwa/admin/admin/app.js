@@ -157,16 +157,11 @@ async function productPage(){
      <input name="brand" maxlength="120" placeholder="مثلاً سامسونگ">
     </label>
    </div>
-   <label class="field">دسته اصلی
-    <select id="mainCategory">
-     <option value="">انتخاب دسته اصلی</option>
-    </select>
-   </label>
-   <label class="field">زیر‌دسته
-    <select id="subCategory" disabled>
-     <option value="">ابتدا دسته اصلی را انتخاب کنید</option>
-    </select>
-   </label>
+   <label class="field">دسته‌بندی
+ <select id="productCategory">
+  <option value="">بدون دسته‌بندی</option>
+ </select>
+</label>
    <label class="field">توضیحات
     <textarea name="description" maxlength="4000"></textarea>
    </label>
@@ -209,34 +204,27 @@ async function productPage(){
  document.getElementById("mainCategory").onchange=updateSubCategory;
 
  try{
-  await loadCategories();
-  fillMainCategorySelect();
- }catch(e){
-  document.getElementById("formMessage").textContent="دسته‌بندی‌ها بارگذاری نشد: "+e.message;
- }
- await loadProducts();
+    document.getElementById("productForm").onsubmit=saveProduct;
+  document.getElementById("refresh").onclick=loadProducts;
+
+  try{
+   await loadCategories();
+   fillProductCategorySelect();
+  }catch(e){
+   document.getElementById("formMessage").textContent="دسته‌بندی‌ها بارگذاری نشد: "+e.message;
+  }
+  await loadProducts();
 }
 
-function fillMainCategorySelect(){
- const select=document.getElementById("mainCategory");
+function fillProductCategorySelect(){
+ const select=document.getElementById("productCategory");
  if(!select)return;
- select.innerHTML='<option value="">انتخاب دسته اصلی</option>'+
- mainCategories().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
-}
 
-function updateSubCategory(){
- const parentId=document.getElementById("mainCategory").value;
- const sub=document.getElementById("subCategory");
- const children=childCategories(parentId);
- sub.innerHTML='<option value="">خود دسته اصلی</option>'+
- children.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
- sub.disabled=!parentId||children.length===0;
+ select.innerHTML='<option value="">بدون دسته‌بندی</option>'+
+ flatCategories().map(({category,depth})=>
+  `<option value="${esc(category.id)}">${"　".repeat(depth)}${depth?"↳ ":""}${esc(category.name)}</option>`
+ ).join("");
 }
-
-async function saveProduct(e){
- e.preventDefault();
- const f=e.currentTarget;
- const v=new FormData(f);
  const btn=document.getElementById("saveProduct");
  const msg=document.getElementById("formMessage");
 
@@ -248,9 +236,7 @@ async function saveProduct(e){
   return;
  }
 
- const parentId=document.getElementById("mainCategory").value;
- const childId=document.getElementById("subCategory").value;
- const categoryId=childId||parentId||null;
+ const categoryId=document.getElementById("productCategory").value||null;
 
  const payload={
   name:String(v.get("name")).trim(),
