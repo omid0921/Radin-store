@@ -285,7 +285,6 @@ app.get("/public/categories", asyncRoute(async (_req, res) => {
 
   res.json(categories);
 }));
-  // Customer checkout: prices are always read from the database, never trusted from the browser.
 
 // Customer checkout: prices are always read from the database, never trusted from the browser.
 // Orders are created unpaid and pending store review; no payment is claimed or collected here.
