@@ -102,7 +102,7 @@ async function loadCategories(){
  const data=await api("/public/categories");
  categories=Array.isArray(data)?data:(data.categories||[]);
  return categories;
-
+}
 function mainCategories(){
  return categories.filter(c=>!c.parentId);
 }
