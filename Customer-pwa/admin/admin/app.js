@@ -139,7 +139,6 @@ function flatCategories(){
 }
 
 
- return categories.filter(c=>c.parentId===parentId);
 }
 
 async function productPage(){
@@ -318,7 +317,7 @@ async function categoriesPage(){
      <option value="">دسته اصلی</option>
     </select>
    </label>
-   <p class="muted">برای ساخت زیر‌دسته، دسته اصلی مربوطه را انتخاب کنید. زیر‌دسته‌ها امکان زیر‌دسته‌سازی مجدد ندارند.</p>
+   <p class="muted">برای ساخت زیر‌دسته، والد موردنظر را انتخاب کنید. هر دسته‌ای می‌تواند زیر‌دسته داشته باشد و تعداد سطوح محدود نیست.</p>
    <button class="btn" type="submit" id="saveCategory">افزودن دسته</button>
    <div id="categoryMessage" class="message"></div>
   </form>
