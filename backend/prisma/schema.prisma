@@ -90,11 +90,16 @@ model Staff {
 }
 
 model Category {
-  id        String    @id @default(cuid())
-  name      String    @unique
-  isActive  Boolean   @default(true)
-  createdAt DateTime  @default(now())
+  id        String     @id @default(cuid())
+  name      String     @unique
+  parentId  String?
+  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children  Category[] @relation("CategoryTree")
+  isActive  Boolean    @default(true)
+  createdAt DateTime   @default(now())
   products  Product[]
+
+  @@index([parentId])
 }
 
 model Product {
