@@ -139,7 +139,6 @@ function flatCategories(){
 }
 
 
-function childCategories(parentId){
  return categories.filter(c=>c.parentId===parentId);
 }
 
@@ -290,7 +289,7 @@ async function loadProducts(){
   host.innerHTML=a.map(p=>`
    <article class="item">
     <strong>${esc(p.name)}</strong>
-    <div class="muted">
+    <p class="muted">برای ساخت زیر‌دسته، والد موردنظر را انتخاب کنید. هر دسته‌ای می‌تواند زیر‌دسته داشته باشد و تعداد سطوح محدود نیست.</p>
      دسته: ${esc(p.category?.name||"بدون دسته‌بندی")}<br>
      ${(p.variants||[]).map(v=>`
       تنوع: ${esc(v.title)} |
@@ -342,28 +341,44 @@ async function refreshCategoryList(){
  const host=document.getElementById("categoryList");
  if(!host)return;
  host.textContent="در حال دریافت دسته‌بندی‌ها...";
+
  try{
   await loadCategories();
+
   const select=document.getElementById("categoryParent");
   if(select){
-   select.innerHTML='<option value="">دسته اصلی</option>'+
-   mainCategories().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+   select.innerHTML='<option value="">دسته اصلی (بدون والد)</option>'+
+   flatCategories().map(({category,depth})=>
+    `<option value="${esc(category.id)}">${"　".repeat(depth)}${depth?"↳ ":""}${esc(category.name)}</option>`
+   ).join("");
   }
 
-  const roots=mainCategories();
-  if(!roots.length){
+  if(!categories.length){
    host.textContent="هنوز دسته‌بندی‌ای ثبت نشده است.";
    return;
   }
 
-  host.innerHTML=roots.map(parent=>`
-   <article class="item">
-    <strong>📁 ${esc(parent.name)}</strong>
-    ${childCategories(parent.id).map(child=>`
-     <div class="sub muted">↳ ${esc(child.name)}</div>
-    `).join("")}
-   </article>
-  `).join("");
+  const visited=new Set();
+
+  function renderBranch(parentId,depth){
+   return categories
+    .filter(c=>(c.parentId||null)===(parentId||null))
+    .sort((a,b)=>a.name.localeCompare(b.name,"fa"))
+    .map(c=>{
+     if(visited.has(c.id))return "";
+     visited.add(c.id);
+
+     return `
+      <div class="item" style="margin-right:${depth*16}px">
+       <strong>${depth?"↳ ":"📁 "}${esc(c.name)}</strong>
+       ${renderBranch(c.id,depth+1)}
+      </div>
+     `;
+    }).join("");
+  }
+
+  host.innerHTML=renderBranch(null,0);
+
  }catch(e){
   host.textContent="دریافت دسته‌بندی‌ها انجام نشد: "+e.message;
  }
