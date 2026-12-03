@@ -199,12 +199,7 @@ async function productPage(){
   <div id="productList" class="muted">در حال دریافت...</div>
  </section>`;
 
- document.getElementById("productForm").onsubmit=saveProduct;
- document.getElementById("refresh").onclick=loadProducts;
- document.getElementById("mainCategory").onchange=updateSubCategory;
-
- try{
-    document.getElementById("productForm").onsubmit=saveProduct;
+   document.getElementById("productForm").onsubmit=saveProduct;
   document.getElementById("refresh").onclick=loadProducts;
 
   try{
@@ -225,6 +220,11 @@ function fillProductCategorySelect(){
   `<option value="${esc(category.id)}">${"　".repeat(depth)}${depth?"↳ ":""}${esc(category.name)}</option>`
  ).join("");
 }
+
+async function saveProduct(e){
+ e.preventDefault();
+ const f=e.currentTarget;
+ const v=new FormData(f);
  const btn=document.getElementById("saveProduct");
  const msg=document.getElementById("formMessage");
 
@@ -263,8 +263,7 @@ function fillProductCategorySelect(){
    body:JSON.stringify(payload)
   });
   f.reset();
-  document.getElementById("subCategory").disabled=true;
-  document.getElementById("subCategory").innerHTML='<option value="">ابتدا دسته اصلی را انتخاب کنید</option>';
+  document.getElementById("productCategory").value="";
   f.elements.wholesalePrice.value=0;
   f.elements.purchasePrice.value=0;
   f.elements.stockQuantity.value=0;
