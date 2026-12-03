@@ -257,9 +257,6 @@ app.post("/admin/categories", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asy
       return res.status(400).json({ message: "دسته اصلی معتبر نیست." });
     }
 
-    if (parent.parentId) {
-      return res.status(400).json({ message: "زیر‌دسته بیشتر از دو سطح مجاز نیست." });
-    }
   }
 
   const category = await prisma.category.create({
