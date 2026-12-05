@@ -286,7 +286,15 @@ async function loadProducts(){
   if(!a.length){host.textContent="هنوز محصولی ثبت نشده است.";return}
   host.innerHTML=a.map(p=>`
    <article class="item">
-    <strong>${esc(p.name)}</strong>
+            <strong>${esc(p.name)}</strong>
+        <div class="image-editor">
+          ${p.imageUrl ? `<img style="width:100%;max-width:180px;height:140px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:10px 0" src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">` : '<div class="muted">تصویری ثبت نشده</div>'}
+          <label class="field">آدرس تصویر محصول
+            <input type="url" data-image-url value="${esc(p.imageUrl||"")}" placeholder="https://...">
+          </label>
+          <button type="button" class="btn" data-save-image="${esc(p.id)}">ذخیره تصویر</button>
+          <span class="message" data-image-message></span>
+        </div>
     <p class="muted">برای ساخت زیر‌دسته، والد موردنظر را انتخاب کنید. هر دسته‌ای می‌تواند زیر‌دسته داشته باشد و تعداد سطوح محدود نیست.</p>
      دسته: ${esc(p.category?.name||"بدون دسته‌بندی")}<br>
      ${(p.variants||[]).map(v=>`
@@ -297,6 +305,25 @@ async function loadProducts(){
      `).join("<br>")}
     </div>
    </article>`).join("");
+      host.onclick=async event=>{
+        const button=event.target.closest("[data-save-image]");
+        if(!button)return;
+        const item=button.closest(".item");
+        const input=item.querySelector("[data-image-url]");
+        const message=item.querySelector("[data-image-message]");
+        const imageUrl=input.value.trim();
+        button.disabled=true;
+        message.textContent="در حال ذخیره...";
+        try{
+          await api("/admin/products/"+encodeURIComponent(button.dataset.saveImage),{
+            method:"PATCH",
+            body:JSON.stringify({imageUrl:imageUrl||null})
+          });
+          message.textContent="تصویر با موفقیت ذخیره شد.";
+        }catch(error){
+          message.textContent="ذخیره انجام نشد: "+error.message;
+        }finally{button.disabled=false;}
+      };
  }catch(e){
   host.textContent="دریافت محصولات انجام نشد: "+e.message;
  }
