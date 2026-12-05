@@ -769,3 +769,77 @@ footer span,footer small{color:#999}
     font-size:12px;
   }
 }
+
+/* RADIN - Premium product cards */
+.products{
+  gap:18px;
+  margin-top:22px;
+  align-items:stretch;
+}
+.product{
+  padding:14px;
+  gap:12px;
+  border:1px solid #eee8e0;
+  border-radius:21px;
+  background:linear-gradient(180deg,#fff 0%,#fffdfa 100%);
+  box-shadow:0 5px 18px rgba(48,36,23,.045);
+}
+.product-image{
+  height:190px;
+  padding:12px;
+  box-sizing:border-box;
+  border-radius:16px;
+  background:linear-gradient(145deg,#fffaf5,#f8f6f2);
+  object-fit:contain;
+}
+.product h3{
+  font-size:15px;
+  font-weight:800;
+  line-height:1.8;
+}
+.product .brand-name,
+.product .muted{
+  line-height:1.8;
+}
+.variant{
+  margin-top:3px;
+  padding-top:12px;
+  border-color:#f0ebe4;
+}
+.price{
+  font-size:15px;
+  letter-spacing:-.2px;
+}
+.add{
+  min-height:42px;
+  border:1px solid #f5a66e;
+  border-radius:13px;
+  background:linear-gradient(135deg,#f47721,#e96516);
+  color:#fff;
+  font-weight:800;
+  box-shadow:0 5px 12px rgba(233,105,22,.14);
+}
+.add:hover{
+  background:#d95c12;
+  color:#fff;
+  box-shadow:0 7px 16px rgba(233,105,22,.22);
+}
+.add:disabled{
+  background:#eeeae5;
+  color:#999;
+  border-color:#eeeae5;
+  box-shadow:none;
+}
+@media(max-width:700px){
+  .products{gap:12px}
+  .product{padding:10px;border-radius:17px;gap:9px}
+  .product-image{height:155px;padding:8px;border-radius:13px}
+  .product h3{font-size:13px}
+  .price{font-size:13px}
+  .add{min-height:39px;padding:8px 5px}
+}
+@media(max-width:380px){
+  .products{gap:9px}
+  .product{padding:8px}
+  .product-image{height:135px}
+}
