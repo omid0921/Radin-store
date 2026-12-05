@@ -291,6 +291,15 @@ main{
   margin:15px 0 60px;
 }
 
+.product-image{
+  width:100%;
+  height:150px;
+  object-fit:contain;
+  background:#fff;
+  border-radius:12px;
+  display:block;
+}
+
 .product{
   background:#fff;
   border:1px solid #efede8;
