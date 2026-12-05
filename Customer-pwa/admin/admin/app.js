@@ -296,7 +296,16 @@ async function loadProducts(){
           <span class="message" data-image-message></span>
         </div>
     <p class="muted">برای ساخت زیر‌دسته، والد موردنظر را انتخاب کنید. هر دسته‌ای می‌تواند زیر‌دسته داشته باشد و تعداد سطوح محدود نیست.</p>
-     دسته: ${esc(p.category?.name||"بدون دسته‌بندی")}<br>
+     <label class="field">دسته‌بندی محصول
+<select data-product-category>
+<option value="">بدون دسته‌بندی</option>
+${flatCategories().map(({category,depth}) =>
+`<option value="${esc(category.id)}" ${category.id===(p.categoryId||p.category?.id)?"selected":""}>${"　".repeat(depth)}${depth?"↳ ":""}${esc(category.name)}</option>`
+).join("")}
+</select>
+</label>
+<button type="button" class="btn" data-save-category="${esc(p.id)}">ذخیره دسته‌بندی</button>
+<span class="message" data-category-message></span><br>
      ${(p.variants||[]).map(v=>`
       تنوع: ${esc(v.title)} |
       فروش: ${money(v.retailPrice)} |
@@ -306,7 +315,26 @@ async function loadProducts(){
     </div>
    </article>`).join("");
       host.onclick=async event=>{
-        const button=event.target.closest("[data-save-image]");
+        const categoryButton=event.target.closest("[data-save-category]");
+if(categoryButton){
+const item=categoryButton.closest(".item");
+const select=item.querySelector("[data-product-category]");
+const message=item.querySelector("[data-category-message]");
+categoryButton.disabled=true;
+message.textContent="در حال ذخیره...";
+try{
+await api("/admin/products/"+encodeURIComponent(categoryButton.dataset.saveCategory),{
+method:"PATCH",
+body:JSON.stringify({categoryId:select.value||null})
+});
+message.textContent="دسته‌بندی با موفقیت تغییر کرد.";
+await loadProducts();
+}catch(error){
+message.textContent="ذخیره انجام نشد: "+error.message;
+}finally{categoryButton.disabled=false;}
+return;
+}
+const button=event.target.closest("[data-save-image]");
         if(!button)return;
         const item=button.closest(".item");
         const input=item.querySelector("[data-image-url]");
