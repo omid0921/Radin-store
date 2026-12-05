@@ -107,6 +107,7 @@ model Product {
   name        String
   brand       String?
   description String?
+  imageUrl    String?
   categoryId  String?
   category    Category?        @relation(fields: [categoryId], references: [id])
   isActive    Boolean          @default(true)

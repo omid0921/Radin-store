@@ -56,6 +56,7 @@ const productSchema = z.object({
   name: z.string().trim().min(1).max(180),
   brand: z.string().trim().max(120).optional().nullable(),
   description: z.string().max(4000).optional().nullable(),
+    imageUrl: z.string().trim().url().max(2000).nullable().optional(),
   categoryId: z.string().optional().nullable(),
   variants: z.array(variantSchema).min(1).max(100)
 });
@@ -133,6 +134,7 @@ app.get("/public/products", asyncRoute(async (req, res) => {
   });
   res.json(products.map(p => ({
     id: p.id, name: p.name, brand: p.brand, description: p.description,
+      imageUrl: p.imageUrl,
     category: p.category,
     variants: p.variants.map(v => ({ ...v, retailPrice: v.retailPrice.toString() }))
   })));
@@ -159,6 +161,7 @@ app.post("/admin/products", requireAuth, allowRoles("OWNER", "WAREHOUSE"), async
   const product = await prisma.product.create({
     data: {
       name: body.name, brand: body.brand, description: body.description,
+        imageUrl: body.imageUrl,
       categoryId: body.categoryId || null,
       variants: { create: body.variants.map(v => ({
         ...v, sku: v.sku || null, barcode: v.barcode || null,
@@ -177,6 +180,7 @@ app.patch("/admin/products/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE"), 
     name: z.string().trim().min(1).max(180).optional(),
     brand: z.string().trim().max(120).nullable().optional(),
     description: z.string().max(4000).nullable().optional(),
+      imageUrl: z.string().trim().url().max(2000).nullable().optional(),
     categoryId: z.string().nullable().optional(),
     isActive: z.boolean().optional()
   }).strict().parse(req.body);
