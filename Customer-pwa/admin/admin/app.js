@@ -288,7 +288,12 @@ async function loadProducts(){
    <article class="item">
             <strong>${esc(p.name)}</strong>
         <div class="image-editor">
+          ${(p.images?.length ? p.images : (p.imageUrl ? [p.imageUrl] : [])).map(url=>'<img data-product-image data-url="'+esc(url)+'" src="'+esc(url)+'" style="width:90px;height:90px;object-fit:contain;background:#fff;border-radius:8px;margin:5px" loading="lazy">').join('')}
           ${p.imageUrl ? `<img style="width:100%;max-width:180px;height:140px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:10px 0" src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">` : '<div class="muted">تصویری ثبت نشده</div>'}
+          <label class="field">انتخاب عکس از گالری گوشی (حداکثر ۵ عکس)
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple data-image-files>
+          </label>
+          <button type="button" class="btn" data-upload-images="${esc(p.id)}">بارگذاری عکس‌های انتخاب‌شده</button>
           <label class="field">آدرس تصویر محصول
             <input type="url" data-image-url value="${esc(p.imageUrl||"")}" placeholder="https://...">
           </label>
@@ -333,6 +338,39 @@ await loadProducts();
 message.textContent="ذخیره انجام نشد: "+error.message;
 }finally{categoryButton.disabled=false;}
 return;
+}
+const uploadButton=event.target.closest("[data-upload-images]");
+if(uploadButton){
+ const item=uploadButton.closest(".item");
+ const picker=item.querySelector("[data-image-files]");
+ const message=item.querySelector("[data-image-message]");
+ const oldImages=Array.from(item.querySelectorAll("[data-product-image]")).map(img=>img.dataset.url);
+ const files=Array.from(picker.files||[]);
+ if(!files.length){message.textContent="ابتدا عکس انتخاب کن.";return;}
+ if(oldImages.length+files.length>5){message.textContent="حداکثر ۵ عکس برای هر محصول مجاز است.";return;}
+ uploadButton.disabled=true;
+ message.textContent="در حال بارگذاری عکس‌ها...";
+ try{
+  const form=new FormData();
+  files.forEach(file=>form.append("images",file));
+  const response=await fetch(API+"/admin/uploads/product-images",{
+   method:"POST",
+   headers:{Authorization:"Bearer "+token},
+   body:form
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(result.message||"بارگذاری عکس انجام نشد.");
+  const images=oldImages.concat((result.images||[]).map(image=>image.url));
+  await api("/admin/products/"+encodeURIComponent(uploadButton.dataset.uploadImages),{
+   method:"PATCH",
+   body:JSON.stringify({images,imageUrl:images[0]||null})
+  });
+  message.textContent="عکس‌ها با موفقیت بارگذاری و ذخیره شدند.";
+  await loadProducts();
+ }catch(error){
+  message.textContent="خطا: "+error.message;
+ }finally{uploadButton.disabled=false;}
+ return;
 }
 const button=event.target.closest("[data-save-image]");
         if(!button)return;

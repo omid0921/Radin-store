@@ -1,4 +1,6 @@
 import "dotenv/config";
+import multer from "multer";
+import { randomUUID } from "node:crypto";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -12,6 +14,78 @@ app.use(cors({ origin: process.env.CORS_ORIGIN?.split(",") || false }));
 app.use(express.json({ limit: "1mb" }));
 
 const asyncRoute = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+/* PRODUCT_IMAGE_UPLOAD_ROUTE */
+const productImageUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 5 },
+  fileFilter: (req, file, cb) => {
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    cb(allowed.includes(file.mimetype) ? null : new Error("فرمت عکس باید JPG، PNG یا WEBP باشد."), allowed.includes(file.mimetype));
+  }
+});
+
+app.post(
+  "/admin/uploads/product-images",
+  requireAuth,
+  allowRoles("OWNER", "WAREHOUSE"),
+  productImageUpload.array("images", 5),
+  asyncRoute(async (req, res) => {
+    const { GITHUB_TOKEN, GITHUB_OWNER, GITHUB_REPO } = process.env;
+    const branch = process.env.GITHUB_BRANCH || "main";
+
+    if (!GITHUB_TOKEN || !GITHUB_OWNER || !GITHUB_REPO) {
+      return res.status(503).json({ message: "تنظیمات اتصال GitHub در سرور کامل نیست." });
+    }
+
+    if (!req.files?.length) {
+      return res.status(400).json({ message: "هیچ عکسی انتخاب نشده است." });
+    }
+
+    const uploaded = [];
+    const extensions = {
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp"
+    };
+
+    for (const file of req.files) {
+      const filename = randomUUID() + "." + extensions[file.mimetype];
+      const path = "Customer-pwa/assets/products/" + filename;
+
+      const response = await fetch(
+        "https://api.github.com/repos/" + encodeURIComponent(GITHUB_OWNER) + "/" + encodeURIComponent(GITHUB_REPO) + "/contents/" + path,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: "Bearer " + GITHUB_TOKEN,
+            Accept: "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: "Add product image " + filename,
+            content: file.buffer.toString("base64"),
+            branch
+          })
+        }
+      );
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error("خطا در ذخیره عکس در GitHub: " + (result.message || response.status));
+      }
+
+      uploaded.push({
+        url: "https://radin-store.pages.dev/assets/products/" + filename,
+        name: filename
+      });
+    }
+
+    res.json({ images: uploaded });
+  })
+);
+
 
 // Process-local protection for development/single-instance deployments.
 // Use a shared store (for example Redis) before running multiple API instances.
@@ -57,6 +131,7 @@ const productSchema = z.object({
   brand: z.string().trim().max(120).optional().nullable(),
   description: z.string().max(4000).optional().nullable(),
     imageUrl: z.string().trim().url().max(2000).nullable().optional(),
+    images: z.array(z.string().trim().url().max(2000)).max(5).optional(),
   categoryId: z.string().optional().nullable(),
   variants: z.array(variantSchema).min(1).max(100)
 });
@@ -135,6 +210,7 @@ app.get("/public/products", asyncRoute(async (req, res) => {
   res.json(products.map(p => ({
     id: p.id, name: p.name, brand: p.brand, description: p.description,
       imageUrl: p.imageUrl,
+      images: p.images,
     category: p.category,
     variants: p.variants.map(v => ({ ...v, retailPrice: v.retailPrice.toString() }))
   })));
@@ -162,6 +238,7 @@ app.post("/admin/products", requireAuth, allowRoles("OWNER", "WAREHOUSE"), async
     data: {
       name: body.name, brand: body.brand, description: body.description,
         imageUrl: body.imageUrl,
+        images: body.images || [],
       categoryId: body.categoryId || null,
       variants: { create: body.variants.map(v => ({
         ...v, sku: v.sku || null, barcode: v.barcode || null,
@@ -181,6 +258,7 @@ app.patch("/admin/products/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE"), 
     brand: z.string().trim().max(120).nullable().optional(),
     description: z.string().max(4000).nullable().optional(),
       imageUrl: z.string().trim().url().max(2000).nullable().optional(),
+    images: z.array(z.string().trim().url().max(2000)).max(5).optional(),
     categoryId: z.string().nullable().optional(),
     isActive: z.boolean().optional()
   }).strict().parse(req.body);
