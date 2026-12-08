@@ -26,7 +26,7 @@
 <div class="toolbar"><input id="search" type="search" placeholder="جست‌وجوی نام کالا یا برند…" aria-label="جست‌وجوی محصولات"><select id="categoryFilter" aria-label="فیلتر دسته‌بندی"><option value="">همه دسته‌ها</option></select></div>
 <div id="message" class="message">برای مشاهده کالاها، نشانی سرور فروشگاه باید تنظیم شده باشد.</div>
 <section id="products" class="products" aria-live="polite"></section>
-</main>
+</main><div id="productGallery" class="product-gallery hidden" role="dialog" aria-modal="true" aria-label="مشاهده تصاویر محصول"><div class="gallery-top"><strong id="galleryTitle">تصاویر محصول</strong><button type="button" id="galleryClose" aria-label="بستن">×</button></div><div class="gallery-stage" id="galleryStage"><button type="button" id="galleryPrev" class="gallery-arrow" aria-label="تصویر قبلی">‹</button><img id="galleryImage" alt="تصویر محصول"><button type="button" id="galleryNext" class="gallery-arrow" aria-label="تصویر بعدی">›</button></div><div class="gallery-controls"><button type="button" id="galleryZoomOut">−</button><button type="button" id="galleryZoomReset">اندازه عادی</button><button type="button" id="galleryZoomIn">+</button><button type="button" id="galleryRotate">چرخش ↻</button></div><div id="galleryCounter" class="gallery-counter"></div><div id="galleryThumbs" class="gallery-thumbs"></div></div>
 <footer><strong>رادین</strong><span>انتخاب هوشمندانه، خریدی لذت‌بخش</span><small>نسخه آزمایشی ویترین مشتریان</small></footer>
 <div id="cartPanel" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="cartTitle"><div class="drawer-head"><h2 id="cartTitle">سبد خرید</h2><button id="cartClose" class="close" aria-label="بستن">×</button></div><div id="cartItems" class="cart-items"></div><div class="cart-foot"><div class="total"><span>جمع تقریبی</span><strong id="cartTotal">۰ تومان</strong></div><form id="checkoutForm" class="checkout-form">
 <label>نام و نام خانوادگی<input name="customerName" required minlength="2" maxlength="120" autocomplete="name" placeholder="نام تحویل‌گیرنده"></label>
@@ -40,5 +40,5 @@
 <p class="notice">پس از ثبت، سفارش با وضعیت «در انتظار بررسی فروشگاه» ذخیره می‌شود. پرداخت آنلاین در این نسخه فعال نیست و فروشگاه برای هماهنگی نهایی با شما تماس می‌گیرد.</p>
 <div id="checkoutMessage" class="checkout-message" role="status" aria-live="polite"></div></div></div>
 <div id="overlay" class="overlay hidden"></div>
-<script src="config.js"></script><script src="app.js"></script>
+<script src="config.js"></script><script src="app.js"></script><script src="gallery.js"></script>
 </body></html>

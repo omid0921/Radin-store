@@ -67,13 +67,17 @@ function openCategory(id){
 }
 
 function renderProducts(){
- const q=$('#search').value.trim().toLocaleLowerCase('fa');const cat=state.categoryViewId;
+ const q=$('#search').value.trim().toLocaleLowerCase('fa');
+ const cat=state.categoryViewId;
  const branch=getCategoryBranchIds(cat);
- const list=state.products.filter(p=>(!cat||branch.has(p.category?.id))&&(`${p.name} ${p.brand||''}`).toLocaleLowerCase('fa').includes(q));
- $('#products').innerHTML=list.map(p=>`<article class="product">${p.imageUrl?`<img class="product-image" src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" loading="lazy">`:''}<div class="muted">${escapeHtml(p.category?.name||'محصول')}</div><h3>${escapeHtml(p.name)}</h3>${p.brand?`<div class="brand-name">برند: ${escapeHtml(p.brand)}</div>`:''}${p.description?`<div class="muted">${escapeHtml(p.description)}</div>`:''}${p.variants.map(v=>`<div class="variant"><div><div>${escapeHtml(v.title)}</div><div class="price">${money(v.retailPrice)}</div><div class="stock">${v.stockQuantity>0?'موجود':'ناموجود'}</div></div><button class="add" data-add="${escapeHtml(v.id)}" ${v.stockQuantity<1?'disabled':''}>افزودن</button></div>`).join('')}</article>`).join('');
+ const list=state.products.filter(p=>(!cat||branch.has(p.category?.id))&&(String(p.name||"")+" "+String(p.brand||"")).toLocaleLowerCase("fa").includes(q));
+ $('#products').innerHTML=list.map(p=>{
+  const images=[...new Set([...(Array.isArray(p.images)?p.images:[]),p.imageUrl].filter(Boolean))].slice(0,5);
+  const imageHtml=images.length?'<button type="button" class="product-gallery-open" data-gallery-product="'+escapeHtml(p.id)+'" aria-label="مشاهده تصاویر '+escapeHtml(p.name)+'"><img class="product-image" src="'+escapeHtml(images[0])+'" alt="'+escapeHtml(p.name)+'" loading="lazy">'+(images.length>1?'<span class="gallery-image-count">'+images.length+' تصویر</span>':'')+'</button>':'';
+  return '<article class="product">'+imageHtml+'<div class="muted">'+escapeHtml(p.category?.name||'محصول')+'</div><h3>'+escapeHtml(p.name)+'</h3>'+(p.brand?'<div class="brand-name">برند: '+escapeHtml(p.brand)+'</div>':'')+(p.description?'<div class="muted">'+escapeHtml(p.description)+'</div>':'')+p.variants.map(v=>'<div class="variant"><div><div>'+escapeHtml(v.title)+'</div><div class="price">'+money(v.retailPrice)+'</div><div class="stock">'+(v.stockQuantity>0?'موجود':'ناموجود')+'</div></div><button class="add" data-add="'+escapeHtml(v.id)+'" '+(v.stockQuantity<1?'disabled':'')+'>افزودن</button></div>').join('')+'</article>';
+ }).join('');
  if(!list.length)setMessage('محصولی با این جست‌وجو پیدا نشد.');else setMessage('',false);
-}
-function getCartStock(id){const v=state.products.flatMap(p=>p.variants).find(v=>v.id===id);return v?Number(v.stockQuantity):0;}
+}function getCartStock(id){const v=state.products.flatMap(p=>p.variants).find(v=>v.id===id);return v?Number(v.stockQuantity):0;}
 function addToCart(id){const p=state.products.flatMap(x=>x.variants.map(v=>({...v,productName:x.name}))).find(v=>v.id===id);if(!p)return;const stock=Number(p.stockQuantity)||0;if(stock<1)return;const row=state.cart.find(x=>x.id===id);if(row){if(row.qty>=stock)return;row.qty++;}else state.cart.push({id:p.id,title:p.productName+' - '+p.title,price:Number(p.retailPrice),qty:1});saveCart();}
 function renderCart(){const host=$('#cartItems');if(!state.cart.length){host.innerHTML='<p class="muted">سبد خرید خالی است.</p>';$('#cartTotal').textContent=money(0);return;}host.innerHTML=state.cart.map(x=>`<div class="cart-row"><div><strong>${escapeHtml(x.title)}</strong><div class="price">${money(x.price)}</div><div class="muted">جمع این کالا: ${money(x.price*x.qty)}</div></div><div class="qty"><button type="button" data-dec="${x.id}" aria-label="کاهش تعداد">−</button><span>${moneyCount(x.qty)}</span><button type="button" data-inc="${x.id}" aria-label="افزایش تعداد" ${x.qty>=getCartStock(x.id)?'disabled':''}>+</button><button type="button" data-remove="${x.id}" aria-label="حذف کالا">حذف</button></div></div>`).join('');$('#cartTotal').textContent=money(state.cart.reduce((n,x)=>n+x.price*x.qty,0));}
 function openCart(open){$('#cartPanel').classList.toggle('hidden',!open);$('#overlay').classList.toggle('hidden',!open);}
