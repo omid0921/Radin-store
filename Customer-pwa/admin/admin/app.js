@@ -8,18 +8,18 @@ const css = document.createElement("style");
 css.textContent = `
 body{display:block;padding:24px 14px}
 #app{width:100%;max-width:950px;margin:auto}
-.panel{background:#202020;border:1px solid #383838;border-radius:14px;padding:17px;margin:14px 0}
+.panel{background:#ffffff;border:1px solid #eadfce;border-radius:14px;padding:17px;margin:14px 0}
 h1,h2{color:#ff851b}h1{font-size:24px}h2{font-size:19px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-.field{display:flex;flex-direction:column;gap:6px;margin:10px 0;color:#ddd;font-size:13px}
-input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #555;background:#151515;color:white;font:inherit}
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0;color:#555;font-size:13px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #d8cfc2;background:#ffffff;color:#242424;font:inherit}
 textarea{min-height:65px}
 .btn{border:0;border-radius:8px;padding:12px 16px;background:#ff851b;color:#171717;font-weight:bold;cursor:pointer;margin:4px}
-.btn.alt{background:#444;color:white}
+.btn.alt{background:#292929;color:white}
 .btn:disabled{opacity:.6}
-.item{background:#191919;border:1px solid #444;border-radius:10px;padding:12px;margin:9px 0}
-.muted{color:#aaa;font-size:13px;line-height:2}
-.message{color:#ffb36b;min-height:24px}
+.item{background:#fffaf3;border:1px solid #eadfce;border-radius:10px;padding:12px;margin:9px 0}
+.muted{color:#777;font-size:13px;line-height:2}
+.message{color:#b85b00;min-height:24px}
 .header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .login{max-width:430px;margin:60px auto}
 .sub{margin-right:20px;border-right:2px solid #ff851b;padding-right:12px}
@@ -82,7 +82,7 @@ const quantity=n=>new Intl.NumberFormat("fa-IR").format(Number(n||0));
 async function dashboard(){
  app.innerHTML=`
  <header class="header">
-  <div><h1>پنل مدیریت رادین</h1><div class="muted">قیمت مناسب، کیفیت مطمئن</div></div>
+  <div><h1>پنل مدیریت رادین</h1><div class="muted">انتخاب هوشمندانه، خریدی لذت‌بخش</div></div>
   <button class="btn alt" id="logout">خروج</button>
  </header>
  <nav>
