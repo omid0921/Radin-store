@@ -99,7 +99,7 @@ async function dashboard(){
 }
 
 async function loadCategories(){
- const data=await api("/public/categories");
+ const data=await api("/admin/categories");
  categories=Array.isArray(data)?data:(data.categories||[]);
  return categories;
 }
@@ -131,7 +131,9 @@ function flatCategories(){
 
  categories.forEach(c=>{
   if(!visited.has(c.id)){
+   visited.add(c.id);
    result.push({category:c,depth:0});
+   walk(c.id,1);
   }
  });
 
@@ -439,9 +441,11 @@ async function refreshCategoryList(){
   const select=document.getElementById("categoryParent");
   if(select){
    select.innerHTML='<option value="">دسته اصلی (بدون والد)</option>'+
-   flatCategories().map(({category,depth})=>
-    `<option value="${esc(category.id)}">${"　".repeat(depth)}${depth?"↳ ":""}${esc(category.name)}</option>`
-   ).join("");
+   flatCategories()
+    .filter(({category})=>category.isActive)
+    .map(({category,depth})=>
+     `<option value="${esc(category.id)}">${" 　".repeat(depth)}${depth?"↳ ":""}${esc(category.name)}</option>`
+    ).join("");
   }
 
   if(!categories.length){
@@ -451,6 +455,23 @@ async function refreshCategoryList(){
 
   const visited=new Set();
 
+  function descendantsOf(id){
+   const result=new Set();
+   let frontier=[id];
+
+   while(frontier.length){
+    const next=categories
+     .filter(c=>frontier.includes(c.parentId))
+     .map(c=>c.id)
+     .filter(childId=>!result.has(childId));
+
+    next.forEach(childId=>result.add(childId));
+    frontier=next;
+   }
+
+   return result;
+  }
+
   function renderBranch(parentId,depth){
    return categories
     .filter(c=>(c.parentId||null)===(parentId||null))
@@ -459,16 +480,128 @@ async function refreshCategoryList(){
      if(visited.has(c.id))return "";
      visited.add(c.id);
 
+     const excluded=descendantsOf(c.id);
+     const possibleParents=flatCategories()
+      .filter(({category})=>
+       category.isActive &&
+       category.id!==c.id &&
+       !excluded.has(category.id)
+      );
+
+     const currentParent=c.parentId
+      ?categories.find(item=>item.id===c.parentId)
+      :null;
+
+     if(currentParent && !currentParent.isActive &&
+        !possibleParents.some(item=>item.category.id===currentParent.id)){
+      possibleParents.push({category:currentParent,depth:0});
+     }
+
+     const parentOptions=
+      '<option value="">بدون دسته مادر</option>'+
+      possibleParents.map(({category,depth:parentDepth})=>
+       `<option value="${esc(category.id)}" ${category.id===c.parentId?"selected":""}>${"　".repeat(parentDepth)}${esc(category.name)}${category.isActive?"":" (غیرفعال)"}</option>`
+      ).join("");
+
      return `
       <div class="item" style="margin-right:${depth*16}px">
-       <strong>${depth?"↳ ":"📁 "}${esc(c.name)}</strong>
+       <div class="header">
+        <div>
+         <strong>${depth?"↳ ":"📁 "}${esc(c.name)}</strong>
+         <div class="muted">${c.isActive?"وضعیت: فعال":"وضعیت: غیرفعال"}</div>
+        </div>
+        <button class="btn alt" type="button"
+         data-toggle-category="${esc(c.id)}">
+         ${c.isActive?"غیرفعال‌کردن":"فعال‌سازی"}
+        </button>
+       </div>
+
+       <details>
+        <summary style="cursor:pointer;padding:9px;color:#b85b00">ویرایش دسته</summary>
+        <form data-category-edit="${esc(c.id)}">
+         <label class="field">نام دسته
+          <input name="name" required minlength="2" maxlength="100" value="${esc(c.name)}">
+         </label>
+         <label class="field">دسته مادر
+          <select name="parentId">${parentOptions}</select>
+         </label>
+         <button class="btn" type="submit">ذخیره تغییرات</button>
+        </form>
+       </details>
+
        ${renderBranch(c.id,depth+1)}
       </div>
      `;
     }).join("");
   }
 
-  host.innerHTML=renderBranch(null,0);
+  let tree=renderBranch(null,0);
+
+  categories.forEach(c=>{
+   if(!visited.has(c.id)){
+    tree+=renderBranch(c.parentId,0);
+   }
+  });
+
+  host.innerHTML=tree || "دسته‌بندی‌ای برای نمایش وجود ندارد.";
+
+  host.onclick=async(e)=>{
+   const button=e.target.closest("[data-toggle-category]");
+   if(!button)return;
+
+   const category=categories.find(c=>c.id===button.dataset.toggleCategory);
+   if(!category)return;
+
+   button.disabled=true;
+
+   try{
+    await api("/admin/categories/"+encodeURIComponent(category.id),{
+     method:"PATCH",
+     body:JSON.stringify({isActive:!category.isActive})
+    });
+    await refreshCategoryList();
+   }catch(err){
+    alert("تغییر وضعیت انجام نشد: "+err.message);
+    button.disabled=false;
+   }
+  };
+
+  host.onsubmit=async(e)=>{
+   const form=e.target.closest("form[data-category-edit]");
+   if(!form)return;
+
+   e.preventDefault();
+
+   const id=form.dataset.categoryEdit;
+   const category=categories.find(c=>c.id===id);
+   if(!category)return;
+
+   const name=form.elements.name.value.trim();
+   const parentId=form.elements.parentId.value||null;
+   const changes={};
+
+   if(name!==category.name)changes.name=name;
+   if(parentId!==(category.parentId||null))changes.parentId=parentId;
+
+   if(!Object.keys(changes).length){
+    alert("تغییری برای ذخیره وجود ندارد.");
+    return;
+   }
+
+   const button=form.querySelector('button[type="submit"]');
+   button.disabled=true;
+
+   try{
+    await api("/admin/categories/"+encodeURIComponent(id),{
+     method:"PATCH",
+     body:JSON.stringify(changes)
+    });
+    await refreshCategoryList();
+   }catch(err){
+    alert("ویرایش انجام نشد: "+err.message);
+    button.disabled=false;
+   }
+  };
 
  }catch(e){
   host.textContent="دریافت دسته‌بندی‌ها انجام نشد: "+e.message;
