@@ -637,6 +637,7 @@ async function saveCategory(e){
  }
 }
 
+
 async function ordersPage(){
  const main=document.getElementById("main");
  main.innerHTML=`
@@ -650,23 +651,81 @@ async function ordersPage(){
  document.getElementById("refreshOrders").onclick=ordersPage;
  const host=document.getElementById("ordersList");
 
+ const statuses={
+  PENDING_REVIEW:"در انتظار بررسی",
+  CONFIRMED:"تأیید شده",
+  PREPARING:"در حال آماده‌سازی",
+  SHIPPED:"ارسال شده",
+  DELIVERED:"تحویل شده",
+  CANCELLED:"لغو شده"
+ };
+ const payments={
+  UNPAID:"پرداخت نشده",
+  PAID:"پرداخت شده"
+ };
+
  try{
   const d=await api("/admin/orders");
   const a=Array.isArray(d)?d:(d.orders||[]);
-  if(!a.length){host.textContent="هنوز سفارشی ثبت نشده است.";return}
-  host.innerHTML=a.map(o=>`
+  if(!a.length){
+   host.textContent="هنوز سفارشی ثبت نشده است.";
+   return;
+  }
+
+  host.innerHTML=a.map(o=>{
+   const items=Array.isArray(o.items)?o.items:[];
+   const date=o.createdAt?
+    new Date(o.createdAt).toLocaleString("fa-IR"):"ثبت نشده";
+
+   return `
    <article class="item">
-    <strong>سفارش ${esc(o.orderNumber||o.id)}</strong>
-    <div class="muted">
-     مشتری: ${esc(o.customerName)}<br>
-     موبایل: ${esc(o.mobile)}<br>
-     مبلغ: ${money(o.totalAmount)}<br>
-     وضعیت: ${esc(o.status)}
-    </div>
-   </article>`).join("");
+    <details>
+     <summary style="cursor:pointer;padding:8px;color:#b85b00">
+      <strong>سفارش ${esc(o.orderNumber||o.id)}</strong>
+      <div class="muted">
+       مشتری: ${esc(o.customerName)} |
+       مبلغ: ${money(o.totalAmount)}
+      </div>
+     </summary>
+
+     <div class="muted" style="line-height:2.2;padding:10px">
+      <hr>
+      <strong>اطلاعات سفارش</strong><br>
+      شماره: ${esc(o.orderNumber||o.id)}<br>
+      تاریخ: ${esc(date)}<br>
+      وضعیت: ${esc(statuses[o.status]||o.status||"نامشخص")}<br>
+      پرداخت: ${esc(payments[o.paymentStatus]||o.paymentStatus||"نامشخص")}<br>
+      مبلغ کل: ${money(o.totalAmount)}
+
+      <hr>
+      <strong>اطلاعات مشتری</strong><br>
+      نام: ${esc(o.customerName||"")}<br>
+      موبایل: ${esc(o.mobile||"")}<br>
+      شهر: ${esc(o.city||"")}<br>
+      نشانی: ${esc(o.address||"")}<br>
+      کد پستی: ${esc(o.postalCode||"ثبت نشده")}<br>
+      توضیحات: ${esc(o.notes||"بدون توضیحات")}
+
+      <hr>
+      <strong>اقلام سفارش (${quantity(items.length)} مورد)</strong>
+
+      ${items.length?items.map((it,i)=>`
+       <div class="item" style="background:#fffaf3">
+        <strong>${quantity(i+1)}. ${esc(it.productTitle||"کالا")}</strong><br>
+        تنوع: ${esc(it.variantTitle||"—")}<br>
+        تعداد: ${quantity(it.quantity)} عدد<br>
+        قیمت واحد: ${money(it.unitPrice)}<br>
+        جمع: ${money(it.lineTotal)}
+       </div>`).join(""):"اقلامی ثبت نشده است."}
+     </div>
+    </details>
+   </article>`;
+  }).join("");
+
  }catch(e){
   host.textContent="دریافت سفارش‌ها انجام نشد: "+e.message;
  }
 }
+
 
 loginPage();
