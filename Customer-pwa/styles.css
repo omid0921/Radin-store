@@ -926,3 +926,287 @@ footer span,footer small{color:#999}
   display:block;width:58px;height:58px;object-fit:contain;
 }
 .gallery-thumb.active{border-color:#f58220}
+
+/* RADIN - Product detail page */
+.product-detail{
+  max-width:1100px;
+  margin:20px auto;
+  padding:18px;
+  background:#fff;
+  border:1px solid #eee4da;
+  border-radius:20px;
+  color:#24211e;
+}
+.detail-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:18px;
+}
+.detail-back{
+  border:0;
+  border-radius:12px;
+  padding:11px 15px;
+  background:#211e1b;
+  color:#fff;
+  font:inherit;
+  cursor:pointer;
+}
+.detail-label{color:#e87519;font-weight:700}
+.detail-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:24px;
+}
+.detail-main-image{
+  width:100%;
+  height:340px;
+  object-fit:contain;
+  background:#faf7f3;
+  border-radius:17px;
+  cursor:zoom-in;
+}
+.detail-thumbs{
+  display:flex;
+  gap:9px;
+  overflow-x:auto;
+  padding:10px 2px;
+}
+.detail-thumb{
+  flex:0 0 66px;
+  width:66px;
+  height:66px;
+  padding:3px;
+  border:1px solid #eadfd4;
+  border-radius:10px;
+  background:#fff;
+}
+.detail-thumb img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.detail-info h2{margin:5px 0 12px;font-size:23px}
+.detail-description{line-height:2;color:#655e57;margin:14px 0}
+.detail-variant{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px;
+  margin-top:10px;
+  border:1px solid #eee1d5;
+  border-radius:13px;
+}
+.detail-variant.selected{
+  border:2px solid #e87519;
+  background:#fff8f1;
+}
+.detail-variant button{font:inherit}
+.detail-select{
+  border:1px solid #e87519;
+  border-radius:9px;
+  padding:8px 12px;
+  background:#fff;
+  color:#a94e0b;
+}
+.detail-qty{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  margin:18px 0;
+}
+.detail-qty button{
+  width:38px;
+  height:38px;
+  border:0;
+  border-radius:10px;
+  background:#211e1b;
+  color:#fff;
+  font-size:21px;
+}
+.detail-add{
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:13px;
+  background:#e87519;
+  color:#fff;
+  font:inherit;
+  font-weight:700;
+}
+.detail-add:disabled{opacity:.5}
+.detail-stock{color:#27834b;font-size:13px}
+@media(max-width:650px){
+  .product-detail{margin:12px 8px;padding:12px;border-radius:16px}
+  .detail-layout{grid-template-columns:1fr;gap:12px}
+  .detail-main-image{height:260px}
+  .detail-info h2{font-size:20px}
+}
+
+/* RADIN - Product detail interaction polish */
+.product-title-open{
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#211e1b;
+  font:inherit;
+  font-weight:700;
+  text-align:right;
+  cursor:pointer;
+}
+.product-title-open:hover{color:#e87519}
+.detail-image-open{
+  display:block;
+  width:100%;
+  padding:0;
+  border:0;
+  border-radius:17px;
+  background:#faf7f3;
+  cursor:zoom-in;
+  overflow:hidden;
+}
+.detail-image-open .detail-main-image{
+  display:block;
+}
+.detail-thumb{
+  cursor:pointer;
+}
+.detail-thumb:focus-visible,
+.detail-image-open:focus-visible,
+.product-title-open:focus-visible{
+  outline:2px solid #e87519;
+  outline-offset:3px;
+}
+
+/* RADIN - Cart layout refinement */
+.cart-row{
+  align-items:center;
+  padding:14px 10px;
+  margin-bottom:10px;
+  border:1px solid #eee4da;
+  border-radius:14px;
+  background:#fff;
+}
+.cart-row > div:first-child{
+  min-width:0;
+  line-height:1.9;
+}
+.cart-row strong{
+  display:block;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
+.cart-row .qty{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.cart-row .qty button[data-dec],
+.cart-row .qty button[data-inc]{
+  width:36px;
+  height:36px;
+  flex:0 0 36px;
+  border:1px solid #f1d7c3;
+  border-radius:10px;
+  background:#fff5ec;
+  color:#c85b0b;
+  font-size:21px;
+  font-weight:700;
+}
+.cart-row .qty button:disabled{
+  opacity:.4;
+  cursor:not-allowed;
+}
+.cart-row .qty span{
+  min-width:32px;
+  text-align:center;
+  font-size:14px;
+  font-weight:700;
+  color:#292522;
+}
+.cart-row .qty button[data-remove]{
+  width:auto;
+  height:34px;
+  flex:0 0 auto;
+  padding:0 11px;
+  margin-right:4px;
+  border:1px solid #f0dada;
+  border-radius:9px;
+  background:#fff7f7;
+  color:#b64b4b;
+  font-size:12px;
+}
+@media(max-width:420px){
+  .cart-row{
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+    padding:13px;
+  }
+  .cart-row .qty{
+    justify-content:flex-start;
+  }
+  .cart-row .qty button[data-remove]{
+    margin-right:auto;
+  }
+}
+
+/* RADIN - Premium product image cards */
+.product-gallery-open{
+  width:100%;
+  height:210px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  padding:10px;
+  margin-bottom:5px;
+  border:1px solid #f0e5da;
+  border-radius:17px;
+  background:linear-gradient(145deg,#fffaf5,#f5f2ed);
+  overflow:hidden;
+  box-sizing:border-box;
+}
+.product-gallery-open .product-image{
+  width:100%;
+  height:100%;
+  max-height:none;
+  padding:0;
+  object-fit:contain;
+  border-radius:10px;
+  background:transparent;
+  transition:transform .25s ease;
+}
+.product-gallery-open:active .product-image{
+  transform:scale(1.04);
+}
+.product-gallery-open:focus-visible{
+  outline:2px solid #e87519;
+  outline-offset:3px;
+}
+.gallery-image-count{
+  bottom:10px;
+  left:10px;
+  padding:5px 9px;
+  border:1px solid #ffffff55;
+  background:#211e1de8;
+  border-radius:20px;
+  color:#fff;
+  font-size:11px;
+}
+@media(max-width:700px){
+  .product-gallery-open{
+    height:190px;
+    padding:9px;
+    border-radius:14px;
+  }
+}
+@media(max-width:380px){
+  .product-gallery-open{
+    height:165px;
+    padding:7px;
+  }
+}

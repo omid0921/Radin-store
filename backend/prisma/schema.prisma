@@ -27,6 +27,7 @@ enum OrderStatus {
   SHIPPED
   DELIVERED
   CANCELLED
+  EXPIRED
 }
 
 enum OrderPaymentStatus {

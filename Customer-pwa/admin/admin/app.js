@@ -650,20 +650,65 @@ async function ordersPage(){
  document.getElementById("refreshOrders").onclick=ordersPage;
  const host=document.getElementById("ordersList");
 
+ const statusLabels={
+  PENDING_REVIEW:"در انتظار بررسی",
+  CONFIRMED:"تأییدشده",
+  PREPARING:"در حال آماده‌سازی",
+  SHIPPED:"ارسال‌شده",
+  DELIVERED:"تحویل‌شده",
+  CANCELLED:"لغوشده",
+  EXPIRED:"منقضی‌شده"
+ };
+ const paymentLabels={
+  UNPAID:"پرداخت‌نشده",
+  PAID:"پرداخت‌شده",
+  REFUNDED:"بازپرداخت‌شده"
+ };
+
  try{
   const d=await api("/admin/orders");
   const a=Array.isArray(d)?d:(d.orders||[]);
   if(!a.length){host.textContent="هنوز سفارشی ثبت نشده است.";return}
-  host.innerHTML=a.map(o=>`
+
+  host.innerHTML=a.map(o=>{
+   const canCancel=o.paymentStatus==="UNPAID" &&
+    ["PENDING_REVIEW","CONFIRMED","PREPARING"].includes(o.status);
+
+   return `
    <article class="item">
     <strong>سفارش ${esc(o.orderNumber||o.id)}</strong>
     <div class="muted">
      مشتری: ${esc(o.customerName)}<br>
      موبایل: ${esc(o.mobile)}<br>
      مبلغ: ${money(o.totalAmount)}<br>
-     وضعیت: ${esc(o.status)}
+     وضعیت سفارش: ${esc(statusLabels[o.status]||o.status)}<br>
+     وضعیت پرداخت: ${esc(paymentLabels[o.paymentStatus]||o.paymentStatus||"نامشخص")}
     </div>
-   </article>`).join("");
+    ${canCancel ? `<button class="btn alt" type="button" data-cancel-order="${esc(o.id)}">لغو سفارش</button>` : ""}
+   </article>`;
+  }).join("");
+
+  host.addEventListener("click",async event=>{
+   const btn=event.target.closest("[data-cancel-order]");
+   if(!btn||btn.disabled)return;
+
+   if(!window.confirm("آیا از لغو این سفارش مطمئن هستید؟ موجودی کالا به انبار برمی‌گردد."))return;
+
+   btn.disabled=true;
+   btn.textContent="در حال لغو...";
+
+   try{
+    await api("/admin/orders/"+encodeURIComponent(btn.dataset.cancelOrder),{
+     method:"PATCH",
+     body:JSON.stringify({status:"CANCELLED"})
+    });
+    await ordersPage();
+   }catch(e){
+    alert("لغو سفارش انجام نشد: "+e.message);
+    btn.disabled=false;
+    btn.textContent="لغو سفارش";
+   }
+  });
  }catch(e){
   host.textContent="دریافت سفارش‌ها انجام نشد: "+e.message;
  }

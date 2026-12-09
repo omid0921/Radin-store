@@ -48,3 +48,34 @@ test('order endpoint does not claim payment and creates pending unpaid orders', 
   assert.match(schema, /status\s+OrderStatus\s+@default\(PENDING_REVIEW\)/);
   assert.match(schema, /paymentStatus\s+OrderPaymentStatus\s+@default\(UNPAID\)/);
 });
+
+test('unpaid orders expire only after six hours', () => {
+  assert.match(server, /Date\.now\(\)\s*-\s*6\s*\*\s*60\s*\*\s*60\s*\*\s*1000/);
+  assert.match(server, /paymentStatus:\s*"UNPAID"/);
+  assert.match(server, /createdAt:\s*\{\s*lte:\s*cutoff\s*\}/);
+  assert.match(server, /data:\s*\{\s*status:\s*"EXPIRED"\s*\}/);
+});
+
+test('expired orders restore stock and record inventory movement', () => {
+  const start = server.indexOf('async function expireUnpaidOrders');
+  const end = server.indexOf('/* PRODUCT_IMAGE_UPLOAD_ROUTE */', start);
+  const route = server.slice(start, end);
+  assert.match(route, /stockQuantity:\s*\{\s*increment:\s*item\.quantity\s*\}/);
+  assert.match(route, /type:\s*"IN"/);
+  assert.match(route, /آزادسازی موجودی سفارش منقضی‌شده/);
+});
+
+test('paid orders cannot be cancelled and terminal orders cannot change status', () => {
+  assert.match(server, /body\.status === "CANCELLED" && order\.paymentStatus !== "UNPAID"/);
+  assert.match(server, /\["CANCELLED", "DELIVERED", "EXPIRED"\]\.includes\(order\.status\)/);
+});
+
+test('cancelled orders restore stock and record inventory movement', () => {
+  const start = server.indexOf('app.patch("/admin/orders/:id/status"');
+  const end = server.indexOf('app.use((err,', start);
+  const route = server.slice(start, end);
+  assert.match(route, /body\.status === "CANCELLED"/);
+  assert.match(route, /stockQuantity:\s*\{\s*increment:\s*item\.quantity\s*\}/);
+  assert.match(route, /type:\s*"IN"/);
+  assert.match(route, /بازگشت موجودی سفارش لغوشده/);
+});

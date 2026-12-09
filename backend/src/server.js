@@ -15,6 +15,73 @@ app.use(express.json({ limit: "1mb" }));
 
 const asyncRoute = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
+async function expireUnpaidOrders() {
+  const cutoff = new Date(Date.now() - 6 * 60 * 60 * 1000);
+
+  const dueOrders = await prisma.order.findMany({
+    where: {
+      status: { in: ["PENDING_REVIEW", "CONFIRMED", "PREPARING"] },
+      paymentStatus: "UNPAID",
+      createdAt: { lte: cutoff }
+    },
+    select: { id: true }
+  });
+
+  let expiredCount = 0;
+
+  for (const candidate of dueOrders) {
+    try {
+      const expired = await prisma.$transaction(async tx => {
+        const changed = await tx.order.updateMany({
+          where: {
+            id: candidate.id,
+            status: { in: ["PENDING_REVIEW", "CONFIRMED", "PREPARING"] },
+            paymentStatus: "UNPAID",
+            createdAt: { lte: cutoff }
+          },
+          data: { status: "EXPIRED" }
+        });
+
+        if (changed.count !== 1) return false;
+
+        const items = await tx.orderItem.findMany({
+          where: { orderId: candidate.id }
+        });
+
+        const order = await tx.order.findUnique({
+          where: { id: candidate.id },
+          select: { orderNumber: true }
+        });
+
+        for (const item of items) {
+          await tx.productVariant.update({
+            where: { id: item.variantId },
+            data: { stockQuantity: { increment: item.quantity } }
+          });
+
+          await tx.stockMovement.create({
+            data: {
+              variantId: item.variantId,
+              type: "IN",
+              quantity: item.quantity,
+              reason: `آزادسازی موجودی سفارش منقضی‌شده ${order.orderNumber}`
+            }
+          });
+        }
+
+        return true;
+      }, { isolationLevel: "Serializable" });
+
+      if (expired) expiredCount++;
+    } catch (error) {
+      console.error("خطا در انقضای سفارش:", candidate.id, error);
+    }
+  }
+
+  return expiredCount;
+}
+
+
 /* PRODUCT_IMAGE_UPLOAD_ROUTE */
 const productImageUpload = multer({
   storage: multer.memoryStorage(),
@@ -464,6 +531,7 @@ app.get("/public/categories", asyncRoute(async (_req, res) => {
 // Customer checkout: prices are always read from the database, never trusted from the browser.
 // Orders are created unpaid and pending store review; no payment is claimed or collected here.
 app.post("/public/orders", orderLimiter, asyncRoute(async (req, res) => {
+  await expireUnpaidOrders();
   const body = orderSchema.parse(req.body);
   const quantities = new Map();
   for (const item of body.items) quantities.set(item.variantId, (quantities.get(item.variantId) || 0) + item.quantity);
@@ -522,6 +590,7 @@ app.post("/public/orders", orderLimiter, asyncRoute(async (req, res) => {
 }));
 
 app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
+  await expireUnpaidOrders();
   const orders = await prisma.order.findMany({
     include: { items: true }, orderBy: { createdAt: "desc" }, take: 100
   });
@@ -530,28 +599,71 @@ app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAG
 
 app.patch("/admin/orders/:id/status", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
   const body = z.object({ status: z.enum(["CONFIRMED", "PREPARING", "SHIPPED", "DELIVERED", "CANCELLED"]) }).parse(req.body);
+
   const result = await prisma.$transaction(async tx => {
-    const order = await tx.order.findUnique({ where: { id: req.params.id }, include: { items: true } });
+    const order = await tx.order.findUnique({
+      where: { id: req.params.id },
+      include: { items: true }
+    });
+
     if (!order) throw Object.assign(new Error("سفارش پیدا نشد."), { status: 404 });
-    if (["CANCELLED", "DELIVERED"].includes(order.status)) throw Object.assign(new Error("وضعیت این سفارش دیگر قابل تغییر نیست."), { status: 409 });
-    if (body.status === "CANCELLED" && order.status === "SHIPPED") throw Object.assign(new Error("سفارش ارسال‌شده را نمی‌توان از این مسیر لغو کرد."), { status: 409 });
+    if (body.status === "CANCELLED" && order.paymentStatus !== "UNPAID") {
+      throw Object.assign(new Error("لغو سفارش پرداخت‌شده تا زمان فعال‌شدن سیستم بازپرداخت مجاز نیست."), { status: 409 });
+    }
+
+    if (["CANCELLED", "DELIVERED", "EXPIRED"].includes(order.status)) {
+      throw Object.assign(new Error("وضعیت این سفارش دیگر قابل تغییر نیست."), { status: 409 });
+    }
+
+    if (body.status === "CANCELLED" && order.status === "SHIPPED") {
+      throw Object.assign(new Error("سفارش ارسال‌شده را نمی‌توان از این مسیر لغو کرد."), { status: 409 });
+    }
+
     const allowed = {
       PENDING_REVIEW: ["CONFIRMED", "CANCELLED"],
       CONFIRMED: ["PREPARING", "CANCELLED"],
       PREPARING: ["SHIPPED", "CANCELLED"],
       SHIPPED: ["DELIVERED"],
-      DELIVERED: [], CANCELLED: []
+      DELIVERED: [],
+      CANCELLED: [],
+      EXPIRED: []
     };
-    if (!allowed[order.status]?.includes(body.status)) throw Object.assign(new Error("تغییر وضعیت انتخاب‌شده مجاز نیست."), { status: 409 });
+
+    if (!allowed[order.status]?.includes(body.status)) {
+      throw Object.assign(new Error("تغییر وضعیت انتخاب‌شده مجاز نیست."), { status: 409 });
+    }
+
+    const changed = await tx.order.updateMany({
+      where: { id: order.id, status: order.status },
+      data: { status: body.status }
+    });
+
+    if (changed.count !== 1) {
+      throw Object.assign(new Error("وضعیت سفارش هم‌زمان تغییر کرده است؛ فهرست را تازه‌سازی کنید."), { status: 409 });
+    }
+
     if (body.status === "CANCELLED") {
       for (const item of order.items) {
-        await tx.productVariant.update({ where: { id: item.variantId }, data: { stockQuantity: { increment: item.quantity } } });
-        await tx.stockMovement.create({ data: { variantId: item.variantId, type: "IN", quantity: item.quantity, reason: `بازگشت موجودی سفارش لغوشده ${order.orderNumber}` } });
+        await tx.productVariant.update({
+          where: { id: item.variantId },
+          data: { stockQuantity: { increment: item.quantity } }
+        });
+
+        await tx.stockMovement.create({
+          data: {
+            variantId: item.variantId,
+            type: "IN",
+            quantity: item.quantity,
+            reason: `بازگشت موجودی سفارش لغوشده ${order.orderNumber}`
+          }
+        });
       }
     }
-    return tx.order.update({ where: { id: order.id }, data: { status: body.status } });
+
+    return { id: order.id, orderNumber: order.orderNumber, status: body.status };
   }, { isolationLevel: "Serializable" });
-  res.json({ id: result.id, orderNumber: result.orderNumber, status: result.status });
+
+  res.json(result);
 }));
 
 app.use((err, _req, res, _next) => {
@@ -562,6 +674,11 @@ app.use((err, _req, res, _next) => {
   console.error(err);
   res.status(err.status || 500).json({ message: err.status ? err.message : "خطای داخلی سرور." });
 });
+
+expireUnpaidOrders().catch(error => console.error("خطای انقضای اولیه سفارش‌ها:", error));
+setInterval(() => {
+  expireUnpaidOrders().catch(error => console.error("خطای اجرای دوره‌ای انقضای سفارش‌ها:", error));
+}, 60 * 1000);
 
 const port = Number(process.env.PORT || 4000);
 app.listen(port, () => console.log(`Radin API listening on http://localhost:${port}`));
