@@ -1255,3 +1255,48 @@ footer span,footer small{color:#999}
     z-index:2;
   }
 }
+
+/* RADIN - Cart product thumbnails */
+.cart-product-info{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+  direction:rtl;
+}
+.cart-product-image,
+.cart-product-placeholder{
+  width:68px;
+  height:68px;
+  flex:0 0 68px;
+  border-radius:12px;
+  border:1px solid #eee4da;
+  background:#fffaf5;
+  object-fit:contain;
+}
+.cart-product-placeholder{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#d96313;
+  font-size:12px;
+  font-weight:700;
+}
+.cart-product-text{
+  min-width:0;
+  flex:1;
+  overflow-wrap:anywhere;
+}
+.cart-product-text strong{
+  display:block;
+  line-height:1.8;
+}
+@media(max-width:420px){
+  .cart-product-info{gap:10px}
+  .cart-product-image,
+  .cart-product-placeholder{
+    width:62px;
+    height:62px;
+    flex-basis:62px;
+  }
+}

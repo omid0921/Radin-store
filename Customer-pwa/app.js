@@ -79,8 +79,23 @@ function renderProducts(){
  if(!list.length)setMessage('محصولی با این جست‌وجو پیدا نشد.');else setMessage('',false);
 }function getCartStock(id){const v=state.products.flatMap(p=>p.variants).find(v=>v.id===id);return v?Number(v.stockQuantity):0;}
 function addToCart(id){const p=state.products.flatMap(x=>x.variants.map(v=>({...v,productName:x.name}))).find(v=>v.id===id);if(!p)return;const stock=Number(p.stockQuantity)||0;if(stock<1)return;const row=state.cart.find(x=>x.id===id);if(row){if(row.qty>=stock)return;row.qty++;}else state.cart.push({id:p.id,title:p.productName+' - '+p.title,price:Number(p.retailPrice),qty:1});saveCart();}
-function renderCart(){const host=$('#cartItems');if(!state.cart.length){host.innerHTML='<p class="muted">سبد خرید خالی است.</p>';$('#cartTotal').textContent=money(0);return;}host.innerHTML=state.cart.map(x=>`<div class="cart-row"><div><strong>${escapeHtml(x.title)}</strong><div class="price">${money(x.price)}</div><div class="muted">جمع این کالا: ${money(x.price*x.qty)}</div></div><div class="qty"><button type="button" data-dec="${x.id}" aria-label="کاهش تعداد">−</button><span>${moneyCount(x.qty)}</span><button type="button" data-inc="${x.id}" aria-label="افزایش تعداد" ${x.qty>=getCartStock(x.id)?'disabled':''}>+</button><button type="button" data-remove="${x.id}" aria-label="حذف کالا">حذف</button></div></div>`).join('');$('#cartTotal').textContent=money(state.cart.reduce((n,x)=>n+x.price*x.qty,0));}
-function openCart(open){$('#cartPanel').classList.toggle('hidden',!open);$('#overlay').classList.toggle('hidden',!open);}
+function renderCart(){
+  const host=$('#cartItems');
+  if(!state.cart.length){
+    host.innerHTML='<p class="muted">سبد خرید خالی است.</p>';
+    $('#cartTotal').textContent=money(0);
+    return;
+  }
+  host.innerHTML=state.cart.map(x=>{
+    const product=state.products.find(p=>Array.isArray(p.variants)&&p.variants.some(v=>v.id===x.id));
+    const image=[product?.imageUrl,...(Array.isArray(product?.images)?product.images:[])].find(url=>typeof url==='string'&&url.trim());
+    const imageHtml=image
+      ? '<img class="cart-product-image" src="'+escapeHtml(image)+'" alt="'+escapeHtml(x.title)+'" loading="lazy">'
+      : '<div class="cart-product-placeholder">رادین</div>';
+    return '<div class="cart-row"><div class="cart-product-info">'+imageHtml+'<div class="cart-product-text"><strong>'+escapeHtml(x.title)+'</strong><div class="price">'+money(x.price)+'</div><div class="muted">جمع این کالا: '+money(x.price*x.qty)+'</div></div></div><div class="qty"><button type="button" data-dec="'+escapeHtml(x.id)+'" aria-label="کاهش تعداد">−</button><span>'+moneyCount(x.qty)+'</span><button type="button" data-inc="'+escapeHtml(x.id)+'" aria-label="افزایش تعداد" '+(x.qty>=getCartStock(x.id)?'disabled':'')+'>+</button><button type="button" data-remove="'+escapeHtml(x.id)+'" aria-label="حذف کالا">حذف</button></div></div>';
+  }).join('');
+  $('#cartTotal').textContent=money(state.cart.reduce((n,x)=>n+x.price*x.qty,0));
+}function openCart(open){$('#cartPanel').classList.toggle('hidden',!open);$('#overlay').classList.toggle('hidden',!open);}
 document.addEventListener('click',e=>{const add=e.target.closest('[data-add]');if(add)addToCart(add.dataset.add);const inc=e.target.closest('[data-inc]');if(inc){const x=state.cart.find(i=>i.id===inc.dataset.inc);if(x&&x.qty<getCartStock(x.id))x.qty++;saveCart();}const dec=e.target.closest('[data-dec]');if(dec){const x=state.cart.find(i=>i.id===dec.dataset.dec);if(x)x.qty--;state.cart=state.cart.filter(i=>i.qty>0);saveCart();}const remove=e.target.closest('[data-remove]');if(remove){state.cart=state.cart.filter(i=>i.id!==remove.dataset.remove);saveCart();}});
 $('#search').addEventListener('input',renderProducts);
 $('#categoryFilter').addEventListener('change',e=>openCategory(e.target.value));
