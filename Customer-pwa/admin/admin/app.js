@@ -640,78 +640,70 @@ async function saveCategory(e){
 async function ordersPage(){
  const main=document.getElementById("main");
  main.innerHTML=`
- <section class="panel">
-  <div class="header">
-   <h2>سفارش‌ها</h2>
-   <button class="btn alt" id="refreshOrders">به‌روزرسانی</button>
-  </div>
-  <div id="ordersList" class="muted">در حال دریافت سفارش‌ها...</div>
- </section>`;
+  <section class="panel">
+   <div class="header">
+    <h2>سفارش‌ها</h2>
+    <button class="btn alt" id="refreshOrders">به‌روزرسانی</button>
+   </div>
+   <div id="ordersList" class="muted">در حال دریافت سفارش‌ها...</div>
+  </section>`;
  document.getElementById("refreshOrders").onclick=ordersPage;
  const host=document.getElementById("ordersList");
-
- const statusLabels={
-  PENDING_REVIEW:"در انتظار بررسی",
-  CONFIRMED:"تأییدشده",
-  PREPARING:"در حال آماده‌سازی",
-  SHIPPED:"ارسال‌شده",
-  DELIVERED:"تحویل‌شده",
-  CANCELLED:"لغوشده",
-  EXPIRED:"منقضی‌شده"
- };
- const paymentLabels={
-  UNPAID:"پرداخت‌نشده",
-  PAID:"پرداخت‌شده",
-  REFUNDED:"بازپرداخت‌شده"
- };
-
+ const statusLabels={PENDING_REVIEW:"در انتظار بررسی",CONFIRMED:"تأییدشده",PREPARING:"در حال آماده‌سازی",SHIPPED:"ارسال‌شده",DELIVERED:"تحویل‌شده",CANCELLED:"لغوشده",EXPIRED:"منقضی‌شده"};
+ const paymentLabels={UNPAID:"پرداخت‌نشده",PAID:"پرداخت‌شده",REFUNDED:"بازپرداخت‌شده"};
  try{
   const d=await api("/admin/orders");
   const a=Array.isArray(d)?d:(d.orders||[]);
-  if(!a.length){host.textContent="هنوز سفارشی ثبت نشده است.";return}
-
+  if(!a.length){host.textContent="هنوز سفارشی ثبت نشده است.";return;}
   host.innerHTML=a.map(o=>{
-   const canCancel=o.paymentStatus==="UNPAID" &&
-    ["PENDING_REVIEW","CONFIRMED","PREPARING"].includes(o.status);
-
+   const items=Array.isArray(o.items)?o.items:[];
+   const date=o.createdAt?new Date(o.createdAt).toLocaleString("fa-IR"):"ثبت نشده";
+   const canCancel=o.paymentStatus==="UNPAID"&&["PENDING_REVIEW","CONFIRMED","PREPARING"].includes(o.status);
    return `
    <article class="item">
-    <strong>سفارش ${esc(o.orderNumber||o.id)}</strong>
-    <div class="muted">
-     مشتری: ${esc(o.customerName)}<br>
-     موبایل: ${esc(o.mobile)}<br>
-     مبلغ: ${money(o.totalAmount)}<br>
-     وضعیت سفارش: ${esc(statusLabels[o.status]||o.status)}<br>
-     وضعیت پرداخت: ${esc(paymentLabels[o.paymentStatus]||o.paymentStatus||"نامشخص")}
-    </div>
-    ${canCancel ? `<button class="btn alt" type="button" data-cancel-order="${esc(o.id)}">لغو سفارش</button>` : ""}
+    <details>
+     <summary style="cursor:pointer;padding:8px;color:#b85b00">
+      <strong>سفارش ${esc(o.orderNumber||o.id)}</strong>
+      <div class="muted">مشتری: ${esc(o.customerName||"")} | مبلغ: ${money(o.totalAmount)}</div>
+     </summary>
+     <div class="muted" style="line-height:2.2;padding:10px">
+      <hr><strong>اطلاعات سفارش</strong><br>
+      شماره: ${esc(o.orderNumber||o.id)}<br>
+      تاریخ: ${esc(date)}<br>
+      وضعیت: ${esc(statusLabels[o.status]||o.status||"نامشخص")}<br>
+      پرداخت: ${esc(paymentLabels[o.paymentStatus]||o.paymentStatus||"نامشخص")}<br>
+      مبلغ کل: ${money(o.totalAmount)}
+      <hr><strong>اطلاعات مشتری</strong><br>
+      نام: ${esc(o.customerName||"")}<br>
+      موبایل: ${esc(o.mobile||"")}<br>
+      شهر: ${esc(o.city||"")}<br>
+      نشانی: ${esc(o.address||"")}<br>
+      کد پستی: ${esc(o.postalCode||"ثبت نشده")}<br>
+      توضیحات: ${esc(o.notes||"بدون توضیحات")}
+      <hr><strong>اقلام سفارش (${quantity(items.length)} مورد)</strong>
+      ${items.length?items.map((it,i)=>`
+       <div class="item" style="background:#fffaf3">
+        <strong>${quantity(i+1)}. ${esc(it.productTitle||"کالا")}</strong><br>
+        تنوع: ${esc(it.variantTitle||"—")}<br>
+        تعداد: ${quantity(it.quantity)} عدد<br>
+        قیمت واحد: ${money(it.unitPrice)}<br>
+        جمع: ${money(it.lineTotal)}
+       </div>`).join(""):"اقلامی ثبت نشده است."}
+     </div>
+    </details>
+    ${canCancel?`<button class="btn alt" type="button" data-cancel-order="${esc(o.id)}">لغو سفارش</button>`:""}
    </article>`;
   }).join("");
-
   host.addEventListener("click",async event=>{
    const btn=event.target.closest("[data-cancel-order]");
    if(!btn||btn.disabled)return;
-
    if(!window.confirm("آیا از لغو این سفارش مطمئن هستید؟ موجودی کالا به انبار برمی‌گردد."))return;
-
-   btn.disabled=true;
-   btn.textContent="در حال لغو...";
-
+   btn.disabled=true;btn.textContent="در حال لغو...";
    try{
-    await api("/admin/orders/"+encodeURIComponent(btn.dataset.cancelOrder),{
-     method:"PATCH",
-     body:JSON.stringify({status:"CANCELLED"})
-    });
+    await api("/admin/orders/"+encodeURIComponent(btn.dataset.cancelOrder),{method:"PATCH",body:JSON.stringify({status:"CANCELLED"})});
     await ordersPage();
-   }catch(e){
-    alert("لغو سفارش انجام نشد: "+e.message);
-    btn.disabled=false;
-    btn.textContent="لغو سفارش";
-   }
+   }catch(e){alert("لغو سفارش انجام نشد: "+e.message);btn.disabled=false;btn.textContent="لغو سفارش";}
   });
- }catch(e){
-  host.textContent="دریافت سفارش‌ها انجام نشد: "+e.message;
- }
+ }catch(e){host.textContent="دریافت سفارش‌ها انجام نشد: "+e.message;}
 }
-
 loginPage();
