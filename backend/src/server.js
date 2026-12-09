@@ -198,7 +198,7 @@ const productSchema = z.object({
   brand: z.string().trim().max(120).optional().nullable(),
   description: z.string().max(4000).optional().nullable(),
     imageUrl: z.string().trim().url().max(2000).nullable().optional(),
-    images: z.array(z.string().trim().url().max(2000)).max(5).optional(),
+    images: z.array(z.string().trim().url().max(2000)).max(4).optional(),
   categoryId: z.string().optional().nullable(),
   variants: z.array(variantSchema).min(1).max(100)
 });
@@ -319,13 +319,142 @@ app.post("/admin/products", requireAuth, allowRoles("OWNER", "WAREHOUSE"), async
   res.status(201).json({ id: product.id, name: product.name, variantsCount: product.variants.length });
 }));
 
+app.delete("/admin/products/:id/images", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
+  const { url } = z.object({
+    url: z.string().trim().url().max(2000)
+  }).strict().parse(req.body);
+
+  const product = await prisma.product.findUnique({
+    where: { id: req.params.id },
+    select: { id: true, imageUrl: true, images: true }
+  });
+
+  if (!product) return res.status(404).json({ message: "محصول پیدا نشد." });
+
+  const currentImages = [...new Set([
+    product.imageUrl,
+    ...(Array.isArray(product.images) ? product.images : [])
+  ].filter(Boolean))];
+
+  if (!currentImages.includes(url)) {
+    return res.status(404).json({ message: "این عکس در تصاویر همین محصول ثبت نشده است." });
+  }
+
+  const wasMainImage = product.imageUrl === url;
+  const remainingSideImages = [
+    ...new Set((Array.isArray(product.images) ? product.images : []).filter(Boolean))
+  ].filter(image => image !== url);
+
+  const imageUrl = wasMainImage
+    ? (remainingSideImages.shift() || null)
+    : product.imageUrl;
+
+  const images = remainingSideImages;
+
+  await prisma.product.update({
+    where: { id: product.id },
+    data: { imageUrl, images }
+  });
+
+  const sharedCount = await prisma.product.count({
+    where: {
+      id: { not: product.id },
+      OR: [{ imageUrl: url }, { images: { has: url } }]
+    }
+  });
+
+  if (sharedCount > 0) {
+    return res.json({
+      ok: true,
+      fileDeleted: false,
+      imageUrl,
+      images,
+      message: "عکس از این محصول جدا شد؛ چون محصول دیگری هم از آن استفاده می‌کند، فایل اصلی محفوظ ماند."
+    });
+  }
+
+  const match = /^https:\/\/radin-store\.pages\.dev\/assets\/products\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(jpg|png|webp)$/i.exec(url);
+
+  if (!match) {
+    return res.json({
+      ok: true,
+      fileDeleted: false,
+      imageUrl,
+      images,
+      message: "عکس از محصول جدا شد؛ فایل خارج از پوشه اختصاصی تصاویر رادین بود و حذف نشد."
+    });
+  }
+
+  const { GITHUB_TOKEN, GITHUB_OWNER, GITHUB_REPO } = process.env;
+  const branch = process.env.GITHUB_BRANCH || "main";
+
+  if (!GITHUB_TOKEN || !GITHUB_OWNER || !GITHUB_REPO) {
+    return res.json({
+      ok: true,
+      fileDeleted: false,
+      imageUrl,
+      images,
+      message: "عکس از محصول جدا شد، اما تنظیمات حذف فایل در GitHub کامل نیست."
+    });
+  }
+
+  const path = "Customer-pwa/assets/products/" + match[1] + "." + match[2].toLowerCase();
+  const endpoint = "https://api.github.com/repos/" +
+    encodeURIComponent(GITHUB_OWNER) + "/" +
+    encodeURIComponent(GITHUB_REPO) + "/contents/" + path;
+
+  const headers = {
+    Authorization: "Bearer " + GITHUB_TOKEN,
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
+
+  const lookup = await fetch(endpoint + "?ref=" + encodeURIComponent(branch), { headers });
+  if (lookup.status === 404) {
+    return res.json({ ok: true, fileDeleted: true, imageUrl, images, message: "عکس از محصول جدا شد؛ فایل قبلاً حذف شده بود." });
+  }
+  const asset = await lookup.json().catch(() => ({}));
+  if (!lookup.ok || !asset.sha) {
+    return res.json({
+      ok: true,
+      fileDeleted: false,
+      imageUrl,
+      images,
+      message: "عکس از محصول جدا شد، اما دریافت مشخصات فایل برای حذف ناموفق بود."
+    });
+  }
+
+  const deletion = await fetch(endpoint, {
+    method: "DELETE",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: "Delete unused product image " + match[1],
+      sha: asset.sha,
+      branch
+    })
+  });
+
+  if (!deletion.ok) {
+    const result = await deletion.json().catch(() => ({}));
+    return res.json({
+      ok: true,
+      fileDeleted: false,
+      imageUrl,
+      images,
+      message: "عکس از محصول جدا شد، اما حذف فایل از GitHub انجام نشد: " + (result.message || deletion.status)
+    });
+  }
+
+  res.json({ ok: true, fileDeleted: true, imageUrl, images, message: "عکس با موفقیت از محصول و فایل‌های رادین حذف شد." });
+}));
+
 app.patch("/admin/products/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
   const body = z.object({
     name: z.string().trim().min(1).max(180).optional(),
     brand: z.string().trim().max(120).nullable().optional(),
     description: z.string().max(4000).nullable().optional(),
       imageUrl: z.string().trim().url().max(2000).nullable().optional(),
-    images: z.array(z.string().trim().url().max(2000)).max(5).optional(),
+    images: z.array(z.string().trim().url().max(2000)).max(4).optional(),
     categoryId: z.string().nullable().optional(),
     isActive: z.boolean().optional()
   }).strict().parse(req.body);

@@ -70,8 +70,8 @@
     if (!product) return;
 
     images = [...new Set([
-      ...(Array.isArray(product.images) ? product.images : []),
-      product.imageUrl
+      product.imageUrl,
+      ...(Array.isArray(product.images) ? product.images : [])
     ].filter(Boolean))].slice(0, 5);
 
     if (!images.length) return;

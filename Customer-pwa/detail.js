@@ -33,9 +33,9 @@
     if (!p) return;
 
     const images = [...new Set([
-      ...(Array.isArray(p.images) ? p.images : []),
-      p.imageUrl
-    ].filter(Boolean))];
+      p.imageUrl,
+      ...(Array.isArray(p.images) ? p.images : [])
+    ].filter(Boolean))].slice(0, 5);
 
     const v = getVariant();
     const stock = availableStock(v);

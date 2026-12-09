@@ -290,8 +290,23 @@ async function loadProducts(){
    <article class="item">
             <strong>${esc(p.name)}</strong>
         <div class="image-editor">
-          ${(p.images?.length ? p.images : (p.imageUrl ? [p.imageUrl] : [])).map(url=>'<img data-product-image data-url="'+esc(url)+'" src="'+esc(url)+'" style="width:90px;height:90px;object-fit:contain;background:#fff;border-radius:8px;margin:5px" loading="lazy">').join('')}
-          ${p.imageUrl ? `<img style="width:100%;max-width:180px;height:140px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:10px 0" src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">` : '<div class="muted">تصویری ثبت نشده</div>'}
+          <div class="product-image-list">
+            ${p.imageUrl ? `
+              <div class="product-image-entry">
+                <strong>تصویر اصلی</strong>
+                <img data-product-image data-url="${esc(p.imageUrl)}" src="${esc(p.imageUrl)}" alt="${esc(p.name)}" style="width:130px;height:120px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:8px 0" loading="lazy">
+                <button type="button" class="btn" data-delete-image="${esc(p.id)}" data-image-url="${esc(p.imageUrl)}">حذف تصویر اصلی</button>
+              </div>
+            ` : '<div class="muted">تصویر اصلی ثبت نشده است.</div>'}
+            ${(p.images||[]).map((url,index)=>`
+              <div class="product-image-entry">
+                <strong>تصویر جانبی ${index+1}</strong>
+                <img data-product-image data-url="${esc(url)}" src="${esc(url)}" alt="${esc(p.name)}" style="width:110px;height:100px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:8px 0" loading="lazy">
+                <button type="button" class="btn" data-set-main-image="${esc(p.id)}" data-image-url="${esc(url)}">انتخاب به‌عنوان عکس اصلی</button>
+                <button type="button" class="btn" data-delete-image="${esc(p.id)}" data-image-url="${esc(url)}">حذف عکس</button>
+              </div>
+            `).join("")}
+          </div>
           <label class="field">انتخاب عکس از گالری گوشی (حداکثر ۵ عکس)
             <input type="file" accept="image/jpeg,image/png,image/webp" multiple data-image-files>
           </label>
@@ -341,6 +356,49 @@ message.textContent="ذخیره انجام نشد: "+error.message;
 }finally{categoryButton.disabled=false;}
 return;
 }
+const mainButton=event.target.closest("[data-set-main-image]");
+if(mainButton){
+ const item=mainButton.closest(".item");
+ const message=item.querySelector("[data-image-message]");
+ const selectedUrl=mainButton.dataset.imageUrl;
+ const allImages=Array.from(item.querySelectorAll("[data-product-image]")).map(img=>img.dataset.url).filter(Boolean);
+ const images=[...new Set(allImages.filter(url=>url!==selectedUrl))];
+ mainButton.disabled=true;
+ message.textContent="در حال تغییر تصویر اصلی...";
+ try{
+  await api("/admin/products/"+encodeURIComponent(mainButton.dataset.setMainImage),{
+   method:"PATCH",
+   body:JSON.stringify({imageUrl:selectedUrl,images})
+  });
+  message.textContent="تصویر اصلی تغییر کرد.";
+  await loadProducts();
+ }catch(error){
+  message.textContent="تغییر انجام نشد: "+error.message;
+  mainButton.disabled=false;
+ }
+ return;
+}
+const deleteButton=event.target.closest("[data-delete-image]");
+if(deleteButton){
+ const item=deleteButton.closest(".item");
+ const message=item.querySelector("[data-image-message]");
+ const imageUrl=deleteButton.dataset.imageUrl;
+ if(!confirm("این عکس از محصول حذف شود؟ در صورت استفاده محصول دیگری، فایل اصلی آن محفوظ می‌ماند."))return;
+ deleteButton.disabled=true;
+ message.textContent="در حال حذف عکس...";
+ try{
+  const result=await api("/admin/products/"+encodeURIComponent(deleteButton.dataset.deleteImage)+"/images",{
+   method:"DELETE",
+   body:JSON.stringify({url:imageUrl})
+  });
+  message.textContent=result.message||"عکس حذف شد.";
+  await loadProducts();
+ }catch(error){
+  message.textContent="حذف انجام نشد: "+error.message;
+  deleteButton.disabled=false;
+ }
+ return;
+}
 const uploadButton=event.target.closest("[data-upload-images]");
 if(uploadButton){
  const item=uploadButton.closest(".item");
@@ -362,10 +420,13 @@ if(uploadButton){
   });
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw Error(result.message||"بارگذاری عکس انجام نشد.");
-  const images=oldImages.concat((result.images||[]).map(image=>image.url));
+  const uploadedImages=(result.images||[]).map(image=>image.url).filter(Boolean);
+  const images=[...new Set(oldImages.concat(uploadedImages))];
+  const imageUrl=oldImages[0]||uploadedImages[0]||null;
+  const sideImages=images.filter(url=>url!==imageUrl);
   await api("/admin/products/"+encodeURIComponent(uploadButton.dataset.uploadImages),{
    method:"PATCH",
-   body:JSON.stringify({images,imageUrl:images[0]||null})
+   body:JSON.stringify({imageUrl,images:sideImages})
   });
   message.textContent="عکس‌ها با موفقیت بارگذاری و ذخیره شدند.";
   await loadProducts();
