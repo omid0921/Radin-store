@@ -2,34 +2,21 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#fffaf3"><meta name="description" content="فروشگاه اینترنتی رادین؛ انتخاب هوشمندانه، خریدی لذت‌بخش">
+  <meta name="theme-color" content="#fffaf3"><meta name="description" content="فروشگاه اینترنتی رادین؛ انتخاب هوشمندانه، خریدی مطمئن">
   <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css"><title>رادین | فروشگاه آنلاین</title>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="#home"><span class="brand-mark">R</span><span>رادین<small>انتخاب هوشمندانه، خریدی لذت‌بخش</small></span></a><button id="installBtn" class="install hidden">نصب برنامه</button><button id="accountOpen" class="account-button" type="button">حساب کاربری</button><button id="cartOpen" class="cart-button" aria-label="سبد خرید">سبد خرید <b id="cartCount">۰</b></button></header>
+<header class="topbar"><a class="brand" href="#home"><span class="brand-mark">R</span><span>رادین<small>انتخاب هوشمندانه، خریدی مطمئن</small></span></a><button id="installBtn" class="install hidden">نصب برنامه</button><button id="accountOpen" class="account-button" type="button">حساب کاربری</button><button id="cartOpen" class="cart-button" aria-label="سبد خرید">سبد خرید <b id="cartCount">۰</b></button></header>
 <main>
-<section id="home" class="hero"><div><span class="eyebrow">ویترین رادین</span><h1>دنیای دیجیتال <em>در دستان شما</em></h1><p>انتخاب هوشمندانه، خریدی لذت‌بخش</p><a href="#catalog" class="primary-link">مشاهده محصولات</a></div><div class="hero-art" aria-label="نمایش گوشی، لپ‌تاپ و کنسول بازی">
-  <div class="showroom-glow"></div>
-  <div class="showroom-orbit"></div>
-  <div class="showroom-platform platform-back"></div>
-  <div class="showroom-platform platform-front"></div>
-  <div class="showcase-device laptop-device">
-    <div class="laptop-screen"><span>R</span></div>
-    <div class="laptop-base"></div>
-  </div>
-  <div class="showcase-device console-device">
-    <div class="console-body"><i></i><b></b></div>
-    <div class="console-controller"><span></span><i></i></div>
-  </div>
-  <div class="showcase-device phone-device">
-    <div class="phone-screen"><span>R</span><i></i></div>
-  </div>
-  <span class="showroom-spark spark-one">✦</span>
-  <span class="showroom-spark spark-two">✧</span>
-  <span class="showroom-spark spark-three">✦</span>
-  <span class="showroom-caption">RADIN DIGITAL</span>
-</div></section>
+<section id="home" class="hero hero-banner">
+  <a class="hero-banner-link" href="#catalog" aria-label="مشاهده محصولات فروشگاه رادین">
+    <picture>
+      <source media="(min-width: 701px)" srcset="assets/banners/radin-desktop.png">
+      <img src="assets/banners/radin-hero.png" alt="ویترین فروشگاه رادین؛ کنسول بازی، گوشی و لوازم جانبی دیجیتال" fetchpriority="high">
+    </picture>
+  </a>
+</section>
 <section class="catalog-head" id="catalog"><div><span class="eyebrow">ویترین رادین</span><h2>محصولات فروشگاه</h2></div><div class="status" id="apiStatus">در حال اتصال…</div></section>
 <section class="category-section" aria-label="دسته‌بندی محصولات">
   <div class="category-heading">
@@ -54,7 +41,7 @@
   </div>
   <div id="detailContent"></div>
 </section><div id="productGallery" class="product-gallery hidden" role="dialog" aria-modal="true" aria-label="مشاهده تصاویر محصول"><div class="gallery-top"><strong id="galleryTitle">تصاویر محصول</strong><button type="button" id="galleryClose" aria-label="بستن">×</button></div><div class="gallery-stage" id="galleryStage"><button type="button" id="galleryPrev" class="gallery-arrow" aria-label="تصویر قبلی">‹</button><img id="galleryImage" alt="تصویر محصول"><button type="button" id="galleryNext" class="gallery-arrow" aria-label="تصویر بعدی">›</button></div><div class="gallery-controls"><button type="button" id="galleryZoomOut">−</button><button type="button" id="galleryZoomReset">اندازه عادی</button><button type="button" id="galleryZoomIn">+</button><button type="button" id="galleryRotate">چرخش ↻</button></div><div id="galleryCounter" class="gallery-counter"></div><div id="galleryThumbs" class="gallery-thumbs"></div></div>
-<footer><strong>رادین</strong><span>انتخاب هوشمندانه، خریدی لذت‌بخش</span><small>نسخه آزمایشی ویترین مشتریان</small></footer>
+<footer><strong>رادین</strong><span>قیمت مناسب، کیفیت مطمئن</span><small>نسخه آزمایشی ویترین مشتریان</small></footer>
 <div id="cartPanel" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="cartTitle"><div class="drawer-head"><h2 id="cartTitle">سبد خرید</h2><button id="cartClose" class="close" aria-label="بستن">×</button></div><div id="cartItems" class="cart-items"></div><div class="cart-foot"><div class="total"><span>جمع تقریبی</span><strong id="cartTotal">۰ تومان</strong></div><form id="checkoutForm" class="checkout-form">
 <label>نام و نام خانوادگی<input name="customerName" required minlength="2" maxlength="120" autocomplete="name" placeholder="نام تحویل‌گیرنده"></label>
 <label>شماره موبایل<input name="mobile" required minlength="8" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="09…"></label>

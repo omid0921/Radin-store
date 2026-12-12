@@ -1614,3 +1614,47 @@ footer span,footer small{color:#999}
   .platform-back { bottom: 40px; }
   .platform-front { bottom: 16px; }
 }
+
+/* RADIN NEW RESPONSIVE HERO BANNER */
+.hero-banner {
+  display: block !important;
+  width: 100%;
+  max-width: 1200px;
+  min-height: 0 !important;
+  height: auto;
+  margin: 24px auto;
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: 24px;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-align: initial;
+}
+
+.hero-banner-link,
+.hero-banner picture {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  line-height: 0;
+}
+
+.hero-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: inherit;
+}
+
+@media (max-width: 700px) {
+  .hero-banner {
+    width: calc(100% - 24px);
+    max-width: 460px;
+    margin: 14px auto;
+    border-radius: 18px;
+  }
+}

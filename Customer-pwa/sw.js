@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v16';
+const CACHE = 'radin-customer-v17';
 const CORE = ['./','./index.html','./styles.css','./config.js','./app.js','./account.js','./detail.js','./gallery.js','./manifest.webmanifest','./assets/icon.svg'];
 
 self.addEventListener('install', event => event.waitUntil(
