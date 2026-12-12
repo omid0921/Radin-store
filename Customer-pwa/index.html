@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css"><title>رادین | فروشگاه آنلاین</title>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="#home"><span class="brand-mark">R</span><span>رادین<small>انتخاب هوشمندانه، خریدی لذت‌بخش</small></span></a><button id="installBtn" class="install hidden">نصب برنامه</button><button id="cartOpen" class="cart-button" aria-label="سبد خرید">سبد خرید <b id="cartCount">۰</b></button></header>
+<header class="topbar"><a class="brand" href="#home"><span class="brand-mark">R</span><span>رادین<small>انتخاب هوشمندانه، خریدی لذت‌بخش</small></span></a><button id="installBtn" class="install hidden">نصب برنامه</button><button id="accountOpen" class="account-button" type="button">حساب کاربری</button><button id="cartOpen" class="cart-button" aria-label="سبد خرید">سبد خرید <b id="cartCount">۰</b></button></header>
 <main>
 <section id="home" class="hero"><div><span class="eyebrow">ویترین رادین</span><h1>دنیای دیجیتال <em>در دستان شما</em></h1><p>انتخاب هوشمندانه، خریدی لذت‌بخش</p><a href="#catalog" class="primary-link">مشاهده محصولات</a></div><div class="hero-art"><div class="orbit"></div><div class="phone">R</div><span class="spark s1">✦</span><span class="spark s2">✦</span></div></section>
 <section class="catalog-head" id="catalog"><div><span class="eyebrow">ویترین رادین</span><h2>محصولات فروشگاه</h2></div><div class="status" id="apiStatus">در حال اتصال…</div></section>
@@ -46,6 +46,8 @@
 </form>
 <p class="notice">پس از ثبت، سفارش با وضعیت «در انتظار بررسی فروشگاه» ذخیره می‌شود. پرداخت آنلاین در این نسخه فعال نیست و فروشگاه برای هماهنگی نهایی با شما تماس می‌گیرد.</p>
 <div id="checkoutMessage" class="checkout-message" role="status" aria-live="polite"></div></div></div>
+<div id="accountAccountOverlay" class="overlay hidden"></div>
+<div id="accountPanel" class="drawer account-panel hidden" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><div class="drawer-head"><h2 id="accountTitle">حساب کاربری رادین</h2><button id="accountClose" class="close" type="button" aria-label="بستن">×</button></div><div class="account-content"><section id="accountLogin"><p>برای ورود یا ساخت حساب، شماره موبایلت را وارد کن.</p><label>شماره موبایل<input id="accountMobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09xxxxxxxxx"></label><button id="requestOtp" class="primary full" type="button">دریافت کد تأیید</button><div id="otpSection" class="hidden"><label>کد پیامک‌شده<input id="accountOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد ۶ رقمی"></label><label id="accountNameLabel" class="hidden">نام و نام خانوادگی<input id="accountFullName" type="text" maxlength="120" autocomplete="name" placeholder="نام شما"></label><button id="verifyOtp" class="primary full" type="button">تأیید و ورود</button></div></section><section id="accountProfile" class="hidden"><div id="accountWelcome"></div><button id="accountOrders" type="button">سفارش‌های من</button><div id="accountOrderList"></div><button id="accountAddresses" type="button">نشانی‌های من</button><div id="accountAddressList"></div><button id="accountLogout" type="button">خروج از حساب</button></section><div id="accountMessage" class="checkout-message" role="status" aria-live="polite"></div></div></div>
 <div id="overlay" class="overlay hidden"></div>
-<script src="config.js"></script><script src="app.js"></script><script src="detail.js"></script><script src="gallery.js"></script>
+<script src="config.js"></script><script src="app.js"></script><script src="detail.js"></script><script src="gallery.js"></script><script src="account.js"></script>
 </body></html>

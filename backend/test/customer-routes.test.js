@@ -1,0 +1,80 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const routes = await readFile(
+  new URL("../src/customer-routes.js", import.meta.url),
+  "utf8"
+);
+const auth = await readFile(
+  new URL("../src/customer-auth.js", import.meta.url),
+  "utf8"
+);
+const server = await readFile(
+  new URL("../src/server.js", import.meta.url),
+  "utf8"
+);
+
+test("customer router is mounted under /customer", () => {
+  assert.match(server, /app\.use\("\/customer",\s*customerRouter\)/);
+});
+
+test("customer OTP request and verification routes exist", () => {
+  assert.match(routes, /router\.post\("\/request-otp"/);
+  assert.match(routes, /router\.post\("\/verify-otp"/);
+  assert.match(routes, /OTP_TTL_MS\s*=\s*2\s*\*\s*60\s*\*\s*1000/);
+  assert.match(routes, /OTP_MAX_ATTEMPTS\s*=\s*5/);
+  assert.match(routes, /OTP_RESEND_MS\s*=\s*60\s*\*\s*1000/);
+});
+
+test("private customer routes require customer authentication", () => {
+  for (const route of [
+    /router\.get\("\/me",\s*requireCustomerAuth/,
+    /router\.post\("\/logout",\s*requireCustomerAuth/,
+    /router\.get\("\/addresses",\s*requireCustomerAuth/,
+    /router\.post\("\/addresses",\s*requireCustomerAuth/,
+    /router\.put\("\/addresses\/:id",\s*requireCustomerAuth/,
+    /router\.delete\("\/addresses\/:id",\s*requireCustomerAuth/,
+    /router\.get\("\/orders",\s*requireCustomerAuth/
+  ]) {
+    assert.match(routes, route);
+  }
+});
+
+test("address operations are scoped to the authenticated customer", () => {
+  const start = routes.indexOf('router.get("/addresses"');
+  const end = routes.indexOf('router.get("/orders"', start);
+  const addressRoutes = routes.slice(start, end);
+
+  assert.notEqual(start, -1);
+  assert.match(addressRoutes, /customerId:\s*req\.customer\.id/);
+  assert.match(addressRoutes, /where:\s*\{\s*id:\s*req\.params\.id,\s*customerId:\s*req\.customer\.id\s*\}/);
+});
+
+test("order history only returns the authenticated customer's orders", () => {
+  const start = routes.indexOf('router.get("/orders"');
+  const end = routes.indexOf("export default router", start);
+  const orderRoute = routes.slice(start, end);
+
+  assert.notEqual(start, -1);
+  assert.match(orderRoute, /customerId:\s*req\.customer\.id/);
+  assert.match(orderRoute, /take:\s*50/);
+  assert.match(orderRoute, /totalAmount:\s*String\(order\.totalAmount\)/);
+});
+
+test("customer sessions use hashed tokens and expire after 30 days", () => {
+  assert.match(auth, /hashCustomerSessionToken\(token\)/);
+  assert.match(auth, /SESSION_DURATION_MS\s*=\s*30\s*\*\s*24\s*\*\s*60\s*\*\s*60\s*\*\s*1000/);
+  assert.match(auth, /revokedAt/);
+  assert.match(auth, /expiresAt\s*<=\s*new Date\(\)/);
+});
+
+test("customer authentication rejects inactive or unverified accounts", () => {
+  assert.match(auth, /!session\.customer\.isActive/);
+  assert.match(auth, /!session\.customer\.mobileVerifiedAt/);
+});
+
+test("customer logout revokes the current session", () => {
+  assert.match(routes, /revokeCustomerSession\(req\.customerSession\.id\)/);
+  assert.match(auth, /revokedAt:\s*new Date\(\)/);
+});

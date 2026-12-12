@@ -1,0 +1,23 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Local backups
+backups/
+*.backup
+*.backup-*
+*.bak
+*.before
+*.before-*
+
+# Operating system files
+.DS_Store
+Thumbs.db

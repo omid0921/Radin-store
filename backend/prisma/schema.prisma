@@ -7,6 +7,13 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum CustomerOtpPurpose {
+  LOGIN
+  VERIFY_MOBILE
+  CHANGE_MOBILE
+  CLAIM_ORDERS
+}
+
 enum StaffRole {
   OWNER
   SELLER
@@ -36,6 +43,12 @@ enum OrderPaymentStatus {
   REFUNDED
 }
 
+enum WholesaleApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model Customer {
   id        String   @id @default(cuid())
   mobile    String   @unique
@@ -43,6 +56,64 @@ model Customer {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   orders    Order[]
+  wholesaleApplications WholesaleApplication[]
+  mobileVerifiedAt DateTime?
+  isActive Boolean @default(true)
+  addresses CustomerAddress[]
+  sessions CustomerSession[]
+  otps CustomerOtp[]
+
+}
+
+
+model CustomerOtp {
+  id String @id @default(cuid())
+  mobile String
+  purpose CustomerOtpPurpose
+  codeHash String
+  expiresAt DateTime
+  attempts Int @default(0)
+  maxAttempts Int @default(5)
+  consumedAt DateTime?
+  requestedIp String?
+  customerId String?
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  @@index([mobile, purpose, createdAt])
+  @@index([expiresAt])
+}
+
+model CustomerSession {
+  id String @id @default(cuid())
+  tokenHash String @unique
+  customerId String
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  lastSeenAt DateTime?
+  userAgent String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+  @@index([customerId, expiresAt])
+}
+
+model CustomerAddress {
+  id String @id @default(cuid())
+  customerId String
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  title String
+  recipientName String
+  recipientMobile String
+  province String
+  city String
+  address String
+  postalCode String?
+  plaque String?
+  unit String?
+  isDefault Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([customerId, isDefault])
 }
 
 model Order {
@@ -88,6 +159,7 @@ model Staff {
   isActive     Boolean   @default(true)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+  reviewedWholesaleApplications WholesaleApplication[] @relation("WholesaleApplicationReviewer")
 }
 
 model Category {
@@ -148,4 +220,26 @@ model StockMovement {
   quantity    Int
   reason      String
   createdAt   DateTime          @default(now())
+}
+
+
+model WholesaleApplication {
+  id           String                     @id @default(cuid())
+  mobile       String
+  fullName     String
+  businessName String
+  city         String
+  address      String?
+  status       WholesaleApplicationStatus @default(PENDING)
+  adminNote    String?
+  reviewedAt   DateTime?
+  reviewedById String?
+  reviewedBy   Staff?                     @relation("WholesaleApplicationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  customerId   String?
+  customer     Customer?                  @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  createdAt    DateTime                   @default(now())
+  updatedAt    DateTime                   @updatedAt
+
+  @@index([mobile, status])
+  @@index([status, createdAt])
 }

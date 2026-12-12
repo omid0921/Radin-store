@@ -761,7 +761,7 @@ async function ordersPage(){
    if(!window.confirm("آیا از لغو این سفارش مطمئن هستید؟ موجودی کالا به انبار برمی‌گردد."))return;
    btn.disabled=true;btn.textContent="در حال لغو...";
    try{
-    await api("/admin/orders/"+encodeURIComponent(btn.dataset.cancelOrder),{method:"PATCH",body:JSON.stringify({status:"CANCELLED"})});
+    await api("/admin/orders/"+encodeURIComponent(btn.dataset.cancelOrder)+"/status",{method:"PATCH",body:JSON.stringify({status:"CANCELLED"})});
     await ordersPage();
    }catch(e){alert("لغو سفارش انجام نشد: "+e.message);btn.disabled=false;btn.textContent="لغو سفارش";}
   });

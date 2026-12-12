@@ -75,7 +75,7 @@ button,input,select,textarea{font-family:inherit}
   box-shadow:0 5px 13px rgba(244,119,33,.2);
 }
 
-.cart-button,.install{
+.cart-button,.account-button,.install{
   border:1px solid #e9e5df;
   background:#fff;
   color:#333;
@@ -86,7 +86,7 @@ button,input,select,textarea{font-family:inherit}
   transition:.2s;
 }
 
-.cart-button:hover{border-color:var(--orange);color:var(--orange)}
+.cart-button:hover,.account-button:hover{border-color:var(--orange);color:var(--orange)}
 
 .cart-button b{
   background:var(--orange);
@@ -563,7 +563,7 @@ footer span,footer small{color:#999}
   .product h3{font-size:13px}
   .price{font-size:12px}
   .add{font-size:12px;padding:9px 5px}
-  .cart-button,.install{padding:9px 10px;font-size:12px}
+  .cart-button,.account-button,.install{padding:9px 10px;font-size:12px}
 }
 
 /* RADIN - Hierarchical category navigation */
@@ -1299,4 +1299,92 @@ footer span,footer small{color:#999}
     height:62px;
     flex-basis:62px;
   }
+}
+
+/* Radin customer account panel */
+.account-panel{
+  right:0;
+  left:auto;
+  border-right:0;
+  border-left:1px solid #eee9e2;
+}
+.account-content{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding:22px 4px 30px;
+  -webkit-overflow-scrolling:touch;
+}
+.account-content section{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+.account-content p{
+  color:#777;
+  line-height:2;
+  font-size:14px;
+}
+.account-content label{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  color:#555;
+  font-size:13px;
+  font-weight:700;
+}
+.account-content input{
+  box-sizing:border-box;
+  width:100%;
+  min-height:48px;
+  border:1px solid #e8e1d8;
+  border-radius:12px;
+  padding:12px;
+  background:#fffdfa;
+  color:#292929;
+  font:14px Vazirmatn,Tahoma,sans-serif;
+  outline:none;
+}
+.account-content input:focus{
+  border-color:#ed852f;
+  box-shadow:0 0 0 3px rgba(237,133,47,.12);
+}
+.account-content button{
+  min-height:46px;
+  border-radius:12px;
+  cursor:pointer;
+  font:700 14px Vazirmatn,Tahoma,sans-serif;
+}
+.account-content #accountOrders,
+.account-content #accountAddresses,
+.account-content #accountLogout{
+  border:1px solid #eee3d7;
+  background:#fff8f0;
+  color:#a95719;
+}
+@media(max-width:700px){
+  .account-panel{
+    width:100vw;
+    height:100dvh;
+    max-height:100dvh;
+    padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));
+    overflow:hidden;
+    box-sizing:border-box;
+  }
+}
+
+/* Customer account default address checkbox */
+.account-content label:has(input[type="checkbox"]){
+  flex-direction:row;
+  align-items:center;
+  gap:10px;
+}
+.account-content input[type="checkbox"]{
+  width:18px;
+  height:18px;
+  min-height:18px;
+  padding:0;
+  margin:0;
+  flex:0 0 18px;
+  accent-color:#ed852f;
 }

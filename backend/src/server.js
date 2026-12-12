@@ -5,8 +5,10 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { z } from "zod";
+import { normalizeIranMobile } from "./mobile.js";
 import { prisma } from "./db.js";
 import { hashPassword, verifyPassword, signToken, requireAuth, allowRoles } from "./auth.js";
+import customerRouter from "./customer-routes.js";
 
 const app = express();
 app.use(helmet());
@@ -182,6 +184,7 @@ function rateLimit({ windowMs, max, message }) {
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: "تعداد تلاش ورود بیش از حد مجاز است. کمی بعد دوباره تلاش کنید." });
 const bootstrapLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: "تعداد درخواست راه‌اندازی بیش از حد مجاز است." });
 const orderLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 8, message: "تعداد ثبت سفارش زیاد است؛ کمی بعد دوباره تلاش کنید." });
+const wholesaleApplicationLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 3, message: "تعداد درخواست همکاری زیاد است؛ یک ساعت دیگر دوباره تلاش کنید." });
 const money = z.coerce.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const variantSchema = z.object({
   title: z.string().trim().min(1).max(120),
@@ -204,7 +207,7 @@ const productSchema = z.object({
 });
 const orderSchema = z.object({
   customerName: z.string().trim().min(2).max(120),
-  mobile: z.string().trim().regex(/^[0-9+\- ]{8,20}$/),
+  mobile: z.string().trim().transform(value => normalizeIranMobile(value) ?? "").pipe(z.string().regex(/^09[0-9]{9}$/, "شماره موبایل معتبر ایران وارد کنید.")),
   city: z.string().trim().min(2).max(100),
   address: z.string().trim().min(8).max(1000),
   postalCode: z.string().trim().max(20).optional().nullable(),
@@ -262,6 +265,7 @@ app.get("/auth/me", requireAuth, (req, res) => {
 });
 
 // Public catalogue intentionally never returns wholesale or purchase prices.
+app.use("/customer", customerRouter);
 app.get("/public/products", asyncRoute(async (req, res) => {
   const products = await prisma.product.findMany({
     where: { isActive: true, variants: { some: { isActive: true } } },
@@ -657,6 +661,44 @@ app.get("/public/categories", asyncRoute(async (_req, res) => {
   res.json(categories);
 }));
 
+app.post("/public/wholesale-applications", wholesaleApplicationLimiter, asyncRoute(async (req, res) => {
+  const body = z.object({
+    mobile: z.string().trim().regex(/^09[0-9]{9}$/, "شماره موبایل باید با 09 و 11 رقم وارد شود."),
+    fullName: z.string().trim().min(2).max(120),
+    businessName: z.string().trim().min(2).max(160),
+    city: z.string().trim().min(2).max(100),
+    address: z.string().trim().max(1000).optional().nullable()
+  }).strict().parse(req.body);
+
+  const existing = await prisma.wholesaleApplication.findFirst({
+    where: { mobile: body.mobile, status: { in: ["PENDING", "APPROVED"] } },
+    select: { id: true }
+  });
+
+  if (existing) {
+    return res.status(409).json({
+      message: "برای این شماره قبلاً درخواست همکاری ثبت شده یا تأیید شده است."
+    });
+  }
+
+  const application = await prisma.wholesaleApplication.create({
+    data: {
+      mobile: body.mobile,
+      fullName: body.fullName,
+      businessName: body.businessName,
+      city: body.city,
+      address: body.address || null
+    },
+    select: { id: true, status: true, createdAt: true }
+  });
+
+  return res.status(201).json({
+    message: "درخواست همکاری شما ثبت شد و پس از بررسی فروشگاه اطلاع‌رسانی می‌شود.",
+    application
+  });
+}));
+
+
 // Customer checkout: prices are always read from the database, never trusted from the browser.
 // Orders are created unpaid and pending store review; no payment is claimed or collected here.
 app.post("/public/orders", orderLimiter, asyncRoute(async (req, res) => {
@@ -686,7 +728,7 @@ app.post("/public/orders", orderLimiter, asyncRoute(async (req, res) => {
     const customer = await tx.customer.upsert({
       where: { mobile: body.mobile },
       create: { mobile: body.mobile, fullName: body.customerName },
-      update: { fullName: body.customerName }
+      update: {}
     });
     const orderNumber = `RD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
     const created = await tx.order.create({
@@ -794,6 +836,76 @@ app.patch("/admin/orders/:id/status", requireAuth, allowRoles("OWNER", "ORDER_MA
 
   res.json(result);
 }));
+
+app.get("/admin/wholesale-applications", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const query = z.object({
+    status: z.enum(["PENDING", "APPROVED", "REJECTED"]).optional()
+  }).parse(req.query);
+
+  const applications = await prisma.wholesaleApplication.findMany({
+    where: query.status ? { status: query.status } : {},
+    select: {
+      id: true,
+      mobile: true,
+      fullName: true,
+      businessName: true,
+      city: true,
+      address: true,
+      status: true,
+      adminNote: true,
+      reviewedAt: true,
+      reviewedBy: { select: { fullName: true } },
+      createdAt: true
+    },
+    orderBy: { createdAt: "desc" },
+    take: 100
+  });
+
+  res.json(applications);
+}));
+
+app.patch("/admin/wholesale-applications/:id", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const body = z.object({
+    status: z.enum(["APPROVED", "REJECTED"]),
+    adminNote: z.string().trim().max(1000).optional().nullable()
+  }).strict().parse(req.body);
+
+  const changed = await prisma.wholesaleApplication.updateMany({
+    where: { id: req.params.id, status: "PENDING" },
+    data: {
+      status: body.status,
+      adminNote: body.adminNote || null,
+      reviewedAt: new Date(),
+      reviewedById: req.staff.id
+    }
+  });
+
+  if (changed.count !== 1) {
+    const exists = await prisma.wholesaleApplication.findUnique({
+      where: { id: req.params.id },
+      select: { id: true }
+    });
+    if (!exists) throw Object.assign(new Error("درخواست همکاری پیدا نشد."), { status: 404 });
+    throw Object.assign(new Error("این درخواست قبلاً بررسی شده است؛ فهرست را تازه‌سازی کنید."), { status: 409 });
+  }
+
+  const application = await prisma.wholesaleApplication.findUnique({
+    where: { id: req.params.id },
+    select: {
+      id: true,
+      mobile: true,
+      fullName: true,
+      businessName: true,
+      city: true,
+      status: true,
+      adminNote: true,
+      reviewedAt: true
+    }
+  });
+
+  res.json(application);
+}));
+
 
 app.use((err, _req, res, _next) => {
   if (err instanceof z.ZodError) return res.status(400).json({ message: "اطلاعات ورودی معتبر نیست.", issues: err.issues });
