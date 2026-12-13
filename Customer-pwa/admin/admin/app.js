@@ -185,70 +185,112 @@ function flatCategories(){
 
 
 async function productPage(){
- const main=document.getElementById("main");
- main.innerHTML=`
- <section class="panel">
-  <h2>ثبت محصول جدید</h2>
-  <form id="productForm">
-   <div class="grid">
-    <label class="field">نام محصول *
-     <input name="name" required maxlength="180" placeholder="مثلاً هندزفری سیم‌دار">
-    </label>
-    <label class="field">برند
-     <input name="brand" maxlength="120" placeholder="مثلاً سامسونگ">
-    </label>
-   </div>
-   <label class="field">دسته‌بندی
- <select id="productCategory">
-  <option value="">بدون دسته‌بندی</option>
- </select>
-</label>
-   <label class="field">توضیحات
-    <textarea name="description" maxlength="4000"></textarea>
-   </label>
-   <h2>قیمت و موجودی</h2>
-   <label class="field">عنوان تنوع *
-    <input name="variantTitle" required value="معمولی" maxlength="120">
-   </label>
-   <div class="grid">
-    <label class="field">قیمت فروش تکی (تومان) *
-     <input name="retailPrice" type="number" min="0" required>
-    </label>
-    <label class="field">قیمت همکاری (تومان)
-     <input name="wholesalePrice" type="number" min="0" value="0">
-    </label>
-    <label class="field">قیمت خرید (تومان)
-     <input name="purchasePrice" type="number" min="0" value="0">
-    </label>
-    <label class="field">موجودی اولیه
-     <input name="stockQuantity" type="number" min="0" value="0">
-    </label>
-    <label class="field">هشدار کمبود موجودی
-     <input name="minimumStock" type="number" min="0" value="3">
-    </label>
-   </div>
-   <p class="muted">قیمت‌ها را به تومان وارد کنید. در این مرحله برای هر محصول یک تنوع ثبت می‌شود.</p>
-   <button class="btn" id="saveProduct" type="submit">ثبت محصول</button>
-   <div id="formMessage" class="message"></div>
-  </form>
- </section>
- <section class="panel">
-  <div class="header">
-   <h2>فهرست محصولات</h2>
-   <button class="btn alt" id="refresh">به‌روزرسانی</button>
-  </div>
-  <div id="productList" class="muted">در حال دریافت...</div>
- </section>`;
+  const main=document.getElementById("main");
 
-   document.getElementById("productForm").onsubmit=saveProduct;
+  main.innerHTML=`
+    <section class="panel products-intro">
+      <div class="header">
+        <div>
+          <h2>مدیریت محصولات</h2>
+          <div class="muted">ثبت، جست‌وجو و مدیریت کالاهای فروشگاه رادین</div>
+        </div>
+        <button class="btn" id="openProductForm" type="button">افزودن محصول جدید</button>
+      </div>
+      <div class="products-toolbar">
+        <label class="field">جست‌وجوی محصول
+          <input id="productSearch" type="search" placeholder="نام یا برند محصول را بنویسید...">
+        </label>
+        <label class="field">وضعیت موجودی
+          <select id="productStockFilter">
+            <option value="all">همه محصولات</option>
+            <option value="available">دارای موجودی</option>
+            <option value="empty">ناموجود</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel" id="newProductPanel" hidden>
+      <div class="header">
+        <h2>ثبت محصول جدید</h2>
+        <button class="btn alt" id="closeProductForm" type="button">بستن</button>
+      </div>
+      <form id="productForm">
+        <h3>مشخصات محصول</h3>
+        <div class="grid">
+          <label class="field">نام محصول *
+            <input name="name" required maxlength="180" placeholder="مثلاً هندزفری سیم‌دار">
+          </label>
+          <label class="field">برند
+            <input name="brand" maxlength="120" placeholder="مثلاً سامسونگ">
+          </label>
+        </div>
+        <label class="field">دسته‌بندی
+          <select id="productCategory">
+            <option value="">بدون دسته‌بندی</option>
+          </select>
+        </label>
+        <label class="field">توضیحات
+          <textarea name="description" maxlength="4000"></textarea>
+        </label>
+        <h3>قیمت و موجودی</h3>
+        <label class="field">عنوان تنوع *
+          <input name="variantTitle" required value="معمولی" maxlength="120">
+        </label>
+        <div class="grid">
+          <label class="field">قیمت فروش تکی (تومان) *
+            <input name="retailPrice" type="number" min="0" required>
+          </label>
+          <label class="field">قیمت همکاری (تومان)
+            <input name="wholesalePrice" type="number" min="0" value="0">
+          </label>
+          <label class="field">قیمت خرید (تومان)
+            <input name="purchasePrice" type="number" min="0" value="0">
+          </label>
+          <label class="field">موجودی اولیه
+            <input name="stockQuantity" type="number" min="0" value="0">
+          </label>
+          <label class="field">هشدار کمبود موجودی
+            <input name="minimumStock" type="number" min="0" value="3">
+          </label>
+        </div>
+        <p class="muted">قیمت‌ها را به تومان وارد کنید. در این مرحله برای هر محصول یک تنوع ثبت می‌شود.</p>
+        <button class="btn" id="saveProduct" type="submit">ثبت محصول</button>
+        <div id="formMessage" class="message"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="header">
+        <div>
+          <h2>فهرست محصولات</h2>
+          <div class="muted">مدیریت کالاها و تصاویر ثبت‌شده</div>
+        </div>
+        <button class="btn alt" id="refresh" type="button">به‌روزرسانی</button>
+      </div>
+      <div id="productList" class="muted">در حال دریافت...</div>
+    </section>
+  `;
+
+  const formPanel=document.getElementById("newProductPanel");
+  document.getElementById("openProductForm").onclick=()=>{
+    formPanel.hidden=false;
+    formPanel.scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  document.getElementById("closeProductForm").onclick=()=>{
+    formPanel.hidden=true;
+  };
+
+  document.getElementById("productForm").onsubmit=saveProduct;
   document.getElementById("refresh").onclick=loadProducts;
 
   try{
-   await loadCategories();
-   fillProductCategorySelect();
+    await loadCategories();
+    fillProductCategorySelect();
   }catch(e){
-   document.getElementById("formMessage").textContent="دسته‌بندی‌ها بارگذاری نشد: "+e.message;
+    document.getElementById("formMessage").textContent="دسته‌بندی‌ها بارگذاری نشد: "+e.message;
   }
+
   await loadProducts();
 }
 
@@ -328,9 +370,39 @@ async function loadProducts(){
   const d=await api("/admin/products");
   const a=Array.isArray(d)?d:(d.products||[]);
   if(!a.length){host.textContent="هنوز محصولی ثبت نشده است.";return}
-  host.innerHTML=a.map(p=>`
-   <article class="item">
-            <strong>${esc(p.name)}</strong>
+  const searchInput=document.getElementById("productSearch");
+    const stockFilter=document.getElementById("productStockFilter");
+    const renderFilteredProducts=()=>{
+      const query=(searchInput?.value||"").trim().toLocaleLowerCase();
+      const stock=stockFilter?.value||"all";
+      const filtered=a.filter(p=>{
+        const name=String(p.name||"").toLocaleLowerCase();
+        const brand=String(p.brand||"").toLocaleLowerCase();
+        const totalStock=(p.variants||[]).reduce((sum,v)=>sum+Number(v.stockQuantity||0),0);
+        const matchesText=(name+" "+brand).includes(query);
+        const matchesStock=stock==="all"||(stock==="available"&&totalStock>0)||(stock==="empty"&&totalStock<=0);
+        return matchesText&&matchesStock;
+      });
+      if(!filtered.length){
+        host.innerHTML='<div class="muted">محصولی با این شرایط پیدا نشد.</div>';
+        return;
+      }
+      host.innerHTML=filtered.map(p=>`
+   <article class="item product-card">
+            <div class="product-card-head">
+  <div class="product-card-thumb">
+    ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">` : '<span>بدون تصویر</span>'}
+  </div>
+  <div class="product-card-info">
+    <strong>${esc(p.name)}</strong>
+    <div class="muted">${esc(p.brand||"برند ثبت نشده")}</div>
+    <div class="product-card-stats">
+      ${(p.variants||[]).map(v=>`<span>فروش: ${money(v.retailPrice)}</span><span>موجودی: ${quantity(v.stockQuantity)} عدد</span>`).join("")}
+    </div>
+  </div>
+</div>
+<details class="product-details">
+  <summary>مدیریت تصاویر، دسته‌بندی و جزئیات</summary>
         <div class="image-editor">
           <div class="product-image-list">
             ${p.imageUrl ? `
@@ -377,7 +449,11 @@ ${flatCategories().map(({category,depth}) =>
       موجودی: ${quantity(v.stockQuantity)} عدد
      `).join("<br>")}
     </div>
-   </article>`).join("");
+   </details></article>`).join("");
+    };
+    if(searchInput)searchInput.oninput=renderFilteredProducts;
+    if(stockFilter)stockFilter.onchange=renderFilteredProducts;
+    renderFilteredProducts();
       host.onclick=async event=>{
         const categoryButton=event.target.closest("[data-save-category]");
 if(categoryButton){

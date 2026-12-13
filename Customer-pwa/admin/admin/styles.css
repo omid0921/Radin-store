@@ -759,3 +759,138 @@ body{
     padding:14px;
   }
 }
+
+/* Radin - Premium Product Cards */
+.products-intro .header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:14px;
+}
+.products-toolbar{
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:14px;
+  margin-top:12px;
+}
+.product-card{
+  padding:16px;
+  border:1px solid #eee4d6;
+  border-radius:20px;
+  background:linear-gradient(145deg,#fff 0%,#fffaf3 100%);
+  box-shadow:0 5px 18px rgba(65,45,20,.055);
+  overflow:hidden;
+}
+.product-card-head{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  min-width:0;
+}
+.product-card-thumb{
+  width:104px;
+  height:104px;
+  flex:0 0 104px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  border:1px solid #f0e5d7;
+  border-radius:16px;
+  background:#fff;
+  color:#999;
+  font-size:11px;
+}
+.product-card-thumb img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.product-card-info{
+  min-width:0;
+  flex:1;
+}
+.product-card-info>strong{
+  display:block;
+  color:#332b22;
+  font-size:16px;
+  line-height:1.9;
+}
+.product-card-stats{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:10px;
+}
+.product-card-stats span{
+  padding:6px 10px;
+  border-radius:10px;
+  background:#fff0df;
+  color:#8a4c17;
+  font-size:11px;
+  line-height:1.8;
+}
+.product-details{
+  margin-top:16px;
+  border-top:1px solid #eee4d6;
+  padding-top:12px;
+}
+.product-details summary{
+  cursor:pointer;
+  color:#a85c1b;
+  font-size:13px;
+  font-weight:700;
+  padding:8px 2px;
+}
+.product-details[open] summary{
+  margin-bottom:12px;
+}
+.product-details .image-editor{
+  padding:12px;
+  border-radius:15px;
+  background:#fffaf4;
+}
+.product-details .product-image-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.product-details .product-image-entry{
+  padding:10px;
+  border:1px solid #eee4d6;
+  border-radius:13px;
+  background:#fff;
+}
+#main [hidden]{
+  display:none !important;
+}
+@media(max-width:650px){
+  .products-toolbar{
+    grid-template-columns:1fr;
+    gap:4px;
+  }
+  .product-card{
+    padding:12px;
+    border-radius:17px;
+  }
+  .product-card-head{
+    align-items:flex-start;
+    gap:11px;
+  }
+  .product-card-thumb{
+    width:88px;
+    height:88px;
+    flex-basis:88px;
+  }
+  .product-card-info>strong{
+    font-size:14px;
+  }
+  .product-card-stats{
+    gap:5px;
+  }
+  .product-card-stats span{
+    padding:5px 7px;
+    font-size:10px;
+  }
+}
