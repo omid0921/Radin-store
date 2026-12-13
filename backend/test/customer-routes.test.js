@@ -22,7 +22,7 @@ test("customer router is mounted under /customer", () => {
 test("customer OTP request and verification routes exist", () => {
   assert.match(routes, /router\.post\("\/request-otp"/);
   assert.match(routes, /router\.post\("\/verify-otp"/);
-  assert.match(routes, /OTP_TTL_MS\s*=\s*2\s*\*\s*60\s*\*\s*1000/);
+  assert.match(routes, /OTP_TTL_MS\s*=\s*20\s*\*\s*60\s*\*\s*1000/);
   assert.match(routes, /OTP_MAX_ATTEMPTS\s*=\s*5/);
   assert.match(routes, /OTP_RESEND_MS\s*=\s*60\s*\*\s*1000/);
 });

@@ -101,6 +101,17 @@ router.post("/request-otp", async (req, res, next) => {
         `+98${mobile.slice(1)}`,
         `سلام دوست خوب رادین\nکد ورود شما: ${code}\nاعتبار کد: ۲۰ دقیقه\nرادین؛ انتخاب هوشمندانه، خرید مطمئن`
       );
+      await prisma.customerOtp.updateMany({
+        where: {
+          mobile,
+          purpose: "LOGIN",
+          consumedAt: null,
+          codeHash: hashOtp(mobile, "LOGIN", code)
+        },
+        data: {
+          expiresAt: new Date(Date.now() + OTP_TTL_MS)
+        }
+      });
     } catch (error) {
       await prisma.customerOtp.updateMany({
         where: {
