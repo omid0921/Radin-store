@@ -4,28 +4,6 @@ let token = "";
 let categories = [];
 const app = document.getElementById("app");
 
-const css = document.createElement("style");
-css.textContent = `
-body{display:block;padding:24px 14px}
-#app{width:100%;max-width:950px;margin:auto}
-.panel{background:#ffffff;border:1px solid #eadfce;border-radius:14px;padding:17px;margin:14px 0}
-h1,h2{color:#ff851b}h1{font-size:24px}h2{font-size:19px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-.field{display:flex;flex-direction:column;gap:6px;margin:10px 0;color:#555;font-size:13px}
-input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #d8cfc2;background:#ffffff;color:#242424;font:inherit}
-textarea{min-height:65px}
-.btn{border:0;border-radius:8px;padding:12px 16px;background:#ff851b;color:#171717;font-weight:bold;cursor:pointer;margin:4px}
-.btn.alt{background:#292929;color:white}
-.btn:disabled{opacity:.6}
-.item{background:#fffaf3;border:1px solid #eadfce;border-radius:10px;padding:12px;margin:9px 0}
-.muted{color:#777;font-size:13px;line-height:2}
-.message{color:#b85b00;min-height:24px}
-.header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.login{max-width:430px;margin:60px auto}
-.sub{margin-right:20px;border-right:2px solid #ff851b;padding-right:12px}
-`;
-document.head.appendChild(css);
-
 function loginPage(){
  app.innerHTML=`<section class="panel login">
  <h2>ورود مدیر رادین</h2>
@@ -79,23 +57,87 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
 const money=n=>new Intl.NumberFormat("fa-IR").format(Number(n||0))+" تومان";
 const quantity=n=>new Intl.NumberFormat("fa-IR").format(Number(n||0));
 
+function adminIcon(name){
+ const paths={
+  products:'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M3 11h18M8 7V4h8v3"/>',
+  variants:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  stock:'<path d="M3 21V8l9-5 9 5v13z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  alert:'<path d="M12 3 2.8 20h18.4L12 3z"/><path d="M12 9v5m0 3h.01"/>',
+  orders:'<path d="M3 3h2l2.2 12.5a2 2 0 0 0 2 1.5h8.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>',
+  preparing:'<path d="m3 7 9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>'
+ };
+ return '<svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(paths[name]||'')+'</svg>';
+}
+
+
 async function dashboard(){
  app.innerHTML=`
  <header class="header">
   <div><h1>پنل مدیریت رادین</h1><div class="muted">انتخاب هوشمندانه، خرید مطمئن</div></div>
-  <button class="btn alt" id="logout">خروج</button>
+  <button class="btn alt" id="logout">خروج از حساب</button>
  </header>
  <nav>
-  <button class="btn" id="productsTab">محصولات</button>
-  <button class="btn alt" id="categoriesTab">مدیریت دسته‌بندی‌ها</button>
+  <button class="btn active" id="homeTab">نمای کلی</button>
+  <button class="btn alt" id="productsTab">محصولات</button>
+  <button class="btn alt" id="categoriesTab">دسته‌بندی‌ها</button>
   <button class="btn alt" id="ordersTab">سفارش‌ها</button>
  </nav>
- <main id="main"></main>`;
+ <main id="main">
+  <section class="panel"><h2>خوش آمدید</h2><p class="muted">در حال آماده‌سازی گزارش مدیریت فروشگاه...</p></section>
+ </main>`;
  document.getElementById("logout").onclick=()=>{token="";loginPage()};
+ document.getElementById("homeTab").onclick=dashboard;
  document.getElementById("productsTab").onclick=productPage;
  document.getElementById("categoriesTab").onclick=categoriesPage;
  document.getElementById("ordersTab").onclick=ordersPage;
- await productPage();
+ const main=document.getElementById("main");
+ try{
+  const results=await Promise.allSettled([api("/admin/products"),api("/admin/orders")]);
+  const productData=results[0].status==="fulfilled"?results[0].value:null;
+  const orderData=results[1].status==="fulfilled"?results[1].value:null;
+  const products=Array.isArray(productData)?productData:(productData?.products||[]);
+  const orders=Array.isArray(orderData)?orderData:(orderData?.orders||[]);
+  const variants=products.flatMap(p=>(p.variants||[]).filter(v=>p.isActive!==false&&v.isActive!==false));
+  const stock=variants.reduce((sum,v)=>sum+Number(v.stockQuantity||0),0);
+  const reserved=variants.reduce((sum,v)=>sum+Number(v.reservedQuantity||0),0);
+  const available=variants.reduce((sum,v)=>sum+Math.max(0,Number(v.stockQuantity||0)-Number(v.reservedQuantity||0)),0);
+  const lowStock=variants.filter(v=>Math.max(0,Number(v.stockQuantity||0)-Number(v.reservedQuantity||0))<=Number(v.minimumStock??3)).length;
+  const pending=orders.filter(o=>o.status==="PENDING_REVIEW").length;
+  const preparing=orders.filter(o=>o.status==="PREPARING").length;
+  const statusLabels={PENDING_REVIEW:"در انتظار بررسی",CONFIRMED:"تأییدشده",PREPARING:"در حال آماده‌سازی",SHIPPED:"ارسال‌شده",DELIVERED:"تحویل‌شده",CANCELLED:"لغوشده",EXPIRED:"منقضی‌شده"};
+  const recent=orders.slice(0,5);
+  main.innerHTML=`
+  <section class="panel">
+   <div class="header"><div><h2>نمای کلی فروشگاه</h2><div class="muted">گزارش زنده محصولات، انبار و سفارش‌ها</div></div><button class="btn alt" id="refreshDashboard">به‌روزرسانی</button></div>
+   <div class="grid dashboard-stats">
+    <article class="item stat-card"><div class="stat-heading">${adminIcon("products")}<span class="muted">محصولات ثبت‌شده</span></div><h2>${productData===null?"—":quantity(products.length)}</h2><div class="muted">تعداد کالاها</div></article>
+    <article class="item stat-card"><div class="stat-heading">${adminIcon("variants")}<span class="muted">تنوع‌های کالا</span></div><h2>${productData===null?"—":quantity(variants.length)}</h2><div class="muted">مدل‌ها و انواع ثبت‌شده</div></article>
+    <article class="item stat-card"><div class="stat-heading">${adminIcon("stock")}<span class="muted">موجودی قابل فروش</span></div><h2>${productData===null?"—":quantity(available)}</h2><div class="muted">از ${productData===null?"—":quantity(stock)} عدد موجودی کل</div></article>
+    <article class="item stat-card"><div class="stat-heading">${adminIcon("alert")}<span class="muted">هشدار کمبود موجودی</span></div><h2>${productData===null?"—":quantity(lowStock)}</h2><div class="muted">تنوع در حداقل موجودی یا کمتر</div></article>
+    <article class="item stat-card"><div class="stat-heading">${adminIcon("orders")}<span class="muted">سفارش‌های جدید</span></div><h2>${orderData===null?"—":quantity(pending)}</h2><div class="muted">در انتظار بررسی</div></article>
+    <article class="item stat-card"><div class="stat-heading">${adminIcon("preparing")}<span class="muted">در حال آماده‌سازی</span></div><h2>${orderData===null?"—":quantity(preparing)}</h2><div class="muted">سفارش‌های فعال این مرحله</div></article>
+   </div>
+   ${results.some(r=>r.status==="rejected")?`<p class="message">بخشی از آمار دریافت نشد. اتصال سرور را بررسی و دوباره به‌روزرسانی کنید.</p>`:""}
+  </section>
+  <section class="panel">
+   <h2>عملیات سریع</h2>
+   <div class="grid dashboard-actions">
+    <button class="btn" id="quickProducts">مدیریت و ثبت محصول</button>
+    <button class="btn alt" id="quickCategories">مدیریت دسته‌بندی‌ها</button>
+    <button class="btn alt" id="quickOrders">بررسی سفارش‌ها</button>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="header"><h2>آخرین سفارش‌ها</h2><button class="btn alt" id="allOrders">مشاهده همه</button></div>
+   ${orderData===null?"<p class=\"message\">دریافت سفارش‌ها ناموفق بود.</p>":recent.length?recent.map(o=>`<article class="item dashboard-order"><strong>سفارش ${esc(o.orderNumber||o.id)}</strong><div class="muted">مشتری: ${esc(o.customerName||"ثبت نشده")} | مبلغ: ${money(o.totalAmount)}</div><div class="muted">وضعیت: ${esc(statusLabels[o.status]||o.status||"نامشخص")}</div></article>`).join(""):"<p class=\"muted\">هنوز سفارشی ثبت نشده است.</p>"}
+  </section>`;
+ }catch(e){
+  main.innerHTML=`<section class="panel"><h2>نمای کلی فروشگاه</h2><p class="message">دریافت اطلاعات انجام نشد: ${esc(e.message)}</p><button class="btn" id="retryDashboard">تلاش دوباره</button></section>`;
+ }
+ const refresh=document.getElementById("refreshDashboard");if(refresh)refresh.onclick=dashboard;
+ const retry=document.getElementById("retryDashboard");if(retry)retry.onclick=dashboard;
+ const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn};
+ bind("quickProducts",productPage);bind("quickCategories",categoriesPage);bind("quickOrders",ordersPage);bind("allOrders",ordersPage);
 }
 
 async function loadCategories(){
