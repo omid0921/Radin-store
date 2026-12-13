@@ -510,3 +510,59 @@ img{
     font-size:12px;
   }
 }
+
+/* RADIN SIGNATURE GRAPHIC BACKGROUND */
+body{
+  background-color:#f5f1e9;
+  background-image:
+    radial-gradient(ellipse at 8% 12%,rgba(237,129,47,.13),transparent 30%),
+    radial-gradient(ellipse at 92% 38%,rgba(219,169,112,.14),transparent 32%),
+    radial-gradient(ellipse at 50% 95%,rgba(237,129,47,.08),transparent 35%),
+    repeating-linear-gradient(
+      135deg,
+      rgba(91,79,61,.018) 0px,
+      rgba(91,79,61,.018) 1px,
+      transparent 1px,
+      transparent 15px
+    );
+  background-attachment:fixed;
+}
+
+.panel{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+}
+
+.panel::before{
+  content:"";
+  position:absolute;
+  top:-75px;
+  left:-65px;
+  width:190px;
+  height:190px;
+  border:1px solid rgba(237,129,47,.10);
+  border-radius:50%;
+  box-shadow:
+    0 0 0 18px rgba(237,129,47,.025),
+    0 0 0 38px rgba(237,129,47,.018);
+  pointer-events:none;
+  z-index:0;
+}
+
+.panel > *{
+  position:relative;
+  z-index:1;
+}
+
+.stat-card{
+  background:linear-gradient(145deg,#fffefa 0%,#faf5eb 100%);
+}
+
+.stat-card:nth-child(3n+1){
+  background:linear-gradient(145deg,#fffefa,#f9eee0);
+}
+
+#app>nav{
+  background:linear-gradient(125deg,#292925,#393831);
+}
