@@ -82,7 +82,7 @@ const quantity=n=>new Intl.NumberFormat("fa-IR").format(Number(n||0));
 async function dashboard(){
  app.innerHTML=`
  <header class="header">
-  <div><h1>پنل مدیریت رادین</h1><div class="muted">انتخاب هوشمندانه، خریدی لذت‌بخش</div></div>
+  <div><h1>پنل مدیریت رادین</h1><div class="muted">انتخاب هوشمندانه، خرید مطمئن</div></div>
   <button class="btn alt" id="logout">خروج</button>
  </header>
  <nav>
