@@ -986,3 +986,103 @@ body{
     flex-basis:36px;
   }
 }
+
+/* Radin - Compact Premium Product List */
+.product-card{
+  padding:13px;
+  margin-bottom:12px;
+  border:1px solid #eee2d2;
+  border-radius:18px;
+  background:linear-gradient(135deg,#fff 0%,#fffaf3 100%);
+  box-shadow:0 3px 12px rgba(65,45,20,.045);
+  transition:box-shadow .2s ease,border-color .2s ease;
+}
+.product-card:hover{
+  border-color:#edc49d;
+  box-shadow:0 6px 18px rgba(65,45,20,.08);
+}
+.product-card-head{
+  gap:13px;
+  align-items:center;
+}
+.product-card-thumb{
+  width:96px;
+  height:96px;
+  flex:0 0 96px;
+  border-radius:15px;
+  background:#fff;
+  border:1px solid #eee4d8;
+}
+.product-card-info>strong{
+  font-size:15px;
+  line-height:1.7;
+  margin-bottom:3px;
+}
+.product-card-stats{
+  gap:6px;
+  margin-top:8px;
+}
+.product-card-stats span{
+  padding:5px 9px;
+  border-radius:9px;
+  font-size:11px;
+  font-weight:600;
+}
+.product-details{
+  margin-top:11px;
+  padding-top:8px;
+  border-top:1px solid #f0e7dc;
+}
+.product-details summary{
+  display:block;
+  padding:9px 5px;
+  border-radius:10px;
+  background:#fff4e8;
+  font-size:12px;
+  line-height:1.8;
+}
+.product-details[open] summary{
+  margin-bottom:10px;
+  background:#ffedda;
+}
+.product-details .image-editor{
+  border:1px solid #f0e4d7;
+  border-radius:13px;
+}
+@media(max-width:650px){
+  .product-card{
+    padding:11px;
+    margin-bottom:10px;
+    border-radius:16px;
+  }
+  .product-card-head{
+    gap:10px;
+    align-items:center;
+  }
+  .product-card-thumb{
+    width:82px;
+    height:82px;
+    flex-basis:82px;
+    border-radius:13px;
+  }
+  .product-card-info>strong{
+    font-size:13px;
+    line-height:1.8;
+  }
+  .product-card-stats{
+    gap:5px;
+    margin-top:6px;
+  }
+  .product-card-stats span{
+    padding:4px 7px;
+    font-size:10px;
+  }
+  .product-details{
+    margin-top:9px;
+    padding-top:7px;
+  }
+  .product-details summary{
+    padding:8px 5px;
+    font-size:11px;
+  }
+}
