@@ -631,3 +631,131 @@ body{
   box-shadow:0 10px 25px rgba(38,34,27,.22);
   border:1px solid rgba(255,255,255,.12);
 }
+
+/* RADIN FINAL LUXURY DASHBOARD FINISH */
+#main>.panel{
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(255,173,91,.19),transparent 38%),
+    linear-gradient(145deg,#fffefa,#fff7ed 70%,#f8ead9);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 16px 38px rgba(89,65,39,.10),inset 0 1px 0 #fff;
+  border-radius:24px;
+}
+
+#main>.panel>h2,
+#main>.panel>.header h2{
+  color:#302a22;
+  font-weight:900;
+}
+
+.dashboard-stats .stat-card{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:linear-gradient(145deg,#fff 0%,#fff8ed 55%,#f5dfc5 100%);
+  border:1px solid rgba(222,195,163,.65);
+  border-radius:21px;
+  box-shadow:0 12px 26px rgba(104,75,43,.11),
+             inset 0 1px 0 #fff;
+  transition:transform .22s ease,box-shadow .22s ease;
+}
+
+.dashboard-stats .stat-card:nth-child(2n){
+  background:linear-gradient(145deg,#fffefa,#f8eee0 65%,#eed8bd);
+}
+
+.dashboard-stats .stat-card::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:155px;
+  height:155px;
+  left:-75px;
+  bottom:-90px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(237,129,47,.20),transparent 70%);
+}
+
+.dashboard-stats .stat-card:first-child{
+  border-top:3px solid #ed812f;
+}
+
+.stat-heading .admin-icon{
+  color:#b85b1e;
+  background:linear-gradient(145deg,#fff9ef,#ffdfbd);
+  border:1px solid rgba(237,129,47,.16);
+  border-radius:13px;
+  box-shadow:0 5px 13px rgba(237,129,47,.12);
+}
+
+.stat-card h2{
+  color:#29251f;
+  text-shadow:0 2px 0 rgba(255,255,255,.8);
+}
+
+.dashboard-actions .btn{
+  border-radius:15px;
+  min-height:58px;
+  font-size:13px;
+  font-weight:900;
+  box-shadow:0 8px 18px rgba(237,129,47,.18);
+  background:linear-gradient(135deg,#ffad63,#ed7625);
+  border:1px solid rgba(255,255,255,.55);
+  transition:all .2s ease;
+}
+
+.dashboard-actions .btn.alt{
+  color:#fff;
+  background:linear-gradient(135deg,#34332e,#514638);
+  box-shadow:0 8px 18px rgba(45,40,32,.16);
+  border:1px solid rgba(255,255,255,.12);
+}
+
+.dashboard-order{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(222,195,163,.65);
+  border-right:4px solid #ed812f;
+  border-radius:16px;
+  background:linear-gradient(120deg,#fffefa,#f8eee1);
+  box-shadow:0 7px 17px rgba(89,65,39,.07);
+  padding:17px;
+}
+
+.dashboard-order strong{
+  display:block;
+  margin-bottom:5px;
+  color:#332b22;
+  font-size:15px;
+}
+
+#main .header{
+  border-radius:17px;
+}
+
+.btn{
+  transition:all .2s ease;
+}
+
+.btn:not(:disabled):active{
+  transform:scale(.97);
+}
+
+@media(max-width:650px){
+  #main>.panel{
+    padding:15px;
+    border-radius:20px;
+  }
+  .dashboard-stats .stat-card{
+    border-radius:17px;
+    min-height:128px;
+  }
+  .dashboard-actions .btn{
+    min-height:52px;
+  }
+  .dashboard-order{
+    padding:14px;
+  }
+}
