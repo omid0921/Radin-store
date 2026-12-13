@@ -566,3 +566,68 @@ body{
 #app>nav{
   background:linear-gradient(125deg,#292925,#393831);
 }
+
+/* RADIN PREMIUM GRAPHIC DASHBOARD */
+body{
+  background-color:#f5efe5;
+  background-image:
+    radial-gradient(ellipse at 5% 5%,rgba(255,157,72,.28),transparent 35%),
+    radial-gradient(ellipse at 95% 15%,rgba(222,185,139,.32),transparent 38%),
+    radial-gradient(ellipse at 50% 100%,rgba(237,129,47,.17),transparent 42%),
+    linear-gradient(135deg,#f8f3eb,#eee5d8);
+  background-attachment:fixed;
+}
+
+#app>.header{
+  background:linear-gradient(120deg,#fffefa 0%,#fff3e4 55%,#f7dfc3 100%);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 12px 35px rgba(105,75,42,.12);
+  border-radius:22px;
+}
+
+.panel{
+  background:
+    radial-gradient(circle at 100% 0%,rgba(255,190,120,.16),transparent 38%),
+    linear-gradient(145deg,#fffefa,#fff9f0);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 14px 35px rgba(91,67,43,.10),inset 0 1px 0 #fff;
+  border-radius:22px;
+}
+
+.panel::before{
+  width:230px;
+  height:230px;
+  top:-110px;
+  left:-85px;
+  border-color:rgba(237,129,47,.18);
+  box-shadow:0 0 0 22px rgba(237,129,47,.045),
+             0 0 0 48px rgba(237,129,47,.025);
+}
+
+.stat-card{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:20px;
+  background:linear-gradient(145deg,#fff 0%,#fff5e8 65%,#f8e2c9 100%);
+  box-shadow:0 10px 25px rgba(113,76,39,.12),
+             inset 0 1px 0 rgba(255,255,255,.95);
+}
+
+.stat-card::after{
+  content:"";
+  position:absolute;
+  width:130px;
+  height:130px;
+  right:-55px;
+  top:-65px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(237,129,47,.18),transparent 70%);
+  pointer-events:none;
+}
+
+#app>nav{
+  background:linear-gradient(115deg,#242522,#403b32 65%,#59432f);
+  box-shadow:0 10px 25px rgba(38,34,27,.22);
+  border:1px solid rgba(255,255,255,.12);
+}
