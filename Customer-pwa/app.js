@@ -98,6 +98,35 @@ function renderCart(){
 }function openCart(open){$('#cartPanel').classList.toggle('hidden',!open);$('#overlay').classList.toggle('hidden',!open);}
 document.addEventListener('click',e=>{const add=e.target.closest('[data-add]');if(add)addToCart(add.dataset.add);const inc=e.target.closest('[data-inc]');if(inc){const x=state.cart.find(i=>i.id===inc.dataset.inc);if(x&&x.qty<getCartStock(x.id))x.qty++;saveCart();}const dec=e.target.closest('[data-dec]');if(dec){const x=state.cart.find(i=>i.id===dec.dataset.dec);if(x)x.qty--;state.cart=state.cart.filter(i=>i.qty>0);saveCart();}const remove=e.target.closest('[data-remove]');if(remove){state.cart=state.cart.filter(i=>i.id!==remove.dataset.remove);saveCart();}});
 $('#search').addEventListener('input',renderProducts);
+
+const voiceSearchButton=$('#voiceSearch');
+if(voiceSearchButton){
+ voiceSearchButton.addEventListener('click',()=>{
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+   setMessage('مرورگر شما جست‌وجوی صوتی را پشتیبانی نمی‌کند.');
+   return;
+  }
+  const recognition=new SpeechRecognition();
+  recognition.lang='fa-IR';
+  recognition.interimResults=false;
+  recognition.maxAlternatives=1;
+  voiceSearchButton.textContent='در حال شنیدن...';
+  recognition.onresult=event=>{
+   $('#search').value=event.results[0][0].transcript;
+   renderProducts();
+  };
+  recognition.onerror=()=>{
+   setMessage('تشخیص صدا انجام نشد؛ اجازه دسترسی میکروفون را بررسی کنید.');
+  };
+  recognition.onend=()=>{
+   voiceSearchButton.textContent='🎙️';
+  };
+  try{recognition.start();}
+  catch(error){voiceSearchButton.textContent='🎙️';}
+ });
+}
+
 $('#categoryFilter').addEventListener('change',e=>openCategory(e.target.value));
 $('#categoryTiles').addEventListener('click',e=>{const t=e.target.closest('[data-category-open]');if(t)openCategory(t.dataset.categoryOpen);});
 $('#categoryBreadcrumb').addEventListener('click',e=>{if(e.target.closest('[data-category-root]'))openCategory(null);const p=e.target.closest('[data-category-path]');if(p)openCategory(p.dataset.categoryPath);});

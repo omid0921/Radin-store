@@ -3,6 +3,19 @@ const API = "https://radin-store.onrender.com";
 let token = "";
 let categories = [];
 const app = document.getElementById("app");
+function normalizeSearchText(value){
+  return String(value ?? "")
+    .normalize("NFKC")
+    .replace(/[يى]/g,"ی")
+    .replace(/ك/g,"ک")
+    .replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[\u200c\u200f\u202a-\u202e]/g,"")
+    .replace(/\s+/g," ")
+    .trim()
+    .toLowerCase();
+}
+
 
 function loginPage(){
  app.innerHTML=`<section class="panel login">
@@ -372,22 +385,51 @@ async function loadProducts(){
   if(!a.length){host.textContent="هنوز محصولی ثبت نشده است.";return}
   const searchInput=document.getElementById("productSearch");
     const stockFilter=document.getElementById("productStockFilter");
+  let activeFolderId=null;
+  let folderHost=document.getElementById("productFolders");
+  if(!folderHost){
+    folderHost=document.createElement("div");
+    folderHost.id="productFolders";
+    host.parentNode.insertBefore(folderHost,host);
+  }
+  folderHost.onclick=event=>{
+    const btn=event.target.closest("[data-open-product-folder]");
+    if(event.target.closest("[data-product-folder-root]")){activeFolderId=null;renderFilteredProducts();return;}
+    if(btn){activeFolderId=btn.dataset.openProductFolder;renderFilteredProducts();}
+  };
+
     const renderFilteredProducts=()=>{
-      const query=(searchInput?.value||"").trim().toLocaleLowerCase();
+      const query=normalizeSearchText(searchInput?.value||"");
       const stock=stockFilter?.value||"all";
       const filtered=a.filter(p=>{
-        const name=String(p.name||"").toLocaleLowerCase();
-        const brand=String(p.brand||"").toLocaleLowerCase();
+        const category=categories.find(c=>c.id===(p.categoryId||p.category?.id));
+          const searchable=[
+            p.name,p.brand,p.description,p.category?.name,category?.name,
+            ...(p.variants||[]).flatMap(v=>[v.title,v.sku,v.description])
+          ].join(" ");
+          const productText=normalizeSearchText(searchable);
         const totalStock=(p.variants||[]).reduce((sum,v)=>sum+Number(v.stockQuantity||0),0);
-        const matchesText=(name+" "+brand).includes(query);
+        const matchesText=!query||query.split(" ").filter(Boolean).every(word=>productText.includes(word));
         const matchesStock=stock==="all"||(stock==="available"&&totalStock>0)||(stock==="empty"&&totalStock<=0);
         return matchesText&&matchesStock;
       });
-      if(!filtered.length){
-        host.innerHTML='<div class="muted">محصولی با این شرایط پیدا نشد.</div>';
+   const belongs=(product,id)=>{
+    let node=categories.find(c=>c.id===(product.categoryId||product.category?.id));
+    while(node){if(node.id===id)return true;node=categories.find(c=>c.id===node.parentId);}
+    return false;
+   };
+   const folders=categories.filter(c=>(c.parentId||null)===(activeFolderId||null)&&c.isActive!==false);
+   const path=[];
+   let current=categories.find(c=>c.id===activeFolderId);
+   while(current){path.unshift(current);current=categories.find(c=>c.id===current.parentId);}
+   folderHost.innerHTML=query?'':'<div class="folder-breadcrumb"><button type="button" data-product-folder-root>همه پوشه‌ها</button>'+path.map(c=>'<span>‹</span><button type="button" data-open-product-folder="'+esc(c.id)+'">'+esc(c.name)+'</button>').join('')+'</div><div class="product-folder-grid">'+folders.map(c=>'<button type="button" class="product-folder" data-open-product-folder="'+esc(c.id)+'"><span class="folder-icon">📁</span><span class="folder-info"><strong>'+esc(c.name)+'</strong><small>'+quantity(filtered.filter(p=>belongs(p,c.id)).length)+' محصول</small></span></button>').join('')+'</div>';
+   const visibleProducts=query?filtered:activeFolderId?filtered.filter(p=>(p.categoryId||p.category?.id)===activeFolderId):filtered.filter(p=>!(p.categoryId||p.category?.id));
+
+      if(!visibleProducts.length){
+        host.innerHTML=query?'<div class="muted">محصولی با این شرایط پیدا نشد.</div>':'<div class="muted">برای مشاهده محصولات، پوشه موردنظر را باز کنید.</div>';
         return;
       }
-      host.innerHTML=filtered.map(p=>`
+      host.innerHTML=visibleProducts.map(p=>`
    <article class="item product-card">
             <div class="product-card-head">
   <div class="product-card-thumb">
