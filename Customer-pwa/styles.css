@@ -1755,3 +1755,12 @@ footer span,footer small{color:#999}
 @media (prefers-reduced-motion: reduce) {
   .radin-carousel-track { transition: none; }
 }
+
+/* RADIN CAROUSEL ACTIVE SLIDE HEIGHT */
+.radin-carousel-track {
+  align-items: flex-start;
+}
+.radin-slide {
+  align-self: flex-start;
+  height: auto;
+}

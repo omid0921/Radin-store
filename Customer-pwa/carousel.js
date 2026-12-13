@@ -15,6 +15,25 @@
   let startX = 0;
   let paused = false;
 
+  function updateCarouselHeight() {
+    const index = current;
+    const image = slides[index].querySelector('img');
+
+    if (!image) return;
+
+    const applyHeight = () => {
+      if (current !== index || !image.naturalWidth) return;
+      const height = carousel.clientWidth * image.naturalHeight / image.naturalWidth;
+      carousel.style.height = height + 'px';
+    };
+
+    if (image.complete && image.naturalWidth) {
+      applyHeight();
+    } else {
+      image.addEventListener('load', applyHeight, { once: true });
+    }
+  }
+
   function showSlide(index) {
     current = (index + slides.length) % slides.length;
     track.style.transform = `translateX(-${current * 100}%)`;
@@ -23,6 +42,8 @@
       slide.classList.toggle('is-active', i === current);
       slide.setAttribute('aria-hidden', String(i !== current));
     });
+
+    updateCarouselHeight();
 
     dots.forEach((dot, i) => {
       dot.classList.toggle('is-active', i === current);
@@ -88,6 +109,7 @@
     startAuto();
   }, { passive: true });
 
+  window.addEventListener("resize", updateCarouselHeight);
   showSlide(0);
   startAuto();
 })();
