@@ -10,12 +10,29 @@
 <header class="topbar"><a class="brand" href="#home"><span class="brand-mark">R</span><span>رادین<small>انتخاب هوشمندانه، خریدی مطمئن</small></span></a><button id="installBtn" class="install hidden">نصب برنامه</button><button id="accountOpen" class="account-button" type="button">حساب کاربری</button><button id="cartOpen" class="cart-button" aria-label="سبد خرید">سبد خرید <b id="cartCount">۰</b></button></header>
 <main>
 <section id="home" class="hero hero-banner">
-  <a class="hero-banner-link" href="#catalog" aria-label="مشاهده محصولات فروشگاه رادین">
-    <picture>
-      <source media="(min-width: 701px)" srcset="assets/banners/radin-desktop.png">
-      <img src="assets/banners/radin-hero.png" alt="ویترین فروشگاه رادین؛ کنسول بازی، گوشی و لوازم جانبی دیجیتال" fetchpriority="high">
-    </picture>
-  </a>
+  <div class="radin-carousel" id="radinCarousel" aria-label="اسلایدهای ویژه رادین">
+    <div class="radin-carousel-track" id="radinCarouselTrack">
+      <a class="radin-slide is-active" href="#catalog" aria-label="ویترین اصلی فروشگاه رادین">
+        <picture>
+          <source media="(min-width: 701px)" srcset="assets/banners/radin-desktop.png">
+          <img src="assets/banners/radin-hero.png" alt="ویترین اصلی فروشگاه رادین" fetchpriority="high">
+        </picture>
+      </a>
+      <a class="radin-slide" href="#catalog" aria-label="سبدهای ترکیبی رادین">
+        <img src="assets/banners/radin-bundles-slide.png" alt="سبدهای ترکیبی رادین" loading="lazy">
+      </a>
+      <a class="radin-slide" href="#catalog" aria-label="باشگاه مشتریان رادین">
+        <img src="assets/banners/radin-club-slide.png" alt="باشگاه مشتریان رادین" loading="lazy">
+      </a>
+    </div>
+    <button class="radin-carousel-arrow prev" id="radinSlidePrev" type="button" aria-label="اسلاید قبلی">‹</button>
+    <button class="radin-carousel-arrow next" id="radinSlideNext" type="button" aria-label="اسلاید بعدی">›</button>
+    <div class="radin-carousel-dots" id="radinCarouselDots">
+      <button class="is-active" type="button" aria-label="اسلاید ۱" aria-current="true"></button>
+      <button type="button" aria-label="اسلاید ۲"></button>
+      <button type="button" aria-label="اسلاید ۳"></button>
+    </div>
+  </div>
 </section>
 <section class="catalog-head" id="catalog"><div><span class="eyebrow">ویترین رادین</span><h2>محصولات فروشگاه</h2></div><div class="status" id="apiStatus">در حال اتصال…</div></section>
 <section class="category-section" aria-label="دسته‌بندی محصولات">
@@ -57,4 +74,5 @@
 <div id="accountPanel" class="drawer account-panel hidden" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><div class="drawer-head"><h2 id="accountTitle">حساب کاربری رادین</h2><button id="accountClose" class="close" type="button" aria-label="بستن">×</button></div><div class="account-content"><section id="accountLogin"><p>برای ورود یا ساخت حساب، شماره موبایلت را وارد کن.</p><label>شماره موبایل<input id="accountMobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09xxxxxxxxx"></label><button id="requestOtp" class="primary full" type="button">دریافت کد تأیید</button><div id="otpSection" class="hidden"><label>کد پیامک‌شده<input id="accountOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد ۶ رقمی"></label><label id="accountNameLabel" class="hidden">نام و نام خانوادگی<input id="accountFullName" type="text" maxlength="120" autocomplete="name" placeholder="نام شما"></label><button id="verifyOtp" class="primary full" type="button">تأیید و ورود</button></div></section><section id="accountProfile" class="hidden"><div id="accountWelcome"></div><button id="accountOrders" type="button">سفارش‌های من</button><div id="accountOrderList"></div><button id="accountAddresses" type="button">نشانی‌های من</button><div id="accountAddressList"></div><button id="accountLogout" type="button">خروج از حساب</button></section><div id="accountMessage" class="checkout-message" role="status" aria-live="polite"></div></div></div>
 <div id="overlay" class="overlay hidden"></div>
 <script src="config.js"></script><script src="app.js"></script><script src="detail.js"></script><script src="gallery.js"></script><script src="account.js"></script>
+<script src="carousel.js"></script>
 </body></html>

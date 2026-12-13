@@ -1,5 +1,5 @@
-const CACHE = 'radin-customer-v17';
-const CORE = ['./','./index.html','./styles.css','./config.js','./app.js','./account.js','./detail.js','./gallery.js','./manifest.webmanifest','./assets/icon.svg'];
+const CACHE = 'radin-customer-v18';
+const CORE = ['./','./index.html','./styles.css','./config.js','./app.js','./account.js','./detail.js','./gallery.js','./carousel.js','./assets/banners/radin-hero.png','./assets/banners/radin-desktop.png','./assets/banners/radin-bundles-slide.png','./assets/banners/radin-club-slide.png','./manifest.webmanifest','./assets/icon.svg'];
 
 self.addEventListener('install', event => event.waitUntil(
   caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting())
