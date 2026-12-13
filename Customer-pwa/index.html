@@ -71,7 +71,68 @@
 <p class="notice">پس از ثبت، سفارش با وضعیت «در انتظار بررسی فروشگاه» ذخیره می‌شود. پرداخت آنلاین در این نسخه فعال نیست و فروشگاه برای هماهنگی نهایی با شما تماس می‌گیرد.</p>
 <div id="checkoutMessage" class="checkout-message" role="status" aria-live="polite"></div></div></div>
 <div id="accountAccountOverlay" class="overlay hidden"></div>
-<div id="accountPanel" class="drawer account-panel hidden" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><div class="drawer-head"><h2 id="accountTitle">حساب کاربری رادین</h2><button id="accountClose" class="close" type="button" aria-label="بستن">×</button></div><div class="account-content"><section id="accountLogin"><p>برای ورود یا ساخت حساب، شماره موبایلت را وارد کن.</p><label>شماره موبایل<input id="accountMobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09xxxxxxxxx"></label><button id="requestOtp" class="primary full" type="button">دریافت کد تأیید</button><div id="otpSection" class="hidden"><label>کد پیامک‌شده<input id="accountOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد ۶ رقمی"></label><label id="accountNameLabel" class="hidden">نام و نام خانوادگی<input id="accountFullName" type="text" maxlength="120" autocomplete="name" placeholder="نام شما"></label><button id="verifyOtp" class="primary full" type="button">تأیید و ورود</button></div></section><section id="accountProfile" class="hidden"><div id="accountWelcome"></div><button id="accountOrders" type="button">سفارش‌های من</button><div id="accountOrderList"></div><button id="accountAddresses" type="button">نشانی‌های من</button><div id="accountAddressList"></div><button id="accountLogout" type="button">خروج از حساب</button></section><div id="accountMessage" class="checkout-message" role="status" aria-live="polite"></div></div></div>
+<div id="accountPanel" class="drawer account-panel hidden" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+  <div class="drawer-head account-drawer-head">
+    <div class="account-brand">
+      <span class="account-brand-mark">ر</span>
+      <div><h2 id="accountTitle">حساب کاربری رادین</h2><small>قیمت مناسب، کیفیت مطمئن</small></div>
+    </div>
+    <button id="accountClose" class="close" type="button" aria-label="بستن">×</button>
+  </div>
+  <div class="account-content">
+    <section id="accountLogin" class="account-screen account-login-screen">
+      <div class="account-welcome-art">
+        <span class="account-orbit account-orbit-one"></span>
+        <span class="account-orbit account-orbit-two"></span>
+        <span class="account-spark account-spark-one">✦</span>
+        <span class="account-spark account-spark-two">✧</span>
+        <div class="account-welcome-icon">♡</div>
+        <span class="account-art-caption">RADIN · YOUR TRUSTED SHOP</span>
+      </div>
+      <div class="account-intro-card">
+        <span class="account-kicker">خوش آمدید به دنیای رادین</span>
+        <h3>به خانواده بزرگ رادین خوش آمدید ❤️</h3>
+        <h4>اینجا خرید، شروع یک همراهی مطمئن است.</h4>
+        <p>برای ورود به حساب کاربری یا ساخت حساب جدید، فقط شماره موبایلتان را وارد کنید. یک کد تأیید برایتان ارسال می‌کنیم تا با خیال راحت وارد دنیای رادین شوید.</p>
+        <div class="account-signature"><span>✦</span> رادین؛ قیمت مناسب، کیفیت مطمئن</div>
+      </div>
+      <div class="account-form-card">
+        <div class="account-form-heading"><span class="account-form-icon">۰۱</span><div><strong>شروع همراهی</strong><small>شماره موبایلتان را وارد کنید</small></div></div>
+        <label>شماره موبایل<input id="accountMobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="مثلاً ۰۹۱۲۱۲۳۴۵۶۷"></label>
+        <button id="requestOtp" class="primary full account-main-action" type="button"><span>دریافت کد تأیید</span><span>←</span></button>
+        <div id="otpSection" class="account-otp-area hidden">
+          <div class="account-otp-divider"><span>مرحله دوم · تأیید شماره</span></div>
+          <label>کد پیامک‌شده<input id="accountOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد ۶ رقمی"></label>
+          <label id="accountNameLabel" class="hidden">نام و نام خانوادگی<input id="accountFullName" type="text" maxlength="120" autocomplete="name" placeholder="نام و نام خانوادگی شما"></label>
+          <button id="verifyOtp" class="primary full account-main-action" type="button"><span>تأیید و ورود به حساب</span><span>←</span></button>
+        </div>
+        <div class="account-privacy-note"><span>◇</span> اطلاعات شما فقط برای مدیریت حساب و سفارش‌ها استفاده می‌شود.</div>
+      </div>
+    </section>
+    <section id="accountProfile" class="account-screen account-profile-screen hidden">
+      <div class="account-profile-hero">
+        <div class="account-profile-topline"><span>RADIN · MY ACCOUNT</span><span class="account-member-mark">✦ عضو رادین</span></div>
+        <div class="account-profile-greeting-icon">♡</div>
+        <div id="accountWelcome" class="account-welcome-name"></div>
+        <p>اینجا خانه شما در رادین است 🧡</p>
+        <div class="account-profile-foot">از انتخاب و اعتماد شما سپاسگزاریم</div>
+      </div>
+      <div class="account-profile-intro">
+        <span class="account-kicker">همراه همیشگی ما</span>
+        <h3>خوشحالیم که اینجایی!</h3>
+        <p>از اینکه رادین را برای خریدهایت انتخاب کردی خوشحالیم. اینجا می‌توانی سفارش‌هایت را دنبال کنی، نشانی‌هایت را مدیریت کنی و همیشه به اطلاعات حسابت دسترسی داشته باشی.</p>
+        <strong>رادین کنار شماست؛ از انتخاب تا تحویل 🧡</strong>
+      </div>
+      <div class="account-section-heading"><span>خدمات حساب شما</span><i>YOUR SPACE</i></div>
+      <button id="accountOrders" class="account-feature-card" type="button"><span class="account-feature-icon">📦</span><span class="account-feature-copy"><strong>سفارش‌های من</strong><small>مشاهده و پیگیری سفارش‌ها</small></span><span class="account-feature-arrow">←</span></button>
+      <div id="accountOrderList" class="account-data-list"></div>
+      <button id="accountAddresses" class="account-feature-card" type="button"><span class="account-feature-icon">⌖</span><span class="account-feature-copy"><strong>نشانی‌های من</strong><small>مدیریت نشانی‌های ارسال</small></span><span class="account-feature-arrow">←</span></button>
+      <div id="accountAddressList" class="account-data-list"></div>
+      <button id="accountLogout" class="account-logout-button" type="button">خروج از حساب <span>↗</span></button>
+    </section>
+    <div id="accountMessage" class="checkout-message account-message" role="status" aria-live="polite"></div>
+  </div>
+</div>
 <div id="overlay" class="overlay hidden"></div>
 <script src="config.js"></script><script src="app.js"></script><script src="detail.js"></script><script src="gallery.js"></script><script src="account.js"></script>
 <script src="carousel.js"></script>
