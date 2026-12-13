@@ -99,7 +99,7 @@ router.post("/request-otp", async (req, res, next) => {
     try {
       await sendSms(
         `+98${mobile.slice(1)}`,
-        `کد ورود به فروشگاه رادین: ${code}\nاعتبار کد: ۲۰ دقیقه`
+        `سلام دوست خوب رادین\nکد ورود شما: ${code}\nاعتبار کد: ۲۰ دقیقه\nرادین؛ قیمت مناسب، کیفیت مطمئن`
       );
     } catch (error) {
       await prisma.customerOtp.updateMany({
