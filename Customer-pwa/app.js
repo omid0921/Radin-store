@@ -66,11 +66,80 @@ function openCategory(id){
  renderCategories();renderProducts();
 }
 
+
+
+function normalizeSearchText(value=''){
+  return String(value)
+    .toLocaleLowerCase('fa')
+    .replace(/[يى]/g,'ی')
+    .replace(/ك/g,'ک')
+    .replace(/[\u064B-\u065F\u0670]/g,'')
+    .replace(/[\u200c\u200f\u200e]/g,' ')
+    .replace(/[ـ]/g,'')
+    .replace(/بی\s*سیم|وایرلس|wireless/g,'بلوتوثی')
+    .replace(/فست\s*شارژ|شارژ\s*سریع/g,'سریع')
+    .replace(/[^\p{L}\p{N}\s]/gu,' ')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+function searchWordVariants(word){
+  const groups = [
+    ['شارژر','شارژ','آداپتور','کلگی'],
+    ['سریع','فست'],
+    ['قوی','پرقدرت'],
+    ['هندزفری','ایرفون','هدفون','هدست'],
+    ['بلوتوثی','بی سیم','وایرلس','wireless'],
+    ['گیمینگ','بازی','گیمر'],
+    ['موس','ماوس'],
+    ['فلش','حافظه usb'],
+    ['پاوربانک','شارژر همراه'],
+    ['گوشی','موبایل','تلفن همراه'],
+    ['کابل','سیم'],
+    ['اسپیکر','بلندگو']
+  ];
+  const found = new Set([word]);
+  for (const group of groups) {
+    if (group.some(x => normalizeSearchText(x) === word)) {
+      group.forEach(x => found.add(normalizeSearchText(x)));
+    }
+  }
+  return [...found];
+}
+function scoreProductSearch(product, query){
+  if (!query) return 1;
+  const fields = [
+    {value:product.name, weight:10},
+    {value:product.brand, weight:8},
+    {value:product.category?.name, weight:6},
+    {value:product.description, weight:3},
+    {value:(product.variants||[]).map(v=>v.title||'').join(' '), weight:5}
+  ];
+  const allText = normalizeSearchText(fields.map(x=>x.value||'').join(' '));
+  const words = normalizeSearchText(query).split(' ').filter(x=>x.length>1 && !['برای','یه','یک','با','در','از','میخوام','میخواهم'].includes(x));
+  if (!words.length) return 0;
+  let score = 0;
+  let matched = 0;
+  for (const word of words) {
+    const variants = searchWordVariants(word);
+    let best = 0;
+    for (const field of fields) {
+      const value = normalizeSearchText(field.value||'');
+      if (variants.some(v=>v && value.includes(v))) best = Math.max(best, field.weight);
+    }
+    if (best) {
+      matched++;
+      score += best;
+    }
+  }
+  if (matched / words.length < 0.6) return 0;
+  if (allText.includes(normalizeSearchText(query))) score += 12;
+  return score + matched * 2;
+}
 function renderProducts(){
- const q=$('#search').value.trim().toLocaleLowerCase('fa');
+  const q=normalizeSearchText($('#search').value);
  const cat=state.categoryViewId;
  const branch=getCategoryBranchIds(cat);
- const list=state.products.filter(p=>(!cat||branch.has(p.category?.id))&&(String(p.name||"")+" "+String(p.brand||"")).toLocaleLowerCase("fa").includes(q));
+  const list=state.products.filter(p=>!cat||branch.has(p.category?.id)).map(p=>({...p,_searchScore:scoreProductSearch(p,q)})).filter(p=>!q||p._searchScore>0).sort((a,b)=>b._searchScore-a._searchScore);
  $('#products').innerHTML=list.map(p=>{
   const images=[...new Set([p.imageUrl,...(Array.isArray(p.images)?p.images:[])].filter(Boolean))].slice(0,5);
   const imageHtml=images.length?'<button type="button" class="product-gallery-open" data-gallery-product="'+escapeHtml(p.id)+'" aria-label="مشاهده تصاویر '+escapeHtml(p.name)+'"><img class="product-image" src="'+escapeHtml(images[0])+'" alt="'+escapeHtml(p.name)+'" loading="lazy">'+(images.length>1?'<span class="gallery-image-count">'+images.length+' تصویر</span>':'')+'</button>':'';
