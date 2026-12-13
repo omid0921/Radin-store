@@ -213,6 +213,7 @@ async function productPage(){
         <label class="field">جست‌وجوی محصول
           <input id="productSearch" type="search" placeholder="نام یا برند محصول را بنویسید...">
         </label>
+          <button type="button" class="btn" id="voiceProductSearch" title="جست‌وجوی صوتی">🎙️</button>
         <label class="field">وضعیت موجودی
           <select id="productStockFilter">
             <option value="all">همه محصولات</option>
@@ -494,6 +495,23 @@ ${flatCategories().map(({category,depth}) =>
    </details></article>`).join("");
     };
     if(searchInput)searchInput.oninput=renderFilteredProducts;
+    const voiceButton=document.getElementById("voiceProductSearch");
+    if(voiceButton&&searchInput){
+      voiceButton.onclick=()=>{
+        const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+        if(!SpeechRecognition){alert("مرورگر شما جست‌وجوی صوتی را پشتیبانی نمی‌کند.");return;}
+        const recognition=new SpeechRecognition();
+        recognition.lang="fa-IR";
+        recognition.interimResults=false;
+        recognition.maxAlternatives=1;
+        voiceButton.textContent="🎙️ در حال شنیدن";
+        voiceButton.disabled=true;
+        recognition.onresult=event=>{searchInput.value=event.results[0][0].transcript;renderFilteredProducts();};
+        recognition.onerror=()=>alert("تشخیص صدا انجام نشد. اجازه میکروفون را بررسی کنید.");
+        recognition.onend=()=>{voiceButton.textContent="🎙️";voiceButton.disabled=false;};
+        try{recognition.start();}catch(error){voiceButton.textContent="🎙️";voiceButton.disabled=false;}
+      };
+    }
     if(stockFilter)stockFilter.onchange=renderFilteredProducts;
     renderFilteredProducts();
       host.onclick=async event=>{
