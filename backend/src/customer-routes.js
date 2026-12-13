@@ -12,7 +12,7 @@ import {
 
 const router = Router();
 
-const OTP_TTL_MS = 2 * 60 * 1000;
+const OTP_TTL_MS = 20 * 60 * 1000;
 const OTP_RESEND_MS = 60 * 1000;
 const OTP_MAX_ATTEMPTS = 5;
 
@@ -99,7 +99,7 @@ router.post("/request-otp", async (req, res, next) => {
     try {
       await sendSms(
         `+98${mobile.slice(1)}`,
-        `کد ورود به فروشگاه رادین: ${code}\nاعتبار کد: ۲ دقیقه`
+        `کد ورود به فروشگاه رادین: ${code}\nاعتبار کد: ۲۰ دقیقه`
       );
     } catch (error) {
       await prisma.customerOtp.updateMany({
