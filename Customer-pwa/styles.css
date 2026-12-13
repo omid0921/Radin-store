@@ -1922,3 +1922,102 @@ footer span,footer small{color:#999}
   .account-intro-card h3{font-size:16px}
   .account-form-card{padding:16px 13px}
 }
+
+/* Radin customer address management */
+.address-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  padding:12px;
+  border:1px solid #f0e2d4;
+  border-radius:15px;
+  background:#fffaf4;
+  color:#62564b;
+}
+.address-toolbar strong{font-size:13px}
+.address-toolbar button,
+.address-actions button,
+.address-form button{
+  min-height:40px;
+  padding:9px 16px;
+  border-radius:11px;
+  font-family:inherit;
+  font-size:12px;
+  cursor:pointer;
+}
+.address-toolbar button,
+.address-form button.primary{
+  border:0;
+  background:#e98235;
+  color:#fff;
+}
+.address-card{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.address-card strong{color:#49382b;font-size:14px}
+.address-card p{margin:0;line-height:2}
+.address-actions{display:flex;gap:8px;margin-top:8px}
+.address-actions button{
+  border:1px solid #eadbce;
+  background:#fffaf5;
+  color:#805b40;
+}
+.address-actions button:last-child{
+  border-color:#f0d9d3;
+  background:#fff7f5;
+  color:#b45b4b;
+}
+.address-form{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:16px;
+  border:1px solid #f0dfce;
+  border-radius:17px;
+  background:#fffaf5;
+}
+.address-form h3{margin:0 0 4px;color:#594331;font-size:15px}
+.address-form label{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  color:#665548;
+  font-size:12px;
+}
+.address-form input:not([type="checkbox"]){
+  width:100%;
+  min-height:43px;
+  padding:10px 12px;
+  border:1px solid #e9ded3;
+  border-radius:10px;
+  background:#fff;
+  color:#49382b;
+  font:inherit;
+  outline:none;
+}
+.address-form input:focus{
+  border-color:#e98235;
+  box-shadow:0 0 0 3px #e9823520;
+}
+.address-form label:has(input[type="checkbox"]){
+  flex-direction:row;
+  align-items:center;
+  line-height:1.8;
+}
+.address-form input[type="checkbox"]{accent-color:#e98235}
+.address-form button.full{width:100%}
+.address-form button:disabled{opacity:.6;cursor:wait}
+.address-form button.address-cancel-button{
+  border:1px solid #eadbce;
+  background:#fff;
+  color:#705c4c;
+}
+@media(max-width:420px){
+  .address-toolbar{align-items:stretch}
+  .address-toolbar button{width:100%}
+  .address-actions button{flex:1}
+}
