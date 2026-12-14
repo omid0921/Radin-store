@@ -387,6 +387,18 @@ async function loadProducts(){
   const searchInput=document.getElementById("productSearch");
     const stockFilter=document.getElementById("productStockFilter");
   let activeFolderId=null;
+function folderIcon(name) {
+ const n=String(name||"");
+ if(/موبایل|گوشی|تلفن/.test(n))return "📱";
+ if(/کامپیوتر|لپ.?تاپ|سخت.?افزار/.test(n))return "💻";
+ if(/کنسول|بازی|گیم/.test(n))return "🎮";
+ if(/دوربین|نظارتی|مداربسته/.test(n))return "📷";
+ if(/شبکه|مودم|روتر/.test(n))return "🌐";
+ if(/کابل|شارژر|برق/.test(n))return "🔌";
+ if(/صدا|هدفون|هندزفری|اسپیکر/.test(n))return "🎧";
+ if(/باتری|یو.?پی.?اس/.test(n))return "🔋";
+ return "✨";
+}
   let folderHost=document.getElementById("productFolders");
   if(!folderHost){
     folderHost=document.createElement("div");
@@ -394,11 +406,11 @@ async function loadProducts(){
     host.parentNode.insertBefore(folderHost,host);
   }
   folderHost.onclick=event=>{
-    const btn=event.target.closest("[data-open-product-folder]");
-    if(event.target.closest("[data-product-folder-root]")){activeFolderId=null;renderFilteredProducts();return;}
-    if(btn){activeFolderId=btn.dataset.openProductFolder;renderFilteredProducts();}
-  };
-
+  if(event.target.closest("[data-product-folder-root]")){activeFolderId=null;renderFilteredProducts();return;}
+  if(event.target.closest("[data-product-folder-back]")){const current=categories.find(c=>c.id===activeFolderId);activeFolderId=current?.parentId||null;renderFilteredProducts();return;}
+  const btn=event.target.closest("[data-open-product-folder]");
+  if(btn){activeFolderId=btn.dataset.openProductFolder;renderFilteredProducts();}
+ };
     const renderFilteredProducts=()=>{
       const query=normalizeSearchText(searchInput?.value||"");
       const stock=stockFilter?.value||"all";
@@ -423,7 +435,7 @@ async function loadProducts(){
    const path=[];
    let current=categories.find(c=>c.id===activeFolderId);
    while(current){path.unshift(current);current=categories.find(c=>c.id===current.parentId);}
-   folderHost.innerHTML=query?'':'<div class="folder-breadcrumb"><button type="button" data-product-folder-root>همه پوشه‌ها</button>'+path.map(c=>'<span>‹</span><button type="button" data-open-product-folder="'+esc(c.id)+'">'+esc(c.name)+'</button>').join('')+'</div><div class="product-folder-grid">'+folders.map(c=>'<button type="button" class="product-folder" data-open-product-folder="'+esc(c.id)+'"><span class="folder-icon">📁</span><span class="folder-info"><strong>'+esc(c.name)+'</strong><small>'+quantity(filtered.filter(p=>belongs(p,c.id)).length)+' محصول</small></span></button>').join('')+'</div>';
+   folderHost.innerHTML=query?'':'<div class="folder-breadcrumb">'+(activeFolderId?'<button type="button" data-product-folder-back>← بازگشت</button>':'')+'<button type="button" data-product-folder-root>همه پوشه‌ها</button>'+path.map(c=>'<span>‹</span><button type="button" data-open-product-folder="'+esc(c.id)+'">'+esc(c.name)+'</button>').join('')+'</div><div class="product-folder-grid">'+folders.map(c=>'<button type="button" class="product-folder" data-open-product-folder="'+esc(c.id)+'"><span class="folder-icon">'+folderIcon(c.name)+'</span><span class="folder-info"><strong>'+esc(c.name)+'</strong><small>'+categories.filter(x=>x.parentId===c.id&&x.isActive!==false).length+' زیرمجموعه · '+quantity(filtered.filter(p=>belongs(p,c.id)).length)+' محصول</small></span></button>').join('')+'</div>';
    const visibleProducts=query?filtered:activeFolderId?filtered.filter(p=>(p.categoryId||p.category?.id)===activeFolderId):filtered.filter(p=>!(p.categoryId||p.category?.id));
 
       if(!visibleProducts.length){

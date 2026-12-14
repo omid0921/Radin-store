@@ -1086,3 +1086,105 @@ body{
     font-size:11px;
   }
 }
+
+/* Radin - Premium Visual Category Cards */
+.product-folder-grid{
+  grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+  gap:15px;
+  margin:18px 0 24px;
+}
+.product-folder{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:space-between;
+  min-height:145px;
+  padding:16px;
+  overflow:hidden;
+  border:1px solid #f0dfca;
+  border-radius:21px;
+  background:linear-gradient(145deg,#fff 0%,#fff8ed 65%,#ffedda 100%);
+  box-shadow:0 5px 16px rgba(90,60,25,.06);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.product-folder::after{
+  content:"";
+  position:absolute;
+  width:105px;
+  height:105px;
+  left:-30px;
+  top:-32px;
+  border-radius:50%;
+  background:rgba(235,151,73,.10);
+  pointer-events:none;
+}
+.product-folder:hover{
+  transform:translateY(-4px);
+  border-color:#e8bd91;
+  box-shadow:0 10px 24px rgba(90,60,25,.11);
+}
+.folder-icon{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:58px;
+  height:58px;
+  flex:0 0 58px;
+  border-radius:18px;
+  background:linear-gradient(145deg,#fff0dc,#f9d5ad);
+  font-size:30px;
+  box-shadow:inset 0 1px 3px rgba(255,255,255,.8);
+}
+.folder-info{
+  position:relative;
+  z-index:1;
+  width:100%;
+  margin-top:15px;
+  gap:7px;
+}
+.folder-info strong{font-size:13px;color:#332b22}
+.folder-info small{font-size:11px;color:#92765a}
+.folder-breadcrumb button{
+  border:0;
+  border-radius:10px;
+  padding:8px 11px;
+  background:#fff3e5;
+  color:#89501e;
+  cursor:pointer;
+}
+@media(max-width:500px){
+  .product-folder-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .product-folder{min-height:135px;padding:13px}
+  .folder-icon{width:52px;height:52px;flex-basis:52px;font-size:27px}
+}
+
+/* Radin folder navigation */
+.folder-breadcrumb{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:16px 0;
+}
+.folder-breadcrumb button{
+  border:1px solid #f0dfca;
+  border-radius:12px;
+  padding:9px 13px;
+  background:#fff5e9;
+  color:#89501e;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .2s ease;
+}
+.folder-breadcrumb button:hover{
+  background:#f8e4ce;
+  transform:translateY(-2px);
+}
+.folder-breadcrumb button[data-product-folder-back]{
+  background:linear-gradient(135deg,#fff0dc,#f8d8b5);
+  border-color:#e8bd91;
+  color:#754315;
+}
