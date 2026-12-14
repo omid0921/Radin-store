@@ -380,6 +380,46 @@ async function saveProduct(e){
  }
 }
 
+
+async function updateProductDetails(productId, variantId, product, variant, form){
+  const values = new FormData(form);
+  const number = key => {
+    const value = Number(values.get(key));
+    if (!Number.isSafeInteger(value) || value < 0) {
+      throw new Error("قیمت‌ها باید عدد صحیح و غیرمنفی باشند.");
+    }
+    return value;
+  };
+
+  const productData = {
+    name: String(values.get("name")).trim(),
+    brand: String(values.get("brand") || "").trim() || null,
+    description: String(values.get("description") || "").trim() || null,
+    categoryId: String(values.get("categoryId") || "") || null
+  };
+  if (!productData.name) throw new Error("نام محصول الزامی است.");
+
+  const variantData = {
+    title: String(values.get("title")).trim(),
+    sku: String(values.get("sku") || "").trim() || null,
+    barcode: String(values.get("barcode") || "").trim() || null,
+    retailPrice: number("retailPrice"),
+    wholesalePrice: number("wholesalePrice"),
+    purchasePrice: number("purchasePrice"),
+    minimumStock: number("minimumStock")
+  };
+  if (!variantData.title) throw new Error("عنوان تنوع الزامی است.");
+
+  await api("/admin/products/" + encodeURIComponent(productId), {
+    method: "PATCH",
+    body: JSON.stringify(productData)
+  });
+  await api("/admin/variants/" + encodeURIComponent(variantId), {
+    method: "PATCH",
+    body: JSON.stringify(variantData)
+  });
+}
+
 async function loadProducts(){
  const host=document.getElementById("productList");
  if(!host)return;
@@ -462,7 +502,33 @@ function folderIcon(name) {
 </div>
 <details class="product-details">
   <summary>مدیریت تصاویر، دسته‌بندی و جزئیات</summary>
-        <div class="image-editor">
+
+<section class="product-edit-section">
+<h3>ویرایش مشخصات محصول و تنوع‌ها</h3>
+<div class="product-edit-forms">
+${(p.variants||[]).map(v=>`
+<form class="product-edit-form" data-edit-product-form data-product-id="${esc(p.id)}" data-variant-id="${esc(v.id)}">
+<strong>مشخصات محصول</strong>
+<label class="field">نام محصول<input name="name" required maxlength="180" value="${esc(p.name)}"></label>
+<label class="field">برند<input name="brand" maxlength="120" value="${esc(p.brand||"")}"></label>
+<label class="field">توضیحات<textarea name="description" maxlength="4000">${esc(p.description||"")}</textarea></label>
+<label class="field">دسته‌بندی<select name="categoryId"><option value="">بدون دسته‌بندی</option>${flatCategories().map(({category,depth})=>`<option value="${esc(category.id)}" ${category.id===(p.categoryId||p.category?.id)?"selected":""}>${"　".repeat(depth)}${depth?"↳ ":""}${esc(category.name)}</option>`).join("")}</select></label>
+<strong>تنوع: ${esc(v.title)}</strong>
+<label class="field">عنوان تنوع<input name="title" required maxlength="120" value="${esc(v.title||"")}"></label>
+<label class="field">کد داخلی (SKU)<input name="sku" value="${esc(v.sku||"")}"></label>
+<label class="field">بارکد<input name="barcode" value="${esc(v.barcode||"")}"></label>
+<label class="field">قیمت خرید (تومان)<input name="purchasePrice" type="number" min="0" step="1" required value="${esc(v.purchasePrice||0)}"></label>
+<label class="field">قیمت فروش (تومان)<input name="retailPrice" type="number" min="0" step="1" required value="${esc(v.retailPrice||0)}"></label>
+<label class="field">قیمت همکاری (تومان)<input name="wholesalePrice" type="number" min="0" step="1" required value="${esc(v.wholesalePrice||0)}"></label>
+<label class="field">حداقل موجودی برای هشدار<input name="minimumStock" type="number" min="0" step="1" required value="${esc(v.minimumStock??3)}"></label>
+<button class="btn" type="submit">ذخیره تغییرات این تنوع</button>
+<span class="message" data-edit-message></span>
+</form>
+`).join("")}
+</div>
+</section>
+
+<div class="image-editor">
           <div class="product-image-list">
             ${p.imageUrl ? `
               <div class="product-image-entry">
@@ -530,7 +596,24 @@ ${flatCategories().map(({category,depth}) =>
     }
     if(stockFilter)stockFilter.onchange=renderFilteredProducts;
     renderFilteredProducts();
-      host.onclick=async event=>{
+      host.onsubmit=async event=>{
+  const form=event.target.closest("[data-edit-product-form]");
+  if(!form)return;
+  event.preventDefault();
+  const button=form.querySelector('button[type="submit"]');
+  const message=form.querySelector("[data-edit-message]");
+  button.disabled=true;
+  message.textContent="در حال ذخیره تغییرات...";
+  try{
+    await updateProductDetails(form.dataset.productId,form.dataset.variantId,null,null,form);
+    message.textContent="تغییرات با موفقیت ذخیره شد.";
+    await loadProducts();
+  }catch(error){
+    message.textContent="ذخیره انجام نشد: "+error.message;
+    button.disabled=false;
+  }
+};
+host.onclick=async event=>{
         const categoryButton=event.target.closest("[data-save-category]");
 if(categoryButton){
 const item=categoryButton.closest(".item");

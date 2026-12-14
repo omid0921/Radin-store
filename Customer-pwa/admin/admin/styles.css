@@ -1265,3 +1265,90 @@ body:has(.login-screen) #app{
  .login-screen{min-height:calc(100vh - 24px);padding:15px;justify-content:center}
  .login-panel{padding:28px 21px;border-radius:20px}
 }
+
+/* Radin - Product Edit Form */
+.product-edit-section{
+  margin:14px 0;
+  padding:14px;
+  border:1px solid #eee2d2;
+  border-radius:15px;
+  background:#fffaf4;
+}
+.product-edit-section h3{
+  margin:0 0 14px;
+  color:#49372a;
+  font-size:14px;
+  line-height:1.9;
+}
+.product-edit-forms{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:14px;
+}
+.product-edit-form{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:11px;
+  padding:13px;
+  border:1px solid #f0e2d2;
+  border-radius:13px;
+  background:#fff;
+}
+.product-edit-form>strong{
+  color:#a85d22;
+  font-size:13px;
+  padding-bottom:7px;
+  border-bottom:1px solid #f2e9df;
+}
+.product-edit-form .field{
+  display:block;
+  margin:0;
+  font-size:12px;
+}
+.product-edit-form input,
+.product-edit-form textarea,
+.product-edit-form select{
+  width:100%;
+  margin-top:6px;
+  box-sizing:border-box;
+  border:1px solid #e8ddcf;
+  border-radius:10px;
+  padding:10px;
+  background:#fffdf9;
+  color:#302820;
+  font:inherit;
+  font-size:13px;
+}
+.product-edit-form input:focus,
+.product-edit-form textarea:focus,
+.product-edit-form select:focus{
+  outline:none;
+  border-color:#df914e;
+  box-shadow:0 0 0 3px rgba(223,145,78,.12);
+}
+.product-edit-form textarea{
+  min-height:75px;
+  resize:vertical;
+}
+.product-edit-form button{
+  width:100%;
+  margin-top:4px;
+  background:#d97932;
+  color:#fff;
+  border:0;
+  border-radius:11px;
+  padding:12px;
+  font-weight:700;
+}
+.product-edit-form .message{
+  display:block;
+  text-align:center;
+  font-size:12px;
+  line-height:1.9;
+  overflow-wrap:anywhere;
+}
+@media(min-width:700px){
+  .product-edit-forms{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
