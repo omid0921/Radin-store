@@ -18,16 +18,20 @@ function normalizeSearchText(value){
 
 
 function loginPage(){
- app.innerHTML=`<section class="panel login">
+ app.innerHTML=`<section class="login-screen">
+ <div class="login-panel">
+ <div class="login-brand">RADIN</div>
+ <div class="login-slogan">انتخاب هوشمندانه، خرید مطمئن</div>
  <h2>ورود مدیر رادین</h2>
  <label class="field">شماره موبایل<input id="mobile" type="tel" autocomplete="username"></label>
  <label class="field">رمز عبور<input id="password" type="password" autocomplete="current-password"></label>
  <button class="btn" id="loginBtn">ورود به پنل</button>
- <div id="message" class="message"></div></section>`;
+ <div id="message" class="message"></div>
+ </div>
+ </section>`;
  document.getElementById("loginBtn").onclick=login;
  document.getElementById("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
 }
-
 async function login(){
  const mobile=document.getElementById("mobile").value.trim();
  const password=document.getElementById("password").value;

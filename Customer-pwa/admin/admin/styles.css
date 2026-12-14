@@ -1188,3 +1188,80 @@ body{
   border-color:#e8bd91;
   color:#754315;
 }
+
+
+/* RADIN LOGIN VISUAL REDESIGN */
+body:has(.login-screen){
+ min-height:100vh;
+ padding:20px;
+ background:#111 url("./radin-login-bg.png") center/cover fixed no-repeat;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+body:has(.login-screen)::before,
+body:has(.login-screen)::after{display:none}
+body:has(.login-screen) #app{
+ max-width:1100px;
+ margin:0 auto;
+}
+.login-screen{
+ min-height:calc(100vh - 40px);
+ display:flex;
+ align-items:center;
+ justify-content:flex-start;
+ padding:35px;
+}
+.login-panel{
+ width:min(100%,410px);
+ padding:35px 30px;
+ background:rgba(255,253,248,.97);
+ border:1px solid rgba(255,255,255,.7);
+ border-radius:24px;
+ box-shadow:0 20px 65px rgba(0,0,0,.35);
+ backdrop-filter:blur(12px);
+}
+.login-brand{
+ direction:ltr;
+ text-align:center;
+ color:#252522;
+ font-size:32px;
+ font-weight:900;
+ letter-spacing:6px;
+}
+.login-slogan{
+ text-align:center;
+ color:#8a7965;
+ font-size:12px;
+ margin:2px 0 25px;
+}
+.login-panel h2{
+ text-align:center;
+ margin-bottom:22px;
+}
+.login-panel .field{display:block;margin:16px 0}
+.login-panel input{
+ display:block;
+ width:100%;
+ min-height:50px;
+ margin-top:7px;
+ border:1px solid #e5dac9;
+ border-radius:12px;
+ padding:10px 13px;
+ background:#fff;
+}
+.login-panel .btn{
+ width:100%;
+ min-height:51px;
+ margin:15px 0 5px;
+ border-radius:13px;
+ background:linear-gradient(110deg,#f49a45,#d96b20);
+ color:white;
+ font-weight:800;
+}
+.login-panel .message{text-align:center;line-height:1.9}
+@media(max-width:650px){
+ body:has(.login-screen){padding:12px;background-position:center}
+ .login-screen{min-height:calc(100vh - 24px);padding:15px;justify-content:center}
+ .login-panel{padding:28px 21px;border-radius:20px}
+}
