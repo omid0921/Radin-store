@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { getClientIp } from "./client-ip.js";
 import multer from "multer";
+import { inspectProductImage, isValidProductImage } from "./product-image-validation.js";
 import { randomUUID } from "node:crypto";
 import express from "express";
 import cors from "cors";
@@ -287,12 +288,25 @@ async function expireUnpaidOrders() {
 
 
 /* PRODUCT_IMAGE_UPLOAD_ROUTE */
+
+const productImageUploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 6,
+  message: "تعداد درخواست آپلود تصاویر بیش از حد مجاز است؛ ۱۵ دقیقه دیگر دوباره تلاش کنید."
+});
+
 const productImageUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 5 },
   fileFilter: (req, file, cb) => {
     const allowed = ["image/jpeg", "image/png", "image/webp"];
-    cb(allowed.includes(file.mimetype) ? null : new Error("فرمت عکس باید JPG، PNG یا WEBP باشد."), allowed.includes(file.mimetype));
+    if (!allowed.includes(file.mimetype)) {
+      return cb(Object.assign(
+        new Error("فرمت عکس باید JPG، PNG یا WEBP باشد."),
+        { status: 400 }
+      ));
+    }
+    cb(null, true);
   }
 });
 
@@ -300,17 +314,34 @@ app.post(
   "/admin/uploads/product-images",
   requireAuth,
   allowRoles("OWNER", "WAREHOUSE"),
+  productImageUploadLimiter,
   productImageUpload.array("images", 5),
   asyncRoute(async (req, res) => {
+    if (!Array.isArray(req.files) || req.files.length === 0) {
+      throw Object.assign(
+        new Error("حداقل یک تصویر انتخاب کنید."),
+        { status: 400 }
+      );
+    }
+
+    const imageChecks = await Promise.all(
+      req.files.map((file) => inspectProductImage(file))
+    );
+    if (imageChecks.some((valid) => !valid)) {
+      throw Object.assign(
+        new Error("یکی از تصاویر خراب، نامعتبر یا بیش از حد مجاز است."),
+        { status: 400 }
+      );
+    }
+
     const { GITHUB_TOKEN, GITHUB_OWNER, GITHUB_REPO } = process.env;
     const branch = process.env.GITHUB_BRANCH || "main";
 
     if (!GITHUB_TOKEN || !GITHUB_OWNER || !GITHUB_REPO) {
-      return res.status(503).json({ message: "تنظیمات اتصال GitHub در سرور کامل نیست." });
-    }
-
-    if (!req.files?.length) {
-      return res.status(400).json({ message: "هیچ عکسی انتخاب نشده است." });
+      throw Object.assign(
+        new Error("تنظیمات ذخیره‌سازی تصاویر کامل نیست."),
+        { status: 503 }
+      );
     }
 
     const uploaded = [];
@@ -325,7 +356,9 @@ app.post(
       const path = "Customer-pwa/assets/products/" + filename;
 
       const response = await fetch(
-        "https://api.github.com/repos/" + encodeURIComponent(GITHUB_OWNER) + "/" + encodeURIComponent(GITHUB_REPO) + "/contents/" + path,
+        "https://api.github.com/repos/" +
+          encodeURIComponent(GITHUB_OWNER) + "/" +
+          encodeURIComponent(GITHUB_REPO) + "/contents/" + path,
         {
           method: "PUT",
           headers: {
@@ -344,7 +377,10 @@ app.post(
 
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error("خطا در ذخیره عکس در GitHub: " + (result.message || response.status));
+        throw new Error(
+          "خطا در ذخیره عکس در GitHub: " +
+          (result.message || response.status)
+        );
       }
 
       uploaded.push({
@@ -3663,14 +3699,6 @@ app.patch("/admin/wholesale-applications/:id", requireAuth, allowRoles("OWNER"),
   res.json(application);
 }));
 
-app.use((err, _req, res, _next) => {
-  if (err instanceof z.ZodError) return res.status(400).json({ message: "اطلاعات ورودی معتبر نیست.", issues: err.issues });
-  if (err.code === "P2002") return res.status(409).json({ message: "مقدار یکتای واردشده قبلاً ثبت شده است." });
-  if (err.code === "P2025") return res.status(404).json({ message: "مورد درخواستی پیدا نشد." });
-  if (err.code === "P2034") return res.status(409).json({ message: "اطلاعات هم‌زمان تغییر کرد؛ درخواست را دوباره بررسی و ارسال کنید." });
-  console.error(err);
-  res.status(err.status || 500).json({ message: err.status ? err.message : "خطای داخلی سرور." });
-});
 
 expireUnpaidOrders().catch(error => console.error("خطای انقضای اولیه سفارش‌ها:", error));
 sendPendingPartnershipReminders().catch(error => console.error("خطای یادآوری اولیه همکاری‌ها:", error));
@@ -6052,5 +6080,21 @@ asyncRoute(async (req, res) => {
     return: serializeSupplierReturn(result)
   });
 }));
+
+app.use((err, _req, res, _next) => {
+  if (err instanceof multer.MulterError) {
+    const tooLarge = err.code === "LIMIT_FILE_SIZE";
+    const message = tooLarge
+      ? "حجم هر عکس نباید بیشتر از ۵ مگابایت باشد."
+      : "تعداد یا مشخصات فایل‌های ارسالی معتبر نیست.";
+    return res.status(tooLarge ? 413 : 400).json({ message });
+  }
+  if (err instanceof z.ZodError) return res.status(400).json({ message: "اطلاعات ورودی معتبر نیست.", issues: err.issues });
+  if (err.code === "P2002") return res.status(409).json({ message: "مقدار یکتای واردشده قبلاً ثبت شده است." });
+  if (err.code === "P2025") return res.status(404).json({ message: "مورد درخواستی پیدا نشد." });
+  if (err.code === "P2034") return res.status(409).json({ message: "اطلاعات هم‌زمان تغییر کرد؛ درخواست را دوباره بررسی و ارسال کنید." });
+  console.error(err);
+  res.status(err.status || 500).json({ message: err.status ? err.message : "خطای داخلی سرور." });
+});
 
 app.listen(port, () => console.log(`Radin API listening on http://localhost:${port}`));
