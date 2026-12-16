@@ -4,6 +4,7 @@ import multer from "multer";
 import { inspectProductImage, isValidProductImage } from "./product-image-validation.js";
 import { randomUUID } from "node:crypto";
 import { createSecureQrToken } from "./radin-identity.js";
+import { recordCashLedgerOnce } from "./cash-ledger.js";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -3779,34 +3780,7 @@ const cashAccountForMethod = async (tx, method) => {
   return accounts[0].id;
 };
 
-const recordCashLedgerOnce = async (tx, data) => {
-  const existing = await tx.cashLedgerEntry.findFirst({
-    where: {
-      sourceType: data.sourceType,
-      sourceId: data.sourceId,
-      entryType: data.entryType
-    },
-    select: { id: true }
-  });
 
-  if (existing) return existing;
-
-  return tx.cashLedgerEntry.create({
-    data: {
-      accountId: data.accountId,
-      direction: data.direction || "IN",
-      entryType: data.entryType,
-      amount: data.amount,
-      status: "POSTED",
-      occurredAt: data.occurredAt || new Date(),
-      description: data.description,
-      reference: data.reference || null,
-      sourceType: data.sourceType,
-      sourceId: data.sourceId,
-      recordedById: data.recordedById
-    }
-  });
-};
 
 // ایجاد صندوق یا حساب بانکی
 app.post("/admin/cash-accounts",
@@ -4020,7 +3994,7 @@ app.post("/admin/cash-ledger/transfers",
     const amount = cashAmount(body.amount);
     const description = String(body.description || "انتقال بین حساب‌ها").trim();
     const occurredAt = cashDate(body.occurredAt);
-    const transferGroupId = `TR-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const transferGroupId = `TR-${randomUUID()}`;
 
     const result = await prisma.$transaction(async tx => {
       const accounts = await tx.cashAccount.findMany({
@@ -4135,8 +4109,8 @@ app.patch("/admin/cash-ledger/:id/void",
         throw Object.assign(new Error("ابطال انتقال باید به‌صورت دوطرفه انجام شود."), { status: 409 });
       }
 
-      return tx.cashLedgerEntry.update({
-        where: { id: entry.id },
+      const changed = await tx.cashLedgerEntry.updateMany({
+        where: { id: entry.id, status: "POSTED" },
         data: {
           status: "VOIDED",
           voidedAt: new Date(),
@@ -4144,11 +4118,95 @@ app.patch("/admin/cash-ledger/:id/void",
           voidedById: req.staff.id
         }
       });
+
+      if (changed.count !== 1) {
+        throw Object.assign(new Error("وضعیت سند تغییر کرده است؛ دوباره بررسی کنید."), { status: 409 });
+      }
+
+      return tx.cashLedgerEntry.findUnique({
+        where: { id: entry.id }
+      });
     }, { isolationLevel: "Serializable" });
 
     return res.json({
       entry: { ...result, amount: result.amount.toString() },
       balance: await cashBalance(prisma, result.accountId)
+    });
+  })
+);
+
+// ابطال اتمیک انتقال بین دو حساب
+app.patch("/admin/cash-ledger/transfers/:groupId/void",
+  requireAuth, allowRoles("OWNER"),
+  asyncRoute(async (req, res) => {
+    const reason = String(req.body?.reason || "").trim();
+    const groupId = String(req.params.groupId || "").trim();
+
+    if (reason.length < 3) {
+      throw Object.assign(new Error("علت ابطال را وارد کنید."), { status: 400 });
+    }
+    if (!groupId || groupId.length > 100) {
+      throw Object.assign(new Error("شناسه انتقال نامعتبر است."), { status: 400 });
+    }
+
+    const entries = await prisma.$transaction(async tx => {
+      const pair = await tx.cashLedgerEntry.findMany({
+        where: { transferGroupId: groupId },
+        orderBy: { createdAt: "asc" }
+      });
+
+      if (
+        pair.length !== 2 ||
+        pair.some(item => item.entryType !== "TRANSFER" || item.status !== "POSTED") ||
+        pair[0].direction === pair[1].direction ||
+        pair[0].amount !== pair[1].amount ||
+        pair[0].accountId === pair[1].accountId
+      ) {
+        throw Object.assign(
+          new Error("اسناد انتقال کامل، متناظر یا قابل ابطال نیستند."),
+          { status: 409 }
+        );
+      }
+
+      const changed = await tx.cashLedgerEntry.updateMany({
+        where: {
+          transferGroupId: groupId,
+          status: "POSTED",
+          entryType: "TRANSFER"
+        },
+        data: {
+          status: "VOIDED",
+          voidedAt: new Date(),
+          voidReason: reason,
+          voidedById: req.staff.id
+        }
+      });
+
+      if (changed.count !== 2) {
+        throw Object.assign(
+          new Error("وضعیت اسناد انتقال تغییر کرده است؛ دوباره بررسی کنید."),
+          { status: 409 }
+        );
+      }
+
+      return tx.cashLedgerEntry.findMany({
+        where: { transferGroupId: groupId },
+        orderBy: { createdAt: "asc" }
+      });
+    }, { isolationLevel: "Serializable" });
+
+    const balances = {};
+    for (const accountId of [...new Set(entries.map(item => item.accountId))]) {
+      balances[accountId] = (await cashBalance(prisma, accountId)).toString();
+    }
+
+    return res.json({
+      transferGroupId: groupId,
+      entries: entries.map(item => ({
+        ...item,
+        amount: item.amount.toString()
+      })),
+      balances
     });
   })
 );
@@ -4329,6 +4387,7 @@ app.get("/admin/finance/report", requireAuth, allowRoles("OWNER", "ORDER_MANAGER
 
   let income = 0n;
   let expense = 0n;
+  let refunds = 0n;
   let operationalCount = 0;
 
   const categories = new Map();
@@ -4364,7 +4423,10 @@ app.get("/admin/finance/report", requireAuth, allowRoles("OWNER", "ORDER_MANAGER
     operationalCount += 1;
 
     if (direction === "IN") income += amount;
-    if (direction === "OUT") expense += amount;
+    if (direction === "OUT") {
+      expense += amount;
+      if (row.entryType === "REFUND") refunds += amount;
+    }
 
     const key = (row.categoryId || "uncategorized") + ":" + direction;
     const current = categories.get(key) || {
@@ -4388,6 +4450,8 @@ app.get("/admin/finance/report", requireAuth, allowRoles("OWNER", "ORDER_MANAGER
     operationalCount,
     income: serialize(income),
     expense: serialize(expense),
+    refunds: serialize(refunds),
+    operatingExpenseExcludingRefunds: serialize(expense - refunds),
     net: serialize(income - expense),
     netLabel: "خالص جریان عملیاتی نقدی",
     nonOperatingMovements: Array.from(nonOperating.values()).map(item => ({
@@ -5567,9 +5631,25 @@ app.patch("/admin/supplier-payments/:paymentId/cheque-status", requireAuth, allo
       updateData.status = "VOIDED";
     }
 
-    const updated = await tx.supplierPayment.update({
-      where: { id: paymentId },
+    const changed = await tx.supplierPayment.updateMany({
+      where: {
+        id: paymentId,
+        method: "CHEQUE",
+        status: payment.status,
+        chequeStatus: current
+      },
       data: updateData
+    });
+
+    if (changed.count !== 1) {
+      throw Object.assign(
+        new Error("وضعیت چک هم‌زمان تغییر کرده است؛ اطلاعات را دوباره بررسی کنید."),
+        { status: 409 }
+      );
+    }
+
+    const updated = await tx.supplierPayment.findUnique({
+      where: { id: paymentId }
     });
 
     await tx.supplierPaymentChequeHistory.create({
@@ -6037,12 +6117,26 @@ asyncRoute(async (req, res) => {
         }
       });
     }
-    return tx.supplierReturn.update({
-      where: { id: current.id },
+    const finalized = await tx.supplierReturn.updateMany({
+      where: {
+        id: current.id,
+        status: "DRAFT"
+      },
       data: {
         status: "POSTED",
         postedAt: new Date()
-      },
+      }
+    });
+
+    if (finalized.count !== 1) {
+      throw Object.assign(
+        new Error("وضعیت برگشت هم‌زمان تغییر کرده است؛ دوباره بررسی کنید."),
+        { status: 409 }
+      );
+    }
+
+    return tx.supplierReturn.findUnique({
+      where: { id: current.id },
       include: { items: true }
     });
   }, { isolationLevel: "Serializable" });

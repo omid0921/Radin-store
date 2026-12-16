@@ -938,6 +938,7 @@ model CashLedgerEntry {
   @@index([status, occurredAt])
   @@index([transferGroupId])
   @@index([sourceType, sourceId])
+  @@unique([sourceType, sourceId, entryType])
 }
 
 

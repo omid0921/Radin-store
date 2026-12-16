@@ -3241,6 +3241,7 @@ rows = rows.filter(c => {
         await loadExpenseList(chequeId);
       } catch (error) {
         alert("تغییر وضعیت هزینه انجام نشد: " + error.message);
+      } finally {
         actionButton.disabled = false;
       }
     }
@@ -3967,8 +3968,13 @@ async function cashAccountsPage() {
             <td>${item.direction === "IN" ? "دریافت" : "پرداخت"}</td>
             <td>${money(item.amount)}</td>
             <td>${item.status === "POSTED" ? "معتبر" : "باطل‌شده"}</td>
-            <td>${item.status === "POSTED" && item.entryType !== "TRANSFER"
-              ? `<button class="btn alt cash-void" data-id="${safe(item.id)}">ابطال سند</button>` : "—"}</td>
+            <td>${item.status === "POSTED"
+              ? item.entryType === "TRANSFER"
+                ? item.transferGroupId
+                  ? `<button class="btn alt cash-transfer-void" data-group-id="${safe(item.transferGroupId)}">ابطال انتقال</button>`
+                  : "شناسه انتقال ناقص"
+                : `<button class="btn alt cash-void" data-id="${safe(item.id)}">ابطال سند</button>`
+              : "—"}</td>
           </tr>`).join("")}</tbody>
       </table>` : '<p class="radin-cash-empty">سندی برای این حساب ثبت نشده است.</p>';
   };
@@ -4058,19 +4064,35 @@ async function cashAccountsPage() {
   });
 
   document.getElementById("cashEntriesList").addEventListener("click", async event => {
-    const button = event.target.closest(".cash-void");
+    const button = event.target.closest(".cash-void, .cash-transfer-void");
     if (!button) return;
-    const reason = prompt("علت ابطال سند را وارد کن:");
-    if (!reason || reason.trim().length < 3) return;
-    if (!confirm("سند باطل شود؟ سابقه آن حفظ خواهد شد.")) return;
 
+    const isTransfer = button.classList.contains("cash-transfer-void");
+    const reason = prompt(isTransfer ? "علت ابطال انتقال را وارد کن:" : "علت ابطال سند را وارد کن:");
+    if (!reason || reason.trim().length < 3) return;
+
+    const message = isTransfer
+      ? "هر دو سند مبدأ و مقصد این انتقال با هم باطل می‌شوند. ادامه می‌دهی؟"
+      : "سند باطل شود؟ سابقه آن حفظ خواهد شد.";
+    if (!confirm(message)) return;
+
+    button.disabled = true;
     try {
-      await api("/admin/cash-ledger/" + encodeURIComponent(button.dataset.id) + "/void", {
-        method:"PATCH", body:JSON.stringify({reason:reason.trim()})
+      const endpoint = isTransfer
+        ? "/admin/cash-ledger/transfers/" + encodeURIComponent(button.dataset.groupId) + "/void"
+        : "/admin/cash-ledger/" + encodeURIComponent(button.dataset.id) + "/void";
+
+      await api(endpoint, {
+        method: "PATCH",
+        body: JSON.stringify({reason: reason.trim()})
       });
       await loadAccounts();
       await loadEntries();
-    } catch (error) { alert(error.message || "ابطال سند انجام نشد."); }
+    } catch (error) {
+      alert(error.message || "ابطال سند انجام نشد.");
+    } finally {
+      button.disabled = false;
+    }
   });
 
   document.getElementById("cashEntryStatusFilter").onchange = () =>
@@ -4362,7 +4384,7 @@ async function financePage() {
         <thead>
           <tr>
             <th>تاریخ</th><th>شرح</th><th>دسته</th>
-            <th>صندوق / بانک</th><th>نوع</th><th>مبلغ (ریال)</th>
+            <th>صندوق / بانک</th><th>جهت</th><th>نوع سند</th><th>مبلغ (ریال)</th>
           </tr>
         </thead>
         <tbody id="financeReportRows">
@@ -4385,6 +4407,19 @@ async function financePage() {
     : String(value ?? "").replace(/[&<>"']/g, c => ({
         "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
       }[c]));
+
+  const entryTypeLabels = {
+    SALE_RECEIPT: "دریافت فروش",
+    CUSTOMER_PAYMENT: "دریافت از مشتری",
+    SUPPLIER_PAYMENT: "پرداخت به تأمین‌کننده",
+    EXPENSE: "هزینه",
+    REFUND: "برگشت وجه",
+    ADJUSTMENT: "اصلاح موجودی",
+    OPENING_BALANCE: "مانده افتتاحیه",
+    TRANSFER: "انتقال بین حساب‌ها",
+    CHEQUE_CLEARANCE: "وصول چک",
+    CHEQUE_EXPENSE_RECOVERY: "بازیافت هزینه چک"
+  };
 
   const render = () => {
     if (!reportData) return;
@@ -4419,6 +4454,12 @@ async function financePage() {
       .filter(x => x.direction === "OUT")
       .reduce((n, x) => n + BigInt(x.amount), 0n);
 
+    const refunds = operationalEntries
+      .filter(x => x.direction === "OUT" && x.entryType === "REFUND")
+      .reduce((n, x) => n + BigInt(x.amount), 0n);
+
+    const operatingExpense = expense - refunds;
+
     const movementIn = nonOperatingEntries
       .filter(x => x.direction === "IN")
       .reduce((n, x) => n + BigInt(x.amount), 0n);
@@ -4429,8 +4470,10 @@ async function financePage() {
 
     panel.querySelector("#financeReportSummary").innerHTML = `
       <div><span>دریافت عملیاتی</span><strong>${money(income)}</strong></div>
-      <div><span>پرداخت عملیاتی</span><strong>${money(expense)}</strong></div>
-      <div><span>خالص جریان عملیاتی نقدی</span><strong>${money(income - expense)}</strong></div>
+      <div><span>هزینه عملیاتی بدون برگشت وجه</span><strong>${money(operatingExpense)}</strong></div>
+      <div><span>برگشت وجه مشتریان</span><strong>${money(refunds)}</strong></div>
+      <div><span>کل خروجی عملیاتی</span><strong>${money(expense)}</strong></div>
+      <div><span>خالص جریان عملیاتی نقدی با احتساب برگشت وجه</span><strong>${money(income - expense)}</strong></div>
       <div><span>تعداد اسناد عملیاتی</span><strong>${operationalEntries.length.toLocaleString("fa-IR")}</strong></div>
       <div><span>گردش غیرعملیاتی ورودی</span><strong>${money(movementIn)}</strong></div>
       <div><span>گردش غیرعملیاتی خروجی</span><strong>${money(movementOut)}</strong></div>
@@ -4439,7 +4482,7 @@ async function financePage() {
 
     const body = panel.querySelector("#financeReportRows");
     if (!visibleEntries.length) {
-      body.innerHTML = '<tr><td colspan="6">تراکنشی در این بازه پیدا نشد.</td></tr>';
+      body.innerHTML = '<tr><td colspan="7">تراکنشی در این بازه پیدا نشد.</td></tr>';
       return;
     }
 
@@ -4450,6 +4493,7 @@ async function financePage() {
         <td>${safe(row.categoryName || "بدون دسته")}</td>
         <td>${safe(row.accountName || "—")}</td>
         <td>${row.direction === "IN" ? "ورودی" : "خروجی"}</td>
+        <td>${safe(entryTypeLabels[row.entryType] || row.entryType || "نامشخص")}</td>
         <td>${money(row.amount)}</td>
       </tr>
     `).join("");
@@ -4502,13 +4546,14 @@ async function financePage() {
       return;
     }
     const cells = [
-      ["تاریخ","شرح","دسته","صندوق یا بانک","نوع","مبلغ ریال"],
+      ["تاریخ","شرح","دسته","صندوق یا بانک","جهت","نوع سند","مبلغ ریال"],
       ...visibleEntries.map(row => [
         new Date(row.occurredAt).toISOString(),
         row.description || "",
         row.categoryName || "بدون دسته",
         row.accountName || "",
         row.direction === "IN" ? "ورودی" : "خروجی",
+        entryTypeLabels[row.entryType] || row.entryType || "نامشخص",
         row.amount
       ])
     ];
@@ -5292,24 +5337,39 @@ supplierList.addEventListener("click", async event => {
       );
       const balance = data.balance || {};
       const invoices = data.invoices || [];
+      const paymentMethodLabels = {
+        CASH: "نقدی",
+        BANK_TRANSFER: "انتقال بانکی",
+        CARD_TO_CARD: "کارت‌به‌کارت",
+        CHEQUE: "چک"
+      };
+      const paymentStatusLabels = {
+        CONFIRMED: "قطعی",
+        PENDING: "در انتظار",
+        VOIDED: "باطل‌شده"
+      };
 
       statementPanel.innerHTML = `
         <h3>صورت‌حساب: ${safe(data.supplier?.name || "تأمین‌کننده")}</h3>
         <div class="radin-supplier-summary">
           <div><small>جمع فاکتورهای قطعی</small><strong>${money(balance.invoiceTotal)} ریال</strong></div>
           <div><small>پرداخت قطعی</small><strong>${money(balance.paidTotal)} ریال</strong></div>
+          <div><small>کسر بابت برگشت خرید</small><strong>${money(balance.returnTotal)} ریال</strong></div>
           <div><small>پرداخت در انتظار</small><strong>${money(balance.pendingTotal)} ریال</strong></div>
           <div><small>مانده بدهی</small><strong>${money(balance.balance)} ریال</strong></div>
         </div>
         <div class="radin-supplier-table-wrap"><table>
-          <thead><tr><th>فاکتور</th><th>وضعیت</th><th>مبلغ</th><th>پرداخت‌ها</th></tr></thead>
+          <thead><tr><th>فاکتور</th><th>وضعیت</th><th>مبلغ</th><th>برگشت خرید</th><th>پرداخت‌ها</th></tr></thead>
           <tbody>${invoices.map(inv => `
             <tr>
               <td>${safe(inv.invoiceNumber || inv.id)}</td>
               <td>${inv.status === "POSTED" ? "قطعی" : inv.status === "VOIDED" ? "باطل" : "پیش‌نویس"}</td>
               <td>${money(inv.totalAmount)} ریال</td>
+              <td>${(inv.returns || []).map(r =>
+                `${safe(r.returnNumber || r.id)} - ${money(r.totalAmount)} ریال${r.reason ? " - " + safe(r.reason) : ""}`
+              ).join("<br>") || "—"}</td>
               <td>${(inv.payments || []).map(p =>
-                `${money(p.amount)} ریال - ${safe(p.method)} - ${safe(p.status)}`
+                `${money(p.amount)} ریال - ${safe(paymentMethodLabels[p.method] || p.method)} - ${safe(paymentStatusLabels[p.status] || p.status)}`
               ).join("<br>") || "—"}</td>
             </tr>`).join("")}
           </tbody>
