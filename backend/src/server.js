@@ -3,6 +3,7 @@ import { getClientIp } from "./client-ip.js";
 import multer from "multer";
 import { inspectProductImage, isValidProductImage } from "./product-image-validation.js";
 import { randomUUID } from "node:crypto";
+import { createSecureQrToken } from "./radin-identity.js";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -5295,10 +5296,26 @@ app.post("/admin/variants/:id/radin-codes", requireAuth, allowRoles("OWNER", "WA
     if (!radinBarcode) radinBarcode = radinCode;
 
     if (!qrToken) {
-      qrToken = Array.from(
-        { length: 5 },
-        () => Math.random().toString(36).slice(2)
-      ).join("");
+      const candidateToken = createSecureQrToken();
+
+      await tx.productVariant.updateMany({
+        where: {
+          id: variant.id,
+          qrToken: null
+        },
+        data: { qrToken: candidateToken }
+      });
+
+      const latestVariant = await tx.productVariant.findUnique({
+        where: { id: variant.id },
+        select: { qrToken: true }
+      });
+
+      qrToken = latestVariant?.qrToken;
+
+      if (!qrToken) {
+        throw new Error("ثبت امن توکن QR انجام نشد.");
+      }
     }
 
     const updated = await tx.productVariant.update({
