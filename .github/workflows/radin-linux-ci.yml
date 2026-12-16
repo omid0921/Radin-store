@@ -46,6 +46,44 @@ jobs:
         env:
           DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci
 
+      - name: Smoke-test Prisma 7 runtime adapter
+        run: |
+          node --input-type=module <<'JS'
+          import { prisma } from "./src/db.js";
+          await prisma.$disconnect();
+          console.log("Prisma 7 PostgreSQL adapter initialized successfully.");
+          JS
+        env:
+          DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci
+
+      - name: Smoke-test Sharp image decoding
+        run: |
+          node --input-type=module <<'JS'
+          import sharp from "sharp";
+          import { inspectProductImage } from "./src/product-image-validation.js";
+
+          const source = {
+            create: {
+              width: 2,
+              height: 2,
+              channels: 4,
+              background: { r: 255, g: 80, b: 20, alpha: 1 }
+            }
+          };
+
+          const cases = [
+            ["PNG", "image/png", await sharp(source).png().toBuffer()],
+            ["JPEG", "image/jpeg", await sharp(source).jpeg().toBuffer()],
+            ["WEBP", "image/webp", await sharp(source).webp().toBuffer()]
+          ];
+
+          for (const [name, mimetype, buffer] of cases) {
+            const valid = await inspectProductImage({ mimetype, buffer });
+            if (!valid) throw new Error(`${name} decoding failed`);
+            console.log(`${name} decoding passed`);
+          }
+          JS
+
       - name: Check JavaScript syntax
         run: |
           npm run check
