@@ -4,6 +4,7 @@ import { prisma } from "./db.js";
 import { normalizeIranMobile } from "./mobile.js";
 import { generateOtp, hashOtp, verifyOtp } from "./customer-otp.js";
 import { sendSms } from "./sms-gateway.js";
+import { getClientIp } from "./client-ip.js";
 import {
   createCustomerSession,
   requireCustomerAuth,
@@ -17,9 +18,18 @@ const OTP_RESEND_MS = 60 * 1000;
 const OTP_MAX_ATTEMPTS = 5;
 
 const requestLimiter = new Map();
+let nextRequestLimiterCleanupAt = 0;
 
 function limitRequest(key, max, windowMs) {
   const now = Date.now();
+
+  if (now >= nextRequestLimiterCleanupAt) {
+    for (const [bucketKey, bucket] of requestLimiter) {
+      if (bucket.resetAt <= now) requestLimiter.delete(bucketKey);
+    }
+    nextRequestLimiterCleanupAt = now + 60 * 1000;
+  }
+
   let entry = requestLimiter.get(key);
 
   if (!entry || entry.resetAt <= now) {
@@ -46,7 +56,7 @@ router.post("/request-otp", async (req, res, next) => {
       });
     }
 
-    const ip = req.ip || req.socket.remoteAddress || "unknown";
+    const ip = getClientIp(req);
 
     if (!limitRequest(`ip:${ip}`, 10, 15 * 60 * 1000) ||
         !limitRequest(`mobile:${mobile}`, 3, 15 * 60 * 1000)) {
@@ -150,7 +160,7 @@ router.post("/verify-otp", async (req, res, next) => {
       });
     }
 
-    const ip = req.ip || req.socket.remoteAddress || "unknown";
+    const ip = getClientIp(req);
 
     if (!limitRequest(`verify-ip:${ip}`, 20, 15 * 60 * 1000) ||
         !limitRequest(`verify-mobile:${mobile}`, 10, 15 * 60 * 1000)) {
@@ -276,6 +286,30 @@ router.get("/me", requireCustomerAuth, (req, res) => {
       createdAt: customer.createdAt
     }
   });
+});
+
+// List only wholesale applications belonging to the authenticated customer
+router.get("/wholesale-applications", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const applications = await prisma.wholesaleApplication.findMany({
+      where: { customerId: req.customer.id },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        type: true,
+        status: true,
+        businessName: true,
+        city: true,
+        createdAt: true,
+        updatedAt: true,
+        reviewedAt: true
+      }
+    });
+
+    return res.json({ applications });
+  } catch (error) {
+    next(error);
+  }
 });
 
 // Logout and revoke current customer session
@@ -486,7 +520,12 @@ router.get("/orders", requireCustomerAuth, async (req, res, next) => {
             variantTitle: true,
             unitPrice: true,
             quantity: true,
-            lineTotal: true
+            lineTotal: true,
+            warrantyEnabled: true,
+            warrantyMonths: true,
+            warrantyTerms: true,
+            warrantyStartAt: true,
+            warrantyEndAt: true
           }
         }
       }
@@ -497,14 +536,30 @@ router.get("/orders", requireCustomerAuth, async (req, res, next) => {
       orderNumber: order.orderNumber,
       status: order.status,
       paymentStatus: order.paymentStatus,
+      paymentMethod: order.paymentMethod,
       totalAmount: String(order.totalAmount),
       createdAt: order.createdAt,
+      recipientName: order.recipientName,
+      recipientMobile: order.recipientMobile,
+      province: order.province,
+      city: order.city,
+      address: order.address,
+      postalCode: order.postalCode,
+      addressTitle: order.addressTitle,
+      plaque: order.plaque,
+      unit: order.unit,
+      notes: order.notes,
       items: order.items.map(item => ({
         productTitle: item.productTitle,
         variantTitle: item.variantTitle,
         unitPrice: String(item.unitPrice),
         quantity: item.quantity,
-        lineTotal: String(item.lineTotal)
+        lineTotal: String(item.lineTotal),
+        warrantyEnabled: Boolean(item.warrantyEnabled),
+        warrantyMonths: item.warrantyMonths ?? null,
+        warrantyTerms: item.warrantyTerms ?? null,
+        warrantyStartAt: item.warrantyStartAt,
+        warrantyEndAt: item.warrantyEndAt
       }))
     }));
 
@@ -515,4 +570,74 @@ router.get("/orders", requireCustomerAuth, async (req, res, next) => {
     next(error);
   }
 });
+
+// Authenticated catalogue: exposes only the price applicable to this customer.
+router.get("/products", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const approvedWholesale = await prisma.wholesaleApplication.findFirst({
+      where: {
+        customerId: req.customer.id,
+        status: "APPROVED"
+      },
+      select: { id: true }
+    });
+
+    const isWholesaleCustomer = Boolean(approvedWholesale);
+
+    const products = await prisma.product.findMany({
+      where: {
+        isActive: true,
+        variants: { some: { isActive: true } }
+      },
+      include: {
+        category: {
+          select: { id: true, name: true, parentId: true }
+        },
+        variants: {
+          where: { isActive: true },
+          select: {
+            id: true,
+            title: true,
+            sku: true,
+            retailPrice: true,
+            wholesalePrice: true,
+            stockQuantity: true
+          }
+        }
+      },
+      orderBy: { createdAt: "desc" }
+    });
+
+    const formatted = products.map(product => ({
+      id: product.id,
+      name: product.name,
+      brand: product.brand,
+      description: product.description,
+      imageUrl: product.imageUrl,
+      images: product.images,
+      category: product.category,
+      variants: product.variants.map(variant => {
+        const price = isWholesaleCustomer
+          ? variant.wholesalePrice
+          : variant.retailPrice;
+
+        return {
+          id: variant.id,
+          title: variant.title,
+          sku: variant.sku,
+          stockQuantity: variant.stockQuantity,
+          displayPrice: String(price)
+        };
+      })
+    }));
+
+    return res.json({
+      pricingType: isWholesaleCustomer ? "WHOLESALE" : "RETAIL",
+      products: formatted
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 export default router;

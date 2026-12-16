@@ -62,12 +62,13 @@
           ${p.description ? `<p class="detail-description">${escapeHtml(p.description)}</p>` : ''}
 
           <h3>انتخاب نوع محصول</h3>
-          ${(p.variants || []).map(x => `
+          ${(p.variants || []).filter(x => Number(x.stockQuantity) > 0).map(x => `
             <div class="detail-variant ${x.id === variantId ? 'selected' : ''}">
               <div>
                 <strong>${escapeHtml(x.title)}</strong>
                 <div class="price">${money(x.retailPrice)}</div>
                 <div class="detail-stock">${Number(x.stockQuantity) > 0 ? 'موجود' : 'ناموجود'}</div>
+      ${x.warrantyEnabled ? '<div class="muted">ضمانت: '+escapeHtml(x.warrantyMonths ? x.warrantyMonths+' ماه' : 'مدت نامشخص')+(x.warrantyTerms ? ' — '+escapeHtml(x.warrantyTerms) : '')+'</div>' : '<div class="muted">فاقد ضمانت</div>'}
               </div>
               <button type="button" class="detail-select" data-detail-variant="${escapeHtml(x.id)}">
                 ${x.id === variantId ? 'انتخاب شده' : 'انتخاب'}
@@ -93,6 +94,10 @@
   function openProduct(id) {
     const p = state.products.find(x => x.id === id);
     if (!p) return;
+    if (!(p.variants || []).some(x => Number(x.stockQuantity) > 0)) {
+      closeProduct();
+      return;
+    }
 
     productId = id;
     variantId = p.variants?.find(x => Number(x.stockQuantity) > 0)?.id || p.variants?.[0]?.id || null;

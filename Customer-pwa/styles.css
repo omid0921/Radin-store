@@ -506,6 +506,49 @@ footer span,footer small{color:#999}
   font-size:12px;
 }
 
+.checkout-address-picker{
+  display:grid;
+  gap:9px;
+  padding:12px;
+  border:1px solid #e8dfd2;
+  border-radius:12px;
+  background:#fffaf3;
+}
+.checkout-address-picker select{
+  width:100%;
+  min-height:42px;
+  padding:9px;
+  border:1px solid #e6e1d9;
+  border-radius:9px;
+  background:#fff;
+  color:#333;
+  font:inherit;
+  font-size:13px;
+}
+.checkout-address-picker select:focus{
+  outline:1px solid var(--orange);
+  border-color:var(--orange);
+}
+.checkout-address-picker select:disabled{
+  opacity:.65;
+}
+.checkout-address-details{
+  margin:0;
+  color:#666;
+  font-size:12px;
+  line-height:2;
+  overflow-wrap:anywhere;
+}
+.address-manage-button{
+  border:1px solid #d9c7ae;
+  border-radius:9px;
+  padding:9px;
+  background:#fff;
+  color:#76552f;
+  font:inherit;
+  font-size:12px;
+}
+
 .checkout-form input,.checkout-form textarea{
   width:100%;
   background:#fff;
@@ -1971,6 +2014,33 @@ footer span,footer small{color:#999}
   background:#fff7f5;
   color:#b45b4b;
 }
+
+.wholesale-form{margin-top:12px}
+.wholesale-form-intro,.wholesale-credit-note{
+  margin:0;
+  padding:10px 12px;
+  border-radius:11px;
+  background:#fff3e8;
+  color:#805b40;
+  font-size:11px;
+  line-height:2;
+}
+.wholesale-form select{
+  width:100%;
+  min-height:43px;
+  padding:10px 12px;
+  border:1px solid #e9ded3;
+  border-radius:10px;
+  background:#fff;
+  color:#49382b;
+  font:inherit;
+}
+.wholesale-form select:focus{
+  outline:none;
+  border-color:#e98235;
+  box-shadow:0 0 0 3px #e9823520;
+}
+
 .address-form{
   display:flex;
   flex-direction:column;

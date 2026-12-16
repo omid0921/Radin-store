@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const server = await readFile(new URL('../src/server.js', import.meta.url), 'utf8');
 const auth = await readFile(new URL('../src/auth.js', import.meta.url), 'utf8');
+const customerRoutes = await readFile(new URL('../src/customer-routes.js', import.meta.url), 'utf8');
 
 test('login and bootstrap endpoints have request throttling', () => {
   assert.match(server, /app\.post\("\/auth\/login",\s*loginLimiter/);
@@ -37,8 +38,11 @@ test('customer order endpoint derives prices from database and does not trust cl
   const start = server.indexOf('app.post("/public/orders"');
   const end = server.indexOf('app.get("/admin/orders"', start);
   const route = server.slice(start, end);
-  assert.match(route, /v\.retailPrice \* BigInt\(quantity\)/);
+  assert.match(route, /calculateVariantPrices\(v,\s*settings\)/);
+  assert.match(route, /resolveUnitPrice\(/);
+  assert.match(route, /const unitPrice = resolveUnitPrice/);
   assert.doesNotMatch(route, /body\.total|body\.price|unitPrice:\s*item\./);
+  assert.match(route, /stockQuantity\s*<\s*quantity/);
   assert.match(route, /stockQuantity:\s*\{\s*gte:\s*line\.quantity\s*\}/);
 });
 
@@ -49,11 +53,44 @@ test('order endpoint does not claim payment and creates pending unpaid orders', 
   assert.match(schema, /paymentStatus\s+OrderPaymentStatus\s+@default\(UNPAID\)/);
 });
 
-test('unpaid orders expire only after six hours', () => {
-  assert.match(server, /Date\.now\(\)\s*-\s*6\s*\*\s*60\s*\*\s*60\s*\*\s*1000/);
-  assert.match(server, /paymentStatus:\s*"UNPAID"/);
-  assert.match(server, /createdAt:\s*\{\s*lte:\s*cutoff\s*\}/);
-  assert.match(server, /data:\s*\{\s*status:\s*"EXPIRED"\s*\}/);
+test('unpaid standard orders expire only after six hours', () => {
+  const start = server.indexOf('async function expireUnpaidOrders');
+  const end = server.indexOf('async function sendPendingChequeOrderReminders', start);
+  const route = server.slice(start, end);
+  assert.match(route, /Date\.now\(\)\s*-\s*6\s*\*\s*60\s*\*\s*60\s*\*\s*1000/);
+  assert.match(route, /paymentStatus:\s*"UNPAID"/);
+  assert.match(route, /paymentMethod:\s*"STANDARD"/);
+  assert.match(route, /createdAt:\s*\{\s*lte:\s*cutoff\s*\}/);
+  assert.match(route, /data:\s*\{\s*status:\s*"EXPIRED"\s*\}/);
+});
+
+
+test('cheque orders are excluded from automatic six-hour expiry', () => {
+  const start = server.indexOf('async function expireUnpaidOrders');
+  const end = server.indexOf('async function sendPendingChequeOrderReminders', start);
+  const route = server.slice(start, end);
+  assert.match(route, /paymentMethod:\s*"STANDARD"/);
+  assert.doesNotMatch(route, /paymentMethod:\s*"CHEQUE"/);
+});
+
+test('cheque orders are rejected until credit authorization exists', () => {
+  assert.match(server, /body\.paymentMethod === "CHEQUE"/);
+  assert.match(server, /اعتبار خرید چکی خرده‌فروشی برای حساب شما فعال نیست/);
+});
+
+test('cheque reminders run at 24 and 48 hours without automatic cancellation', () => {
+  const start = server.indexOf('async function sendPendingChequeOrderReminders');
+  const end = server.indexOf('async function expireUnpaidOrders', start);
+  const route = server.slice(start, end);
+  assert.notEqual(start, -1);
+  assert.match(route, /hours:\s*24/);
+  assert.match(route, /hours:\s*48/);
+  assert.match(route, /paymentMethod:\s*"CHEQUE"/);
+  assert.match(route, /chequeReminderSentAt/);
+  assert.match(route, /chequeDecisionReminderSentAt/);
+  assert.match(route, /updateMany/);
+  assert.match(route, /sendSms/);
+  assert.doesNotMatch(route, /status:\s*"CANCELLED"/);
 });
 
 test('expired orders restore stock and record inventory movement', () => {
@@ -98,6 +135,9 @@ test('wholesale applications cannot be duplicated while pending or approved', ()
   const end = server.indexOf('app.post("/public/orders"', start);
   const route = server.slice(start, end);
   assert.match(route, /wholesaleApplication\.findFirst/);
+  assert.match(route, /prisma\.\$transaction/);
+  assert.match(route, /pg_advisory_xact_lock\(hashtext\(\$\{req\.customer\.id\}\), hashtext\(\$\{body\.type\}\)\)/);
+  assert.match(route, /OR:\s*\[\s*\{\s*customerId:\s*req\.customer\.id\s*\},\s*\{\s*customerId:\s*null,\s*mobile:\s*req\.customer\.mobile\s*\}\s*\]/s);
   assert.match(route, /status:\s*\{\s*in:\s*\["PENDING",\s*"APPROVED"\]\s*\}/);
   assert.match(route, /status\(409\)/);
 });
@@ -130,13 +170,17 @@ test('wholesale application schema has review status and reviewer relations', as
   assert.match(schema, /reviewedById\s+String\?/);
 });
 
-test('guest checkout never overwrites an existing customer account name', () => {
+test('checkout requires verified customer authentication and uses account identity', () => {
   const start = server.indexOf('app.post("/public/orders"');
   const end = server.indexOf('app.get("/admin/orders"', start);
   const route = server.slice(start, end);
-  assert.match(route, /create:\s*\{\s*mobile:\s*body\.mobile,\s*fullName:\s*body\.customerName\s*\}/);
-  assert.match(route, /update:\s*\{\s*\}/);
-  assert.doesNotMatch(route, /update:\s*\{\s*fullName:\s*body\.customerName/);
+
+  assert.notEqual(start, -1);
+  assert.match(route, /orderLimiter,\s*requireCustomerAuth/);
+  assert.match(route, /customerId:\s*req\.customer\.id/);
+  assert.match(route, /customerName:\s*req\.customer\.fullName/);
+  assert.match(route, /mobile:\s*req\.customer\.mobile/);
+  assert.doesNotMatch(route, /body\.customerName|body\.mobile/);
 });
 
 test('orders store recipient and address snapshots independently of customer profile', async () => {
@@ -163,4 +207,25 @@ test('Iranian mobile normalization accepts valid formats and rejects invalid inp
   assert.equal(normalizeIranMobile('12345'), null);
   assert.equal(normalizeIranMobile('0912345678'), null);
   assert.equal(normalizeIranMobile(null), null);
+});
+
+
+test('customers can only read their own wholesale applications and safe fields', () => {
+  const start = customerRoutes.indexOf('router.get("/wholesale-applications"');
+  const end = customerRoutes.indexOf('// Logout and revoke current customer session', start);
+  const route = customerRoutes.slice(start, end);
+
+  assert.notEqual(start, -1);
+  assert.match(route, /requireCustomerAuth/);
+  assert.match(route, /where:\s*\{\s*customerId:\s*req\.customer\.id\s*\}/);
+  assert.match(route, /type:\s*true/);
+  assert.match(route, /status:\s*true/);
+  assert.doesNotMatch(route, /adminNote|reviewedBy|mobile:\s*true/);
+});
+
+test('server rate limiter cleanup is throttled', () => {
+  assert.match(server, /let nextCleanupAt = 0/);
+  assert.match(server, /now >= nextCleanupAt/);
+  assert.match(server, /nextCleanupAt = now \+ 60 \* 1000/);
+  assert.match(server, /bucket\.resetAt <= now/);
 });

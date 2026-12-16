@@ -1352,3 +1352,1541 @@ body:has(.login-screen) #app{
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
 }
+
+
+/* Radin - Wholesale application administration */
+.wholesale-admin-notice{
+  margin:14px 0;
+  padding:13px 15px;
+  border:1px solid #efd6b8;
+  border-radius:13px;
+  background:#fff6e9;
+  color:#80501f;
+  font-size:12px;
+  line-height:2;
+}
+.wholesale-admin .field{display:block;margin:15px 0}
+.wholesale-admin .field select{
+  display:block;width:100%;margin-top:7px;padding:11px;
+  border:1px solid #e8ddcf;border-radius:11px;
+  background:#fffdf9;color:var(--ink);
+}
+.wholesale-admin-count{margin:12px 0;color:var(--muted);font-size:12px}
+.wholesale-admin-card{margin:12px 0;padding:16px;border:1px solid var(--line);border-radius:15px;background:#fffdf9}
+.wholesale-admin-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wholesale-admin-details{display:grid;gap:5px;margin:12px 0;font-size:12px;line-height:2}
+.wholesale-admin-details b{color:#76502f}
+.wholesale-status{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.wholesale-status-PENDING{background:#fff0d9;color:#9a5a12}
+.wholesale-status-APPROVED{background:#e8f3e9;color:#376b43}
+.wholesale-status-REJECTED{background:#f9e9e7;color:#a33f35}
+.wholesale-admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.wholesale-admin-actions .btn{min-width:120px}
+@media(max-width:500px){
+  .wholesale-admin-card{padding:12px}
+  .wholesale-admin-card-head{align-items:flex-start}
+  .wholesale-admin-actions{display:grid;grid-template-columns:1fr}
+  .wholesale-admin-actions .btn{width:100%}
+}
+
+
+
+/* RADIN - premium 17-price preview */
+.radin-pricing-preview {
+  direction: rtl;
+  width: 100%;
+  margin: 22px 0;
+  padding: 18px;
+  border: 1px solid #eadfce;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #fffdf9, #f8f3eb);
+  color: #24211e;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.radin-price-preview-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.radin-price-eyebrow {
+  display: block;
+  color: #bd641f;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.radin-price-preview-top h3 {
+  margin: 7px 0 4px;
+  font-size: 17px;
+  font-weight: 900;
+  color: #211e1a;
+}
+
+.radin-price-preview-top p {
+  margin: 0;
+  color: #82786d;
+  font-size: 12px;
+}
+
+.radin-price-count {
+  flex-shrink: 0;
+  border-radius: 30px;
+  padding: 7px 12px;
+  background: #28231f;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.radin-price-input-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 15px;
+}
+
+.radin-price-input-summary > div {
+  min-width: 0;
+  padding: 12px 10px;
+  border: 1px solid #eee3d5;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.radin-price-input-summary small {
+  display: block;
+  margin-bottom: 7px;
+  color: #8b8074;
+  font-size: 10px;
+}
+
+.radin-price-input-summary strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #302820;
+  font-size: 12px;
+}
+
+.radin-price-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.radin-price-group {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #eee5da;
+  border-radius: 15px;
+  background: #fff;
+}
+
+.radin-price-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.radin-price-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: #fff1e5;
+  font-size: 17px;
+}
+
+.radin-price-group-head h4 {
+  margin: 0 0 3px;
+  color: #29231e;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.radin-price-group-head small {
+  color: #93877b;
+  font-size: 10px;
+}
+
+.radin-price-rows {
+  display: grid;
+  gap: 6px;
+}
+
+.radin-price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: #faf8f4;
+}
+
+.radin-price-row:nth-child(2) {
+  border-right: 3px solid #e8a05e;
+}
+
+.radin-price-row:nth-child(3) {
+  border-right: 3px solid #d77a35;
+}
+
+.radin-price-row:nth-child(4) {
+  border-right: 3px solid #b95b20;
+}
+
+.radin-price-label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  color: #51483f;
+  font-size: 11px;
+}
+
+.radin-price-label small {
+  color: #9a8d80;
+  font-size: 9px;
+}
+
+.radin-price-row strong {
+  flex-shrink: 0;
+  color: #28231f;
+  font-size: 11px;
+  text-align: left;
+}
+
+.radin-price-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 11px;
+  border-radius: 12px;
+  background: #fff4e9;
+  color: #79502f;
+  font-size: 10px;
+  line-height: 1.9;
+}
+
+.radin-price-note p {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .radin-pricing-preview {
+    padding: 13px;
+    border-radius: 16px;
+  }
+
+  .radin-price-groups {
+    grid-template-columns: 1fr;
+  }
+
+  .radin-price-input-summary {
+    gap: 6px;
+  }
+
+  .radin-price-input-summary > div {
+    padding: 9px 7px;
+  }
+
+  .radin-price-input-summary strong {
+    font-size: 10px;
+  }
+
+  .radin-price-preview-top h3 {
+    font-size: 15px;
+  }
+}
+
+
+/* RADIN premium pricing settings */
+.radin-settings-intro{
+  border-top:3px solid #e87524;
+  background:linear-gradient(135deg,#fffdf9 0%,#fff5eb 100%);
+}
+.radin-settings-mark{
+  display:inline-flex;
+  align-items:center;
+  padding:7px 11px;
+  border-radius:9px;
+  background:#171717;
+  color:#f4a261;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+.radin-settings-card{
+  margin-top:15px;
+  border:1px solid #eee5da;
+  background:#fff;
+}
+.radin-settings-heading{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:17px;
+}
+.radin-settings-heading h3{
+  margin:0 0 4px;
+  color:#211d19;
+}
+.radin-settings-heading p{
+  margin:0;
+  font-size:12px;
+}
+.radin-settings-number{
+  display:grid;
+  place-items:center;
+  flex:0 0 39px;
+  height:39px;
+  border-radius:12px;
+  background:#fff0e3;
+  color:#d7651d;
+  font-weight:800;
+}
+.radin-settings-hint{
+  margin-top:12px;
+  padding:11px 13px;
+  border-radius:11px;
+  background:#fff6ed;
+  color:#79502f;
+  font-size:12px;
+  line-height:1.9;
+}
+.radin-settings-toggle{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:12px 0 17px;
+  font-weight:700;
+}
+.radin-settings-toggle input{
+  width:19px;
+  height:19px;
+  accent-color:#e87524;
+}
+.radin-settings-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+}
+.radin-settings-actions .message{
+  flex-basis:100%;
+  line-height:1.9;
+}
+@media(max-width:600px){
+  .radin-settings-card{padding:14px}
+  .radin-settings-heading h3{font-size:15px}
+  .radin-settings-mark{font-size:9px}
+  .radin-settings-actions .btn{flex:1}
+}
+
+
+/* RADIN 17-price read-only table */
+.radin-17-price-display{
+  margin:18px 0;
+  padding:15px;
+  border:1px solid #eee3d7;
+  border-radius:16px;
+  background:#fffdf9;
+}
+.radin-17-price-title{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:14px;
+}
+.radin-17-price-title strong{
+  color:#211d19;
+  font-size:15px;
+}
+.radin-17-price-title span{
+  color:#a45b2b;
+  font-size:11px;
+}
+.radin-17-price-group{
+  margin-top:12px;
+  padding:12px;
+  border:1px solid #f0e9e1;
+  border-radius:12px;
+  background:#fff;
+}
+.radin-17-price-group h4{
+  margin:0 0 9px;
+  color:#c45d1c;
+  font-size:13px;
+}
+.radin-17-price-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:8px 2px;
+  border-bottom:1px solid #f3eee8;
+  font-size:12px;
+}
+.radin-17-price-row:last-child{border-bottom:0}
+.radin-17-price-row strong{
+  color:#24211e;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width:600px){
+  .radin-17-price-display{padding:11px}
+  .radin-17-price-group{padding:10px}
+  .radin-17-price-row{font-size:11px}
+}
+
+/* RADIN new product pricing guide */
+.radin-new-price-guide{
+  margin:16px 0;padding:15px;
+  border:1px solid #eee2d5;border-radius:16px;
+  background:linear-gradient(145deg,#fffdf9,#fff7ed);
+}
+.radin-new-price-guide-head{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:8px;margin-bottom:13px;
+}
+.radin-new-price-guide-head strong{color:#211d19;font-size:14px}
+.radin-new-price-guide-head span{
+  color:#fff;background:#c45d1c;border-radius:20px;
+  padding:5px 10px;font-size:11px;
+}
+.radin-new-price-guide-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+}
+.radin-new-price-guide-grid div{
+  display:flex;flex-direction:column;gap:5px;padding:11px;
+  border:1px solid #f0e5d9;border-radius:11px;background:#fff;
+}
+.radin-new-price-guide-grid strong{color:#c45d1c;font-size:13px}
+.radin-new-price-guide-grid span{color:#5d554e;font-size:11px;line-height:1.8}
+.radin-new-price-guide p{margin:13px 0 0;color:#71675e;font-size:11px;line-height:2}
+@media(max-width:420px){
+  .radin-new-price-guide{padding:11px}
+  .radin-new-price-guide-grid{grid-template-columns:1fr}
+}
+
+
+
+
+/* RADIN WHOLESALE CREDIT REVIEW */
+.wholesale-credit-review {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #eadbc9;
+  border-right: 4px solid #e87524;
+  border-radius: 14px;
+  background: #fffaf3;
+  display: grid;
+  gap: 12px;
+}
+
+.wholesale-credit-review > strong {
+  color: #29231f;
+  font-size: 15px;
+}
+
+.wholesale-credit-review .muted {
+  color: #786b60;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.wholesale-credit-review .field {
+  margin: 0;
+  display: grid;
+  gap: 7px;
+  color: #39312b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wholesale-credit-review select,
+.wholesale-credit-review textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #dfd1c2;
+  border-radius: 10px;
+  padding: 11px 12px;
+  background: #fff;
+  color: #29231f;
+  font: inherit;
+  line-height: 1.8;
+}
+
+.wholesale-credit-review select:focus,
+.wholesale-credit-review textarea:focus {
+  outline: 2px solid rgba(232, 117, 36, .2);
+  border-color: #e87524;
+}
+
+.wholesale-credit-review textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.wholesale-admin-card .wholesale-credit-review {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .wholesale-credit-review {
+    padding: 13px;
+    border-radius: 12px;
+  }
+
+  .wholesale-admin-card .wholesale-admin-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  .wholesale-admin-card .wholesale-admin-actions .btn {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+
+/* Radin - order credit review */
+.radin-order-credit{
+  margin:14px 0;
+  padding:15px;
+  border:1px solid #f0c58f;
+  border-radius:14px;
+  background:#fff8ee;
+  color:#29231d;
+  line-height:2;
+}
+.radin-order-credit>strong{display:block;color:#a94f0b;margin-bottom:8px}
+.radin-order-credit label{display:block;margin-top:10px;font-weight:600}
+.radin-order-credit input,
+.radin-order-credit textarea{
+  display:block;
+  width:100%;
+  box-sizing:border-box;
+  margin-top:5px;
+  padding:10px;
+  border:1px solid #e8d5bf;
+  border-radius:9px;
+  background:#fff;
+  color:#29231d;
+  font:inherit;
+}
+.radin-credit-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+@media(max-width:520px){
+  .radin-credit-actions{display:grid;grid-template-columns:1fr}
+  .radin-order-credit{padding:12px}
+}
+
+
+/* RADIN CHEQUE LEDGER */
+.radin-cheque-intro{border-top:3px solid #e87524}
+.radin-cheque-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.radin-cheque-heading h3{margin:0 0 5px}
+.radin-cheque-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.radin-cheque-form .field{display:flex;flex-direction:column;gap:7px}
+.radin-cheque-form input,.radin-cheque-form textarea,.radin-cheque-filters select{width:100%;box-sizing:border-box;border:1px solid #e6ddd1;border-radius:12px;padding:12px;background:#fffdfa;color:#292522;font:inherit}
+.radin-cheque-wide{grid-column:1/-1}
+.radin-cheque-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.radin-cheque-filters select{min-width:145px}
+.radin-cheque-list{display:grid;gap:12px}
+.radin-cheque-item{border:1px solid #eee4d8;border-radius:16px;padding:16px;background:#fffdfa}
+.radin-cheque-item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.radin-cheque-item-top strong{font-size:15px}
+.radin-cheque-status{display:inline-flex;padding:6px 11px;border-radius:30px;font-size:12px;background:#f1eee9;color:#51483e}
+.radin-cheque-status.cleared{background:#e8f4eb;color:#24643a}
+.radin-cheque-status.bounced{background:#fae9e6;color:#9c3528}
+.radin-cheque-status.presented{background:#fff1dc;color:#87500d}
+.radin-cheque-status.registered{background:#f4eee5;color:#6b5034}
+.radin-cheque-data{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.radin-cheque-data div{display:grid;gap:5px;min-width:0}
+.radin-cheque-data small,.radin-cheque-history small{color:#81776d}
+.radin-cheque-data strong{overflow-wrap:anywhere;font-size:13px}
+.radin-cheque-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.radin-cheque-history{border-top:1px solid #eee4d8;padding-top:12px;margin-top:12px}
+.radin-cheque-history summary{cursor:pointer;color:#a95218;font-weight:600}
+.radin-cheque-history-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid #f1ece5;font-size:13px}
+.radin-cheque-history-row span{flex:1}
+@media(max-width:650px){
+ .radin-cheque-form{grid-template-columns:1fr}
+ .radin-cheque-wide{grid-column:auto}
+ .radin-cheque-data{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .radin-cheque-heading{align-items:stretch}
+ .radin-cheque-filters{width:100%}
+ .radin-cheque-filters select{flex:1}
+}
+
+
+/* Radin cheque management summary */
+.radin-cheque-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.radin-cheque-summary-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #eee2d5;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fffdf9, #fff5e9);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.radin-cheque-summary-card span {
+  color: #71665b;
+  font-size: 13px;
+}
+.radin-cheque-summary-card strong {
+  color: #211b17;
+  font-size: 19px;
+  font-weight: 800;
+}
+.radin-cheque-summary-card small {
+  color: #b65b20;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  .radin-cheque-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .radin-cheque-summary-card {
+    padding: 12px;
+  }
+  .radin-cheque-summary-card strong {
+    font-size: 16px;
+  }
+}
+
+/* Radin cheque follow-up lists */
+.radin-cheque-followup-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+.radin-cheque-followup-columns > div {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #eee2d5;
+  border-radius: 16px;
+  background: #fffdf9;
+}
+.radin-cheque-followup-columns h4 {
+  margin: 0 0 12px;
+  color: #33251c;
+}
+.radin-cheque-followup-item {
+  padding: 13px;
+  margin-bottom: 10px;
+  border: 1px solid #f0e5da;
+  border-radius: 13px;
+  background: #fff;
+}
+.radin-cheque-followup-top,
+.radin-cheque-followup-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.radin-cheque-followup-top strong,
+.radin-cheque-followup-bottom strong {
+  color: #9c4b1b;
+}
+.radin-cheque-followup-customer {
+  margin-top: 9px;
+  font-weight: 700;
+}
+.radin-cheque-followup-bottom {
+  margin-top: 10px;
+}
+@media (max-width: 650px) {
+  .radin-cheque-followup-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+/* Cheque follow-up ledger */
+.radin-followup-panel { margin-top: 18px; }
+.radin-followup-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.radin-followup-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.radin-followup-form input,
+.radin-followup-form select,
+.radin-followup-form textarea {
+  width: 100%;
+  min-width: 0;
+}
+.radin-followup-note { grid-column: 1 / -1; }
+.radin-followup-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.radin-followup-history {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.radin-followup-entry {
+  border: 1px solid #eadfce;
+  border-radius: 13px;
+  background: #fffdf9;
+  padding: 13px;
+}
+.radin-followup-entry-head {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #9a4c16;
+}
+.radin-followup-entry p { white-space: pre-wrap; margin: 10px 0; }
+.radin-followup-next { margin-top: 7px; color: #a65319; font-weight: 600; }
+@media (max-width: 600px) {
+  .radin-followup-form { grid-template-columns: 1fr; }
+  .radin-followup-note,
+  .radin-followup-actions { grid-column: 1; }
+}
+
+
+
+/* Cheque follow-up daily task list */
+.radin-followup-tasks { margin-top: 18px; }
+.radin-task-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+.radin-task-columns h4 { color: #9a4c16; margin: 8px 0 12px; }
+.radin-task-item {
+  border: 1px solid #eadfce;
+  border-radius: 13px;
+  background: #fffdf9;
+  padding: 12px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+.radin-task-item > div { margin-top: 6px; }
+.radin-task-item p { white-space: pre-wrap; margin: 9px 0; }
+.radin-task-item .btn { margin-top: 8px; }
+@media (max-width: 600px) {
+  .radin-task-columns { grid-template-columns: 1fr; }
+}
+
+
+
+/* Follow-up task completion controls */
+.radin-task-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+}
+.radin-task-buttons .btn { margin-top: 0; }
+.radin-task-complete {
+  background: #315d43;
+  color: #fff;
+  border-color: #315d43;
+}
+.radin-task-complete:disabled { opacity: .6; }
+
+
+
+/* Automatic cheque due alerts */
+.radin-due-alert-panel { margin-bottom: 16px; }
+.radin-due-alert-group {
+  border: 1px solid #e8dfd2;
+  border-radius: 13px;
+  padding: 12px;
+  margin-top: 12px;
+  background: #fffdf9;
+}
+.radin-due-alert-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.radin-due-alert-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 0;
+  border-top: 1px solid #eee6dc;
+  font-size: 13px;
+}
+.radin-due-overdue { border-color: #d98b80; }
+.radin-due-today { border-color: #e2a04d; }
+.radin-due-days_1_3 { border-color: #e5c27b; }
+.radin-due-days_4_7 { border-color: #c9c4b8; }
+@media (max-width: 600px) {
+  .radin-due-alert-item { flex-direction: column; gap: 5px; }
+  .radin-due-alert-title { align-items: flex-start; }
+}
+
+
+
+/* Cheque alert counter in admin dashboard */
+.radin-cheques-dashboard-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.radin-cheques-dashboard-badge {
+  display: inline-flex;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: #e9e2d7;
+  color: #39332c;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+.radin-cheques-dashboard-badge.has-alerts {
+  background: #f4d7a7;
+  color: #70430b;
+}
+.radin-cheques-dashboard-badge.has-overdue {
+  background: #a9362d;
+  color: #fff;
+}
+
+
+
+/* Cheque report export */
+.radin-cheque-export-panel { margin-bottom: 16px; }
+.radin-cheque-export-panel .radin-cheque-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.radin-cheque-export-button {
+  background: #d97724;
+  color: #fff;
+  border-color: #d97724;
+}
+.radin-cheque-export-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+#radinChequeExportMessage {
+  margin-top: 9px;
+  font-size: 13px;
+}
+
+
+
+/* Radin customer directory and account statement */
+.radin-customers-panel,
+.radin-customer-statement { margin-bottom: 16px; }
+.radin-customer-heading,
+.radin-customer-statement-heading,
+.radin-customer-search,
+.radin-customer-row,
+.radin-customer-event {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.radin-customer-search { margin: 16px 0; }
+.radin-customer-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e6ddd1;
+  border-radius: 12px;
+  background: #fffdf9;
+}
+.radin-customer-row,
+.radin-customer-event {
+  padding: 13px 10px;
+  border-bottom: 1px solid #eee6dc;
+}
+.radin-customer-row > div,
+.radin-customer-event > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.radin-customer-row small,
+.radin-customer-event small,
+.radin-customer-statement-heading small {
+  color: #777067;
+  font-size: 12px;
+}
+.radin-customer-statement-heading { margin-bottom: 16px; }
+.radin-customer-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.radin-customer-totals > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px;
+  border: 1px solid #eee4d8;
+  border-radius: 13px;
+  background: #fffaf3;
+  min-width: 0;
+}
+.radin-customer-totals small { color: #777067; }
+.radin-customer-totals strong { overflow-wrap: anywhere; }
+.radin-customer-event-amount {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.radin-confirmed-label { color: #28734c !important; }
+.radin-customer-statement { overflow: hidden; }
+
+@media (max-width: 600px) {
+  .radin-customer-search { align-items: stretch; }
+  .radin-customer-totals { grid-template-columns: 1fr; }
+  .radin-customer-event { align-items: flex-start; }
+  .radin-customer-event-amount { max-width: 45%; }
+}
+
+/* Customer order history and open cheque sections */
+.radin-customer-history-section {
+  margin: 18px 0;
+  padding: 14px;
+  border: 1px solid #eee4d8;
+  border-radius: 14px;
+  background: #fffdf9;
+}
+.radin-customer-history-section h4 {
+  margin: 0 0 10px;
+  color: #29231e;
+}
+.radin-customer-history-section .radin-customer-event:last-child {
+  border-bottom: 0;
+}
+
+/* Radin customer statement export and print */
+.radin-customer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #radinCustomerStatement,
+  #radinCustomerStatement * {
+    visibility: visible !important;
+  }
+  #radinCustomerStatement {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: white !important;
+  }
+  .radin-customer-actions {
+    display: none !important;
+  }
+  .radin-customer-history-section,
+  .radin-customer-event,
+  .radin-customer-totals > div {
+    break-inside: avoid;
+  }
+}
+
+/* Radin advanced cheque filters */
+.radin-cheque-advanced-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #eee2d5;
+  border-radius: 14px;
+  background: #fffdf9;
+}
+.radin-cheque-advanced-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #393029;
+  font-size: 13px;
+  font-weight: 600;
+}
+.radin-cheque-advanced-filters input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #e6d9ca;
+  border-radius: 9px;
+  background: #fff;
+  color: #29231e;
+  font: inherit;
+}
+.radin-cheque-advanced-filters input:focus {
+  outline: 2px solid #f3c18d;
+  border-color: #e88b36;
+}
+
+/* Radin cheque report selector */
+.radin-cheque-report-select {
+  min-height: 42px;
+  min-width: 190px;
+  max-width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #e6d9ca;
+  border-radius: 10px;
+  background: #fffdf9;
+  color: #33291f;
+  font: inherit;
+}
+.radin-cheque-report-select:focus {
+  outline: 2px solid #f3c18d;
+  border-color: #e88b36;
+}
+.radin-cheque-export-panel .radin-cheque-heading {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+
+/* Cheque expense management */
+.radin-cheque-expenses {
+  margin-top: 14px;
+  padding: 13px;
+  border: 1px solid #eadfce;
+  border-radius: 14px;
+  background: #fffaf2;
+}
+.radin-cheque-expense-panel {
+  margin-top: 13px;
+  display: grid;
+  gap: 14px;
+}
+.radin-cheque-expense-panel[hidden] {
+  display: none;
+}
+.radin-cheque-expense-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid #eee1cf;
+  border-radius: 12px;
+  background: #fff;
+}
+.radin-cheque-expense-form h4,
+.radin-cheque-expense-form button,
+.radin-cheque-expense-form p {
+  grid-column: 1 / -1;
+}
+.radin-cheque-expense-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.radin-cheque-expense-form input,
+.radin-cheque-expense-form select,
+.radin-cheque-expense-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #dfd4c5;
+  border-radius: 9px;
+  background: #fffdfa;
+  color: #29231d;
+  font: inherit;
+}
+.radin-expense-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f7ead8;
+}
+.radin-expense-item {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #eee2d3;
+  border-radius: 12px;
+  background: #fff;
+}
+.radin-expense-item-top {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.radin-expense-data {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.radin-expense-data div {
+  display: grid;
+  gap: 4px;
+}
+.radin-expense-data small {
+  color: #817466;
+}
+.radin-expense-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0;
+}
+.radin-expense-history-row {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee7df;
+}
+.radin-expense-history-row small {
+  color: #817466;
+}
+@media (max-width: 600px) {
+  .radin-cheque-expense-form {
+    grid-template-columns: 1fr;
+  }
+  .radin-expense-data {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+
+/* Cheque expense management report */
+.radin-expense-report {
+  margin-bottom: 18px;
+  padding: 16px;
+  border: 1px solid #e9ddcc;
+  border-radius: 16px;
+  background: #fffdf9;
+}
+.radin-expense-report-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+  margin: 15px 0;
+}
+.radin-expense-report-filters label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.radin-expense-report-filters input,
+.radin-expense-report-filters select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #dfd4c5;
+  border-radius: 9px;
+  background: #fff;
+  color: #29231d;
+  font: inherit;
+}
+.radin-expense-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.radin-expense-report-total {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.radin-expense-report-total > div,
+.radin-expense-status-cards > div {
+  display: grid;
+  gap: 7px;
+  padding: 14px;
+  border: 1px solid #eee1cf;
+  border-radius: 12px;
+  background: #fff8ed;
+}
+.radin-expense-report-total small,
+.radin-expense-status-cards small {
+  color: #796d60;
+}
+.radin-expense-report-total strong {
+  font-size: 19px;
+}
+.radin-expense-status-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.radin-expense-report-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 15px;
+}
+.radin-expense-report-group {
+  padding: 13px;
+  border: 1px solid #eee4d8;
+  border-radius: 12px;
+  background: #fff;
+}
+.radin-expense-report-group h4 {
+  margin: 0 0 10px;
+}
+.radin-expense-report-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0e9e0;
+}
+.radin-expense-report-row b {
+  grid-column: 1 / -1;
+}
+@media (max-width: 650px) {
+  .radin-expense-report-filters,
+  .radin-expense-report-groups {
+    grid-template-columns: 1fr 1fr;
+  }
+  .radin-expense-status-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 420px) {
+  .radin-expense-report-filters,
+  .radin-expense-report-groups {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Cheque expense recovery payment record */
+.radin-expense-recovery {
+  margin: 12px 0;
+  padding: 13px;
+  border: 1px solid rgba(220, 125, 40, .35);
+  border-radius: 13px;
+  background: #fff8ed;
+  display: grid;
+  gap: 9px;
+}
+.radin-expense-recovery > strong {
+  color: #a65316;
+  font-size: 13px;
+}
+.radin-expense-recovery > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.radin-expense-recovery > div span {
+  color: #75685b;
+}
+.radin-expense-recovery > div b {
+  color: #29231e;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+
+
+/* Customer statement linked cheque expenses */
+.radin-customer-linked-expense {
+  margin-top: 10px;
+  padding: 11px 13px;
+  border: 1px solid rgba(220, 125, 40, .32);
+  border-radius: 12px;
+  background: #fff8ed;
+  display: grid;
+  gap: 7px;
+}
+.radin-customer-linked-expense > strong {
+  color: #a65316;
+  font-size: 13px;
+}
+.radin-customer-linked-expense small {
+  display: block;
+  color: #625448;
+  overflow-wrap: anywhere;
+}
+.radin-customer-recovery-row {
+  padding-top: 7px;
+  border-top: 1px solid rgba(160, 110, 65, .18);
+  display: grid;
+  gap: 5px;
+}
+
+
+/* RADIN CASH ACCOUNTS - PREMIUM ADMIN */
+.radin-cash-page{display:grid;gap:18px;color:#28231f}
+.radin-cash-header,.radin-cash-section-head,.radin-cash-account-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.radin-cash-header{padding:20px;border-radius:18px;background:linear-gradient(120deg,#fff8ed,#fff);border:1px solid #ead8c3}
+.radin-cash-header h2{margin:5px 0;color:#29231f}
+.radin-cash-header p,.radin-cash-hint{color:#76685c;margin:4px 0}
+.radin-cash-eyebrow{color:#bd6a24;font-size:11px;font-weight:800;letter-spacing:1.5px}
+.radin-cash-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.radin-cash-card,.radin-cash-panel,.radin-cash-account{background:#fff;border:1px solid #eadfd2;border-radius:16px;padding:16px;box-shadow:0 5px 18px rgba(58,39,20,.045);min-width:0}
+.radin-cash-card{display:grid;gap:9px}
+.radin-cash-card small,.radin-cash-account small{color:#786b60}
+.radin-cash-card strong{font-size:clamp(16px,2.4vw,23px);overflow-wrap:anywhere}
+.radin-cash-highlight{border-color:#d98739;background:#fff8ee}
+.radin-cash-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.radin-cash-panel h3{margin:0 0 15px;font-size:17px}
+.radin-cash-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.radin-cash-form label{display:grid;gap:6px;color:#594b40;font-size:13px}
+.radin-cash-form input,.radin-cash-form select,.radin-cash-form textarea,.radin-cash-section-head select{width:100%;min-width:0;border:1px solid #dfd1c2;border-radius:10px;padding:10px 11px;background:#fffdfa;color:#302820;font:inherit}
+.radin-cash-wide{grid-column:1/-1}
+.radin-cash-form button{justify-self:start}
+.radin-cash-message{grid-column:1/-1;margin:0;color:#39764a;font-size:13px}
+.radin-cash-message.is-error,.radin-cash-error{color:#b53d32}
+.radin-cash-account-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.radin-cash-account{display:grid;gap:10px}
+.radin-cash-account-top span{font-size:11px;color:#a85d20;background:#fff2e2;padding:5px 8px;border-radius:20px}
+.radin-cash-balance{font-size:19px;color:#a65316;overflow-wrap:anywhere}
+.radin-cash-actions{display:flex;flex-wrap:wrap;gap:7px}
+.radin-cash-actions button{font-size:12px}
+.radin-cash-table-wrap{overflow-x:auto}
+.radin-cash-table{width:100%;min-width:720px;border-collapse:collapse;font-size:13px}
+.radin-cash-table th,.radin-cash-table td{padding:11px 9px;text-align:right;border-bottom:1px solid #eee5dc;vertical-align:top}
+.radin-cash-table th{background:#fff8ef;color:#80502d;white-space:nowrap}
+.radin-cash-table td small{display:block;color:#86796f;margin-top:4px}
+.radin-cash-empty{padding:18px;text-align:center;color:#817367;background:#fffaf4;border-radius:12px}
+@media(max-width:850px){.radin-cash-layout{grid-template-columns:1fr}.radin-cash-account-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.radin-cash-summary{grid-template-columns:1fr}.radin-cash-account-grid{grid-template-columns:1fr}.radin-cash-form{grid-template-columns:1fr}.radin-cash-wide{grid-column:auto}.radin-cash-header{align-items:flex-start}}
+
+
+/* Radin finance management */
+.radin-finance-page{display:grid;gap:18px}
+.radin-finance-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.radin-finance-heading h2{margin:5px 0;color:#292522}
+.radin-finance-heading p{margin:4px 0;color:#81766d;font-size:13px}
+.radin-finance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.radin-finance-card{border:1px solid #eee3d7;border-radius:18px;background:#fffdf9;padding:18px;box-shadow:0 8px 24px rgba(67,43,23,.045)}
+.radin-finance-card h3{margin:0 0 15px;color:#332b25}
+.radin-finance-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.radin-finance-form label{display:grid;gap:6px;color:#62564c;font-size:13px;font-weight:600}
+.radin-finance-form input,.radin-finance-form select,.radin-finance-form textarea{width:100%;min-width:0;border:1px solid #e8dbce;border-radius:11px;background:#fff;padding:11px;color:#302923;font:inherit;box-sizing:border-box}
+.radin-finance-form textarea{min-height:76px;resize:vertical}
+.radin-finance-wide{grid-column:1/-1}
+.radin-finance-category-list{margin-top:18px;border-top:1px solid #eee5dc;padding-top:14px}
+.radin-finance-category-group{margin-bottom:15px}
+.radin-finance-category-group h4{color:#9a5724;margin:0 0 8px}
+.radin-finance-category-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #f1e9e1;font-size:13px}
+.radin-finance-category-row .btn{padding:6px 9px;font-size:11px}
+.radin-finance-table-wrap{overflow:auto}
+.radin-finance-table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}
+.radin-finance-table th,.radin-finance-table td{padding:11px 9px;text-align:right;border-bottom:1px solid #eee7df;white-space:nowrap}
+.radin-finance-table th{color:#8a5a32;background:#fbf4ec}
+.radin-finance-table td{color:#51473f}
+@media(max-width:760px){.radin-finance-grid{grid-template-columns:1fr}.radin-finance-card{padding:14px}}
+@media(max-width:420px){.radin-finance-form{grid-template-columns:1fr}.radin-finance-wide{grid-column:auto}}
+
+.finance-report-panel{margin:22px 0;padding:20px;background:#fffdf8;border:1px solid #eadfce;border-radius:18px;color:#292521}
+.finance-report-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.finance-report-head h2{margin:0 0 6px;font-size:19px}
+.finance-report-head p{margin:0;color:#817568;font-size:13px}
+.finance-report-panel button{border:0;border-radius:10px;padding:11px 16px;background:#e97825;color:white;font-weight:700;cursor:pointer}
+.finance-report-filters{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:20px 0}
+.finance-report-filters label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#766b60}
+.finance-report-filters input,.finance-report-filters select{min-width:145px;padding:10px;border:1px solid #e4d8c8;border-radius:9px;background:white;color:#292521}
+.finance-report-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.finance-report-summary>div{padding:14px;background:#fff4e9;border:1px solid #f1dfca;border-radius:12px;display:flex;flex-direction:column;gap:8px}
+.finance-report-summary span{font-size:12px;color:#78695b}
+.finance-report-summary strong{font-size:17px;color:#292521;overflow-wrap:anywhere}
+.finance-report-table-wrap{overflow-x:auto}
+.finance-report-table{width:100%;border-collapse:collapse;min-width:680px}
+.finance-report-table th,.finance-report-table td{padding:11px 9px;border-bottom:1px solid #eee5da;text-align:right;font-size:13px}
+.finance-report-table th{background:#f8f1e8;color:#625447;white-space:nowrap}
+@media(max-width:650px){.finance-report-panel{padding:14px}.finance-report-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-report-head{align-items:flex-start}}
+
+
+
+/* Radin supplier management */
+.radin-suppliers{display:grid;gap:18px;color:var(--text,#292522)}
+.radin-supplier-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.radin-supplier-head h2{margin:0 0 6px}
+.radin-supplier-head p,.radin-supplier-hint{color:var(--muted,#777);font-size:13px;line-height:1.9}
+.radin-supplier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.radin-supplier-card{background:var(--card,#fff);border:1px solid var(--border,#eee5dc);border-radius:16px;padding:18px;min-width:0;box-shadow:0 5px 22px rgba(40,25,10,.045)}
+.radin-supplier-card h3{margin:0 0 14px;font-size:17px}
+.radin-supplier-form{display:grid;gap:10px;margin-top:12px}
+.radin-supplier-form input,.radin-supplier-form select,.radin-supplier-form textarea,.radin-suppliers input{width:100%;box-sizing:border-box;border:1px solid var(--border,#e8dfd6);border-radius:10px;padding:11px 12px;background:var(--input-bg,#fff);color:inherit;font:inherit}
+.radin-supplier-form textarea{min-height:68px;resize:vertical}
+.radin-supplier-form label{font-size:12px;color:var(--muted,#777)}
+.radin-supplier-table-wrap{width:100%;overflow-x:auto}
+.radin-supplier-table table{width:100%;border-collapse:collapse;min-width:560px}
+.radin-supplier-table th,.radin-supplier-table td{padding:11px 9px;border-bottom:1px solid var(--border,#eee5dc);text-align:right;white-space:nowrap;font-size:13px}
+.radin-supplier-table th{color:var(--muted,#777);font-weight:700}
+.radin-supplier-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.radin-supplier-summary>div{background:var(--soft,#fff8f1);border:1px solid var(--border,#eee5dc);border-radius:12px;padding:12px;display:grid;gap:7px}
+.radin-supplier-summary small{color:var(--muted,#777)}
+.radin-supplier-summary strong{font-size:14px}
+@media(max-width:760px){.radin-supplier-grid{grid-template-columns:1fr}.radin-supplier-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.radin-supplier-card{padding:14px}}
+
+
+
+/* Radin central identity management */
+#radinCodesList a{color:var(--accent,#d66b20);font-weight:700;text-decoration:none}
+#radinCodesList small{color:var(--muted,#777)}
+#radinCodesList button{white-space:nowrap}
+#supplierVariantSearch{margin-top:2px}
+
+
+
+/* Radin label designer */
+.radin-label-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.radin-label-controls>div{display:grid;gap:7px}
+.radin-label-controls label{font-size:13px;color:var(--muted,#777)}
+.radin-label-controls input,.radin-label-controls select{width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--border,#eee5dc);border-radius:10px;background:var(--input-bg,#fff);color:inherit;font:inherit}
+.radin-label-list-head,.radin-label-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin:12px 0}
+.radin-label-actions{justify-content:flex-start}
+.radin-label-sheet{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;padding:12px;background:#f3eee7;border-radius:12px;min-height:100px}
+.radin-print-label{width:var(--label-w,50mm);height:var(--label-h,30mm);box-sizing:border-box;background:#fff;color:#111;border:1px solid #ddd;border-radius:2mm;padding:2mm;overflow:hidden;display:flex;flex-direction:column;gap:1mm;font-family:Tahoma,Arial,sans-serif}
+.radin-print-label header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ddd;padding-bottom:1mm}
+.radin-print-label header strong{font-size:11pt;color:#d66b20}
+.radin-print-label header span{font-size:5.5pt}
+.radin-label-product{font-size:9pt;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radin-label-variant{font-size:7pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radin-label-code{text-align:center;font-size:7pt;font-weight:bold;letter-spacing:1px}
+.radin-barcode{width:100%;height:12mm;max-height:12mm}
+.radin-label-qr-row{display:flex;align-items:center;justify-content:space-between;gap:2mm}
+.radin-qr{width:16mm;height:16mm;display:flex;align-items:center;justify-content:center}
+.radin-qr img,.radin-qr canvas{width:16mm!important;height:16mm!important}
+.radin-label-details{display:flex;flex:1;flex-direction:column;gap:2mm;text-align:center;font-size:7pt}
+.radin-label-details strong{font-size:8pt}
+@media(max-width:700px){.radin-label-controls{grid-template-columns:1fr}}
+@media print{
+  @page{size:auto;margin:4mm}
+  body.radin-printing *{visibility:hidden!important}
+  body.radin-printing #radinLabelSheet,
+  body.radin-printing #radinLabelSheet *{visibility:visible!important}
+  body.radin-printing #radinLabelSheet{position:absolute!important;left:0!important;top:0!important;width:auto!important;background:#fff!important;padding:0!important;display:flex!important;flex-wrap:wrap!important;gap:2mm!important}
+  body.radin-printing .radin-print-label{break-inside:avoid;page-break-inside:avoid;border:0;border-radius:0}
+}
+
+
+/* Radin scanner and brand QR */
+.radin-scanner-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+#radinScannerVideo{width:100%;max-width:520px;max-height:340px;object-fit:cover;background:#171717;border-radius:14px;margin:12px auto}
+.radin-scanner-manual{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.radin-scanner-manual input{flex:1;min-width:180px;padding:12px;border:1px solid var(--border,#eee5dc);border-radius:10px;font:inherit}
+.radin-scanner-product{display:grid;gap:6px;padding:12px;border-bottom:1px solid var(--border,#eee5dc)}
+.radin-brand-qr-wrap{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;padding:18px;background:#fff;border-radius:14px;color:#111}
+#radinBrandQr{min-width:220px;min-height:220px;display:grid;place-items:center}
+#radinBrandQr img,#radinBrandQr canvas{max-width:100%;height:auto}
+.radin-brand-qr-wrap strong{font-size:28px;color:#d66b20}
+
+
+/* Supplier invoice barcode entry */
+#supplierVariantBarcode {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--border, #eee5dc);
+  border-radius: 10px;
+  background: var(--input-bg, #fff);
+  color: inherit;
+  font: inherit;
+  direction: ltr;
+  text-align: left;
+}
+#supplierVariantBarcode:focus {
+  outline: 2px solid var(--accent, #d66b20);
+  outline-offset: 1px;
+}
+
+
+/* Radin multi-item supplier invoice */
+.radin-invoice-item-inputs {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  margin:10px 0;
+}
+.radin-invoice-item-inputs button { grid-column:1/-1; }
+.radin-invoice-items { margin-top:12px; overflow-x:auto; }
+.radin-invoice-items table {
+  width:100%; border-collapse:collapse; min-width:470px;
+}
+.radin-invoice-items th,.radin-invoice-items td {
+  padding:10px 8px;
+  border-bottom:1px solid var(--border,#eee5dc);
+  text-align:right;
+}
+.radin-invoice-total {
+  margin:12px 0; padding:12px; border-radius:12px;
+  background:#fff3e8; color:#9c4b12; font-weight:700;
+}
+
+
+/* Radin supplier invoice editor */
+.radin-edit-invoice-row {
+  display:grid;
+  grid-template-columns: minmax(140px,2fr) minmax(70px,1fr) minmax(110px,1fr);
+  gap:8px;
+  padding:10px 0;
+  border-bottom:1px solid var(--border,#eee5dc);
+}
+.radin-edit-invoice-row button { grid-column:1/-1; }
+#supplierInvoiceDetailPanel { overflow-x:auto; }
+@media(max-width:600px) {
+  .radin-edit-invoice-row { grid-template-columns:1fr 1fr; }
+  .radin-edit-invoice-row select { grid-column:1/-1; }
+}

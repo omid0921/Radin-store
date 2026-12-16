@@ -78,3 +78,10 @@ test("customer logout revokes the current session", () => {
   assert.match(routes, /revokeCustomerSession\(req\.customerSession\.id\)/);
   assert.match(auth, /revokedAt:\s*new Date\(\)/);
 });
+
+test("requestLimiter cleanup runs at most once per minute", () => {
+  assert.match(routes, /nextRequestLimiterCleanupAt/);
+  assert.match(routes, /now >= nextRequestLimiterCleanupAt/);
+  assert.match(routes, /nextRequestLimiterCleanupAt = now \+ 60 \* 1000/);
+  assert.match(routes, /bucket\.resetAt <= now/);
+});

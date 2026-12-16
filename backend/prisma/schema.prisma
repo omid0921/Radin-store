@@ -1,3 +1,8 @@
+enum PricingDiscountType {
+  PERCENT
+  AMOUNT
+}
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -43,10 +48,107 @@ enum OrderPaymentStatus {
   REFUNDED
 }
 
+enum OrderPaymentMethod {
+  STANDARD
+  CHEQUE
+}
+
+enum PaymentRecordType {
+  DOWN_PAYMENT
+  ORDER_PAYMENT
+  ACCOUNT_SETTLEMENT
+  REFUND
+}
+
+enum PaymentRecordMethod {
+  CASH
+  BANK_TRANSFER
+  CARD_TO_CARD
+  CHEQUE
+}
+
+enum PaymentRecordStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
+
+
+
+enum OrderPricingType {
+  RETAIL
+  RETAIL_CREDIT
+  WHOLESALE_CASH
+  WHOLESALE_CHEQUE
+}
+
+enum OrderCreditStatus {
+  NOT_REQUIRED
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum RetailCreditStatus {
+  NOT_ELIGIBLE
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum WholesaleCreditCheckStatus {
+  NOT_REQUIRED
+  PENDING
+  VERIFIED
+  FAILED
+}
+
 enum WholesaleApplicationStatus {
   PENDING
   APPROVED
   REJECTED
+}
+enum WholesaleApplicationType {
+  CASH
+  CREDIT
+}
+
+enum WholesaleReviewSmsStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+
+enum ChequeExpenseCategory {
+  BANK_FEE
+  RETURN_PENALTY
+  LEGAL_FEE
+  FOLLOW_UP
+  OTHER
+}
+
+enum ChequeExpensePayer {
+  STORE
+  CUSTOMER
+  OTHER
+}
+
+enum ChequeExpenseStatus {
+  PENDING
+  PAID
+  RECOVERED
+  WAIVED
+  CANCELLED
+}
+
+enum ChequeStatus {
+  REGISTERED
+  PRESENTED
+  CLEARED
+  BOUNCED
+  REPLACED
+  CANCELLED
 }
 
 model Customer {
@@ -59,10 +161,15 @@ model Customer {
   wholesaleApplications WholesaleApplication[]
   mobileVerifiedAt DateTime?
   isActive Boolean @default(true)
+  retailCreditStatus RetailCreditStatus @default(NOT_ELIGIBLE)
+  retailCreditApprovedAt DateTime?
   addresses CustomerAddress[]
   sessions CustomerSession[]
   otps CustomerOtp[]
 
+  payments PaymentRecord[]
+
+  cheques ChequeRecord[]
 }
 
 
@@ -116,9 +223,15 @@ model CustomerAddress {
   @@index([customerId, isDefault])
 }
 
+enum OrderShippingPaymentType {
+  POSTPAID
+  RADIN_GIFT
+}
+
 model Order {
   id             String             @id @default(cuid())
   orderNumber    String             @unique
+  idempotencyKey String?
   customerId     String
   customer       Customer           @relation(fields: [customerId], references: [id])
   customerName   String
@@ -126,29 +239,102 @@ model Order {
   city           String
   address        String
   postalCode     String?
+  recipientName  String?
+  recipientMobile String?
+  province       String?
+  addressTitle   String?
+  plaque         String?
+  unit           String?
+  sourceAddressId String?
   notes          String?
   status         OrderStatus        @default(PENDING_REVIEW)
   paymentStatus  OrderPaymentStatus @default(UNPAID)
+  paymentMethod  OrderPaymentMethod @default(STANDARD)
+  pricingType OrderPricingType @default(RETAIL)
+  creditStatus OrderCreditStatus @default(NOT_REQUIRED)
+  chequeMonths Int?
+  downPaymentAmount BigInt @default(0)
+  chequeAmount BigInt @default(0)
+  chequeDueDate DateTime?
+  creditReviewedAt DateTime?
+  creditReviewNote String?
+  creditReviewedById String?
+  creditReviewedBy Staff? @relation("OrderCreditReviewer", fields: [creditReviewedById], references: [id], onDelete: SetNull)
+  isWholesaleOrder Boolean @default(false)
+  shippingBenefit Boolean @default(false)
+  shippingPaymentType OrderShippingPaymentType @default(POSTPAID)
+  shippingActualCost BigInt?
+
+  chequeReminderSentAt DateTime?
+  chequeDecisionReminderSentAt DateTime?
   totalAmount    BigInt
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
   items          OrderItem[]
+  @@unique([customerId, idempotencyKey])
   @@index([mobile, createdAt])
   @@index([status, createdAt])
+  payments PaymentRecord[]
+
+  cheques ChequeRecord[]
 }
 
 model OrderItem {
-  id            String   @id @default(cuid())
-  orderId       String
-  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  variantId     String
-  variant       ProductVariant @relation(fields: [variantId], references: [id])
-  productTitle  String
-  variantTitle  String
-  unitPrice     BigInt
-  quantity      Int
-  lineTotal     BigInt
+  id                    String               @id @default(cuid())
+  orderId               String
+  order                 Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId             String
+  variant               ProductVariant       @relation(fields: [variantId], references: [id])
+  supplierInvoiceItemId String?
+  supplierInvoiceItem   SupplierInvoiceItem? @relation(fields: [supplierInvoiceItemId], references: [id], onDelete: SetNull)
+  productTitle          String
+  variantTitle          String
+  unitPrice             BigInt
+  quantity              Int
+  lineTotal             BigInt
+  warrantyEnabled       Boolean              @default(false)
+  warrantyMonths        Int?
+  warrantyTerms         String?
+  warrantyStartAt       DateTime?
+  warrantyEndAt         DateTime?
+
+  @@index([supplierInvoiceItemId])
 }
+
+enum SupplierInvoiceStatus {
+  DRAFT
+  POSTED
+  VOIDED
+}
+
+enum SupplierReturnStatus {
+  DRAFT
+  POSTED
+  VOIDED
+}
+
+enum SupplierPaymentMethod {
+  CASH
+  BANK_TRANSFER
+  CARD_TO_CARD
+  CHEQUE
+}
+
+enum SupplierPaymentStatus {
+  PENDING
+  CONFIRMED
+  VOIDED
+}
+
+enum SupplierPayableChequeStatus {
+  REGISTERED
+  PRESENTED
+  CLEARED
+  BOUNCED
+  CANCELLED
+}
+
+
 
 model Staff {
   id           String    @id @default(cuid())
@@ -160,6 +346,180 @@ model Staff {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   reviewedWholesaleApplications WholesaleApplication[] @relation("WholesaleApplicationReviewer")
+  reviewedCreditOrders Order[] @relation("OrderCreditReviewer")
+  recordedPayments PaymentRecord[] @relation("PaymentRecordRecorder")
+  confirmedPayments PaymentRecord[] @relation("PaymentRecordConfirmer")
+
+  recordedCheques ChequeRecord[] @relation("ChequeRecorder")
+  reviewedCheques ChequeRecord[] @relation("ChequeReviewer")
+  chequeStatusChanges ChequeStatusHistory[]
+  chequeFollowUps ChequeFollowUp[] @relation("ChequeFollowUpRecorder")
+  completedChequeFollowUps ChequeFollowUp[] @relation("ChequeFollowUpCompleter")
+
+  recordedChequeExpenses ChequeExpense[] @relation("ChequeExpenseRecorder")
+  reviewedChequeExpenses ChequeExpense[] @relation("ChequeExpenseReviewer")
+  chequeExpenseStatusChanges ChequeExpenseStatusHistory[] @relation("ChequeExpenseHistoryActor")
+
+  createdCashAccounts CashAccount[] @relation("CashAccountCreator")
+  cashLedgerEntries CashLedgerEntry[] @relation("CashLedgerActor")
+  voidedCashLedgerEntries CashLedgerEntry[] @relation("CashLedgerVoider")
+  createdSupplierInvoices SupplierInvoice[] @relation("SupplierInvoiceCreator")
+  recordedSupplierPayments SupplierPayment[] @relation("SupplierPaymentRecorder")
+
+  supplierPaymentChequeHistory SupplierPaymentChequeHistory[] @relation("SupplierPaymentChequeActor")
+  supplierReturnsCreated SupplierReturn[] @relation("SupplierReturnCreator")
+}
+
+model Supplier {
+  id          String   @id @default(cuid())
+  name        String
+  mobile      String?
+  phone       String?
+  businessName String?
+  nationalId  String?
+  address     String?
+  city        String?
+  note        String?
+  isActive    Boolean  @default(true)
+  invoices    SupplierInvoice[]
+  returns     SupplierReturn[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([name])
+  @@index([mobile])
+  @@index([isActive])
+}
+
+model SupplierInvoice {
+  id             String   @id @default(cuid())
+  supplierId     String
+  supplier       Supplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  invoiceNumber  String?
+  invoiceDate    DateTime @default(now())
+  status         SupplierInvoiceStatus @default(DRAFT)
+  subtotal       BigInt   @default(0)
+  discountAmount BigInt   @default(0)
+  shippingAmount BigInt   @default(0)
+  totalAmount    BigInt   @default(0)
+  note           String?
+  postedAt       DateTime?
+  createdById    String
+  createdBy      Staff    @relation("SupplierInvoiceCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  items          SupplierInvoiceItem[]
+  payments       SupplierPayment[]
+  returns        SupplierReturn[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([supplierId, invoiceDate])
+  @@index([status, invoiceDate])
+  @@index([invoiceNumber])
+}
+
+model SupplierInvoiceItem {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  invoice     SupplierInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  variantId   String
+  variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  quantity    Int
+  remainingQuantity Int? // null یعنی موجودی قدیمی بدون ردیابی
+  unitCost    BigInt
+  lineTotal   BigInt
+  note        String?
+  stockMovement StockMovement?
+  returnItems  SupplierReturnItem[]
+  orderItems OrderItem[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([invoiceId])
+  @@index([variantId])
+  warrantyEnabled Boolean?
+  warrantyMonths  Int?
+  warrantyTerms   String?
+}
+
+model SupplierReturn {
+  id             String   @id @default(cuid())
+  supplierId     String
+  supplier       Supplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  invoiceId      String
+  invoice        SupplierInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  returnNumber   String?
+  returnDate     DateTime @default(now())
+  status         SupplierReturnStatus @default(DRAFT)
+  reason         String
+  subtotal       BigInt   @default(0)
+  totalAmount    BigInt   @default(0)
+  note           String?
+  postedAt       DateTime?
+  createdById    String
+  createdBy      Staff @relation("SupplierReturnCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  items          SupplierReturnItem[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([supplierId, returnDate])
+  @@index([invoiceId, status])
+  @@index([status, returnDate])
+  @@index([returnNumber])
+}
+
+model SupplierReturnItem {
+  id                   String   @id @default(cuid())
+  returnId             String
+  supplierReturn       SupplierReturn @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  supplierInvoiceItemId String
+  supplierInvoiceItem  SupplierInvoiceItem @relation(fields: [supplierInvoiceItemId], references: [id], onDelete: Restrict)
+  variantId            String
+  variant              ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  quantity             Int
+  unitCost             BigInt
+  lineTotal            BigInt
+  note                 String?
+  stockMovement        StockMovement?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([returnId])
+  @@index([supplierInvoiceItemId])
+  @@index([variantId])
+}
+
+model SupplierPayment {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  invoice     SupplierInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  method      SupplierPaymentMethod
+  status      SupplierPaymentStatus @default(PENDING)
+  amount      BigInt
+  reference   String?
+  note        String?
+  paidAt      DateTime?
+  confirmedAt DateTime?
+  recordedById String
+  recordedBy  Staff @relation("SupplierPaymentRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([invoiceId, status])
+  @@index([method, status])
+  @@index([paidAt])
+
+  chequeNumber String?
+  bankName String?
+  issuerName String?
+  dueDate DateTime?
+  chequeStatus SupplierPayableChequeStatus?
+  presentedAt DateTime?
+  clearedAt DateTime?
+  bouncedAt DateTime?
+  chequeStatusHistory SupplierPaymentChequeHistory[]
+
+  @@unique([bankName, chequeNumber])
+  @@index([chequeStatus, dueDate])
 }
 
 model Category {
@@ -190,6 +550,27 @@ model Product {
   variants    ProductVariant[]
 }
 
+
+model PricingSettings {
+  id String @id @default("global")
+
+  monthlyChequeRateBps Int @default(400)
+
+  cashTier1DiscountBps Int @default(0)
+  cashTier2DiscountBps Int @default(0)
+  cashTier3DiscountBps Int @default(0)
+
+  retailDiscountEnabled Boolean @default(false)
+  retailDiscountType PricingDiscountType @default(PERCENT)
+  retailDiscountValue BigInt @default(0)
+
+  wholesaleDiscountEnabled Boolean @default(false)
+  wholesaleDiscountType PricingDiscountType @default(PERCENT)
+  wholesaleDiscountValue BigInt @default(0)
+
+  updatedAt DateTime @updatedAt
+}
+
 model ProductVariant {
   id              String          @id @default(cuid())
   productId       String
@@ -208,8 +589,34 @@ model ProductVariant {
   updatedAt       DateTime        @updatedAt
   movements       StockMovement[]
   orderItems      OrderItem[]
+  supplierInvoiceItems SupplierInvoiceItem[]
+  supplierReturnItems SupplierReturnItem[]
   @@index([productId, isActive])
   @@index([stockQuantity, minimumStock])
+  wholesaleCashTier1Price BigInt @default(0)
+  wholesaleCashTier2Price BigInt @default(0)
+  wholesaleCashTier3Price BigInt @default(0)
+  wholesaleCheque1MonthBasePrice BigInt @default(0)
+  wholesaleCheque1MonthTier1Price BigInt @default(0)
+  wholesaleCheque1MonthTier2Price BigInt @default(0)
+  wholesaleCheque1MonthTier3Price BigInt @default(0)
+  wholesaleCheque2MonthBasePrice BigInt @default(0)
+  wholesaleCheque2MonthTier1Price BigInt @default(0)
+  wholesaleCheque2MonthTier2Price BigInt @default(0)
+  wholesaleCheque2MonthTier3Price BigInt @default(0)
+  wholesaleCheque3MonthBasePrice BigInt @default(0)
+  wholesaleCheque3MonthTier1Price BigInt @default(0)
+  wholesaleCheque3MonthTier2Price BigInt @default(0)
+  wholesaleCheque3MonthTier3Price BigInt @default(0)
+
+
+  // Radin identity system
+  radinCode    String? @unique
+  radinBarcode String? @unique
+  qrToken      String? @unique
+  warrantyEnabled Boolean @default(false)
+  warrantyMonths  Int?
+  warrantyTerms   String?
 }
 
 model StockMovement {
@@ -219,6 +626,10 @@ model StockMovement {
   type        StockMovementType
   quantity    Int
   reason      String
+  supplierInvoiceItemId String? @unique
+  supplierInvoiceItem SupplierInvoiceItem? @relation(fields: [supplierInvoiceItemId], references: [id], onDelete: SetNull)
+  supplierReturnItemId String? @unique
+  supplierReturnItem SupplierReturnItem? @relation(fields: [supplierReturnItemId], references: [id], onDelete: SetNull)
   createdAt   DateTime          @default(now())
 }
 
@@ -231,6 +642,10 @@ model WholesaleApplication {
   city         String
   address      String?
   status       WholesaleApplicationStatus @default(PENDING)
+type         WholesaleApplicationType   @default(CASH)
+  creditCheckStatus WholesaleCreditCheckStatus @default(NOT_REQUIRED)
+  creditCheckedAt DateTime?
+  creditCheckNote String?
   adminNote    String?
   reviewedAt   DateTime?
   reviewedById String?
@@ -239,7 +654,310 @@ model WholesaleApplication {
   customer     Customer?                  @relation(fields: [customerId], references: [id], onDelete: SetNull)
   createdAt    DateTime                   @default(now())
   updatedAt    DateTime                   @updatedAt
+  lastReminderSentAt DateTime?
+  nextReminderAt     DateTime?
+  reviewSmsStatus    WholesaleReviewSmsStatus @default(PENDING)
+  reviewSmsAttempts  Int                      @default(0)
+  reviewSmsNextAttemptAt DateTime?
+  reviewSmsSentAt    DateTime?
+  reviewSmsProviderId String?
+  reviewSmsLastError String?
 
   @@index([mobile, status])
   @@index([status, createdAt])
+}
+
+
+model PaymentRecord {
+  id              String              @id @default(cuid())
+  customerId      String
+  customer        Customer            @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  orderId         String?
+  order           Order?              @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  type            PaymentRecordType
+  method          PaymentRecordMethod
+  status          PaymentRecordStatus @default(PENDING)
+  amount          BigInt
+  reference       String?
+  note            String?
+  receivedAt      DateTime?
+  confirmedAt     DateTime?
+  recordedById    String?
+  recordedBy      Staff?              @relation("PaymentRecordRecorder", fields: [recordedById], references: [id], onDelete: SetNull)
+  confirmedById   String?
+  confirmedBy     Staff?              @relation("PaymentRecordConfirmer", fields: [confirmedById], references: [id], onDelete: SetNull)
+  chequeId String? @unique
+  cheque ChequeRecord? @relation(fields: [chequeId], references: [id], onDelete: SetNull)
+  chequeExpenseId String? @unique
+  chequeExpense ChequeExpense? @relation(fields: [chequeExpenseId], references: [id], onDelete: SetNull)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@index([customerId, createdAt])
+  @@index([orderId, createdAt])
+  @@index([status, createdAt])
+}
+
+
+enum ChequeFollowUpMethod {
+  CALL
+  IN_PERSON
+  MESSAGE
+  OTHER
+}
+
+enum ChequeFollowUpResult {
+  REACHED
+  NO_ANSWER
+  PROMISED
+  PAYMENT_MADE
+  DISPUTE
+  OTHER
+}
+
+model ChequeFollowUp {
+  id           String               @id @default(cuid())
+  chequeId     String
+  cheque       ChequeRecord         @relation(fields: [chequeId], references: [id], onDelete: Restrict)
+  method       ChequeFollowUpMethod
+  result       ChequeFollowUpResult
+  note         String
+  nextActionAt DateTime?
+  recordedById String?
+  recordedBy   Staff?               @relation("ChequeFollowUpRecorder", fields: [recordedById], references: [id], onDelete: SetNull)
+  completedAt   DateTime?
+  completedById String?
+  completedBy   Staff?   @relation("ChequeFollowUpCompleter", fields: [completedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime             @default(now())
+
+  @@index([chequeId, createdAt])
+  @@index([nextActionAt])
+}
+
+model ChequeRecord {
+  id              String              @id @default(cuid())
+  customerId      String
+  customer        Customer            @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  orderId         String?
+  order           Order?              @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  chequeNumber    String
+  bankName        String
+  issuerName      String
+  amount          BigInt
+  dueDate         DateTime
+  status          ChequeStatus        @default(REGISTERED)
+
+  presentedAt     DateTime?
+  clearedAt       DateTime?
+  bouncedAt       DateTime?
+  note            String?
+
+  replacementOfId String?
+  replacementOf   ChequeRecord?       @relation("ChequeReplacement", fields: [replacementOfId], references: [id], onDelete: SetNull)
+  replacements    ChequeRecord[]     @relation("ChequeReplacement")
+
+  recordedById    String?
+  recordedBy      Staff?              @relation("ChequeRecorder", fields: [recordedById], references: [id], onDelete: SetNull)
+  reviewedById    String?
+  reviewedBy      Staff?              @relation("ChequeReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  statusHistory   ChequeStatusHistory[]
+  followUps ChequeFollowUp[]
+  paymentRecord PaymentRecord?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@index([customerId, dueDate])
+  @@index([orderId, createdAt])
+  @@index([status, dueDate])
+  @@index([chequeNumber])
+  @@unique([bankName, chequeNumber])
+  expenses ChequeExpense[]
+}
+
+
+model ChequeExpense {
+  id            String                @id @default(cuid())
+  chequeId      String
+  cheque        ChequeRecord          @relation(fields: [chequeId], references: [id], onDelete: Restrict)
+  category      ChequeExpenseCategory
+  title         String
+  amount        BigInt
+  payer         ChequeExpensePayer
+  status        ChequeExpenseStatus   @default(PENDING)
+  note          String?
+  settledAt     DateTime?
+  recordedById  String?
+  recordedBy    Staff?                @relation("ChequeExpenseRecorder", fields: [recordedById], references: [id], onDelete: SetNull)
+  reviewedById  String?
+  reviewedBy    Staff?                @relation("ChequeExpenseReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  statusHistory ChequeExpenseStatusHistory[]
+  recoveryPayment PaymentRecord?
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  @@index([chequeId, createdAt])
+  @@index([status, createdAt])
+  @@index([payer, status])
+}
+
+model ChequeExpenseStatusHistory {
+  id          String              @id @default(cuid())
+  expenseId   String
+  expense     ChequeExpense       @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  fromStatus  ChequeExpenseStatus?
+  toStatus    ChequeExpenseStatus
+  note        String?
+  changedById String?
+  changedBy   Staff?              @relation("ChequeExpenseHistoryActor", fields: [changedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime            @default(now())
+
+  @@index([expenseId, createdAt])
+}
+
+model ChequeStatusHistory {
+  id              String          @id @default(cuid())
+  chequeId        String
+  cheque          ChequeRecord    @relation(fields: [chequeId], references: [id], onDelete: Cascade)
+
+  fromStatus      ChequeStatus?
+  toStatus        ChequeStatus
+  note            String?
+
+  changedById     String?
+  changedBy       Staff?          @relation(fields: [changedById], references: [id], onDelete: SetNull)
+
+  createdAt       DateTime        @default(now())
+
+  @@index([chequeId, createdAt])
+}
+
+
+enum CashAccountType {
+  CASH
+  BANK
+}
+
+enum CashLedgerDirection {
+  IN
+  OUT
+}
+
+enum CashLedgerEntryType {
+  OPENING_BALANCE
+  SALE_RECEIPT
+  CUSTOMER_PAYMENT
+  SUPPLIER_PAYMENT
+  EXPENSE
+  REFUND
+  CHEQUE_CLEARANCE
+  CHEQUE_EXPENSE
+  TRANSFER
+  ADJUSTMENT
+  OTHER_INCOME
+  CHEQUE_EXPENSE_RECOVERY
+}
+
+enum CashLedgerStatus {
+  POSTED
+  VOIDED
+}
+
+
+
+enum FinanceCategoryKind {
+  INCOME
+  EXPENSE
+}
+
+
+model FinanceCategory {
+  id        String              @id @default(cuid())
+  name      String
+  kind      FinanceCategoryKind
+  isActive  Boolean             @default(true)
+  sortOrder Int                 @default(0)
+  note      String?
+  entries   CashLedgerEntry[]
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  @@unique([name, kind])
+  @@index([kind, isActive, sortOrder])
+}
+
+model CashAccount {
+  id                  String          @id @default(cuid())
+  name                String
+  type                CashAccountType
+  bankName            String?
+  accountHolder       String?
+  accountNumberMasked String?
+  isActive            Boolean         @default(true)
+  note                String?
+  entries             CashLedgerEntry[]
+  createdById         String?
+  createdBy           Staff?          @relation("CashAccountCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  @@index([type, isActive])
+  @@index([createdAt])
+}
+
+model CashLedgerEntry {
+  categoryId String?
+  category   FinanceCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  id             String                @id @default(cuid())
+  accountId      String
+  account        CashAccount           @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  direction      CashLedgerDirection
+  entryType      CashLedgerEntryType
+  amount         BigInt
+  status         CashLedgerStatus      @default(POSTED)
+  occurredAt     DateTime              @default(now())
+  description    String?
+  reference      String?
+  counterparty   String?
+  sourceType     String?
+  sourceId       String?
+  transferGroupId String?
+  recordedById   String
+  recordedBy     Staff                 @relation("CashLedgerActor", fields: [recordedById], references: [id], onDelete: Restrict)
+  voidedAt       DateTime?
+  voidReason     String?
+  voidedById     String?
+  voidedBy       Staff?                @relation("CashLedgerVoider", fields: [voidedById], references: [id], onDelete: SetNull)
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@index([accountId, occurredAt])
+  @@index([entryType, occurredAt])
+  @@index([status, occurredAt])
+  @@index([transferGroupId])
+  @@index([sourceType, sourceId])
+}
+
+
+model RadinCodeSequence {
+  id        String   @id
+  value     Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model SupplierPaymentChequeHistory {
+  id String @id @default(cuid())
+  supplierPaymentId String
+  supplierPayment SupplierPayment @relation(fields: [supplierPaymentId], references: [id], onDelete: Cascade)
+  fromStatus SupplierPayableChequeStatus?
+  toStatus SupplierPayableChequeStatus
+  note String?
+  changedById String
+  changedBy Staff @relation("SupplierPaymentChequeActor", fields: [changedById], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+
+  @@index([supplierPaymentId, createdAt])
+  @@index([toStatus, createdAt])
 }

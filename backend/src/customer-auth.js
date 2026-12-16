@@ -1,4 +1,5 @@
 import { prisma } from "./db.js";
+import { getClientIp } from "./client-ip.js";
 import {
   generateCustomerSessionToken,
   hashCustomerSessionToken
@@ -9,6 +10,7 @@ const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
 export async function createCustomerSession(customer, req) {
   const token = generateCustomerSessionToken();
   const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
+  const clientIp = getClientIp(req);
 
   const session = await prisma.customerSession.create({
     data: {
@@ -16,7 +18,7 @@ export async function createCustomerSession(customer, req) {
       customerId: customer.id,
       expiresAt,
       userAgent: req.get("user-agent")?.slice(0, 500) || null,
-      ipAddress: req.ip || null
+      ipAddress: clientIp === "unknown" ? null : clientIp
     }
   });
 

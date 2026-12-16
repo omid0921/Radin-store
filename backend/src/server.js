@@ -1,21 +1,211 @@
 import "dotenv/config";
+import { getClientIp } from "./client-ip.js";
 import multer from "multer";
 import { randomUUID } from "node:crypto";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { z } from "zod";
-import { normalizeIranMobile } from "./mobile.js";
 import { prisma } from "./db.js";
 import { hashPassword, verifyPassword, signToken, requireAuth, allowRoles } from "./auth.js";
 import customerRouter from "./customer-routes.js";
-
+import { requireCustomerAuth } from "./customer-auth.js";
+import { sendSms } from "./sms-gateway.js";
+import { createWholesaleReviewSmsWorker } from "./wholesale-review-sms.js";
+import { calculateVariantPrices, resolveUnitPrice } from "./pricing-engine.js";
+import {
+  DEFAULT_SETTINGS,
+  getPricingSettings,
+  buildCalculatedPriceFields,
+  serializeCalculatedPriceFields
+} from "./pricing-service.js";
 const app = express();
 app.use(helmet());
 app.use(cors({ origin: process.env.CORS_ORIGIN?.split(",") || false }));
 app.use(express.json({ limit: "1mb" }));
 
 const asyncRoute = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+async function notifyAdminAboutPartnership(application) {
+  const phone = process.env.RADIN_ADMIN_ALERT_PHONE?.trim();
+
+  if (!phone) {
+    console.error("شماره هشدار مدیریت در تنظیمات سرور ثبت نشده است.");
+    return false;
+  }
+
+  if (!/^\+989[0-9]{9}$/.test(phone)) {
+    console.error("فرمت شماره هشدار مدیریت معتبر نیست.");
+    return false;
+  }
+
+  const typeLabel = application.type === "CREDIT" ? "اعتباری" : "عمده نقدی";
+
+  const message =
+    `رادین | درخواست همکاری جدید\n` +
+    `نوع همکاری: ${typeLabel}\n` +
+    `نام: ${application.fullName}\n` +
+    `مجموعه: ${application.businessName}\n` +
+    `شهر: ${application.city}\n` +
+    `موبایل: ${application.mobile}`;
+
+  try {
+    await sendSms(phone, message);
+    return true;
+  } catch (error) {
+    console.error("خطای ارسال پیامک هشدار همکاری:", error);
+    return false;
+  }
+}
+const sendPendingWholesaleReviewSms = createWholesaleReviewSmsWorker({ prisma, sendSms });
+
+async function sendPendingPartnershipReminders() {
+  const phone = process.env.RADIN_ADMIN_ALERT_PHONE?.trim();
+
+  if (!phone || !/^\+989[0-9]{9}$/.test(phone)) {
+    return;
+  }
+
+  const now = new Date();
+
+  const dueApplications = await prisma.wholesaleApplication.findMany({
+    where: {
+      status: "PENDING",
+      nextReminderAt: { lte: now }
+    },
+    select: {
+      id: true,
+      mobile: true,
+      fullName: true,
+      type: true,
+      businessName: true,
+      city: true
+    }
+  });
+
+  for (const application of dueApplications) {
+    // A 15-minute claim prevents concurrent duplicate attempts.
+    const retryAt = new Date(Date.now() + 15 * 60 * 1000);
+
+    const claimed = await prisma.wholesaleApplication.updateMany({
+      where: {
+        id: application.id,
+        status: "PENDING",
+        nextReminderAt: { lte: now }
+      },
+      data: { nextReminderAt: retryAt }
+    });
+
+    if (claimed.count !== 1) continue;
+
+    const sent = await notifyAdminAboutPartnership(application);
+
+    if (sent) {
+      try {
+        await prisma.wholesaleApplication.updateMany({
+          where: {
+            id: application.id,
+            status: "PENDING"
+          },
+          data: {
+            lastReminderSentAt: new Date(),
+            nextReminderAt: new Date(Date.now() + 6 * 60 * 60 * 1000)
+          }
+        });
+      } catch (error) {
+        console.error("خطای ثبت زمان یادآوری همکاری:", error);
+      }
+    }
+    // On failure, the 15-minute retry time remains scheduled.
+  }
+}
+
+async function sendPendingChequeOrderReminders() {
+  const phone = process.env.RADIN_ADMIN_ALERT_PHONE?.trim();
+  const canSendSms = Boolean(phone && /^\+989[0-9]{9}$/.test(phone));
+
+  if (!canSendSms) {
+    console.error("شماره پیامک مدیریت تنظیم نشده یا معتبر نیست؛ هشدارها در پنل ثبت می‌شوند.");
+  }
+
+  const now = new Date();
+  const activeStatuses = ["PENDING_REVIEW", "CONFIRMED", "PREPARING"];
+
+  const reminderStages = [
+    {
+      hours: 24,
+      field: "chequeReminderSentAt",
+      title: "یادآوری ۲۴ ساعته سفارش چکی"
+    },
+    {
+      hours: 48,
+      field: "chequeDecisionReminderSentAt",
+      title: "نیاز به تصمیم مدیریت درباره سفارش چکی"
+    }
+  ];
+
+  for (const stage of reminderStages) {
+    const cutoff = new Date(now.getTime() - stage.hours * 60 * 60 * 1000);
+
+    const dueOrders = await prisma.order.findMany({
+      where: {
+        paymentMethod: "CHEQUE",
+        paymentStatus: "UNPAID",
+        status: { in: activeStatuses },
+        createdAt: { lte: cutoff },
+        [stage.field]: null
+      },
+      select: {
+        id: true,
+        orderNumber: true,
+        customerName: true,
+        mobile: true,
+        createdAt: true
+      }
+    });
+
+    for (const order of dueOrders) {
+      const claimedAt = new Date();
+
+      try {
+        const claimed = await prisma.order.updateMany({
+          where: {
+            id: order.id,
+            paymentMethod: "CHEQUE",
+            paymentStatus: "UNPAID",
+            status: { in: activeStatuses },
+            createdAt: { lte: cutoff },
+            [stage.field]: null
+          },
+          data: { [stage.field]: claimedAt }
+        });
+
+        if (claimed.count !== 1) continue;
+
+        const createdAt = order.createdAt.toLocaleString("fa-IR", {
+          timeZone: "Asia/Tehran"
+        });
+
+        const message =
+          `رادین | ${stage.title}\n` +
+          `شماره سفارش: ${order.orderNumber}\n` +
+          `مشتری: ${order.customerName}\n` +
+          `موبایل: ${order.mobile}\n` +
+          `زمان ثبت: ${createdAt}\n` +
+          `لطفاً وضعیت سفارش را بررسی کنید.`;
+
+        if (canSendSms) {
+          try {
+            await sendSms(phone, message);
+          } catch (error) {
+            console.error("خطای ارسال پیامک هشدار سفارش چکی؛ هشدار پنل حفظ شد:", error);
+          }
+        }
+      } catch (error) {
+        console.error("خطای پردازش هشدار سفارش چکی:", error);
+      }
+    }
+  }
+}
 
 async function expireUnpaidOrders() {
   const cutoff = new Date(Date.now() - 6 * 60 * 60 * 1000);
@@ -24,6 +214,7 @@ async function expireUnpaidOrders() {
     where: {
       status: { in: ["PENDING_REVIEW", "CONFIRMED", "PREPARING"] },
       paymentStatus: "UNPAID",
+      paymentMethod: "STANDARD",
       createdAt: { lte: cutoff }
     },
     select: { id: true }
@@ -39,6 +230,7 @@ async function expireUnpaidOrders() {
             id: candidate.id,
             status: { in: ["PENDING_REVIEW", "CONFIRMED", "PREPARING"] },
             paymentStatus: "UNPAID",
+      paymentMethod: "STANDARD",
             createdAt: { lte: cutoff }
           },
           data: { status: "EXPIRED" }
@@ -60,6 +252,16 @@ async function expireUnpaidOrders() {
             where: { id: item.variantId },
             data: { stockQuantity: { increment: item.quantity } }
           });
+
+          if (item.supplierInvoiceItemId) {
+            await tx.supplierInvoiceItem.updateMany({
+              where: {
+                id: item.supplierInvoiceItemId,
+                remainingQuantity: { not: null }
+              },
+              data: { remainingQuantity: { increment: item.quantity } }
+            });
+          }
 
           await tx.stockMovement.create({
             data: {
@@ -160,14 +362,19 @@ app.post(
 // Use a shared store (for example Redis) before running multiple API instances.
 function rateLimit({ windowMs, max, message }) {
   const buckets = new Map();
+  let nextCleanupAt = 0;
+
   return (req, res, next) => {
     const now = Date.now();
-    const key = req.ip || req.socket.remoteAddress || "unknown";
-    if (buckets.size > 10000) {
+    const key = getClientIp(req);
+
+    if (now >= nextCleanupAt) {
       for (const [bucketKey, bucket] of buckets) {
         if (bucket.resetAt <= now) buckets.delete(bucketKey);
       }
+      nextCleanupAt = now + 60 * 1000;
     }
+
     let entry = buckets.get(key);
     if (!entry || entry.resetAt <= now) {
       entry = { count: 0, resetAt: now + windowMs };
@@ -195,25 +402,68 @@ const variantSchema = z.object({
   purchasePrice: money.default(0),
   stockQuantity: z.coerce.number().int().nonnegative().default(0),
   minimumStock: z.coerce.number().int().nonnegative().default(3)
+,
+  warrantyEnabled: z.boolean().optional().default(false),
+  warrantyMonths: z.coerce.number().int().min(1).max(120).optional().nullable(),
+  warrantyTerms: z.string().trim().max(1000).optional().nullable()
 });
 const productSchema = z.object({
   name: z.string().trim().min(1).max(180),
   brand: z.string().trim().max(120).optional().nullable(),
   description: z.string().max(4000).optional().nullable(),
-    imageUrl: z.string().trim().url().max(2000).nullable().optional(),
-    images: z.array(z.string().trim().url().max(2000)).max(4).optional(),
+  imageUrl: z.string().trim().url().max(2000).nullable().optional(),
+  images: z.array(z.string().trim().url().max(2000)).max(4).optional(),
   categoryId: z.string().optional().nullable(),
   variants: z.array(variantSchema).min(1).max(100)
 });
 const orderSchema = z.object({
-  customerName: z.string().trim().min(2).max(120),
-  mobile: z.string().trim().transform(value => normalizeIranMobile(value) ?? "").pipe(z.string().regex(/^09[0-9]{9}$/, "شماره موبایل معتبر ایران وارد کنید.")),
-  city: z.string().trim().min(2).max(100),
-  address: z.string().trim().min(8).max(1000),
+  addressId: z.string().min(1).optional().nullable(),
+  city: z.string().trim().min(2).max(100).optional().nullable(),
+  address: z.string().trim().min(8).max(1000).optional().nullable(),
   postalCode: z.string().trim().max(20).optional().nullable(),
   notes: z.string().trim().max(1000).optional().nullable(),
-  items: z.array(z.object({ variantId: z.string().min(1), quantity: z.coerce.number().int().min(1).max(50) })).min(1).max(50)
-}).strict();
+  paymentMethod: z.enum(["STANDARD", "CHEQUE"]).optional(),
+  pricingType: z.enum([
+    "RETAIL",
+    "RETAIL_CREDIT",
+    "WHOLESALE_CASH",
+    "WHOLESALE_CHEQUE"
+  ]).optional(),
+  chequeMonths: z.coerce.number().int().min(1).max(3).optional().nullable(),
+  items: z.array(z.object({
+    variantId: z.string().min(1),
+    quantity: z.coerce.number().int().min(1).max(50)
+  })).min(1).max(50)
+}).strict().superRefine((data, ctx) => {
+  if (!data.addressId && (!data.city || !data.address)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["addressId"],
+      message: "برای ثبت سفارش یک نشانی معتبر انتخاب کنید."
+    });
+  }
+
+  if (data.pricingType === "WHOLESALE_CHEQUE" &&
+      ![1, 2, 3].includes(data.chequeMonths)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["chequeMonths"],
+      message: "برای خرید عمده چکی، سررسید یک تا سه‌ماهه را انتخاب کنید."
+    });
+  }
+
+  if (data.pricingType &&
+      data.paymentMethod &&
+      ((data.pricingType === "RETAIL_CREDIT" ||
+        data.pricingType === "WHOLESALE_CHEQUE") !==
+       (data.paymentMethod === "CHEQUE"))) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["paymentMethod"],
+      message: "روش پرداخت با نوع خرید انتخاب‌شده همخوانی ندارد."
+    });
+  }
+});
 
 app.get("/health", (_req, res) => res.json({ ok: true, service: "radin-store-api", version: "0.8.0" }));
 
@@ -273,7 +523,7 @@ app.get("/public/products", asyncRoute(async (req, res) => {
       category: { select: { id: true, name: true, parentId: true } },
       variants: {
         where: { isActive: true },
-        select: { id: true, title: true, sku: true, retailPrice: true, stockQuantity: true }
+        select: { id: true, title: true, sku: true, retailPrice: true, stockQuantity: true, warrantyEnabled: true, warrantyMonths: true, warrantyTerms: true }
       }
     },
     orderBy: { createdAt: "desc" }
@@ -287,6 +537,64 @@ app.get("/public/products", asyncRoute(async (req, res) => {
   })));
 }));
 
+
+const pricingSettingsPatchSchema = z.object({
+  monthlyChequeRateBps: z.number().int().min(0).max(10000).optional(),
+  cashTier1DiscountBps: z.number().int().min(0).max(10000).optional(),
+  cashTier2DiscountBps: z.number().int().min(0).max(10000).optional(),
+  cashTier3DiscountBps: z.number().int().min(0).max(10000).optional(),
+
+  retailDiscountEnabled: z.boolean().optional(),
+  retailDiscountType: z.enum(["PERCENT", "AMOUNT"]).optional(),
+  retailDiscountValue: z.string()
+    .regex(/^\d{1,18}$/, "مقدار تخفیف نامعتبر است")
+    .transform(value => BigInt(value))
+    .optional(),
+
+  wholesaleDiscountEnabled: z.boolean().optional(),
+  wholesaleDiscountType: z.enum(["PERCENT", "AMOUNT"]).optional(),
+  wholesaleDiscountValue: z.string()
+    .regex(/^\d{1,18}$/, "مقدار تخفیف نامعتبر است")
+    .transform(value => BigInt(value))
+    .optional()
+}).strict().refine(
+  value => Object.keys(value).length > 0,
+  { message: "حداقل یک تنظیم باید ارسال شود." }
+);
+
+function serializePricingSettings(settings) {
+  return {
+    ...settings,
+    retailDiscountValue: String(settings.retailDiscountValue ?? 0),
+    wholesaleDiscountValue: String(settings.wholesaleDiscountValue ?? 0)
+  };
+}
+
+app.get("/admin/pricing-settings", requireAuth, allowRoles("OWNER"), asyncRoute(async (_req, res) => {
+  const settings = await getPricingSettings(prisma);
+  res.json(serializePricingSettings(settings));
+}));
+
+app.patch("/admin/pricing-settings", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const data = pricingSettingsPatchSchema.parse(req.body);
+
+  const settings = await prisma.pricingSettings.upsert({
+    where: { id: "global" },
+    create: {
+      id: "global",
+      ...DEFAULT_SETTINGS,
+      ...data
+    },
+    update: data
+  });
+
+  res.json({
+    message: "تنظیمات قیمت‌گذاری ذخیره شد.",
+    settings: serializePricingSettings(settings)
+  });
+}));
+
+
 app.get("/admin/products", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (_req, res) => {
   const products = await prisma.product.findMany({
     include: { category: true, variants: { orderBy: { createdAt: "asc" } } },
@@ -298,32 +606,50 @@ app.get("/admin/products", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncR
       ...v,
       retailPrice: v.retailPrice.toString(),
       wholesalePrice: v.wholesalePrice.toString(),
-      purchasePrice: v.purchasePrice.toString()
+      purchasePrice: v.purchasePrice.toString(),
+      ...serializeCalculatedPriceFields(v)
     }))
   })));
 }));
 
+
+
 app.post("/admin/products", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
   const body = productSchema.parse(req.body);
+  const settings = await getPricingSettings(prisma);
+
   const product = await prisma.product.create({
     data: {
-      name: body.name, brand: body.brand, description: body.description,
-        imageUrl: body.imageUrl,
-        images: body.images || [],
+      name: body.name,
+      brand: body.brand,
+      description: body.description,
+      imageUrl: body.imageUrl,
+      images: body.images || [],
       categoryId: body.categoryId || null,
-      variants: { create: body.variants.map(v => ({
-        ...v, sku: v.sku || null, barcode: v.barcode || null,
-        retailPrice: BigInt(v.retailPrice),
-        wholesalePrice: BigInt(v.wholesalePrice),
-        purchasePrice: BigInt(v.purchasePrice)
-      })) }
+      variants: {
+        create: body.variants.map(v => ({
+          ...v,
+          sku: v.sku || null,
+          barcode: v.barcode || null,
+          retailPrice: BigInt(v.retailPrice),
+          wholesalePrice: BigInt(v.wholesalePrice),
+          purchasePrice: BigInt(v.purchasePrice),
+          ...buildCalculatedPriceFields({
+            retailPrice: BigInt(v.retailPrice),
+            wholesalePrice: BigInt(v.wholesalePrice)
+          }, settings)
+        }))
+      }
     },
     include: { variants: true, category: true }
   });
-  res.status(201).json({ id: product.id, name: product.name, variantsCount: product.variants.length });
-}));
 
-app.delete("/admin/products/:id/images", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
+  res.status(201).json({
+    id: product.id,
+    name: product.name,
+    variantsCount: product.variants.length
+  });
+}));app.delete("/admin/products/:id/images", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
   const { url } = z.object({
     url: z.string().trim().url().max(2000)
   }).strict().parse(req.body);
@@ -468,27 +794,110 @@ app.patch("/admin/products/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE"), 
 
 app.post("/admin/products/:productId/variants", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
   const body = variantSchema.parse(req.body);
+  const settings = await getPricingSettings(prisma);
+
   const variant = await prisma.productVariant.create({
     data: {
-      productId: req.params.productId, ...body,
-      sku: body.sku || null, barcode: body.barcode || null,
+      productId: req.params.productId,
+      ...body,
+      sku: body.sku || null,
+      barcode: body.barcode || null,
       retailPrice: BigInt(body.retailPrice),
       wholesalePrice: BigInt(body.wholesalePrice),
-      purchasePrice: BigInt(body.purchasePrice)
+      purchasePrice: BigInt(body.purchasePrice),
+      ...buildCalculatedPriceFields({
+        retailPrice: BigInt(body.retailPrice),
+        wholesalePrice: BigInt(body.wholesalePrice)
+      }, settings)
     }
   });
-  res.status(201).json({ id: variant.id, title: variant.title });
-}));
 
-app.patch("/admin/variants/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
-  const body = variantSchema.partial().extend({ isActive: z.boolean().optional() }).strict().parse(req.body);
+  res.status(201).json({ id: variant.id, title: variant.title });
+}));app.patch("/admin/variants/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
+  const body = variantSchema.partial()
+    .extend({ isActive: z.boolean().optional() })
+    .strict()
+    .parse(req.body);
+
   const data = { ...body };
+
   for (const key of ["retailPrice", "wholesalePrice", "purchasePrice"]) {
     if (data[key] !== undefined) data[key] = BigInt(data[key]);
   }
-  const variant = await prisma.productVariant.update({ where: { id: req.params.id }, data });
-  res.json({ id: variant.id, title: variant.title, isActive: variant.isActive });
+
+  if (data.retailPrice !== undefined || data.wholesalePrice !== undefined) {
+    const current = await prisma.productVariant.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, retailPrice: true, wholesalePrice: true }
+    });
+
+    if (!current) {
+      return res.status(404).json({ message: "تنوع کالا پیدا نشد." });
+    }
+
+    const settings = await getPricingSettings(prisma);
+
+    Object.assign(data, buildCalculatedPriceFields({
+      retailPrice: data.retailPrice ?? current.retailPrice,
+      wholesalePrice: data.wholesalePrice ?? current.wholesalePrice
+    }, settings));
+  }
+
+  const variant = await prisma.productVariant.update({
+    where: { id: req.params.id },
+    data
+  });
+
+  res.json({
+    id: variant.id,
+    title: variant.title,
+    isActive: variant.isActive
+  });
 }));
+// FIFO allocation from posted supplier purchase lots.
+async function allocateRadinStockLots(tx, variantId, quantity) {
+  let remaining = quantity;
+  const portions = [];
+
+  const lots = await tx.supplierInvoiceItem.findMany({
+    where: {
+      variantId,
+      remainingQuantity: { gt: 0 },
+      invoice: { status: "POSTED" }
+    },
+    orderBy: [
+      { invoice: { postedAt: "asc" } },
+      { createdAt: "asc" }
+    ]
+  });
+
+  for (const lot of lots) {
+    if (remaining <= 0) break;
+    const take = Math.min(lot.remainingQuantity || 0, remaining);
+    if (!take) continue;
+
+    const changed = await tx.supplierInvoiceItem.updateMany({
+      where: { id: lot.id, remainingQuantity: { gte: take } },
+      data: { remainingQuantity: { decrement: take } }
+    });
+
+    if (changed.count !== 1) {
+      throw Object.assign(
+        new Error("موجودی محموله هم‌زمان تغییر کرده است؛ دوباره تلاش کنید."),
+        { status: 409 }
+      );
+    }
+
+    portions.push({ lot, quantity: take });
+    remaining -= take;
+  }
+
+  if (remaining > 0) {
+    portions.push({ lot: null, quantity: remaining });
+  }
+
+  return portions;
+}
 
 app.post("/admin/variants/:id/stock-movements", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
   const body = z.object({
@@ -505,6 +914,7 @@ app.post("/admin/variants/:id/stock-movements", requireAuth, allowRoles("OWNER",
     if (body.type === "IN") {
       updated = await tx.productVariant.update({ where: { id: variant.id }, data: { stockQuantity: { increment: body.quantity } }, select: { stockQuantity: true } });
     } else if (body.type === "OUT") {
+      await allocateRadinStockLots(tx, variant.id, body.quantity);
       // Conditional decrement prevents two simultaneous sales from overselling stock.
       const changed = await tx.productVariant.updateMany({
         where: { id: variant.id, stockQuantity: { gte: body.quantity } },
@@ -513,8 +923,17 @@ app.post("/admin/variants/:id/stock-movements", requireAuth, allowRoles("OWNER",
       if (changed.count !== 1) throw Object.assign(new Error("موجودی کافی نیست."), { status: 409 });
       updated = await tx.productVariant.findUnique({ where: { id: variant.id }, select: { stockQuantity: true } });
     } else {
-      // ADJUSTMENT.quantity means the absolute target stock, not a delta.
-      updated = await tx.productVariant.update({ where: { id: variant.id }, data: { stockQuantity: body.quantity }, select: { stockQuantity: true } });
+      // ADJUSTMENT.quantity is the absolute target stock.
+      if (body.quantity < variant.stockQuantity) {
+        await allocateRadinStockLots(
+          tx, variant.id, variant.stockQuantity - body.quantity
+        );
+      }
+      updated = await tx.productVariant.update({
+        where: { id: variant.id },
+        data: { stockQuantity: body.quantity },
+        select: { stockQuantity: true }
+      });
     }
     const movement = await tx.stockMovement.create({
       data: { variantId: variant.id, type: body.type, quantity: body.quantity, reason: body.reason }
@@ -661,39 +1080,94 @@ app.get("/public/categories", asyncRoute(async (_req, res) => {
   res.json(categories);
 }));
 
-app.post("/public/wholesale-applications", wholesaleApplicationLimiter, asyncRoute(async (req, res) => {
+app.post("/public/wholesale-applications", wholesaleApplicationLimiter, requireCustomerAuth, asyncRoute(async (req, res) => {
   const body = z.object({
-    mobile: z.string().trim().regex(/^09[0-9]{9}$/, "شماره موبایل باید با 09 و 11 رقم وارد شود."),
-    fullName: z.string().trim().min(2).max(120),
+    mobile: z.string().trim().regex(/^09[0-9]{9}$/).optional(),
+    fullName: z.string().trim().min(2).max(120).optional(),
+    type: z.enum(["CASH", "CREDIT"]).default("CASH"),
     businessName: z.string().trim().min(2).max(160),
     city: z.string().trim().min(2).max(100),
     address: z.string().trim().max(1000).optional().nullable()
   }).strict().parse(req.body);
 
-  const existing = await prisma.wholesaleApplication.findFirst({
-    where: { mobile: body.mobile, status: { in: ["PENDING", "APPROVED"] } },
-    select: { id: true }
-  });
+  const result = await prisma.$transaction(async (tx) => {
+      // Serialize applications for the same customer and application type.
+      await tx.$queryRaw`SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtext(${req.customer.id}), hashtext(${body.type}))) AS lock`;
 
-  if (existing) {
-    return res.status(409).json({
-      message: "برای این شماره قبلاً درخواست همکاری ثبت شده یا تأیید شده است."
+      const existing = await tx.wholesaleApplication.findFirst({
+        where: {
+          OR: [
+            { customerId: req.customer.id },
+            { customerId: null, mobile: req.customer.mobile }
+          ],
+          type: body.type,
+          status: { in: ["PENDING", "APPROVED"] }
+        },
+        select: { id: true }
+      });
+
+      if (existing) return { duplicate: true };
+
+      const now = new Date();
+      const application = await tx.wholesaleApplication.create({
+        data: {
+          mobile: req.customer.mobile,
+          fullName: req.customer.fullName,
+          customerId: req.customer.id,
+          type: body.type,
+          creditCheckStatus: body.type === "CREDIT" ? "PENDING" : "NOT_REQUIRED",
+          businessName: body.businessName,
+          city: body.city,
+          address: body.address || null,
+          nextReminderAt: new Date(now.getTime() + 15 * 60 * 1000)
+        },
+        select: {
+          id: true,
+          mobile: true,
+          fullName: true,
+          type: true,
+          businessName: true,
+          city: true,
+          status: true,
+          creditCheckStatus: true,
+          creditCheckedAt: true,
+          creditCheckNote: true,
+          createdAt: true
+        }
+      });
+
+      return { duplicate: false, application };
     });
+
+    if (result.duplicate) {
+      return res.status(409).json({
+        message: "برای این نوع همکاری قبلاً درخواست ثبت شده یا تأیید شده است."
+      });
+    }
+
+    const application = result.application;
+
+    const notificationSent = await notifyAdminAboutPartnership(application);
+
+  if (notificationSent) {
+    try {
+      await prisma.wholesaleApplication.updateMany({
+        where: {
+          id: application.id,
+          status: "PENDING"
+        },
+        data: {
+          lastReminderSentAt: new Date(),
+          nextReminderAt: new Date(Date.now() + 6 * 60 * 60 * 1000)
+        }
+      });
+    } catch (error) {
+      console.error("خطای ثبت زمان پیامک درخواست همکاری:", error);
+    }
   }
 
-  const application = await prisma.wholesaleApplication.create({
-    data: {
-      mobile: body.mobile,
-      fullName: body.fullName,
-      businessName: body.businessName,
-      city: body.city,
-      address: body.address || null
-    },
-    select: { id: true, status: true, createdAt: true }
-  });
-
   return res.status(201).json({
-    message: "درخواست همکاری شما ثبت شد و پس از بررسی فروشگاه اطلاع‌رسانی می‌شود.",
+    message: "درخواست همکاری شما ثبت شد و پس از بررسی مدیریت اطلاع‌رسانی می‌شود.",
     application
   });
 }));
@@ -701,72 +1175,2242 @@ app.post("/public/wholesale-applications", wholesaleApplicationLimiter, asyncRou
 
 // Customer checkout: prices are always read from the database, never trusted from the browser.
 // Orders are created unpaid and pending store review; no payment is claimed or collected here.
-app.post("/public/orders", orderLimiter, asyncRoute(async (req, res) => {
+app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (req, res) => {
   await expireUnpaidOrders();
   const body = orderSchema.parse(req.body);
-  const quantities = new Map();
-  for (const item of body.items) quantities.set(item.variantId, (quantities.get(item.variantId) || 0) + item.quantity);
-  if ([...quantities.values()].some(q => q > 50)) return res.status(400).json({ message: "تعداد یک تنوع کالا بیش از حد مجاز است." });
+  const idempotencyKey = req.get("Idempotency-Key");
 
-  const order = await prisma.$transaction(async tx => {
-    const ids = [...quantities.keys()].sort();
-    const variants = await tx.productVariant.findMany({
-      where: { id: { in: ids }, isActive: true, product: { isActive: true } },
-      include: { product: { select: { name: true } } }
+  if (typeof idempotencyKey !== "string" ||
+      !/^[a-zA-Z0-9-]{20,80}$/.test(idempotencyKey)) {
+    return res.status(400).json({
+      message: "شناسه ثبت سفارش معتبر نیست؛ صفحه را تازه‌سازی کنید."
     });
-    if (variants.length !== ids.length) throw Object.assign(new Error("یکی از کالاهای انتخاب‌شده دیگر فعال نیست."), { status: 409 });
-    const byId = new Map(variants.map(v => [v.id, v]));
-    let total = 0n;
-    const lines = [];
-    for (const [variantId, quantity] of quantities) {
-      const v = byId.get(variantId);
-      if (v.stockQuantity < quantity) throw Object.assign(new Error(`موجودی «${v.product.name} - ${v.title}» کافی نیست.`), { status: 409 });
-      const lineTotal = v.retailPrice * BigInt(quantity);
-      total += lineTotal;
-      lines.push({ variantId, productTitle: v.product.name, variantTitle: v.title, unitPrice: v.retailPrice, quantity, lineTotal });
+  }
+
+  const previousOrder = await prisma.order.findUnique({
+    where: {
+      customerId_idempotencyKey: {
+        customerId: req.customer.id,
+        idempotencyKey
+      }
     }
-    const customer = await tx.customer.upsert({
-      where: { mobile: body.mobile },
-      create: { mobile: body.mobile, fullName: body.customerName },
-      update: {}
+  });
+
+  if (previousOrder) {
+    return res.status(200).json({
+      orderNumber: previousOrder.orderNumber,
+      status: previousOrder.status,
+      paymentStatus: previousOrder.paymentStatus,
+      pricingType: previousOrder.pricingType,
+      creditStatus: previousOrder.creditStatus,
+      totalAmount: previousOrder.totalAmount.toString(),
+      downPaymentAmount: previousOrder.downPaymentAmount.toString(),
+      chequeAmount: previousOrder.chequeAmount.toString(),
+      isWholesaleOrder: previousOrder.isWholesaleOrder,
+      shippingBenefit: previousOrder.shippingBenefit,
+      shippingPaymentType: previousOrder.shippingPaymentType,
+      message: "این سفارش قبلاً ثبت شده است."
     });
-    const orderNumber = `RD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-    const created = await tx.order.create({
-      data: {
-        orderNumber, customerId: customer.id, customerName: body.customerName,
-        mobile: body.mobile, city: body.city, address: body.address,
-        postalCode: body.postalCode || null, notes: body.notes || null,
-        totalAmount: total, items: { create: lines }
-      },
-      include: { items: true }
+  }
+
+  const quantities = new Map();
+  for (const item of body.items) {
+    quantities.set(
+      item.variantId,
+      (quantities.get(item.variantId) || 0) + item.quantity
+    );
+  }
+
+  if ([...quantities.values()].some(q => q > 50)) {
+    return res.status(400).json({
+      message: "تعداد یک تنوع کالا بیش از حد مجاز است."
     });
-    for (const line of lines) {
-      const changed = await tx.productVariant.updateMany({
-        where: { id: line.variantId, isActive: true, stockQuantity: { gte: line.quantity } },
-        data: { stockQuantity: { decrement: line.quantity } }
+  }
+
+  let order;
+
+  try {
+    order = await prisma.$transaction(async tx => {
+      const [cashPermission, creditPermission, customer] = await Promise.all([
+        tx.wholesaleApplication.findFirst({
+          where: {
+            customerId: req.customer.id,
+            type: "CASH",
+            status: "APPROVED"
+          },
+          select: { id: true }
+        }),
+        tx.wholesaleApplication.findFirst({
+          where: {
+            customerId: req.customer.id,
+            type: "CREDIT",
+            status: "APPROVED",
+            creditCheckStatus: "VERIFIED"
+          },
+          select: { id: true }
+        }),
+        tx.customer.findUnique({
+          where: { id: req.customer.id },
+          select: { retailCreditStatus: true }
+        })
+      ]);
+
+      if (!customer) {
+        throw Object.assign(new Error("حساب مشتری پیدا نشد."), { status: 404 });
+      }
+
+      let pricingType = body.pricingType;
+
+      if (!pricingType) {
+        if (body.paymentMethod === "CHEQUE") {
+          pricingType = creditPermission
+            ? "WHOLESALE_CHEQUE"
+            : "RETAIL_CREDIT";
+        } else {
+          pricingType = cashPermission
+            ? "WHOLESALE_CASH"
+            : "RETAIL";
+        }
+      }
+
+      const isWholesaleOrder =
+        pricingType === "WHOLESALE_CASH" ||
+        pricingType === "WHOLESALE_CHEQUE";
+
+      if (pricingType === "WHOLESALE_CASH" && !cashPermission) {
+        throw Object.assign(
+          new Error("مجوز خرید عمده نقدی برای حساب شما فعال نیست."),
+          { status: 403 }
+        );
+      }
+
+      if (pricingType === "WHOLESALE_CHEQUE" && !creditPermission) {
+        throw Object.assign(
+          new Error("مجوز خرید عمده چکی و اعتبارسنجی موفق برای حساب شما ثبت نشده است."),
+          { status: 403 }
+        );
+      }
+
+      if (pricingType === "RETAIL_CREDIT" &&
+          customer.retailCreditStatus !== "APPROVED") {
+        throw Object.assign(
+          new Error("اعتبار خرید چکی خرده‌فروشی برای حساب شما فعال نیست."),
+          { status: 403 }
+        );
+      }
+
+      if (pricingType === "WHOLESALE_CHEQUE" &&
+          ![1, 2, 3].includes(body.chequeMonths)) {
+        throw Object.assign(
+          new Error("سررسید خرید عمده چکی باید یک، دو یا سه ماه باشد."),
+          { status: 400 }
+        );
+      }
+
+      const paymentMethod =
+        pricingType === "RETAIL_CREDIT" ||
+        pricingType === "WHOLESALE_CHEQUE"
+          ? "CHEQUE"
+          : "STANDARD";
+
+      if (body.paymentMethod && body.paymentMethod !== paymentMethod) {
+        throw Object.assign(
+          new Error("روش پرداخت با مجوز و نوع خرید انتخاب‌شده همخوانی ندارد."),
+          { status: 400 }
+        );
+      }
+
+      const ids = [...quantities.keys()].sort();
+      const variants = await tx.productVariant.findMany({
+        where: {
+          id: { in: ids },
+          isActive: true,
+          product: { isActive: true }
+        },
+        include: { product: { select: { name: true } } }
       });
-      if (changed.count !== 1) throw Object.assign(new Error("موجودی یکی از کالاها هم‌زمان تغییر کرد؛ سفارش ثبت نشد. سبد را تازه‌سازی کنید."), { status: 409 });
-      await tx.stockMovement.create({ data: { variantId: line.variantId, type: "OUT", quantity: line.quantity, reason: `رزرو سفارش ${orderNumber}` } });
+
+      if (variants.length !== ids.length) {
+        throw Object.assign(
+          new Error("یکی از کالاهای انتخاب‌شده دیگر فعال نیست."),
+          { status: 409 }
+        );
+      }
+
+      const settings = await getPricingSettings(tx);
+      const byId = new Map(variants.map(v => [v.id, v]));
+      let total = 0n;
+      const lines = [];
+
+      for (const [variantId, quantity] of quantities) {
+        const v = byId.get(variantId);
+
+        if (v.stockQuantity < quantity) {
+          throw Object.assign(
+            new Error(`موجودی «${v.product.name} - ${v.title}» کافی نیست.`),
+            { status: 409 }
+          );
+        }
+
+        const calculatedPrices = calculateVariantPrices(v, settings);
+        const priceType = pricingType === "RETAIL_CREDIT"
+          ? "RETAIL"
+          : pricingType;
+
+        const unitPrice = resolveUnitPrice(
+          calculatedPrices,
+          priceType,
+          quantity,
+          pricingType === "WHOLESALE_CHEQUE" ? body.chequeMonths : null
+        );
+
+        if (typeof unitPrice !== "bigint" || unitPrice <= 0n) {
+          throw Object.assign(
+            new Error(`قیمت معتبر «${v.product.name} - ${v.title}» ثبت نشده است.`),
+            { status: 409 }
+          );
+        }
+
+        const lineTotal = unitPrice * BigInt(quantity);
+        total += lineTotal;
+
+        lines.push({
+          variantId,
+          productTitle: v.product.name,
+          variantTitle: v.title,
+          warrantyEnabled: Boolean(v.warrantyEnabled),
+          warrantyMonths: v.warrantyEnabled ? (v.warrantyMonths ?? null) : null,
+          warrantyTerms: v.warrantyEnabled ? (v.warrantyTerms ?? null) : null,
+          warrantyStartAt: null,
+          warrantyEndAt: null,
+          unitPrice,
+          quantity,
+          lineTotal
+        });
+      }
+
+      const downPaymentAmount = pricingType === "RETAIL_CREDIT"
+        ? (total * 33n + 50n) / 100n
+        : 0n;
+
+      const chequeAmount = paymentMethod === "CHEQUE"
+        ? total - downPaymentAmount
+        : 0n;
+
+      let chequeDueDate = null;
+      if (pricingType === "WHOLESALE_CHEQUE") {
+        chequeDueDate = new Date();
+        chequeDueDate.setMonth(
+          chequeDueDate.getMonth() + body.chequeMonths
+        );
+      }
+
+      const creditStatus = pricingType === "RETAIL_CREDIT"
+        ? "PENDING_REVIEW"
+        : pricingType === "WHOLESALE_CHEQUE"
+          ? "APPROVED"
+          : "NOT_REQUIRED";
+
+      const freeShippingThreshold = isWholesaleOrder
+        ? 15000000n
+        : 3000000n;
+
+      const shippingBenefit = total >= freeShippingThreshold;
+
+      const deliveryAddress = body.addressId
+        ? await tx.customerAddress.findFirst({
+            where: {
+              id: body.addressId,
+              customerId: req.customer.id
+            }
+          })
+        : null;
+
+      if (body.addressId && !deliveryAddress) {
+        throw Object.assign(
+          new Error("نشانی انتخاب‌شده متعلق به حساب شما نیست یا حذف شده است."),
+          { status: 404 }
+        );
+      }
+
+      const orderNumber =
+        `RD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+
+
+      const orderItemCreates = [];
+
+      for (const line of lines) {
+        const portions = await allocateRadinStockLots(
+          tx, line.variantId, line.quantity
+        );
+
+        for (const portion of portions) {
+          const lot = portion.lot;
+          const qty = portion.quantity;
+
+          orderItemCreates.push({
+            ...line,
+            quantity: qty,
+            lineTotal: BigInt(line.unitPrice) * BigInt(qty),
+            supplierInvoiceItemId: lot ? lot.id : null,
+            warrantyEnabled: lot
+              ? Boolean(lot.warrantyEnabled ?? line.warrantyEnabled)
+              : Boolean(line.warrantyEnabled),
+            warrantyMonths: lot
+              ? (lot.warrantyMonths ?? line.warrantyMonths ?? null)
+              : (line.warrantyMonths ?? null),
+            warrantyTerms: lot
+              ? (lot.warrantyTerms ?? line.warrantyTerms ?? null)
+              : (line.warrantyTerms ?? null),
+            warrantyStartAt: null,
+            warrantyEndAt: null
+          });
+        }
+      }
+
+      const created = await tx.order.create({
+        data: {
+          orderNumber,
+          idempotencyKey,
+          customerId: req.customer.id,
+          customerName: req.customer.fullName,
+          mobile: req.customer.mobile,
+          city: deliveryAddress?.city || body.city,
+          address: deliveryAddress?.address || body.address,
+          postalCode: deliveryAddress?.postalCode || body.postalCode || null,
+          recipientName: deliveryAddress?.recipientName || req.customer.fullName,
+          recipientMobile: deliveryAddress?.recipientMobile || req.customer.mobile,
+          province: deliveryAddress?.province || null,
+          addressTitle: deliveryAddress?.title || null,
+          plaque: deliveryAddress?.plaque || null,
+          unit: deliveryAddress?.unit || null,
+          sourceAddressId: deliveryAddress?.id || null,
+          notes: body.notes || null,
+          paymentMethod,
+          pricingType,
+          creditStatus,
+          chequeMonths: pricingType === "WHOLESALE_CHEQUE"
+            ? body.chequeMonths
+            : null,
+          downPaymentAmount,
+          chequeAmount,
+          chequeDueDate,
+          isWholesaleOrder,
+          shippingBenefit,
+          shippingPaymentType: shippingBenefit ? "RADIN_GIFT" : "POSTPAID",
+          shippingActualCost: null,
+          totalAmount: total,
+          items: { create: orderItemCreates }
+        },
+        include: { items: true }
+      });
+
+      for (const line of lines) {
+        const changed = await tx.productVariant.updateMany({
+          where: {
+            id: line.variantId,
+            isActive: true,
+            stockQuantity: { gte: line.quantity }
+          },
+          data: { stockQuantity: { decrement: line.quantity } }
+        });
+
+        if (changed.count !== 1) {
+          throw Object.assign(
+            new Error("موجودی یکی از کالاها هم‌زمان تغییر کرد؛ سفارش ثبت نشد. سبد را تازه‌سازی کنید."),
+            { status: 409 }
+          );
+        }
+
+        await tx.stockMovement.create({
+          data: {
+            variantId: line.variantId,
+            type: "OUT",
+            quantity: line.quantity,
+            reason: `رزرو سفارش ${orderNumber}`
+          }
+        });
+      }
+
+      return created;
+    }, { isolationLevel: "Serializable" });
+  } catch (error) {
+    if (error?.code === "P2002") {
+      const existing = await prisma.order.findUnique({
+        where: {
+          customerId_idempotencyKey: {
+            customerId: req.customer.id,
+            idempotencyKey
+          }
+        }
+      });
+
+      if (existing) {
+        return res.status(200).json({
+          orderNumber: existing.orderNumber,
+          status: existing.status,
+          paymentStatus: existing.paymentStatus,
+          pricingType: existing.pricingType,
+          creditStatus: existing.creditStatus,
+          totalAmount: existing.totalAmount.toString(),
+          downPaymentAmount: existing.downPaymentAmount.toString(),
+          chequeAmount: existing.chequeAmount.toString(),
+          isWholesaleOrder: existing.isWholesaleOrder,
+          shippingBenefit: existing.shippingBenefit,
+          shippingPaymentType: existing.shippingPaymentType,
+          message: "این سفارش قبلاً ثبت شده است."
+        });
+      }
     }
-    return created;
-  }, { isolationLevel: "Serializable" });
+    throw error;
+  }
 
   res.status(201).json({
     orderNumber: order.orderNumber,
     status: order.status,
     paymentStatus: order.paymentStatus,
+    pricingType: order.pricingType,
+    creditStatus: order.creditStatus,
     totalAmount: order.totalAmount.toString(),
+    downPaymentAmount: order.downPaymentAmount.toString(),
+    chequeAmount: order.chequeAmount.toString(),
+    chequeDueDate: order.chequeDueDate,
+    isWholesaleOrder: order.isWholesaleOrder,
+    shippingBenefit: order.shippingBenefit,
+    shippingPaymentType: order.shippingPaymentType,
+    shippingMessage: order.shippingBenefit
+      ? "هزینه ارسال این سفارش هدیه رادین است."
+      : "هزینه ارسال به‌صورت پس‌کرایه و هنگام تحویل پرداخت می‌شود.",
     message: "درخواست سفارش ثبت شد. فروشگاه برای تأیید نهایی با شما تماس می‌گیرد."
   });
 }));
-
 app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
   await expireUnpaidOrders();
   const orders = await prisma.order.findMany({
-    include: { items: true }, orderBy: { createdAt: "desc" }, take: 100
+    include: {
+      items: true,
+      payments: { orderBy: { createdAt: "asc" } }
+    },
+    orderBy: { createdAt: "desc" },
+    take: 100
   });
-  res.json(orders.map(o => ({ ...o, totalAmount: o.totalAmount.toString(), items: o.items.map(i => ({ ...i, unitPrice: i.unitPrice.toString(), lineTotal: i.lineTotal.toString() })) })));
+  res.json(orders.map(o => ({
+    ...o,
+    totalAmount: o.totalAmount.toString(),
+    downPaymentAmount: (o.downPaymentAmount ?? 0n).toString(),
+    chequeAmount: (o.chequeAmount ?? 0n).toString(),
+    payments: (o.payments || []).map(payment => ({
+      ...payment,
+      amount: payment.amount.toString()
+    })),
+    items: o.items.map(i => ({
+      ...i,
+      unitPrice: i.unitPrice.toString(),
+      lineTotal: i.lineTotal.toString()
+    }))
+  })));
 }));
+
+
+app.post("/admin/orders/:id/payments",
+  requireAuth,
+  allowRoles("OWNER", "SELLER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const body = z.object({
+      amount: z.string().regex(/^[1-9]\d{0,17}$/),
+      method: z.enum(["CASH", "BANK_TRANSFER", "CARD_TO_CARD"]),
+      reference: z.string().trim().max(120).optional().nullable(),
+      note: z.string().trim().max(1000).optional().nullable()
+    }).strict().parse(req.body);
+
+    const result = await prisma.$transaction(async tx => {
+      const order = await tx.order.findUnique({
+        where: { id: req.params.id }
+      });
+
+      if (!order) {
+        throw Object.assign(new Error("سفارش پیدا نشد."), { status: 404 });
+      }
+
+      if (order.pricingType !== "RETAIL_CREDIT" ||
+          order.paymentMethod !== "CHEQUE" ||
+          order.status !== "PENDING_REVIEW" ||
+          order.creditStatus !== "PENDING_REVIEW") {
+        throw Object.assign(
+          new Error("ثبت پیش‌پرداخت فقط برای سفارش اعتباری در انتظار بررسی مجاز است."),
+          { status: 409 }
+        );
+      }
+
+      const amount = BigInt(body.amount);
+      const existing = await tx.paymentRecord.aggregate({
+        where: {
+          orderId: order.id,
+          type: "DOWN_PAYMENT",
+          status: { in: ["PENDING", "CONFIRMED"] }
+        },
+        _sum: { amount: true }
+      });
+
+      const reserved = existing._sum.amount ?? 0n;
+
+      if (reserved + amount > order.downPaymentAmount) {
+        throw Object.assign(
+          new Error("مجموع دریافت‌های ثبت‌شده و در انتظار تأیید از پیش‌پرداخت موردنیاز بیشتر می‌شود."),
+          { status: 409 }
+        );
+      }
+
+      const payment = await tx.paymentRecord.create({
+        data: {
+          customerId: order.customerId,
+          orderId: order.id,
+          type: "DOWN_PAYMENT",
+          method: body.method,
+          status: "PENDING",
+          amount,
+          reference: body.reference || null,
+          note: body.note || null,
+          recordedById: req.staff.id
+        }
+      });
+
+      return {
+        id: payment.id,
+        orderId: payment.orderId,
+        type: payment.type,
+        method: payment.method,
+        status: payment.status,
+        amount: payment.amount.toString(),
+        reference: payment.reference,
+        createdAt: payment.createdAt
+      };
+    }, { isolationLevel: "Serializable" });
+
+    res.status(201).json(result);
+  })
+);
+
+app.patch("/admin/orders/:id/payments/:paymentId/review",
+  requireAuth,
+  allowRoles("OWNER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const body = z.object({
+      decision: z.enum(["CONFIRMED", "REJECTED"]),
+      note: z.string().trim().max(1000).optional().nullable()
+    }).strict().parse(req.body);
+
+    const result = await prisma.$transaction(async tx => {
+      const payment = await tx.paymentRecord.findUnique({
+        where: { id: req.params.paymentId }
+      });
+
+      if (!payment || payment.orderId !== req.params.id) {
+        throw Object.assign(new Error("دریافت وجه پیدا نشد."), { status: 404 });
+      }
+
+      if (payment.type !== "DOWN_PAYMENT" || payment.status !== "PENDING") {
+        throw Object.assign(
+          new Error("این دریافت قبلاً بررسی شده یا قابل بررسی نیست."),
+          { status: 409 }
+        );
+      }
+
+      const order = await tx.order.findUnique({
+        where: { id: req.params.id }
+      });
+
+      if (!order ||
+          order.status !== "PENDING_REVIEW" ||
+          order.creditStatus !== "PENDING_REVIEW") {
+        throw Object.assign(
+          new Error("وضعیت سفارش اجازه بررسی این دریافت را نمی‌دهد."),
+          { status: 409 }
+        );
+      }
+
+      if (body.decision === "CONFIRMED") {
+        const totals = await tx.paymentRecord.aggregate({
+          where: {
+            orderId: order.id,
+            type: "DOWN_PAYMENT",
+            status: "CONFIRMED"
+          },
+          _sum: { amount: true }
+        });
+
+        const confirmed = totals._sum.amount ?? 0n;
+
+        if (confirmed + payment.amount > order.downPaymentAmount) {
+          throw Object.assign(
+            new Error("تأیید این دریافت باعث عبور مجموع پیش‌پرداخت از مبلغ مجاز می‌شود."),
+            { status: 409 }
+          );
+        }
+      }
+
+      const changed = await tx.paymentRecord.updateMany({
+        where: {
+          id: payment.id,
+          orderId: order.id,
+          status: "PENDING"
+        },
+        data: {
+          status: body.decision,
+          confirmedAt: body.decision === "CONFIRMED" ? new Date() : null,
+          receivedAt: body.decision === "CONFIRMED" ? new Date() : null,
+          confirmedById: req.staff.id,
+          note: body.note || payment.note
+        }
+      });
+
+      if (changed.count !== 1) {
+        throw Object.assign(
+          new Error("این دریافت هم‌زمان توسط کاربر دیگری بررسی شده است."),
+          { status: 409 }
+        );
+      }
+
+      if (body.decision === "CONFIRMED") {
+        const accountId = await cashAccountForMethod(tx, payment.method);
+        await recordCashLedgerOnce(tx, {
+          accountId,
+          entryType: "CUSTOMER_PAYMENT",
+          amount: payment.amount,
+          description: "دریافت پیش‌پرداخت سفارش " + order.id,
+          reference: payment.reference || payment.id,
+          sourceType: "PAYMENT_RECORD",
+          sourceId: payment.id,
+          recordedById: req.staff.id
+        });
+      }
+
+
+      return {
+        id: payment.id,
+        orderId: order.id,
+        status: body.decision,
+        amount: payment.amount.toString(),
+        confirmedAt: body.decision === "CONFIRMED" ? new Date() : null
+      };
+    }, { isolationLevel: "Serializable" });
+
+    res.json(result);
+  })
+);
+
+
+// RADIN CHEQUE LEDGER
+
+// مدیریت هزینه‌های جانبی چک
+
+app.get("/admin/cheque-expenses/summary", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), async (req, res) => {
+  try {
+    const allowedStatuses = ["PENDING", "PAID", "RECOVERED", "WAIVED", "CANCELLED"];
+    const allowedPayers = ["STORE", "CUSTOMER", "OTHER"];
+    const allowedCategories = ["BANK_FEE", "RETURN_PENALTY", "LEGAL_FEE", "FOLLOW_UP", "OTHER"];
+
+    const status = String(req.query.status || "").trim();
+    const payer = String(req.query.payer || "").trim();
+    const category = String(req.query.category || "").trim();
+    const from = String(req.query.from || "").trim();
+    const to = String(req.query.to || "").trim();
+
+    if (status && !allowedStatuses.includes(status)) {
+      return res.status(400).json({ error: "وضعیت هزینه معتبر نیست." });
+    }
+    if (payer && !allowedPayers.includes(payer)) {
+      return res.status(400).json({ error: "پرداخت‌کننده معتبر نیست." });
+    }
+    if (category && !allowedCategories.includes(category)) {
+      return res.status(400).json({ error: "دسته هزینه معتبر نیست." });
+    }
+
+    const createdAt = {};
+    if (from) {
+      const date = new Date(from + "T00:00:00.000Z");
+      if (Number.isNaN(date.getTime())) {
+        return res.status(400).json({ error: "تاریخ شروع معتبر نیست." });
+      }
+      createdAt.gte = date;
+    }
+    if (to) {
+      const date = new Date(to + "T00:00:00.000Z");
+      if (Number.isNaN(date.getTime())) {
+        return res.status(400).json({ error: "تاریخ پایان معتبر نیست." });
+      }
+      date.setUTCDate(date.getUTCDate() + 1);
+      createdAt.lt = date;
+    }
+    if (from && to && from > to) {
+      return res.status(400).json({ error: "تاریخ شروع نباید بعد از تاریخ پایان باشد." });
+    }
+
+    const where = {};
+    if (status) where.status = status;
+    if (payer) where.payer = payer;
+    if (category) where.category = category;
+    if (Object.keys(createdAt).length) where.createdAt = createdAt;
+
+    const aggregate = async by => {
+      const rows = await prisma.chequeExpense.groupBy({
+        by,
+        where,
+        _count: { _all: true },
+        _sum: { amount: true }
+      });
+      return rows.map(row => ({
+        ...Object.fromEntries(by.map(key => [key, row[key]])),
+        count: row._count._all,
+        amount: (row._sum.amount || 0n).toString()
+      }));
+    };
+
+    const [total, byStatus, byPayer, byCategory] = await Promise.all([
+      prisma.chequeExpense.aggregate({
+        where,
+        _count: { _all: true },
+        _sum: { amount: true }
+      }),
+      aggregate(["status"]),
+      aggregate(["payer"]),
+      aggregate(["category"])
+    ]);
+
+    const sumStatus = key =>
+      byStatus.find(row => row.status === key)?.amount || "0";
+
+    return res.json({
+      filters: { status: status || null, payer: payer || null, category: category || null, from: from || null, to: to || null },
+      total: {
+        count: total._count._all,
+        amount: (total._sum.amount || 0n).toString()
+      },
+      statusTotals: {
+        PENDING: sumStatus("PENDING"),
+        PAID: sumStatus("PAID"),
+        RECOVERED: sumStatus("RECOVERED"),
+        WAIVED: sumStatus("WAIVED"),
+        CANCELLED: sumStatus("CANCELLED")
+      },
+      byStatus,
+      byPayer,
+      byCategory
+    });
+  } catch (error) {
+    console.error("GET /admin/cheque-expenses/summary error:", error);
+    return res.status(500).json({ error: "گزارش تجمیعی هزینه‌های چک دریافت نشد." });
+  }
+});
+
+app.get("/admin/cheques/:id/expenses",
+  requireAuth,
+  allowRoles("OWNER", "SELLER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const cheque = await prisma.chequeRecord.findUnique({
+      where: { id: req.params.id },
+      select: { id: true }
+    });
+    if (!cheque) {
+      throw Object.assign(new Error("چک پیدا نشد."), { status: 404 });
+    }
+
+    const expenses = await prisma.chequeExpense.findMany({
+      where: { chequeId: cheque.id },
+      include: {
+        recoveryPayment: { select: { id: true, amount: true, method: true, status: true, reference: true, receivedAt: true, confirmedAt: true } },
+        statusHistory: {
+          orderBy: { createdAt: "desc" },
+          include: { changedBy: { select: { id: true, name: true } } }
+        },
+        recordedBy: { select: { id: true, name: true } },
+        reviewedBy: { select: { id: true, name: true } }
+      },
+      orderBy: { createdAt: "desc" }
+    });
+
+    return res.json({
+      expenses: expenses.map(item => ({
+        ...item,
+        amount: item.amount.toString(),
+            recoveryPayment: item.recoveryPayment ? {
+              id: item.recoveryPayment.id,
+              amount: item.recoveryPayment.amount.toString(),
+              method: item.recoveryPayment.method,
+              status: item.recoveryPayment.status,
+              reference: item.recoveryPayment.reference,
+              receivedAt: item.recoveryPayment.receivedAt,
+              confirmedAt: item.recoveryPayment.confirmedAt
+            } : null
+      }))
+    });
+  })
+);
+
+app.post("/admin/cheques/:id/expenses",
+  requireAuth,
+  allowRoles("OWNER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const body = z.object({
+      category: z.enum(["BANK_FEE", "RETURN_PENALTY", "LEGAL_FEE", "FOLLOW_UP", "OTHER"]),
+      title: z.string().trim().min(2).max(160),
+      amount: z.string().regex(/^[1-9]\d{0,17}$/),
+      payer: z.enum(["STORE", "CUSTOMER", "OTHER"]),
+      note: z.string().trim().max(1000).optional().nullable()
+    }).strict().parse(req.body);
+
+    const result = await prisma.$transaction(async tx => {
+      const cheque = await tx.chequeRecord.findUnique({
+        where: { id: req.params.id },
+        select: { id: true }
+      });
+      if (!cheque) {
+        throw Object.assign(new Error("چک پیدا نشد."), { status: 404 });
+      }
+
+      const expense = await tx.chequeExpense.create({
+        data: {
+          chequeId: cheque.id,
+          category: body.category,
+          title: body.title,
+          amount: BigInt(body.amount),
+          payer: body.payer,
+          status: "PENDING",
+          note: body.note || null,
+          recordedById: req.staff.id
+        }
+      });
+
+      await tx.chequeExpenseStatusHistory.create({
+        data: {
+          expenseId: expense.id,
+          fromStatus: null,
+          toStatus: "PENDING",
+          note: "ثبت اولیه هزینه",
+          changedById: req.staff.id
+        }
+      });
+      return expense;
+    }, { isolationLevel: "Serializable" });
+
+    return res.status(201).json({
+      expense: { ...result, amount: result.amount.toString() }
+    });
+  })
+);
+
+
+app.post("/admin/cheques/:id/expenses/:expenseId/recover", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), async (req, res) => {
+  try {
+    const chequeId = String(req.params.id || "").trim();
+    const expenseId = String(req.params.expenseId || "").trim();
+    const method = String(req.body?.method || "").trim();
+    const note = String(req.body?.note || "").trim();
+
+    if (!["CASH", "BANK_TRANSFER", "CARD_TO_CARD"].includes(method)) {
+      return res.status(400).json({ error: "روش دریافت معتبر نیست." });
+    }
+
+    if (note.length > 1000) {
+      return res.status(400).json({ error: "توضیحات بیش از حد مجاز است." });
+    }
+
+    const result = await prisma.$transaction(async tx => {
+      const expense = await tx.chequeExpense.findUnique({
+        where: { id: expenseId },
+        include: {
+          cheque: {
+            select: { id: true, customerId: true, orderId: true, chequeNumber: true }
+          },
+          recoveryPayment: { select: { id: true } }
+        }
+      });
+
+      if (!expense || expense.chequeId !== chequeId) {
+        const error = new Error("هزینه مربوط به این چک پیدا نشد.");
+        error.statusCode = 404;
+        throw error;
+      }
+
+      if (expense.payer !== "STORE") {
+        const error = new Error("فقط هزینه‌ای که پرداخت‌کننده آن فروشگاه است، قابل دریافت از مشتری است.");
+        error.statusCode = 409;
+        throw error;
+      }
+
+      if (expense.status !== "PENDING" || expense.recoveryPayment) {
+        const error = new Error("این هزینه در وضعیت قابل دریافت نیست یا قبلاً سند دریافت دارد.");
+        error.statusCode = 409;
+        throw error;
+      }
+
+      const now = new Date();
+      const payment = await tx.paymentRecord.create({
+        data: {
+          customerId: expense.cheque.customerId,
+          orderId: expense.cheque.orderId || null,
+          chequeExpenseId: expense.id,
+          type: "ACCOUNT_SETTLEMENT",
+          method,
+          status: "CONFIRMED",
+          amount: expense.amount,
+          reference: "بازیافت هزینه چک " + expense.cheque.chequeNumber,
+          note: note || expense.title,
+          receivedAt: now,
+          confirmedAt: now,
+          recordedById: req.staff.id,
+          confirmedById: req.staff.id
+        }
+      });
+
+
+      const recoveryAccountId = await cashAccountForMethod(tx, method);
+      await recordCashLedgerOnce(tx, {
+        accountId: recoveryAccountId,
+        entryType: "CHEQUE_EXPENSE_RECOVERY",
+        amount: expense.amount,
+        occurredAt: now,
+        description: "بازیافت هزینه چک " + expense.cheque.chequeNumber + " - " + expense.title,
+        reference: payment.id,
+        sourceType: "CHEQUE_EXPENSE_RECOVERY",
+        sourceId: expense.id,
+        recordedById: req.staff.id
+      });
+
+      await tx.chequeExpense.update({
+        where: { id: expense.id },
+        data: {
+          status: "RECOVERED",
+          settledAt: now,
+          reviewedById: req.staff.id
+        }
+      });
+
+      await tx.chequeExpenseStatusHistory.create({
+        data: {
+          expenseId: expense.id,
+          fromStatus: "PENDING",
+          toStatus: "RECOVERED",
+          note: note || "دریافت از مشتری و ثبت سند مالی " + payment.id,
+          changedById: req.staff.id
+        }
+      });
+
+      return {
+        payment: {
+          id: payment.id,
+          amount: payment.amount.toString(),
+          method: payment.method,
+          status: payment.status,
+          receivedAt: payment.receivedAt
+        },
+        expenseId: expense.id,
+        expenseStatus: "RECOVERED"
+      };
+    }, { isolationLevel: "Serializable" });
+
+    return res.status(201).json({
+      message: "دریافت هزینه ثبت و به سند مالی متصل شد.",
+      ...result
+    });
+  } catch (error) {
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({ error: error.message });
+    }
+    console.error("POST /admin/cheques/:id/expenses/:expenseId/recover error:", error);
+    return res.status(500).json({ error: "ثبت دریافت هزینه ناموفق بود." });
+  }
+});
+
+app.patch("/admin/cheques/:id/expenses/:expenseId/status",
+  requireAuth,
+  allowRoles("OWNER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const body = z.object({
+      status: z.enum(["PAID", "WAIVED", "CANCELLED"]),
+      note: z.string().trim().max(1000).optional().nullable(),
+      method: z.enum(["CASH", "BANK_TRANSFER", "CARD_TO_CARD"]).optional()
+    }).strict().parse(req.body);
+
+    const result = await prisma.$transaction(async tx => {
+      const expense = await tx.chequeExpense.findFirst({
+        where: { id: req.params.expenseId, chequeId: req.params.id }
+      });
+      if (!expense) {
+        throw Object.assign(new Error("هزینه پیدا نشد."), { status: 404 });
+      }
+      if (expense.status !== "PENDING") {
+        throw Object.assign(new Error("این هزینه قبلاً تعیین تکلیف شده است."), { status: 409 });
+      }
+
+      let expenseCashAccountId = null;
+
+      if (body.status === "PAID" && expense.payer === "STORE") {
+        if (!body.method) {
+          throw Object.assign(
+            new Error("برای پرداخت فروشگاه، روش پرداخت را انتخاب کنید."),
+            { status: 400 }
+          );
+        }
+        expenseCashAccountId = await cashAccountForMethod(tx, body.method);
+      } else if (body.method) {
+        throw Object.assign(
+          new Error("روش پرداخت فقط برای هزینه پرداختی فروشگاه مجاز است."),
+          { status: 400 }
+        );
+      }
+
+      const changed = await tx.chequeExpense.updateMany({
+        where: { id: expense.id, status: "PENDING" },
+        data: {
+          status: body.status,
+          settledAt: ["CANCELLED", "WAIVED"].includes(body.status) ? null : new Date(),
+          reviewedById: req.staff.id
+        }
+      });
+      if (changed.count !== 1) {
+        throw Object.assign(new Error("وضعیت هزینه هم‌زمان تغییر کرده است."), { status: 409 });
+      }
+
+      await tx.chequeExpenseStatusHistory.create({
+        data: {
+          expenseId: expense.id,
+          fromStatus: "PENDING",
+          toStatus: body.status,
+          note: body.note || null,
+          changedById: req.staff.id
+        }
+      });
+
+      if (body.status === "PAID" && expense.payer === "STORE") {
+        await recordCashLedgerOnce(tx, {
+          accountId: expenseCashAccountId,
+          direction: "OUT",
+          entryType: "CHEQUE_EXPENSE",
+          amount: expense.amount,
+          occurredAt: new Date(),
+          description: "پرداخت هزینه چک " + req.params.id + " - " + expense.title,
+          reference: expense.id,
+          sourceType: "CHEQUE_EXPENSE_PAYMENT",
+          sourceId: expense.id,
+          recordedById: req.staff.id
+        });
+      }
+
+      return tx.chequeExpense.findUnique({ where: { id: expense.id } });
+    }, { isolationLevel: "Serializable" });
+
+    return res.json({
+      expense: { ...result, amount: result.amount.toString() }
+    });
+  })
+);
+
+app.get("/admin/cheques/summary",
+  requireAuth,
+  allowRoles("OWNER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const now = new Date();
+
+    const grouped = await prisma.chequeRecord.groupBy({
+      by: ["status"],
+      _count: { _all: true },
+      _sum: { amount: true }
+    });
+
+    const overdue = await prisma.chequeRecord.aggregate({
+      where: {
+        status: { in: ["REGISTERED", "PRESENTED"] },
+        dueDate: { lt: now }
+      },
+      _count: { _all: true },
+      _sum: { amount: true }
+    });
+
+    const dueSoon = await prisma.chequeRecord.aggregate({
+      where: {
+        status: { in: ["REGISTERED", "PRESENTED"] },
+        dueDate: {
+          gte: now,
+          lte: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
+        }
+      },
+      _count: { _all: true },
+      _sum: { amount: true }
+    });
+
+    const summary = {
+      total: { count: 0, amount: 0n },
+      DUE_SOON: {
+        count: dueSoon._count._all,
+        amount: dueSoon._sum.amount ?? 0n
+      },
+      REGISTERED: { count: 0, amount: 0n },
+      PRESENTED: { count: 0, amount: 0n },
+      CLEARED: { count: 0, amount: 0n },
+      BOUNCED: { count: 0, amount: 0n },
+      REPLACED: { count: 0, amount: 0n },
+      CANCELLED: { count: 0, amount: 0n },
+      OVERDUE: {
+        count: overdue._count._all,
+        amount: overdue._sum.amount ?? 0n
+      }
+    };
+
+    for (const item of grouped) {
+      const count = item._count._all;
+      const amount = item._sum.amount ?? 0n;
+
+      summary.total.count += count;
+      summary.total.amount += amount;
+
+      summary[item.status] = { count, amount };
+    }
+
+    const serialize = value => ({
+      count: value.count,
+      amount: value.amount.toString()
+    });
+
+    const output = {};
+    for (const [key, value] of Object.entries(summary)) {
+      output[key] = serialize(value);
+    }
+
+    res.json({
+      generatedAt: now,
+      summary: output
+    });
+  })
+);
+
+
+app.get("/admin/cheques/follow-up",
+  requireAuth,
+  allowRoles("OWNER", "SELLER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const now = new Date();
+    const nextSevenDays = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const activeStatuses = ["REGISTERED", "PRESENTED"];
+
+    const include = {
+      customer: { select: { id: true, name: true, mobile: true } },
+      order: { select: { id: true, orderNumber: true } }
+    };
+
+    const [overdue, dueSoon] = await Promise.all([
+      prisma.chequeRecord.findMany({
+        where: { status: { in: activeStatuses }, dueDate: { lt: now } },
+        include,
+        orderBy: { dueDate: "asc" }
+      }),
+      prisma.chequeRecord.findMany({
+        where: {
+          status: { in: activeStatuses },
+          dueDate: { gte: now, lte: nextSevenDays }
+        },
+        include,
+        orderBy: { dueDate: "asc" }
+      })
+    ]);
+
+    const serialize = rows => rows.map(cheque => ({
+      id: cheque.id,
+      chequeNumber: cheque.chequeNumber,
+      bankName: cheque.bankName,
+      amount: cheque.amount.toString(),
+      dueDate: cheque.dueDate,
+      status: cheque.status,
+      customer: cheque.customer,
+      order: cheque.order
+    }));
+
+    res.json({
+      overdue: serialize(overdue),
+      dueSoon: serialize(dueSoon)
+    });
+  })
+);
+
+
+// Cheque follow-up history
+
+// Cheque follow-up tasks: overdue and today (Iran time)
+
+// Mark a cheque follow-up task as completed
+app.patch("/admin/cheques/follow-ups/:id/complete",
+  requireAuth,
+  allowRoles("OWNER", "SELLER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const result = await prisma.chequeFollowUp.updateMany({
+      where: {
+        id: req.params.id,
+        completedAt: null
+      },
+      data: {
+        completedAt: new Date(),
+        completedById: req.staff.id
+      }
+    });
+
+    if (result.count !== 1) {
+      const existing = await prisma.chequeFollowUp.findUnique({
+        where: { id: req.params.id },
+        select: { id: true, completedAt: true }
+      });
+
+      if (!existing) {
+        throw Object.assign(new Error("یادآوری پیگیری پیدا نشد."), {
+          status: 404
+        });
+      }
+
+      throw Object.assign(new Error("این یادآوری قبلاً تکمیل شده است."), {
+        status: 409
+      });
+    }
+
+    const row = await prisma.chequeFollowUp.findUnique({
+      where: { id: req.params.id },
+      include: {
+        completedBy: { select: { id: true, name: true } }
+      }
+    });
+
+    res.json({
+      ...row,
+      completedBy: row.completedBy
+        ? { id: row.completedBy.id, name: row.completedBy.name }
+        : null
+    });
+  })
+);
+
+
+// Automatic cheque due-date alerts
+app.get("/admin/cheques/due-alerts",
+  requireAuth,
+  allowRoles("OWNER", "SELLER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Tehran",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date());
+
+    const getPart = type => parts.find(x => x.type === type)?.value;
+    const todayKey = `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
+    const today = new Date(todayKey + "T00:00:00.000Z");
+    const end = new Date(today);
+    end.setUTCDate(end.getUTCDate() + 8);
+
+    const rows = await prisma.chequeRecord.findMany({
+      where: {
+        status: { in: ["REGISTERED", "PRESENTED"] },
+        dueDate: { lt: end }
+      },
+      include: {
+        customer: { select: { id: true, name: true, mobile: true } },
+        order: { select: { id: true, orderNumber: true } }
+      },
+      orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }]
+    });
+
+    const alerts = {
+      OVERDUE: [],
+      TODAY: [],
+      DAYS_1_3: [],
+      DAYS_4_7: []
+    };
+
+    for (const cheque of rows) {
+      const dueKey = new Date(cheque.dueDate).toISOString().slice(0, 10);
+      const due = new Date(dueKey + "T00:00:00.000Z");
+      const days = Math.round((due - today) / 86400000);
+
+      let bucket = null;
+      if (days < 0) bucket = "OVERDUE";
+      else if (days === 0) bucket = "TODAY";
+      else if (days <= 3) bucket = "DAYS_1_3";
+      else if (days <= 7) bucket = "DAYS_4_7";
+
+      if (bucket) {
+        alerts[bucket].push({
+          ...cheque,
+          amount: cheque.amount.toString(),
+          dueDate: dueKey
+        });
+      }
+    }
+
+    res.json({
+      today: todayKey,
+      alerts,
+      total: Object.values(alerts).reduce((sum, items) => sum + items.length, 0)
+    });
+  })
+);
+
+app.get("/admin/cheques/follow-ups/tasks",
+  requireAuth,
+  allowRoles("OWNER", "SELLER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Tehran",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date());
+
+    const datePart = type => parts.find(p => p.type === type)?.value;
+    const today = `${datePart("year")}-${datePart("month")}-${datePart("day")}`;
+
+    const start = new Date(`${today}T00:00:00+03:30`);
+    const tomorrow = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+
+    const rows = await prisma.chequeFollowUp.findMany({
+      where: {
+        nextActionAt: { not: null, lt: tomorrow },
+        completedAt: null,
+        cheque: {
+          status: { in: ["REGISTERED", "PRESENTED", "BOUNCED"] }
+        }
+      },
+      include: {
+        cheque: {
+          include: {
+            customer: { select: { id: true, name: true, mobile: true } },
+            order: { select: { id: true, orderNumber: true } }
+          }
+        },
+        recordedBy: { select: { id: true, name: true } }
+      },
+      orderBy: [{ nextActionAt: "asc" }, { createdAt: "desc" }]
+    });
+
+    const overdue = [];
+    const todayTasks = [];
+
+    for (const row of rows) {
+      const item = {
+        ...row,
+        cheque: row.cheque ? {
+          ...row.cheque,
+          amount: row.cheque.amount.toString(),
+          customer: row.cheque.customer,
+          order: row.cheque.order
+        } : null,
+        recordedBy: row.recordedBy
+          ? { id: row.recordedBy.id, name: row.recordedBy.name }
+          : null
+      };
+
+      if (row.nextActionAt < start) overdue.push(item);
+      else todayTasks.push(item);
+    }
+
+    res.json({
+      timezone: "Asia/Tehran",
+      today,
+      overdue,
+      todayTasks
+    });
+  })
+);
+
+app.get("/admin/cheques/:id/follow-ups",
+  requireAuth,
+  allowRoles("OWNER", "SELLER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const cheque = await prisma.chequeRecord.findUnique({
+      where: { id: req.params.id },
+      select: { id: true }
+    });
+
+    if (!cheque) {
+      throw Object.assign(new Error("چک پیدا نشد."), { status: 404 });
+    }
+
+    const rows = await prisma.chequeFollowUp.findMany({
+      where: { chequeId: cheque.id },
+      include: {
+        recordedBy: { select: { id: true, name: true } }
+      },
+      orderBy: { createdAt: "desc" }
+    });
+
+    res.json(rows.map(row => ({
+      ...row,
+      recordedBy: row.recordedBy
+        ? { id: row.recordedBy.id, name: row.recordedBy.name }
+        : null
+    })));
+  })
+);
+
+app.post("/admin/cheques/:id/follow-ups",
+  requireAuth,
+  allowRoles("OWNER", "SELLER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const bodySchema = z.object({
+      method: z.enum(["CALL", "IN_PERSON", "MESSAGE", "OTHER"]),
+      result: z.enum([
+        "REACHED", "NO_ANSWER", "PROMISED",
+        "PAYMENT_MADE", "DISPUTE", "OTHER"
+      ]),
+      note: z.string().trim().min(1).max(2000),
+      nextActionAt: z.string().datetime().nullable().optional()
+    }).strict();
+
+    const parsed = bodySchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw Object.assign(new Error("اطلاعات پیگیری معتبر نیست."), {
+        status: 400
+      });
+    }
+
+    const cheque = await prisma.chequeRecord.findUnique({
+      where: { id: req.params.id },
+      select: { id: true }
+    });
+
+    if (!cheque) {
+      throw Object.assign(new Error("چک پیدا نشد."), { status: 404 });
+    }
+
+    const nextActionAt = parsed.data.nextActionAt
+      ? new Date(parsed.data.nextActionAt)
+      : null;
+
+    if (nextActionAt && Number.isNaN(nextActionAt.getTime())) {
+      throw Object.assign(new Error("تاریخ اقدام بعدی معتبر نیست."), {
+        status: 400
+      });
+    }
+
+    const row = await prisma.chequeFollowUp.create({
+      data: {
+        chequeId: cheque.id,
+        method: parsed.data.method,
+        result: parsed.data.result,
+        note: parsed.data.note,
+        nextActionAt,
+        recordedById: req.staff.id
+      },
+      include: {
+        recordedBy: { select: { id: true, name: true } }
+      }
+    });
+
+    res.status(201).json({
+      ...row,
+      recordedBy: row.recordedBy
+        ? { id: row.recordedBy.id, name: row.recordedBy.name }
+        : null
+    });
+  })
+);
+
+
+// Unified customer account activity: payments and cheque instruments.
+
+// Admin customer directory with name/mobile search.
+app.get("/admin/customers", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAGER"), async (req, res) => {
+  try {
+    const q = String(req.query.q || "").trim().slice(0, 100);
+
+    const where = q ? {
+      OR: [
+        { name: { contains: q } },
+        { mobile: { contains: q } }
+      ]
+    } : {};
+
+    const customers = await prisma.customer.findMany({
+      where,
+      select: {
+        id: true,
+        name: true,
+        mobile: true,
+        createdAt: true
+      },
+      orderBy: { createdAt: "desc" },
+      take: 100
+    });
+
+    return res.json({
+      customers,
+      count: customers.length,
+      limit: 100,
+      search: q || null
+    });
+  } catch (error) {
+    console.error("admin customer directory error:", error);
+    return res.status(500).json({ error: "دریافت فهرست مشتریان ناموفق بود." });
+  }
+});
+
+app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAGER"), async (req, res) => {
+  try {
+    const customerId = String(req.params.id || "").trim();
+    if (!customerId) {
+      return res.status(400).json({ error: "شناسه مشتری معتبر نیست." });
+    }
+
+    const customer = await prisma.customer.findUnique({
+      where: { id: customerId },
+      select: { id: true, name: true, mobile: true }
+    });
+
+    if (!customer) {
+      return res.status(404).json({ error: "مشتری پیدا نشد." });
+    }
+
+    const [payments, cheques, orders] = await Promise.all([
+      prisma.paymentRecord.findMany({
+        where: { customerId },
+        include: {
+          order: { select: { id: true, orderNumber: true } },
+          cheque: { select: { id: true, chequeNumber: true, status: true } },
+          chequeExpense: {
+            select: {
+              id: true, title: true, category: true,
+              amount: true, status: true, chequeId: true
+            }
+          }
+        },
+        orderBy: { createdAt: "desc" }
+      }),
+      prisma.chequeRecord.findMany({
+        where: { customerId },
+        include: {
+          order: { select: { id: true, orderNumber: true } },
+          paymentRecord: { select: { id: true, status: true, amount: true } },
+          replacementOf: { select: { id: true, chequeNumber: true } },
+          expenses: {
+            include: {
+              recoveryPayment: {
+                select: {
+                  id: true, amount: true, method: true, status: true,
+                  reference: true, receivedAt: true, confirmedAt: true
+                }
+              }
+            }
+          }
+        },
+        orderBy: { createdAt: "desc" }
+      })
+    ,
+        prisma.order.findMany({
+          where: { customerId },
+          select: {
+            id: true,
+            orderNumber: true,
+            status: true,
+            paymentStatus: true,
+            paymentMethod: true,
+            pricingType: true,
+            creditStatus: true,
+            chequeMonths: true,
+            downPaymentAmount: true,
+            chequeAmount: true,
+            chequeDueDate: true,
+            totalAmount: true,
+            createdAt: true
+          },
+          orderBy: { createdAt: "desc" },
+          take: 100
+        })
+]);
+
+    const paymentEvents = payments.map(item => ({
+      id: item.id,
+      kind: "PAYMENT",
+      type: item.type,
+      method: item.method,
+      status: item.status,
+      amount: item.amount.toString(),
+      reference: item.reference || null,
+      note: item.note || null,
+      createdAt: item.createdAt,
+      receivedAt: item.receivedAt,
+      confirmedAt: item.confirmedAt,
+      order: item.order || null,
+      cheque: item.cheque || null,
+      chequeExpense: item.chequeExpense ? {
+        id: item.chequeExpense.id,
+        title: item.chequeExpense.title,
+        category: item.chequeExpense.category,
+        amount: item.chequeExpense.amount.toString(),
+        status: item.chequeExpense.status,
+        chequeId: item.chequeExpense.chequeId
+      } : null,
+      countsAsConfirmedReceipt: item.status === "CONFIRMED" && item.type !== "REFUND" && !item.chequeExpenseId
+    }));
+
+    const chequeEvents = cheques.map(item => ({
+      id: item.id,
+      kind: "CHEQUE",
+      chequeNumber: item.chequeNumber,
+      bankName: item.bankName,
+      issuerName: item.issuerName,
+      status: item.status,
+      amount: item.amount.toString(),
+      dueDate: item.dueDate,
+      note: item.note || null,
+      createdAt: item.createdAt,
+      order: item.order || null,
+      replacementOf: item.replacementOf || null,
+      linkedPayment: item.paymentRecord ? {
+        id: item.paymentRecord.id,
+        status: item.paymentRecord.status,
+        amount: item.paymentRecord.amount.toString()
+      } : null,
+      recoveredExpenses: (item.expenses || []).map(expense => ({
+        id: expense.id,
+        title: expense.title,
+        category: expense.category,
+        amount: expense.amount.toString(),
+        status: expense.status,
+        recoveryPayment: expense.recoveryPayment ? {
+          id: expense.recoveryPayment.id,
+          amount: expense.recoveryPayment.amount.toString(),
+          method: expense.recoveryPayment.method,
+          status: expense.recoveryPayment.status,
+          reference: expense.recoveryPayment.reference,
+          receivedAt: expense.recoveryPayment.receivedAt,
+          confirmedAt: expense.recoveryPayment.confirmedAt
+        } : null
+      })),
+      countsAsConfirmedReceipt: false
+    }));
+
+    const events = [...paymentEvents, ...chequeEvents].sort((a, b) => {
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+
+    return res.json({
+      customer,
+      totals: {
+        paymentRecords: payments.length,
+        chequeRecords: cheques.length,
+        confirmedReceipts: payments.filter(item => item.status === "CONFIRMED" && item.type !== "REFUND" && !item.chequeExpenseId)
+          .reduce((sum, item) => sum + item.amount, 0n).toString(),
+        confirmedRefunds: payments
+          .filter(item => item.status === "CONFIRMED" && item.type === "REFUND")
+          .reduce((sum, item) => sum + item.amount, 0n).toString()
+      },
+      orders: orders.map(item => ({
+        ...item,
+        totalAmount: item.totalAmount.toString(),
+        downPaymentAmount: item.downPaymentAmount.toString(),
+        chequeAmount: item.chequeAmount.toString()
+      })),
+      openCheques: chequeEvents.filter(item =>
+        ["REGISTERED", "PRESENTED", "BOUNCED"].includes(item.status)
+      ),
+      events
+    });
+  } catch (error) {
+    console.error("customer statement error:", error);
+    return res.status(500).json({ error: "دریافت صورتحساب مشتری ناموفق بود." });
+  }
+});
+
+app.get("/admin/cheques",
+  requireAuth,
+  allowRoles("OWNER", "SELLER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const where = {};
+    if (req.query.status) {
+      const parsed = z.enum([
+        "REGISTERED", "PRESENTED", "CLEARED",
+        "BOUNCED", "REPLACED", "CANCELLED"
+      ]).safeParse(req.query.status);
+      if (!parsed.success) {
+        throw Object.assign(new Error("وضعیت چک معتبر نیست."), { status: 400 });
+      }
+      where.status = parsed.data;
+    }
+    if (req.query.customerId) where.customerId = String(req.query.customerId);
+
+    const rows = await prisma.chequeRecord.findMany({
+      where,
+      include: {
+        customer: true,
+        order: { select: { id: true, orderNumber: true } },
+        replacementOf: { select: { id: true, chequeNumber: true, status: true } },
+        replacements: { select: { id: true, chequeNumber: true, status: true } },
+        statusHistory: {
+          orderBy: { createdAt: "desc" },
+          include: { changedBy: { select: { id: true, name: true } } }
+        }
+      },
+      orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }]
+    });
+
+    res.json(rows.map(c => ({
+      ...c,
+      amount: c.amount.toString(),
+      customer: c.customer ? {
+        id: c.customer.id,
+        name: c.customer.name,
+        mobile: c.customer.mobile
+      } : null,
+      statusHistory: c.statusHistory.map(h => ({
+        ...h,
+        changedBy: h.changedBy ? {
+          id: h.changedBy.id,
+          name: h.changedBy.name
+        } : null
+      }))
+    })));
+  })
+);
+
+app.post("/admin/cheques",
+  requireAuth,
+  allowRoles("OWNER", "SELLER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const body = z.object({
+      customerId: z.string().min(1),
+      orderId: z.string().min(1).optional().nullable(),
+      chequeNumber: z.string().trim().min(1).max(80),
+      bankName: z.string().trim().min(1).max(120),
+      issuerName: z.string().trim().min(1).max(160),
+      amount: z.string().regex(/^[1-9]\d{0,17}$/),
+      dueDate: z.coerce.date(),
+      note: z.string().trim().max(1000).optional().nullable(),
+      replacementOfId: z.string().min(1).optional().nullable()
+    }).strict().parse(req.body);
+
+    const result = await prisma.$transaction(async tx => {
+      const customer = await tx.customer.findUnique({
+        where: { id: body.customerId },
+        select: { id: true }
+      });
+
+      if (!customer) {
+        throw Object.assign(new Error("مشتری پیدا نشد."), { status: 404 });
+      }
+
+      let order = null;
+
+      if (body.orderId) {
+        order = await tx.order.findUnique({
+          where: { id: body.orderId }
+        });
+
+        if (!order || order.customerId !== body.customerId) {
+          throw Object.assign(
+            new Error("سفارش با مشتری انتخاب‌شده مطابقت ندارد."),
+            { status: 400 }
+          );
+        }
+
+        if (
+          order.paymentMethod !== "CHEQUE" ||
+          !order.chequeAmount ||
+          order.chequeAmount <= 0n
+        ) {
+          throw Object.assign(
+            new Error("این سفارش مبلغ چک معتبر و روش پرداخت چکی ندارد."),
+            { status: 409 }
+          );
+        }
+
+        if (order.creditStatus !== "APPROVED") {
+          throw Object.assign(
+            new Error("ثبت چک فقط برای سفارش دارای تأیید نهایی اعتبار مجاز است."),
+            { status: 409 }
+          );
+        }
+
+        if (BigInt(body.amount) !== order.chequeAmount) {
+          throw Object.assign(
+            new Error("مبلغ چک باید دقیقاً برابر مبلغ چک مصوب سفارش باشد."),
+            { status: 409 }
+          );
+        }
+
+        if (!order.chequeDueDate) {
+          throw Object.assign(
+            new Error("تاریخ سررسید مصوب سفارش ثبت نشده است."),
+            { status: 409 }
+          );
+        }
+
+        const approvedDate = new Date(order.chequeDueDate);
+        const submittedDate = new Date(body.dueDate);
+
+        const sameDay =
+          approvedDate.getUTCFullYear() === submittedDate.getUTCFullYear() &&
+          approvedDate.getUTCMonth() === submittedDate.getUTCMonth() &&
+          approvedDate.getUTCDate() === submittedDate.getUTCDate();
+
+        if (!sameDay) {
+          throw Object.assign(
+            new Error("تاریخ چک باید با سررسید مصوب سفارش یکسان باشد."),
+            { status: 409 }
+          );
+        }
+      }
+
+
+      // جلوگیری از ثبت دوباره شماره چک در همان بانک
+      const normalizeChequeNumber = value =>
+        String(value || "")
+          .normalize("NFKC")
+          .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+          .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+          .replace(/[\s-]+/g, "")
+          .trim();
+
+      const normalizeBankName = value =>
+        String(value || "")
+          .normalize("NFKC")
+          .trim()
+          .replace(/\s+/g, " ")
+          .toLocaleLowerCase();
+
+      const submittedNumber = normalizeChequeNumber(body.chequeNumber);
+      const submittedBank = normalizeBankName(body.bankName);
+
+      const existingIdentities = await tx.chequeRecord.findMany({
+        select: {
+          id: true,
+          chequeNumber: true,
+          bankName: true
+        }
+      });
+
+      const duplicateCheque = existingIdentities.find(item =>
+        normalizeChequeNumber(item.chequeNumber) === submittedNumber &&
+        normalizeBankName(item.bankName) === submittedBank
+      );
+
+      if (duplicateCheque) {
+        throw Object.assign(
+          new Error("شماره و بانک این چک قبلاً ثبت شده است؛ برای حفظ سوابق، ثبت مجدد آن مجاز نیست."),
+          { status: 409 }
+        );
+      }
+
+      let replacedCheque = null;
+
+      if (body.replacementOfId) {
+        replacedCheque = await tx.chequeRecord.findUnique({
+          where: { id: body.replacementOfId }
+        });
+
+        if (
+          !replacedCheque ||
+          replacedCheque.customerId !== body.customerId ||
+          replacedCheque.status !== "BOUNCED" ||
+          (replacedCheque.orderId || null) !== (body.orderId || null)
+        ) {
+          throw Object.assign(
+            new Error("چک جایگزین باید مربوط به چک برگشتی همان مشتری و همان سفارش باشد."),
+            { status: 409 }
+          );
+        }
+
+        if (BigInt(body.amount) !== replacedCheque.amount) {
+          throw Object.assign(
+            new Error("مبلغ چک جایگزین باید دقیقاً برابر مبلغ چک برگشتی قبلی باشد."),
+            { status: 409 }
+          );
+        }
+
+        const alreadyReplaced = await tx.chequeRecord.findFirst({
+          where: { replacementOfId: replacedCheque.id }
+        });
+
+        if (alreadyReplaced) {
+          throw Object.assign(
+            new Error("برای این چک قبلاً چک جایگزین ثبت شده است."),
+            { status: 409 }
+          );
+        }
+      }
+
+      if (order) {
+        const existingCount = await tx.chequeRecord.count({
+          where: {
+            orderId: order.id,
+            status: {
+              in: ["REGISTERED", "PRESENTED", "CLEARED", "BOUNCED"]
+            },
+            ...(replacedCheque ? { id: { not: replacedCheque.id } } : {})
+          }
+        });
+
+        if (existingCount > 0) {
+          throw Object.assign(
+            new Error("برای این سفارش قبلاً چک ثبت شده است؛ فقط مسیر جایگزینی چک برگشتی مجاز است."),
+            { status: 409 }
+          );
+        }
+      }
+
+      const cheque = await tx.chequeRecord.create({
+        data: {
+          customerId: body.customerId,
+          orderId: body.orderId || null,
+          chequeNumber: body.chequeNumber,
+          bankName: body.bankName,
+          issuerName: body.issuerName,
+          amount: BigInt(body.amount),
+          dueDate: body.dueDate,
+          status: "REGISTERED",
+          note: body.note || null,
+          replacementOfId: body.replacementOfId || null,
+          recordedById: req.staff.id
+        }
+      });
+
+      await tx.chequeStatusHistory.create({
+        data: {
+          chequeId: cheque.id,
+          fromStatus: null,
+          toStatus: "REGISTERED",
+          note: body.replacementOfId
+            ? "ثبت چک جایگزین"
+            : "ثبت اولیه چک",
+          changedById: req.staff.id
+        }
+      });
+
+      if (replacedCheque) {
+        const changed = await tx.chequeRecord.updateMany({
+          where: { id: replacedCheque.id, status: "BOUNCED" },
+          data: {
+            status: "REPLACED",
+            reviewedById: req.staff.id
+          }
+        });
+
+        if (changed.count !== 1) {
+          throw Object.assign(
+            new Error("چک قبلی هم‌زمان تغییر کرده است؛ عملیات لغو شد."),
+            { status: 409 }
+          );
+        }
+
+        await tx.chequeStatusHistory.create({
+          data: {
+            chequeId: replacedCheque.id,
+            fromStatus: "BOUNCED",
+            toStatus: "REPLACED",
+            note: "ثبت چک جایگزین: " + cheque.id,
+            changedById: req.staff.id
+          }
+        });
+      }
+
+      return {
+        id: cheque.id,
+        chequeNumber: cheque.chequeNumber,
+        amount: cheque.amount.toString(),
+        dueDate: cheque.dueDate,
+        status: cheque.status,
+        replacementOfId: cheque.replacementOfId
+      };
+    }, { isolationLevel: "Serializable" });
+
+    res.status(201).json(result);
+  })
+);
+
+app.patch("/admin/cheques/:id/status",
+  requireAuth,
+  allowRoles("OWNER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const body = z.object({
+      status: z.enum([
+        "PRESENTED", "CLEARED", "BOUNCED", "CANCELLED"
+      ]),
+      note: z.string().trim().max(1000).optional().nullable()
+    }).strict().parse(req.body);
+
+    const result = await prisma.$transaction(async tx => {
+      const cheque = await tx.chequeRecord.findUnique({
+        where: { id: req.params.id }
+      });
+      if (!cheque) {
+        throw Object.assign(new Error("چک پیدا نشد."), { status: 404 });
+      }
+
+      const allowed = {
+        REGISTERED: ["PRESENTED", "CANCELLED"],
+        PRESENTED: ["CLEARED", "BOUNCED", "CANCELLED"],
+        BOUNCED: ["CANCELLED"],
+        CLEARED: [],
+        REPLACED: [],
+        CANCELLED: []
+      };
+
+      if (!allowed[cheque.status]?.includes(body.status)) {
+        throw Object.assign(
+          new Error("تغییر وضعیت انتخاب‌شده مجاز نیست یا چک وضعیت نهایی دارد."),
+          { status: 409 }
+        );
+      }
+
+      const now = new Date();
+      const changed = await tx.chequeRecord.updateMany({
+        where: { id: cheque.id, status: cheque.status },
+        data: {
+          status: body.status,
+          presentedAt: body.status === "PRESENTED" ? now : cheque.presentedAt,
+          clearedAt: body.status === "CLEARED" ? now : cheque.clearedAt,
+          bouncedAt: body.status === "BOUNCED" ? now : cheque.bouncedAt,
+          reviewedById: req.staff.id,
+          note: body.note || cheque.note
+        }
+      });
+
+      if (changed.count !== 1) {
+        throw Object.assign(
+          new Error("وضعیت چک هم‌زمان توسط کاربر دیگری تغییر کرده است."),
+          { status: 409 }
+        );
+      }
+
+      await tx.chequeStatusHistory.create({
+        data: {
+          chequeId: cheque.id,
+          fromStatus: cheque.status,
+          toStatus: body.status,
+          note: body.note || null,
+          changedById: req.staff.id
+        }
+      });
+
+      if (body.status === "CLEARED") {
+        await tx.paymentRecord.create({
+          data: {
+            customerId: cheque.customerId,
+            orderId: cheque.orderId || null,
+            chequeId: cheque.id,
+            type: cheque.orderId ? "ORDER_PAYMENT" : "ACCOUNT_SETTLEMENT",
+            method: "CHEQUE",
+            status: "CONFIRMED",
+            amount: cheque.amount,
+            reference: cheque.chequeNumber,
+            note: body.note || ("وصول قطعی چک شماره " + cheque.chequeNumber),
+            receivedAt: now,
+            confirmedAt: now,
+            recordedById: req.staff.id,
+            confirmedById: req.staff.id
+          }
+        });
+
+          const bankAccountId = await cashAccountForMethod(tx, "CHEQUE");
+          await recordCashLedgerOnce(tx, {
+            accountId: bankAccountId,
+            entryType: "CHEQUE_CLEARANCE",
+            amount: cheque.amount,
+            occurredAt: now,
+            description: "وصول قطعی چک شماره " + cheque.chequeNumber,
+            reference: cheque.chequeNumber,
+            sourceType: "CHEQUE_RECORD",
+            sourceId: cheque.id,
+            recordedById: req.staff.id
+          });
+      }
+
+      return {
+        id: cheque.id,
+        fromStatus: cheque.status,
+        status: body.status,
+        amount: cheque.amount.toString(),
+        updatedAt: now
+      };
+    }, { isolationLevel: "Serializable" });
+
+    res.json(result);
+  })
+);
+
+app.patch("/admin/orders/:id/credit-review",
+  requireAuth,
+  allowRoles("OWNER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const body = z.object({
+      decision: z.enum(["APPROVED", "REJECTED"]),
+      chequeDueDate: z.coerce.date().optional().nullable(),
+      note: z.string().trim().max(1000).optional().nullable()
+    }).strict().superRefine((data, ctx) => {
+      if (data.decision === "APPROVED" &&
+          (!(data.chequeDueDate instanceof Date) ||
+           Number.isNaN(data.chequeDueDate.getTime()) ||
+           data.chequeDueDate <= new Date())) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["chequeDueDate"],
+          message: "برای تأیید اعتبار، تاریخ سررسید معتبر و آینده لازم است."
+        });
+      }
+    }).parse(req.body);
+
+    const result = await prisma.$transaction(async tx => {
+      const order = await tx.order.findUnique({
+        where: { id: req.params.id },
+        include: { items: true }
+      });
+
+      if (!order) {
+        throw Object.assign(new Error("سفارش پیدا نشد."), { status: 404 });
+      }
+
+      if (order.pricingType !== "RETAIL_CREDIT" ||
+          order.paymentMethod !== "CHEQUE") {
+        throw Object.assign(
+          new Error("این مسیر فقط برای سفارش اعتباری خرده‌فروشی است."),
+          { status: 409 }
+        );
+      }
+
+      if (order.creditStatus !== "PENDING_REVIEW") {
+        throw Object.assign(
+          new Error("این پرونده قبلاً بررسی شده یا دیگر در انتظار بررسی نیست."),
+          { status: 409 }
+        );
+      }
+
+      if (order.status !== "PENDING_REVIEW") {
+        throw Object.assign(
+          new Error("فقط سفارش در انتظار بررسی اعتبار قابل تصمیم‌گیری است."),
+          { status: 409 }
+        );
+      }
+
+      if (body.decision === "REJECTED" &&
+          order.paymentStatus !== "UNPAID") {
+        throw Object.assign(
+          new Error("برای رد این سفارش ابتدا باید وضعیت پرداخت و بازپرداخت آن بررسی شود."),
+          { status: 409 }
+        );
+      }
+
+      if (body.decision === "REJECTED") {
+        const confirmedDeposits = await tx.paymentRecord.aggregate({
+          where: {
+            orderId: order.id,
+            type: "DOWN_PAYMENT",
+            status: "CONFIRMED"
+          },
+          _sum: { amount: true }
+        });
+
+        if ((confirmedDeposits._sum.amount ?? 0n) > 0n) {
+          throw Object.assign(
+            new Error("برای این سفارش پیش‌پرداخت دریافت شده است؛ تا زمان ایجاد و ثبت بازپرداخت، رد سفارش مجاز نیست."),
+            { status: 409 }
+          );
+        }
+      }
+
+      if (body.decision === "APPROVED") {
+        const paid = await tx.paymentRecord.aggregate({
+          where: {
+            orderId: order.id,
+            type: "DOWN_PAYMENT",
+            status: "CONFIRMED"
+          },
+          _sum: { amount: true }
+        });
+
+        const confirmedDownPayment = paid._sum.amount ?? 0n;
+
+        if (confirmedDownPayment < order.downPaymentAmount) {
+          throw Object.assign(
+            new Error("تا زمان ثبت و تأیید کامل پیش‌پرداخت ۳۳ درصدی، تأیید اعتبار سفارش مجاز نیست."),
+            { status: 409 }
+          );
+        }
+      }
+
+      const changed = await tx.order.updateMany({
+        where: {
+          id: order.id,
+          status: "PENDING_REVIEW",
+          creditStatus: "PENDING_REVIEW"
+        },
+        data: {
+          creditStatus: body.decision,
+          status: body.decision === "REJECTED"
+            ? "CANCELLED"
+            : "PENDING_REVIEW",
+          chequeDueDate: body.decision === "APPROVED"
+            ? body.chequeDueDate
+            : null,
+          creditReviewedAt: new Date(),
+          creditReviewNote: body.note || null,
+          creditReviewedById: req.staff.id
+        }
+      });
+
+      if (changed.count !== 1) {
+        throw Object.assign(
+          new Error("پرونده هم‌زمان توسط کاربر دیگری بررسی شده است."),
+          { status: 409 }
+        );
+      }
+
+      if (body.decision === "REJECTED") {
+        await tx.paymentRecord.updateMany({
+          where: {
+            orderId: order.id,
+            type: "DOWN_PAYMENT",
+            status: "PENDING"
+          },
+          data: {
+            status: "REJECTED"
+          }
+        });
+
+        for (const item of order.items) {
+          await tx.productVariant.update({
+            where: { id: item.variantId },
+            data: { stockQuantity: { increment: item.quantity } }
+          });
+
+          await tx.stockMovement.create({
+            data: {
+              variantId: item.variantId,
+              type: "IN",
+              quantity: item.quantity,
+              reason: `بازگشت موجودی سفارش اعتباری ردشده ${order.orderNumber}`
+            }
+          });
+        }
+      }
+
+      return {
+        id: order.id,
+        orderNumber: order.orderNumber,
+        status: body.decision === "REJECTED" ? "CANCELLED" : order.status,
+        creditStatus: body.decision,
+        chequeDueDate: body.decision === "APPROVED"
+          ? body.chequeDueDate
+          : null,
+        downPaymentAmount: order.downPaymentAmount.toString(),
+        chequeAmount: order.chequeAmount.toString(),
+        creditReviewNote: body.note || null
+      };
+    }, { isolationLevel: "Serializable" });
+
+    res.json({
+      ...result,
+      message: result.creditStatus === "APPROVED"
+        ? "اعتبار سفارش تأیید و تاریخ چک ثبت شد."
+        : "درخواست اعتبار سفارش رد شد."
+    });
+  })
+);
 
 app.patch("/admin/orders/:id/status", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
   const body = z.object({ status: z.enum(["CONFIRMED", "PREPARING", "SHIPPED", "DELIVERED", "CANCELLED"]) }).parse(req.body);
@@ -778,6 +3422,25 @@ app.patch("/admin/orders/:id/status", requireAuth, allowRoles("OWNER", "ORDER_MA
     });
 
     if (!order) throw Object.assign(new Error("سفارش پیدا نشد."), { status: 404 });
+
+    if (body.status === "CONFIRMED" &&
+        order.pricingType === "RETAIL_CREDIT" &&
+        order.creditStatus !== "APPROVED") {
+      throw Object.assign(
+        new Error("ابتدا باید اعتبار خرده‌فروشی و تاریخ چک توسط مدیر تأیید شود."),
+        { status: 409 }
+      );
+    }
+
+    if (body.status === "CONFIRMED" &&
+        order.paymentMethod === "CHEQUE" &&
+        (!order.chequeDueDate || order.chequeAmount <= 0n ||
+         order.creditStatus !== "APPROVED")) {
+      throw Object.assign(
+        new Error("اطلاعات اعتبار و سررسید چک این سفارش کامل یا تأییدشده نیست."),
+        { status: 409 }
+      );
+    }
     if (body.status === "CANCELLED" && order.paymentStatus !== "UNPAID") {
       throw Object.assign(new Error("لغو سفارش پرداخت‌شده تا زمان فعال‌شدن سیستم بازپرداخت مجاز نیست."), { status: 409 });
     }
@@ -813,12 +3476,55 @@ app.patch("/admin/orders/:id/status", requireAuth, allowRoles("OWNER", "ORDER_MA
       throw Object.assign(new Error("وضعیت سفارش هم‌زمان تغییر کرده است؛ فهرست را تازه‌سازی کنید."), { status: 409 });
     }
 
+    if (body.status === "DELIVERED") {
+      const warrantyStart = new Date();
+
+      for (const item of order.items) {
+        if (!item.warrantyEnabled || !item.warrantyMonths || item.warrantyStartAt) continue;
+
+        const warrantyEnd = new Date(warrantyStart);
+        const originalDay = warrantyStart.getDate();
+        warrantyEnd.setDate(1);
+        warrantyEnd.setMonth(warrantyEnd.getMonth() + item.warrantyMonths);
+
+        const lastDay = new Date(
+          warrantyEnd.getFullYear(),
+          warrantyEnd.getMonth() + 1,
+          0
+        ).getDate();
+
+        warrantyEnd.setDate(Math.min(originalDay, lastDay));
+
+        await tx.orderItem.updateMany({
+          where: {
+            id: item.id,
+            warrantyEnabled: true,
+            warrantyStartAt: null
+          },
+          data: {
+            warrantyStartAt: warrantyStart,
+            warrantyEndAt: warrantyEnd
+          }
+        });
+      }
+    }
+
     if (body.status === "CANCELLED") {
       for (const item of order.items) {
         await tx.productVariant.update({
           where: { id: item.variantId },
           data: { stockQuantity: { increment: item.quantity } }
         });
+
+        if (item.supplierInvoiceItemId) {
+          await tx.supplierInvoiceItem.updateMany({
+            where: {
+              id: item.supplierInvoiceItemId,
+              remainingQuantity: { not: null }
+            },
+            data: { remainingQuantity: { increment: item.quantity } }
+          });
+        }
 
         await tx.stockMovement.create({
           data: {
@@ -848,6 +3554,10 @@ app.get("/admin/wholesale-applications", requireAuth, allowRoles("OWNER"), async
       id: true,
       mobile: true,
       fullName: true,
+      type: true,
+      creditCheckStatus: true,
+      creditCheckedAt: true,
+      creditCheckNote: true,
       businessName: true,
       city: true,
       address: true,
@@ -867,26 +3577,69 @@ app.get("/admin/wholesale-applications", requireAuth, allowRoles("OWNER"), async
 app.patch("/admin/wholesale-applications/:id", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
   const body = z.object({
     status: z.enum(["APPROVED", "REJECTED"]),
-    adminNote: z.string().trim().max(1000).optional().nullable()
+    adminNote: z.string().trim().max(1000).optional().nullable(),
+    creditCheckStatus: z.enum(["VERIFIED", "FAILED"]).optional(),
+    creditCheckNote: z.string().trim().max(1000).optional().nullable()
   }).strict().parse(req.body);
+
+  const existingApplication = await prisma.wholesaleApplication.findUnique({
+    where: { id: req.params.id },
+    select: {
+      id: true,
+      type: true,
+      status: true,
+      creditCheckStatus: true,
+      creditCheckNote: true
+    }
+  });
+
+  if (!existingApplication) {
+    throw Object.assign(new Error("درخواست همکاری پیدا نشد."), { status: 404 });
+  }
+
+  if (existingApplication.status !== "PENDING") {
+    throw Object.assign(new Error("این درخواست قبلاً بررسی شده است؛ فهرست را تازه‌سازی کنید."), { status: 409 });
+  }
+
+  const nextCreditCheckStatus = existingApplication.type === "CASH"
+    ? "NOT_REQUIRED"
+    : (body.creditCheckStatus || existingApplication.creditCheckStatus);
+
+  if (
+    existingApplication.type === "CREDIT" &&
+    body.status === "APPROVED" &&
+    nextCreditCheckStatus !== "VERIFIED"
+  ) {
+    throw Object.assign(
+      new Error("برای تأیید همکاری اعتباری، ابتدا نتیجه اعتبارسنجی باید موفق و تأییدشده باشد."),
+      { status: 400 }
+    );
+  }
 
   const changed = await prisma.wholesaleApplication.updateMany({
     where: { id: req.params.id, status: "PENDING" },
     data: {
       status: body.status,
       adminNote: body.adminNote || null,
+      creditCheckStatus: nextCreditCheckStatus,
+      creditCheckedAt: body.creditCheckStatus ? new Date() : undefined,
+      creditCheckNote: body.creditCheckNote === undefined
+        ? existingApplication.creditCheckNote
+        : (body.creditCheckNote || null),
       reviewedAt: new Date(),
-      reviewedById: req.staff.id
+      reviewedById: req.staff.id,
+      nextReminderAt: null,
+      reviewSmsStatus: "PENDING",
+      reviewSmsAttempts: 0,
+      reviewSmsNextAttemptAt: new Date(),
+      reviewSmsSentAt: null,
+      reviewSmsProviderId: null,
+      reviewSmsLastError: null
     }
   });
 
   if (changed.count !== 1) {
-    const exists = await prisma.wholesaleApplication.findUnique({
-      where: { id: req.params.id },
-      select: { id: true }
-    });
-    if (!exists) throw Object.assign(new Error("درخواست همکاری پیدا نشد."), { status: 404 });
-    throw Object.assign(new Error("این درخواست قبلاً بررسی شده است؛ فهرست را تازه‌سازی کنید."), { status: 409 });
+    throw Object.assign(new Error("این درخواست هم‌زمان توسط کاربر دیگری بررسی شده است؛ فهرست را تازه‌سازی کنید."), { status: 409 });
   }
 
   const application = await prisma.wholesaleApplication.findUnique({
@@ -895,17 +3648,20 @@ app.patch("/admin/wholesale-applications/:id", requireAuth, allowRoles("OWNER"),
       id: true,
       mobile: true,
       fullName: true,
+      type: true,
       businessName: true,
       city: true,
       status: true,
       adminNote: true,
+      creditCheckStatus: true,
+      creditCheckedAt: true,
+      creditCheckNote: true,
       reviewedAt: true
     }
   });
 
   res.json(application);
 }));
-
 
 app.use((err, _req, res, _next) => {
   if (err instanceof z.ZodError) return res.status(400).json({ message: "اطلاعات ورودی معتبر نیست.", issues: err.issues });
@@ -917,9 +3673,2384 @@ app.use((err, _req, res, _next) => {
 });
 
 expireUnpaidOrders().catch(error => console.error("خطای انقضای اولیه سفارش‌ها:", error));
+sendPendingPartnershipReminders().catch(error => console.error("خطای یادآوری اولیه همکاری‌ها:", error));
+sendPendingWholesaleReviewSms().catch(error => console.error("خطای پردازش پیامک نتیجه همکاری:", error));
+sendPendingChequeOrderReminders().catch(error => console.error("خطای هشدار اولیه سفارش‌های چکی:", error));
+
 setInterval(() => {
   expireUnpaidOrders().catch(error => console.error("خطای اجرای دوره‌ای انقضای سفارش‌ها:", error));
+  sendPendingPartnershipReminders().catch(error => console.error("خطای اجرای دوره‌ای یادآوری همکاری‌ها:", error));
+  sendPendingWholesaleReviewSms().catch(error => console.error("خطای اجرای دوره‌ای پیامک نتیجه همکاری:", error));
+  sendPendingChequeOrderReminders().catch(error => console.error("خطای اجرای دوره‌ای هشدار سفارش‌های چکی:", error));
 }, 60 * 1000);
 
 const port = Number(process.env.PORT || 4000);
+
+// RADIN CASH ACCOUNTS AND LEDGER
+
+const cashAmount = value => {
+  const raw = String(value ?? "").trim();
+  if (!/^\d{1,18}$/.test(raw) || BigInt(raw) <= 0n) {
+    throw Object.assign(new Error("مبلغ باید عدد صحیح مثبت باشد."), { status: 400 });
+  }
+  return BigInt(raw);
+};
+
+const cashDate = value => {
+  if (!value) return new Date();
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    throw Object.assign(new Error("تاریخ معتبر نیست."), { status: 400 });
+  }
+  return date;
+};
+
+const cashBalance = async (db, accountId) => {
+  const rows = await db.cashLedgerEntry.groupBy({
+    by: ["direction"],
+    where: { accountId, status: "POSTED" },
+    _sum: { amount: true }
+  });
+  let incoming = 0n;
+  let outgoing = 0n;
+  for (const row of rows) {
+    if (row.direction === "IN") incoming = row._sum.amount || 0n;
+    if (row.direction === "OUT") outgoing = row._sum.amount || 0n;
+  }
+  return {
+    incoming: incoming.toString(),
+    outgoing: outgoing.toString(),
+    balance: (incoming - outgoing).toString()
+  };
+};
+
+
+// انتخاب حساب فعال بر اساس روش پرداخت
+const cashAccountForMethod = async (tx, method) => {
+  const type = method === "CASH" ? "CASH"
+    : ["BANK_TRANSFER", "CARD_TO_CARD", "CHEQUE"].includes(method) ? "BANK"
+    : null;
+
+  if (!type) {
+    throw Object.assign(new Error("روش پرداخت معتبر نیست."), { status: 409 });
+  }
+
+  const accounts = await tx.cashAccount.findMany({
+    where: { type, isActive: true },
+    select: { id: true }
+  });
+
+  if (accounts.length !== 1) {
+    throw Object.assign(new Error(
+      accounts.length === 0
+        ? "حساب فعال مناسب تعریف نشده است."
+        : "چند حساب فعال وجود دارد؛ انتخاب حساب پیش‌فرض لازم است."
+    ), { status: 409 });
+  }
+  return accounts[0].id;
+};
+
+const recordCashLedgerOnce = async (tx, data) => {
+  const existing = await tx.cashLedgerEntry.findFirst({
+    where: {
+      sourceType: data.sourceType,
+      sourceId: data.sourceId,
+      entryType: data.entryType
+    },
+    select: { id: true }
+  });
+
+  if (existing) return existing;
+
+  return tx.cashLedgerEntry.create({
+    data: {
+      accountId: data.accountId,
+      direction: data.direction || "IN",
+      entryType: data.entryType,
+      amount: data.amount,
+      status: "POSTED",
+      occurredAt: data.occurredAt || new Date(),
+      description: data.description,
+      reference: data.reference || null,
+      sourceType: data.sourceType,
+      sourceId: data.sourceId,
+      recordedById: data.recordedById
+    }
+  });
+};
+
+// ایجاد صندوق یا حساب بانکی
+app.post("/admin/cash-accounts",
+  requireAuth, allowRoles("OWNER"),
+  asyncRoute(async (req, res) => {
+    const body = req.body || {};
+    const name = String(body.name || "").trim();
+    const type = String(body.type || "").trim();
+
+    if (!name || name.length > 100 || !["CASH", "BANK"].includes(type)) {
+      throw Object.assign(new Error("نام یا نوع حساب معتبر نیست."), { status: 400 });
+    }
+
+    const bankName = String(body.bankName || "").trim();
+    if (type === "BANK" && !bankName) {
+      throw Object.assign(new Error("نام بانک الزامی است."), { status: 400 });
+    }
+
+    const opening = body.openingBalance === undefined || body.openingBalance === ""
+      ? 0n : cashAmount(body.openingBalance);
+
+    const account = await prisma.$transaction(async tx => {
+      const created = await tx.cashAccount.create({
+        data: {
+          name,
+          type,
+          bankName: type === "BANK" ? bankName : null,
+          accountHolder: body.accountHolder ? String(body.accountHolder).trim() : null,
+          accountNumberMasked: body.accountNumberMasked ? String(body.accountNumberMasked).trim() : null,
+          note: body.note ? String(body.note).trim() : null,
+          createdById: req.staff.id
+        }
+      });
+
+      if (opening > 0n) {
+        await tx.cashLedgerEntry.create({
+          data: {
+            accountId: created.id,
+            direction: "IN",
+            entryType: "OPENING_BALANCE",
+            amount: opening,
+            description: "موجودی افتتاحیه حساب",
+            recordedById: req.staff.id
+          }
+        });
+      }
+      return created;
+    }, { isolationLevel: "Serializable" });
+
+    return res.status(201).json({
+      account,
+      balance: (await cashBalance(prisma, account.id)).balance
+    });
+  })
+);
+
+// فهرست حساب‌ها
+app.get("/admin/cash-accounts",
+  requireAuth, allowRoles("OWNER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const accounts = await prisma.cashAccount.findMany({
+      orderBy: [{ isActive: "desc" }, { createdAt: "asc" }]
+    });
+    const result = await Promise.all(accounts.map(async account => ({
+      ...account,
+      ...(await cashBalance(prisma, account.id))
+    })));
+    return res.json({ accounts: result });
+  })
+);
+
+// ویرایش مشخصات حساب
+app.patch("/admin/cash-accounts/:id",
+  requireAuth, allowRoles("OWNER"),
+  asyncRoute(async (req, res) => {
+    const body = req.body || {};
+    const data = {};
+
+    if (body.name !== undefined) {
+      const name = String(body.name).trim();
+      if (!name || name.length > 100) {
+        throw Object.assign(new Error("نام حساب معتبر نیست."), { status: 400 });
+      }
+      data.name = name;
+    }
+
+    if (body.isActive !== undefined) {
+      if (typeof body.isActive !== "boolean") {
+        throw Object.assign(new Error("وضعیت حساب معتبر نیست."), { status: 400 });
+      }
+      data.isActive = body.isActive;
+    }
+
+    for (const key of ["bankName", "accountHolder", "accountNumberMasked", "note"]) {
+      if (body[key] !== undefined) data[key] = String(body[key]).trim();
+    }
+
+    if (!Object.keys(data).length) {
+      throw Object.assign(new Error("اطلاعاتی برای ویرایش ارسال نشده است."), { status: 400 });
+    }
+
+    const account = await prisma.cashAccount.update({
+      where: { id: req.params.id },
+      data
+    });
+    return res.json({ account });
+  })
+);
+
+// خلاصه صندوق‌ها و حساب‌های فعال
+app.get("/admin/cash-ledger/summary",
+  requireAuth, allowRoles("OWNER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const accounts = await prisma.cashAccount.findMany({
+      where: { isActive: true },
+      orderBy: { createdAt: "asc" }
+    });
+
+    let totalIncoming = 0n;
+    let totalOutgoing = 0n;
+
+    const rows = await Promise.all(accounts.map(async account => {
+      const balance = await cashBalance(prisma, account.id);
+      totalIncoming += BigInt(balance.incoming);
+      totalOutgoing += BigInt(balance.outgoing);
+      return {
+        id: account.id,
+        name: account.name,
+        type: account.type,
+        bankName: account.bankName,
+        ...balance
+      };
+    }));
+
+    return res.json({
+      accounts: rows,
+      totals: {
+        incoming: totalIncoming.toString(),
+        outgoing: totalOutgoing.toString(),
+        balance: (totalIncoming - totalOutgoing).toString()
+      }
+    });
+  })
+);
+
+// ثبت دریافت یا پرداخت
+app.post("/admin/cash-ledger",
+  requireAuth, allowRoles("OWNER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const body = req.body || {};
+    const direction = String(body.direction || "");
+    const entryType = String(body.entryType || "");
+    const allowedTypes = [
+      "SALE_RECEIPT", "CUSTOMER_PAYMENT", "SUPPLIER_PAYMENT",
+      "EXPENSE", "REFUND", "ADJUSTMENT"
+    ];
+
+    if (!["IN", "OUT"].includes(direction) || !allowedTypes.includes(entryType)) {
+      throw Object.assign(new Error("نوع گردش مالی معتبر نیست."), { status: 400 });
+    }
+
+    const amount = cashAmount(body.amount);
+    const description = String(body.description || "").trim();
+    if (!description) {
+      throw Object.assign(new Error("شرح گردش مالی الزامی است."), { status: 400 });
+    }
+
+    const entry = await prisma.$transaction(async tx => {
+      const account = await tx.cashAccount.findUnique({
+        where: { id: String(body.accountId || "") }
+      });
+
+      if (!account || !account.isActive) {
+        throw Object.assign(new Error("حساب انتخاب‌شده وجود ندارد یا غیرفعال است."), { status: 404 });
+      }
+
+      return tx.cashLedgerEntry.create({
+        data: {
+          accountId: account.id,
+          direction,
+          entryType,
+          amount,
+          description,
+          reference: body.reference ? String(body.reference).trim() : null,
+          counterparty: body.counterparty ? String(body.counterparty).trim() : null,
+          occurredAt: cashDate(body.occurredAt),
+          recordedById: req.staff.id
+        }
+      });
+    }, { isolationLevel: "Serializable" });
+
+    return res.status(201).json({
+      entry: { ...entry, amount: entry.amount.toString() },
+      balance: await cashBalance(prisma, entry.accountId)
+    });
+  })
+);
+
+// انتقال وجه بین دو حساب
+app.post("/admin/cash-ledger/transfers",
+  requireAuth, allowRoles("OWNER"),
+  asyncRoute(async (req, res) => {
+    const body = req.body || {};
+    const fromId = String(body.fromAccountId || "");
+    const toId = String(body.toAccountId || "");
+
+    if (!fromId || !toId || fromId === toId) {
+      throw Object.assign(new Error("حساب مبدأ و مقصد باید متفاوت باشند."), { status: 400 });
+    }
+
+    const amount = cashAmount(body.amount);
+    const description = String(body.description || "انتقال بین حساب‌ها").trim();
+    const occurredAt = cashDate(body.occurredAt);
+    const transferGroupId = `TR-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+    const result = await prisma.$transaction(async tx => {
+      const accounts = await tx.cashAccount.findMany({
+        where: { id: { in: [fromId, toId] }, isActive: true }
+      });
+
+      if (accounts.length !== 2) {
+        throw Object.assign(new Error("هر دو حساب باید موجود و فعال باشند."), { status: 404 });
+      }
+
+      const from = await tx.cashLedgerEntry.create({
+        data: {
+          accountId: fromId,
+          direction: "OUT",
+          entryType: "TRANSFER",
+          amount,
+          description,
+          occurredAt,
+          transferGroupId,
+          reference: body.reference ? String(body.reference).trim() : null,
+          recordedById: req.staff.id
+        }
+      });
+
+      const to = await tx.cashLedgerEntry.create({
+        data: {
+          accountId: toId,
+          direction: "IN",
+          entryType: "TRANSFER",
+          amount,
+          description,
+          occurredAt,
+          transferGroupId,
+          reference: body.reference ? String(body.reference).trim() : null,
+          recordedById: req.staff.id
+        }
+      });
+
+      return { from, to };
+    }, { isolationLevel: "Serializable" });
+
+    return res.status(201).json({
+      transferGroupId,
+      entries: [result.from, result.to].map(item => ({
+        ...item,
+        amount: item.amount.toString()
+      }))
+    });
+  })
+);
+
+// گردش یک حساب
+app.get("/admin/cash-accounts/:id/entries",
+  requireAuth, allowRoles("OWNER", "ORDER_MANAGER"),
+  asyncRoute(async (req, res) => {
+    const account = await prisma.cashAccount.findUnique({
+      where: { id: req.params.id }
+    });
+
+    if (!account) {
+      throw Object.assign(new Error("حساب پیدا نشد."), { status: 404 });
+    }
+
+    const where = { accountId: account.id };
+    if (req.query.status && ["POSTED", "VOIDED"].includes(String(req.query.status))) {
+      where.status = String(req.query.status);
+    }
+
+    const entries = await prisma.cashLedgerEntry.findMany({
+      where,
+      include: {
+        category: true,
+        recordedBy: { select: { id: true, name: true } },
+        voidedBy: { select: { id: true, name: true } }
+      },
+      orderBy: [{ occurredAt: "desc" }, { createdAt: "desc" }],
+      take: 500
+    });
+
+    return res.json({
+      account,
+      balance: await cashBalance(prisma, account.id),
+      entries: entries.map(item => ({
+        ...item,
+        amount: item.amount.toString()
+      }))
+    });
+  })
+);
+
+// ابطال سند عادی با حفظ سابقه
+app.patch("/admin/cash-ledger/:id/void",
+  requireAuth, allowRoles("OWNER"),
+  asyncRoute(async (req, res) => {
+    const reason = String(req.body?.reason || "").trim();
+    if (reason.length < 3) {
+      throw Object.assign(new Error("علت ابطال را وارد کنید."), { status: 400 });
+    }
+
+    const result = await prisma.$transaction(async tx => {
+      const entry = await tx.cashLedgerEntry.findUnique({
+        where: { id: req.params.id }
+      });
+
+      if (!entry) {
+        throw Object.assign(new Error("سند پیدا نشد."), { status: 404 });
+      }
+      if (entry.status !== "POSTED") {
+        throw Object.assign(new Error("این سند قبلاً ابطال شده است."), { status: 409 });
+      }
+      if (entry.transferGroupId || entry.entryType === "TRANSFER") {
+        throw Object.assign(new Error("ابطال انتقال باید به‌صورت دوطرفه انجام شود."), { status: 409 });
+      }
+
+      return tx.cashLedgerEntry.update({
+        where: { id: entry.id },
+        data: {
+          status: "VOIDED",
+          voidedAt: new Date(),
+          voidReason: reason,
+          voidedById: req.staff.id
+        }
+      });
+    }, { isolationLevel: "Serializable" });
+
+    return res.json({
+      entry: { ...result, amount: result.amount.toString() },
+      balance: await cashBalance(prisma, result.accountId)
+    });
+  })
+);
+
+// END RADIN CASH ACCOUNTS AND LEDGER
+
+
+
+// Radin finance categories and categorized transactions
+app.get("/admin/finance/categories", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
+  const where = {};
+  if (req.query.kind === "INCOME" || req.query.kind === "EXPENSE") {
+    where.kind = req.query.kind;
+  }
+  if (req.query.all !== "true") where.isActive = true;
+
+  const categories = await prisma.financeCategory.findMany({
+    where,
+    orderBy: [{ kind: "asc" }, { sortOrder: "asc" }, { name: "asc" }]
+  });
+
+  res.json({ categories });
+}));
+
+app.post("/admin/finance/categories", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const name = String(req.body.name || "").trim();
+  const kind = String(req.body.kind || "").trim().toUpperCase();
+  const sortOrder = Number.isInteger(Number(req.body.sortOrder)) ? Number(req.body.sortOrder) : 0;
+  const note = req.body.note == null ? null : String(req.body.note).trim().slice(0, 500);
+
+  if (!name || name.length > 100) {
+    return res.status(400).json({ error: "نام دسته‌بندی الزامی و حداکثر ۱۰۰ کاراکتر است." });
+  }
+  if (!["INCOME", "EXPENSE"].includes(kind)) {
+    return res.status(400).json({ error: "نوع دسته‌بندی نامعتبر است." });
+  }
+
+  const duplicate = await prisma.financeCategory.findFirst({ where: { name, kind } });
+  if (duplicate) return res.status(409).json({ error: "این دسته‌بندی قبلاً ثبت شده است." });
+
+  const category = await prisma.financeCategory.create({
+    data: { name, kind, sortOrder, note }
+  });
+  res.status(201).json({ category });
+}));
+
+app.patch("/admin/finance/categories/:id", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const current = await prisma.financeCategory.findUnique({ where: { id: req.params.id } });
+  if (!current) return res.status(404).json({ error: "دسته‌بندی پیدا نشد." });
+
+  const data = {};
+  if (req.body.name !== undefined) {
+    const name = String(req.body.name).trim();
+    if (!name || name.length > 100) {
+      return res.status(400).json({ error: "نام دسته‌بندی نامعتبر است." });
+    }
+    const duplicate = await prisma.financeCategory.findFirst({
+      where: { name, kind: current.kind, NOT: { id: current.id } }
+    });
+    if (duplicate) return res.status(409).json({ error: "این نام برای همین نوع دسته‌بندی وجود دارد." });
+    data.name = name;
+  }
+  if (req.body.isActive !== undefined) {
+    if (typeof req.body.isActive !== "boolean") {
+      return res.status(400).json({ error: "وضعیت دسته‌بندی نامعتبر است." });
+    }
+    data.isActive = req.body.isActive;
+  }
+  if (req.body.sortOrder !== undefined) {
+    const n = Number(req.body.sortOrder);
+    if (!Number.isInteger(n)) return res.status(400).json({ error: "ترتیب نامعتبر است." });
+    data.sortOrder = n;
+  }
+  if (req.body.note !== undefined) {
+    data.note = req.body.note == null ? null : String(req.body.note).trim().slice(0, 500);
+  }
+
+  const category = await prisma.financeCategory.update({
+    where: { id: current.id },
+    data
+  });
+  res.json({ category });
+}));
+
+app.post("/admin/finance/transactions", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
+  const accountId = String(req.body.accountId || "").trim();
+  const categoryId = String(req.body.categoryId || "").trim();
+  const description = String(req.body.description || "").trim();
+  const amount = cashAmount(req.body.amount);
+
+  if (!accountId || !categoryId || !description || description.length > 500 || !amount) {
+    return res.status(400).json({ error: "حساب، دسته‌بندی، مبلغ معتبر و شرح الزامی است." });
+  }
+
+  let occurredAt = new Date();
+  if (req.body.occurredAt) {
+    occurredAt = cashDate(req.body.occurredAt);
+    if (!occurredAt || Number.isNaN(occurredAt.getTime())) {
+      return res.status(400).json({ error: "تاریخ تراکنش نامعتبر است." });
+    }
+  }
+
+  const [account, category] = await Promise.all([
+    prisma.cashAccount.findUnique({ where: { id: accountId } }),
+    prisma.financeCategory.findUnique({ where: { id: categoryId } })
+  ]);
+
+  if (!account || !account.isActive) {
+    return res.status(400).json({ error: "حساب نقدی یا بانکی فعال پیدا نشد." });
+  }
+  if (!category || !category.isActive) {
+    return res.status(400).json({ error: "دسته‌بندی مالی فعال پیدا نشد." });
+  }
+
+  const direction = category.kind === "INCOME" ? "IN" : "OUT";
+  const entryType = category.kind === "INCOME" ? "OTHER_INCOME" : "EXPENSE";
+
+  const entry = await prisma.cashLedgerEntry.create({
+    data: {
+      accountId,
+      categoryId,
+      direction,
+      entryType,
+      amount,
+      status: "POSTED",
+      occurredAt,
+      description,
+      counterparty: req.body.counterparty ? String(req.body.counterparty).trim().slice(0, 150) : null,
+      reference: req.body.reference ? String(req.body.reference).trim().slice(0, 150) : null,
+      recordedById: req.user.id
+    },
+    include: {
+      category: true,
+      account: true,
+      recordedBy: true
+    }
+  });
+
+  const balance = await cashBalance(prisma, accountId);
+  res.status(201).json({
+    entry: { ...entry, amount: entry.amount.toString() },
+    balance
+  });
+}));
+
+
+
+// گزارش جامع درآمد و هزینه بر اساس تراکنش‌های ثبت‌شده
+app.get("/admin/finance/report", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
+  const parseBoundary = (value, endOfDay = false) => {
+    if (!value) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return null;
+    const d = new Date(String(value) + (endOfDay ? "T23:59:59.999" : "T00:00:00.000"));
+    return Number.isNaN(d.getTime()) ? null : d;
+  };
+
+  const from = parseBoundary(req.query.from);
+  const to = parseBoundary(req.query.to, true);
+  if ((req.query.from && !from) || (req.query.to && !to)) {
+    return res.status(400).json({ error: "بازه تاریخ نامعتبر است." });
+  }
+  if (from && to && from > to) {
+    return res.status(400).json({ error: "تاریخ شروع نباید بعد از تاریخ پایان باشد." });
+  }
+
+  const where = { status: "POSTED" };
+  if (from || to) {
+    where.occurredAt = {};
+    if (from) where.occurredAt.gte = from;
+    if (to) where.occurredAt.lte = to;
+  }
+
+  const rows = await prisma.cashLedgerEntry.findMany({
+    where,
+    include: { category: true, account: true },
+    orderBy: { occurredAt: "desc" }
+  });
+
+  let income = 0n;
+  let expense = 0n;
+  let operationalCount = 0;
+
+  const categories = new Map();
+  const nonOperating = new Map();
+
+  // این اسناد جابه‌جایی وجه یا تسویه موجودی هستند، نه درآمد یا هزینه عملیاتی.
+  const nonOperatingTypes = new Set([
+    "OPENING_BALANCE",
+    "TRANSFER",
+    "CHEQUE_CLEARANCE",
+    "CHEQUE_EXPENSE_RECOVERY"
+  ]);
+
+  for (const row of rows) {
+    const amount = BigInt(row.amount);
+    const direction = row.direction;
+
+    if (nonOperatingTypes.has(row.entryType)) {
+      const key = row.entryType + ":" + direction;
+      const current = nonOperating.get(key) || {
+        entryType: row.entryType,
+        direction,
+        total: 0n,
+        count: 0
+      };
+
+      current.total += amount;
+      current.count += 1;
+      nonOperating.set(key, current);
+      continue;
+    }
+
+    operationalCount += 1;
+
+    if (direction === "IN") income += amount;
+    if (direction === "OUT") expense += amount;
+
+    const key = (row.categoryId || "uncategorized") + ":" + direction;
+    const current = categories.get(key) || {
+      categoryId: row.categoryId || null,
+      categoryName: row.category?.name || "بدون دسته",
+      direction,
+      total: 0n,
+      count: 0
+    };
+
+    current.total += amount;
+    current.count += 1;
+    categories.set(key, current);
+  }
+
+  const serialize = value => value.toString();
+  res.json({
+    from: req.query.from || null,
+    to: req.query.to || null,
+    count: rows.length,
+    operationalCount,
+    income: serialize(income),
+    expense: serialize(expense),
+    net: serialize(income - expense),
+    netLabel: "خالص جریان عملیاتی نقدی",
+    nonOperatingMovements: Array.from(nonOperating.values()).map(item => ({
+      ...item,
+      total: serialize(item.total)
+    })),
+    entries: rows.map(row => ({
+      id: row.id,
+      direction: row.direction,
+      entryType: row.entryType,
+      amount: row.amount.toString(),
+      occurredAt: row.occurredAt,
+      description: row.description,
+      counterparty: row.counterparty,
+      reference: row.reference,
+      categoryId: row.categoryId,
+      categoryName: row.category?.name || "بدون دسته",
+      accountName: row.account?.name || "—"
+    })),
+    categories: Array.from(categories.values()).map(item => ({
+      ...item,
+      total: serialize(item.total)
+    }))
+  });
+}));
+
+
+// ===== RADIN SUPPLIER AND PURCHASE DRAFT API =====
+
+const supplierMoney = value => {
+  const raw = String(value ?? "0").trim();
+  if (!/^\d{1,18}$/.test(raw)) {
+    throw Object.assign(new Error("مبلغ باید عدد صحیح مثبت و به ریال باشد."), { status: 400 });
+  }
+  return BigInt(raw);
+};
+
+const supplierDate = value => {
+  if (value === undefined || value === null || value === "") return new Date();
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    throw Object.assign(new Error("تاریخ واردشده معتبر نیست."), { status: 400 });
+  }
+  return date;
+};
+
+const supplierInvoiceView = invoice => ({
+  id: invoice.id,
+  supplierId: invoice.supplierId,
+  supplier: invoice.supplier,
+  invoiceNumber: invoice.invoiceNumber,
+  invoiceDate: invoice.invoiceDate,
+  status: invoice.status,
+  subtotal: String(invoice.subtotal),
+  discountAmount: String(invoice.discountAmount),
+  shippingAmount: String(invoice.shippingAmount),
+  totalAmount: String(invoice.totalAmount),
+  note: invoice.note,
+  postedAt: invoice.postedAt,
+  createdAt: invoice.createdAt,
+  items: (invoice.items || []).map(item => ({
+    id: item.id,
+    variantId: item.variantId,
+    quantity: item.quantity,
+    unitCost: String(item.unitCost),
+    lineTotal: String(item.lineTotal),
+    note: item.note,
+    variant: item.variant
+  }))
+});
+
+const supplierInvoiceInclude = {
+  supplier: {
+    select: { id: true, name: true, mobile: true, businessName: true }
+  },
+  items: {
+    include: {
+      variant: {
+        select: {
+          id: true, title: true, sku: true, barcode: true,
+          purchasePrice: true,
+          product: { select: { id: true, name: true, brand: true } }
+        }
+      }
+    },
+    orderBy: { createdAt: "asc" }
+  }
+};
+
+const supplierInvoiceItemsInput = z.array(z.object({
+  variantId: z.string().trim().min(1).max(100),
+  quantity: z.coerce.number().int().positive().max(1000000),
+  unitCost: z.union([z.string(), z.number()]),
+  note: z.string().trim().max(500).optional().nullable()
+,
+  warrantyEnabled: z.boolean().optional().nullable(),
+  warrantyMonths: z.coerce.number().int().min(1).max(120).optional().nullable(),
+  warrantyTerms: z.string().trim().max(1000).optional().nullable()
+})).min(1).max(200);
+
+const buildSupplierInvoiceData = async (tx, body) => {
+  const items = supplierInvoiceItemsInput.parse(body.items);
+  const seen = new Set();
+  let subtotal = 0n;
+  const prepared = [];
+
+  for (const item of items) {
+    if (seen.has(item.variantId)) {
+      throw Object.assign(new Error("هر تنوع کالا باید فقط یک‌بار در فاکتور درج شود."), { status: 400 });
+    }
+    seen.add(item.variantId);
+
+    const variant = await tx.productVariant.findUnique({
+      where: { id: item.variantId },
+      select: { id: true,
+        warrantyEnabled: true,
+        warrantyMonths: true,
+        warrantyTerms: true
+      }
+    });
+    if (!variant) {
+      throw Object.assign(new Error("یکی از تنوع‌های انتخاب‌شده پیدا نشد."), { status: 404 });
+    }
+
+    const unitCost = supplierMoney(item.unitCost);
+    const lineTotal = unitCost * BigInt(item.quantity);
+    subtotal += lineTotal;
+
+    const warrantyEnabled = item.warrantyEnabled ?? variant.warrantyEnabled;
+    const warrantyMonths = item.warrantyMonths !== undefined ? item.warrantyMonths : variant.warrantyMonths;
+    const warrantyTerms = item.warrantyTerms !== undefined ? item.warrantyTerms : variant.warrantyTerms;
+
+    if (warrantyEnabled && !warrantyMonths) {
+      throw Object.assign(new Error("برای کالای ضمانت‌دار، مدت ضمانت را به ماه وارد کنید."), { status: 400 });
+    }
+
+    prepared.push({
+      variantId: item.variantId,
+      quantity: item.quantity,
+      unitCost,
+      lineTotal,
+      note: item.note || null,
+      warrantyEnabled: Boolean(warrantyEnabled),
+      warrantyMonths: warrantyEnabled ? warrantyMonths : null,
+      warrantyTerms: warrantyEnabled ? (warrantyTerms || null) : null
+    });
+  }
+
+  const discountAmount = supplierMoney(body.discountAmount ?? "0");
+  const shippingAmount = supplierMoney(body.shippingAmount ?? "0");
+
+  if (discountAmount > subtotal) {
+    throw Object.assign(new Error("تخفیف نمی‌تواند از جمع مبلغ کالاها بیشتر باشد."), { status: 400 });
+  }
+
+  return {
+    items: prepared,
+    subtotal,
+    discountAmount,
+    shippingAmount,
+    totalAmount: subtotal - discountAmount + shippingAmount
+  };
+};
+
+// فهرست تأمین‌کنندگان
+app.get("/admin/suppliers", requireAuth, allowRoles("OWNER", "WAREHOUSE", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
+  const q = String(req.query.q || "").trim();
+  const where = q ? {
+    OR: [
+      { name: { contains: q } },
+      { mobile: { contains: q } },
+      { businessName: { contains: q } }
+    ]
+  } : {};
+
+  const rows = await prisma.supplier.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    take: 200,
+    include: { _count: { select: { invoices: true } } }
+  });
+
+  res.json(rows);
+}));
+
+// ثبت تأمین‌کننده
+app.post("/admin/suppliers", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
+  const body = z.object({
+    name: z.string().trim().min(2).max(150),
+    mobile: z.string().trim().max(30).optional().nullable(),
+    phone: z.string().trim().max(30).optional().nullable(),
+    businessName: z.string().trim().max(150).optional().nullable(),
+    nationalId: z.string().trim().max(30).optional().nullable(),
+    address: z.string().trim().max(1000).optional().nullable(),
+    city: z.string().trim().max(100).optional().nullable(),
+    note: z.string().trim().max(2000).optional().nullable()
+  }).parse(req.body);
+
+  const supplier = await prisma.supplier.create({ data: body });
+  res.status(201).json(supplier);
+}));
+
+// ویرایش اطلاعات تأمین‌کننده
+app.patch("/admin/suppliers/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
+  const body = z.object({
+    name: z.string().trim().min(2).max(150).optional(),
+    mobile: z.string().trim().max(30).nullable().optional(),
+    phone: z.string().trim().max(30).nullable().optional(),
+    businessName: z.string().trim().max(150).nullable().optional(),
+    nationalId: z.string().trim().max(30).nullable().optional(),
+    address: z.string().trim().max(1000).nullable().optional(),
+    city: z.string().trim().max(100).nullable().optional(),
+    note: z.string().trim().max(2000).nullable().optional(),
+    isActive: z.boolean().optional()
+  }).parse(req.body);
+
+  const exists = await prisma.supplier.findUnique({ where: { id: req.params.id }, select: { id: true } });
+  if (!exists) throw Object.assign(new Error("تأمین‌کننده پیدا نشد."), { status: 404 });
+
+  const supplier = await prisma.supplier.update({
+    where: { id: req.params.id },
+    data: body
+  });
+  res.json(supplier);
+}));
+
+// فهرست فاکتورهای خرید
+app.get("/admin/supplier-invoices", requireAuth, allowRoles("OWNER", "WAREHOUSE", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
+  const where = {};
+  if (req.query.status && ["DRAFT", "POSTED", "VOIDED"].includes(String(req.query.status))) {
+    where.status = String(req.query.status);
+  }
+  if (req.query.supplierId) where.supplierId = String(req.query.supplierId);
+
+  const rows = await prisma.supplierInvoice.findMany({
+    where,
+    include: supplierInvoiceInclude,
+    orderBy: { createdAt: "desc" },
+    take: 200
+  });
+
+  res.json(rows.map(supplierInvoiceView));
+}));
+
+// ساخت پیش‌نویس فاکتور خرید
+app.post("/admin/supplier-invoices", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
+  const body = z.object({
+    supplierId: z.string().trim().min(1),
+    invoiceNumber: z.string().trim().max(100).optional().nullable(),
+    invoiceDate: z.string().optional().nullable(),
+    discountAmount: z.union([z.string(), z.number()]).optional(),
+    shippingAmount: z.union([z.string(), z.number()]).optional(),
+    note: z.string().trim().max(2000).optional().nullable(),
+    items: supplierInvoiceItemsInput
+  }).parse(req.body);
+
+  const result = await prisma.$transaction(async tx => {
+    const supplier = await tx.supplier.findUnique({
+      where: { id: body.supplierId },
+      select: { id: true, isActive: true }
+    });
+    if (!supplier || !supplier.isActive) {
+      throw Object.assign(new Error("تأمین‌کننده پیدا نشد یا غیرفعال است."), { status: 404 });
+    }
+
+    const totals = await buildSupplierInvoiceData(tx, body);
+
+    return tx.supplierInvoice.create({
+      data: {
+        supplierId: body.supplierId,
+        invoiceNumber: body.invoiceNumber || null,
+        invoiceDate: supplierDate(body.invoiceDate),
+        status: "DRAFT",
+        subtotal: totals.subtotal,
+        discountAmount: totals.discountAmount,
+        shippingAmount: totals.shippingAmount,
+        totalAmount: totals.totalAmount,
+        note: body.note || null,
+        createdById: req.staff.id,
+        items: { create: totals.items }
+      },
+      include: supplierInvoiceInclude
+    });
+  });
+
+  res.status(201).json(supplierInvoiceView(result));
+}));
+
+// مشاهده جزئیات فاکتور
+app.get("/admin/supplier-invoices/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
+  const invoice = await prisma.supplierInvoice.findUnique({
+    where: { id: req.params.id },
+    include: supplierInvoiceInclude
+  });
+  if (!invoice) throw Object.assign(new Error("فاکتور خرید پیدا نشد."), { status: 404 });
+
+  res.json(supplierInvoiceView(invoice));
+}));
+
+// ویرایش پیش‌نویس؛ فاکتور قطعی قابل ویرایش نیست
+app.patch("/admin/supplier-invoices/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
+  const body = z.object({
+    supplierId: z.string().trim().min(1).optional(),
+    invoiceNumber: z.string().trim().max(100).nullable().optional(),
+    invoiceDate: z.string().nullable().optional(),
+    discountAmount: z.union([z.string(), z.number()]).optional(),
+    shippingAmount: z.union([z.string(), z.number()]).optional(),
+    note: z.string().trim().max(2000).nullable().optional(),
+    items: supplierInvoiceItemsInput.optional()
+  }).parse(req.body);
+
+  const result = await prisma.$transaction(async tx => {
+    const current = await tx.supplierInvoice.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, status: true, supplierId: true, discountAmount: true, shippingAmount: true }
+    });
+    if (!current) throw Object.assign(new Error("فاکتور خرید پیدا نشد."), { status: 404 });
+    if (current.status !== "DRAFT") {
+      throw Object.assign(new Error("فقط پیش‌نویس فاکتور قابل ویرایش است."), { status: 409 });
+    }
+
+    const supplierId = body.supplierId || current.supplierId;
+    if (body.supplierId) {
+      const supplier = await tx.supplier.findUnique({
+        where: { id: body.supplierId },
+        select: { id: true, isActive: true }
+      });
+      if (!supplier || !supplier.isActive) {
+        throw Object.assign(new Error("تأمین‌کننده انتخاب‌شده معتبر یا فعال نیست."), { status: 404 });
+      }
+    }
+
+    const dataForTotals = {
+      items: body.items,
+      discountAmount: body.discountAmount ?? String(current.discountAmount),
+      shippingAmount: body.shippingAmount ?? String(current.shippingAmount)
+    };
+
+    let totals = null;
+    if (body.items) {
+      totals = await buildSupplierInvoiceData(tx, dataForTotals);
+    } else {
+      const discountAmount = supplierMoney(dataForTotals.discountAmount);
+      const shippingAmount = supplierMoney(dataForTotals.shippingAmount);
+      if (discountAmount > BigInt(current.discountAmount) + 0n) {
+        throw Object.assign(new Error("برای تغییر تخفیف، ردیف‌های فاکتور را نیز ارسال کنید."), { status: 400 });
+      }
+      totals = {
+        subtotal: null,
+        discountAmount,
+        shippingAmount,
+        totalAmount: null,
+        items: null
+      };
+    }
+
+    const updateData = {
+      supplierId,
+      ...(body.invoiceNumber !== undefined ? { invoiceNumber: body.invoiceNumber } : {}),
+      ...(body.invoiceDate !== undefined ? { invoiceDate: supplierDate(body.invoiceDate) } : {}),
+      ...(body.note !== undefined ? { note: body.note } : {})
+    };
+
+    if (body.items) {
+      Object.assign(updateData, {
+        subtotal: totals.subtotal,
+        discountAmount: totals.discountAmount,
+        shippingAmount: totals.shippingAmount,
+        totalAmount: totals.totalAmount,
+        items: {
+          deleteMany: {},
+          create: totals.items
+        }
+      });
+    } else if (body.discountAmount !== undefined || body.shippingAmount !== undefined) {
+      throw Object.assign(new Error("برای تغییر تخفیف یا حمل، ردیف‌های فاکتور را هم ارسال کنید."), { status: 400 });
+    }
+
+    return tx.supplierInvoice.update({
+      where: { id: req.params.id },
+      data: updateData,
+      include: supplierInvoiceInclude
+    });
+  });
+
+  res.json(supplierInvoiceView(result));
+}));
+
+// ===== END RADIN SUPPLIER AND PURCHASE DRAFT API =====
+
+
+// قطعی‌کردن فاکتور خرید و ثبت ورود کالا به انبار
+app.post("/admin/supplier-invoices/:id/post", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
+  const result = await prisma.$transaction(async tx => {
+    const invoice = await tx.supplierInvoice.findUnique({
+      where: { id: req.params.id },
+      include: {
+        items: {
+          include: {
+            stockMovement: { select: { id: true } }
+          },
+          orderBy: { createdAt: "asc" }
+        },
+        supplier: { select: { id: true, name: true } }
+      }
+    });
+
+    if (!invoice) {
+      throw Object.assign(new Error("فاکتور خرید پیدا نشد."), { status: 404 });
+    }
+
+    if (invoice.status !== "DRAFT") {
+      throw Object.assign(new Error("این فاکتور قبلاً قطعی شده یا قابل ثبت نیست."), { status: 409 });
+    }
+
+    if (!invoice.items.length) {
+      throw Object.assign(new Error("فاکتور بدون کالا قابل قطعی‌شدن نیست."), { status: 400 });
+    }
+
+    for (const item of invoice.items) {
+      if (!Number.isInteger(item.quantity) || item.quantity <= 0) {
+        throw Object.assign(new Error("تعداد یکی از کالاهای فاکتور معتبر نیست."), { status: 400 });
+      }
+
+      if (item.stockMovement) {
+        throw Object.assign(new Error("برای یکی از ردیف‌ها سابقه ورود انبار وجود دارد؛ ثبت متوقف شد."), { status: 409 });
+      }
+
+      const lineTotal = BigInt(item.unitCost) * BigInt(item.quantity);
+      if (lineTotal !== BigInt(item.lineTotal)) {
+        throw Object.assign(new Error("مبلغ یکی از ردیف‌های فاکتور با تعداد و قیمت واحد مطابقت ندارد."), { status: 409 });
+      }
+
+      const variant = await tx.productVariant.findUnique({
+        where: { id: item.variantId },
+        select: { id: true, stockQuantity: true }
+      });
+
+      if (!variant) {
+        throw Object.assign(new Error("یکی از کالاهای فاکتور دیگر در سیستم وجود ندارد."), { status: 404 });
+      }
+
+      await tx.supplierInvoiceItem.update({
+        where: { id: item.id },
+        data: { remainingQuantity: item.quantity }
+      });
+
+      await tx.productVariant.update({
+        where: { id: item.variantId },
+        data: {
+          stockQuantity: { increment: item.quantity },
+          purchasePrice: item.unitCost
+        }
+      });
+
+      await tx.stockMovement.create({
+        data: {
+          variantId: item.variantId,
+          type: "IN",
+          quantity: item.quantity,
+          reason: "ورود از فاکتور خرید " + (invoice.invoiceNumber || invoice.id),
+          supplierInvoiceItemId: item.id
+        }
+      });
+    }
+
+    const posted = await tx.supplierInvoice.updateMany({
+      where: { id: invoice.id, status: "DRAFT" },
+      data: {
+        status: "POSTED",
+        postedAt: new Date()
+      }
+    });
+
+    if (posted.count !== 1) {
+      throw Object.assign(new Error("وضعیت فاکتور هم‌زمان تغییر کرده است؛ عملیات ثبت نشد."), { status: 409 });
+    }
+
+    return tx.supplierInvoice.findUnique({
+      where: { id: invoice.id },
+      include: supplierInvoiceInclude
+    });
+  }, {
+    isolationLevel: "Serializable"
+  });
+
+  res.json({
+    message: "فاکتور قطعی شد و کالاها وارد موجودی انبار شدند.",
+    invoice: supplierInvoiceView(result)
+  });
+}));
+
+
+// ===== RADIN SUPPLIER PAYMENTS AND BALANCE =====
+
+const supplierPaymentAccount = async (tx, method) => {
+  const type = method === "CASH" ? "CASH" : "BANK";
+  const accounts = await tx.cashAccount.findMany({
+    where: { type, isActive: true },
+    select: { id: true }
+  });
+
+  if (accounts.length === 0) {
+    throw Object.assign(
+      new Error(type === "CASH"
+        ? "حساب صندوق فعال برای ثبت پرداخت وجود ندارد."
+        : "حساب بانکی فعال برای ثبت پرداخت وجود ندارد."),
+      { status: 409 }
+    );
+  }
+
+  if (accounts.length > 1) {
+    throw Object.assign(
+      new Error("برای این نوع پرداخت چند حساب فعال وجود دارد؛ ابتدا حساب پیش‌فرض را مشخص کنید."),
+      { status: 409 }
+    );
+  }
+
+  return accounts[0].id;
+};
+
+const supplierInvoiceBalance = async (tx, supplierId) => {
+  const invoices = await tx.supplierInvoice.aggregate({
+    where: { supplierId, status: "POSTED" },
+    _sum: { totalAmount: true }
+  });
+
+  const payments = await tx.supplierPayment.aggregate({
+    where: {
+      invoice: { supplierId, status: "POSTED" },
+      status: "CONFIRMED"
+    },
+    _sum: { amount: true }
+  });
+
+  const pending = await tx.supplierPayment.aggregate({
+    where: {
+      invoice: { supplierId, status: "POSTED" },
+      status: "PENDING",
+      OR: [
+        { chequeStatus: null },
+        { chequeStatus: { not: "BOUNCED" } }
+      ]
+    },
+    _sum: { amount: true }
+  });
+
+  const returns = await tx.supplierReturn.aggregate({
+    where: { supplierId, status: "POSTED" },
+    _sum: { totalAmount: true }
+  });
+
+  const invoiceTotal = BigInt(invoices._sum.totalAmount || 0);
+  const returnTotal = BigInt(returns._sum.totalAmount || 0);
+  const confirmedTotal = BigInt(payments._sum.amount || 0);
+  const pendingTotal = BigInt(pending._sum.amount || 0);
+
+  return {
+    invoiceTotal: String(invoiceTotal),
+    returnTotal: String(returnTotal),
+    netInvoiceTotal: String(invoiceTotal - returnTotal),
+    paidTotal: String(confirmedTotal),
+    pendingTotal: String(pendingTotal),
+    balance: String(invoiceTotal - returnTotal - confirmedTotal),
+    availableBalance: String(invoiceTotal - returnTotal - confirmedTotal - pendingTotal)
+  };
+};
+
+// ثبت پرداخت برای فاکتور قطعی
+app.post("/admin/supplier-invoices/:id/payments", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const body = z.object({
+    method: z.enum(["CASH", "BANK_TRANSFER", "CARD_TO_CARD", "CHEQUE"]),
+    amount: z.union([z.string(), z.number()]),
+    reference: z.string().trim().max(200).optional().nullable(),
+    note: z.string().trim().max(1000).optional().nullable(),
+    paidAt: z.string().optional().nullable()
+  }).parse(req.body);
+
+  const amount = supplierMoney(body.amount);
+  if (amount <= 0n) {
+    throw Object.assign(new Error("مبلغ پرداخت باید بیشتر از صفر باشد."), { status: 400 });
+  }
+
+  const result = await prisma.$transaction(async tx => {
+    const invoice = await tx.supplierInvoice.findUnique({
+      where: { id: req.params.id },
+      select: {
+        id: true,
+        status: true,
+        supplierId: true,
+        totalAmount: true
+      }
+    });
+
+    if (!invoice) {
+      throw Object.assign(new Error("فاکتور خرید پیدا نشد."), { status: 404 });
+    }
+
+    if (invoice.status !== "POSTED") {
+      throw Object.assign(new Error("برای پیش‌نویس یا فاکتور باطل‌شده پرداخت ثبت نمی‌شود."), { status: 409 });
+    }
+
+    const reservedPayments = await tx.supplierPayment.aggregate({
+  where: {
+    invoiceId: invoice.id,
+    OR: [
+      { status: "CONFIRMED" },
+      {
+        status: "PENDING",
+        OR: [
+          { chequeStatus: null },
+          { chequeStatus: { not: "BOUNCED" } }
+        ]
+      }
+    ]
+  },
+  _sum: { amount: true }
+});
+
+const postedReturns = await tx.supplierReturn.aggregate({
+  where: { invoiceId: invoice.id, status: "POSTED" },
+  _sum: { totalAmount: true }
+});
+
+const available =
+  BigInt(invoice.totalAmount) -
+  BigInt(postedReturns._sum.totalAmount || 0) -
+  BigInt(reservedPayments._sum.amount || 0);
+
+if (amount > available) {
+  throw Object.assign(
+    new Error("مبلغ پرداخت از مانده قابل پرداخت همین فاکتور بیشتر است."),
+    { status: 409 }
+  );
+}
+
+const isCheque = body.method === "CHEQUE";
+    const accountId = isCheque
+      ? null
+      : await supplierPaymentAccount(tx, body.method);
+
+    const payment = await tx.supplierPayment.create({
+      data: {
+        invoiceId: invoice.id,
+        method: body.method,
+        status: isCheque ? "PENDING" : "CONFIRMED",
+        amount,
+        reference: body.reference || null,
+        note: body.note || null,
+        paidAt: supplierDate(body.paidAt),
+        confirmedAt: isCheque ? null : new Date(),
+        recordedById: req.staff.id
+      }
+    });
+
+    if (!isCheque) {
+      await recordCashLedgerOnce(tx, {
+        accountId,
+        direction: "OUT",
+        entryType: "SUPPLIER_PAYMENT",
+        amount,
+        occurredAt: payment.paidAt,
+        description: "پرداخت به تأمین‌کننده - " + invoice.id,
+        reference: payment.id,
+        sourceType: "SUPPLIER_PAYMENT",
+        sourceId: payment.id,
+        recordedById: req.staff.id
+      });
+    }
+
+    return {
+      payment,
+      balance: await supplierInvoiceBalance(tx, invoice.supplierId)
+    };
+  }, {
+    isolationLevel: "Serializable"
+  });
+
+  res.status(201).json({
+    message: result.payment.method === "CHEQUE"
+      ? "چک پرداختی ثبت شد و تا زمان وصول از بانک کسر نمی‌شود."
+      : "پرداخت تأمین‌کننده در دفتر صندوق و بانک ثبت شد.",
+    payment: { ...result.payment, amount: String(result.payment.amount) },
+    balance: result.balance
+  });
+}));
+
+// وصول چک پرداختی تأمین‌کننده و ثبت خروج وجه از بانک
+app.post("/admin/supplier-payments/:paymentId/clear", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const result = await prisma.$transaction(async tx => {
+    const payment = await tx.supplierPayment.findUnique({
+      where: { id: req.params.paymentId },
+      include: {
+        invoice: { select: { id: true, supplierId: true, status: true } }
+      }
+    });
+
+    if (!payment) {
+      throw Object.assign(new Error("پرداخت تأمین‌کننده پیدا نشد."), { status: 404 });
+    }
+
+    if (payment.method !== "CHEQUE" || payment.status !== "PENDING") {
+      throw Object.assign(new Error("فقط چک پرداختی در انتظار وصول قابل تسویه است."), { status: 409 });
+    }
+
+    if (payment.chequeStatus) {
+  throw Object.assign(
+    new Error("این چک در سامانه چک‌های پرداختی ثبت شده است؛ وضعیت آن را فقط از پنل چک‌های تأمین‌کننده تغییر دهید."),
+    { status: 409 }
+  );
+}
+
+if (payment.invoice.status !== "POSTED") {
+      throw Object.assign(new Error("فاکتور مرتبط قطعی نیست."), { status: 409 });
+    }
+
+    const accountId = await supplierPaymentAccount(tx, "BANK");
+
+    const changed = await tx.supplierPayment.updateMany({
+      where: { id: payment.id, status: "PENDING", method: "CHEQUE" },
+      data: {
+        status: "CONFIRMED",
+        confirmedAt: new Date()
+      }
+    });
+
+    if (changed.count !== 1) {
+      throw Object.assign(new Error("وضعیت پرداخت هم‌زمان تغییر کرده است."), { status: 409 });
+    }
+
+    await recordCashLedgerOnce(tx, {
+      accountId,
+      direction: "OUT",
+      entryType: "SUPPLIER_PAYMENT",
+      amount: payment.amount,
+      occurredAt: new Date(),
+      description: "وصول چک پرداختی تأمین‌کننده - " + payment.invoice.id,
+      reference: payment.id,
+      sourceType: "SUPPLIER_PAYMENT",
+      sourceId: payment.id,
+      recordedById: req.staff.id
+    });
+
+    const updated = await tx.supplierPayment.findUnique({
+      where: { id: payment.id }
+    });
+
+    return {
+      payment: updated,
+      balance: await supplierInvoiceBalance(tx, payment.invoice.supplierId)
+    };
+  }, {
+    isolationLevel: "Serializable"
+  });
+
+  res.json({
+    message: "وصول چک ثبت شد و خروج وجه در دفتر بانک درج شد.",
+    payment: { ...result.payment, amount: String(result.payment.amount) },
+    balance: result.balance
+  });
+}));
+
+// ابطال پرداخت در انتظار؛ بدون ثبت گردش صندوق یا بانک
+app.post("/admin/supplier-payments/:paymentId/void", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const body = z.object({
+    reason: z.string().trim().min(3).max(500)
+  }).parse(req.body);
+
+  const result = await prisma.$transaction(async tx => {
+    const payment = await tx.supplierPayment.findUnique({
+      where: { id: req.params.paymentId },
+      include: { invoice: { select: { supplierId: true } } }
+    });
+
+    if (!payment) {
+      throw Object.assign(new Error("پرداخت پیدا نشد."), { status: 404 });
+    }
+
+    if (payment.status !== "PENDING") {
+      throw Object.assign(new Error("فقط پرداخت در انتظار قابل ابطال است."), { status: 409 });
+    }
+
+    const updated = await tx.supplierPayment.update({
+      where: { id: payment.id },
+      data: {
+        status: "VOIDED",
+        note: [payment.note, "ابطال: " + body.reason].filter(Boolean).join(" | ")
+      }
+    });
+
+    return {
+      payment: updated,
+      balance: await supplierInvoiceBalance(tx, payment.invoice.supplierId)
+    };
+  });
+
+  res.json({
+    message: "پرداخت در انتظار باطل شد؛ گردش صندوق یا بانک ایجاد نشد.",
+    payment: { ...result.payment, amount: String(result.payment.amount) },
+    balance: result.balance
+  });
+}));
+
+// صورت‌حساب و مانده تأمین‌کننده
+app.get("/admin/suppliers/:id/statement", requireAuth, allowRoles("OWNER", "WAREHOUSE", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
+  const supplier = await prisma.supplier.findUnique({
+    where: { id: req.params.id },
+    select: { id: true, name: true, mobile: true, businessName: true }
+  });
+
+  if (!supplier) {
+    throw Object.assign(new Error("تأمین‌کننده پیدا نشد."), { status: 404 });
+  }
+
+  const invoices = await prisma.supplierInvoice.findMany({
+    where: { supplierId: supplier.id },
+    include: {
+      payments: {
+        orderBy: { createdAt: "desc" }
+      },
+      returns: {
+        where: { status: "POSTED" },
+        orderBy: { returnDate: "desc" },
+        select: {
+          id: true,
+          returnNumber: true,
+          returnDate: true,
+          reason: true,
+          status: true,
+          totalAmount: true,
+          note: true
+        }
+      }
+    },
+    orderBy: { createdAt: "desc" },
+    take: 300
+  });
+
+  const balance = await supplierInvoiceBalance(prisma, supplier.id);
+
+  res.json({
+    supplier,
+    balance,
+    invoices: invoices.map(invoice => ({
+      id: invoice.id,
+      invoiceNumber: invoice.invoiceNumber,
+      invoiceDate: invoice.invoiceDate,
+      status: invoice.status,
+      totalAmount: String(invoice.totalAmount),
+      returns: invoice.returns.map(item => ({
+        id: item.id,
+        returnNumber: item.returnNumber,
+        returnDate: item.returnDate,
+        reason: item.reason,
+        status: item.status,
+        totalAmount: String(item.totalAmount),
+        note: item.note
+      })),
+      payments: invoice.payments.map(payment => ({
+        id: payment.id,
+        method: payment.method,
+        status: payment.status,
+        amount: String(payment.amount),
+        reference: payment.reference,
+        note: payment.note,
+        paidAt: payment.paidAt,
+        confirmedAt: payment.confirmedAt
+      }))
+    }))
+  });
+}));
+
+// ===== END RADIN SUPPLIER PAYMENTS AND BALANCE =====
+
+
+
+// ================= RADIN PRODUCT IDENTITY API =================
+
+app.post("/admin/variants/:id/radin-codes", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
+  const result = await prisma.$transaction(async (tx) => {
+    const variant = await tx.productVariant.findUnique({
+      where: { id: req.params.id },
+      include: { product: true }
+    });
+
+    if (!variant) {
+      const error = new Error("تنوع کالا پیدا نشد.");
+      error.status = 404;
+      throw error;
+    }
+
+    let radinCode = variant.radinCode;
+    let radinBarcode = variant.radinBarcode;
+    let qrToken = variant.qrToken;
+
+    if (!radinCode) {
+      const sequence = await tx.radinCodeSequence.upsert({
+        where: { id: "PRODUCT" },
+        update: { value: { increment: 1 } },
+        create: { id: "PRODUCT", value: 1 }
+      });
+
+      radinCode = "RD-" + String(sequence.value).padStart(6, "0");
+    }
+
+    if (!radinBarcode) radinBarcode = radinCode;
+
+    if (!qrToken) {
+      qrToken = Array.from(
+        { length: 5 },
+        () => Math.random().toString(36).slice(2)
+      ).join("");
+    }
+
+    const updated = await tx.productVariant.update({
+      where: { id: variant.id },
+      data: { radinCode, radinBarcode, qrToken },
+      include: { product: true }
+    });
+
+    return updated;
+  });
+
+  res.json({
+    ok: true,
+    message: "شناسه و کدهای رادین آماده شدند.",
+    item: {
+      variantId: result.id,
+      productName: result.product?.name || "",
+      variantName: result.title,
+      radinCode: result.radinCode,
+      radinBarcode: result.radinBarcode,
+      qrToken: result.qrToken,
+      qrUrl: "https://radin-store.onrender.com/public/radin/" + result.qrToken
+    }
+  });
+}));
+
+app.get("/admin/radin-codes", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
+  const search = String(req.query.search || "").trim();
+
+  const where = search ? {
+    OR: [
+      { radinCode: { contains: search } },
+      { radinBarcode: { contains: search } },
+      { sku: { contains: search } },
+      { barcode: { contains: search } },
+      { title: { contains: search } },
+      { product: { name: { contains: search } } }
+    ]
+  } : {};
+
+  const variants = await prisma.productVariant.findMany({
+    where,
+    include: { product: true },
+    orderBy: { createdAt: "desc" },
+    take: 300
+  });
+
+  res.json({
+    items: variants.map(v => ({
+      variantId: v.id,
+      productName: v.product?.name || "",
+      variantName: v.title,
+      radinCode: v.radinCode,
+      radinBarcode: v.radinBarcode,
+      qrToken: v.qrToken,
+      qrUrl: v.qrToken
+        ? "https://radin-store.onrender.com/public/radin/" + v.qrToken
+        : null,
+      factorySku: v.sku,
+      factoryBarcode: v.barcode,
+      retailPrice: String(v.retailPrice),
+      stockQuantity: v.stockQuantity,
+      isActive: v.isActive
+    }))
+  });
+}));
+
+app.get("/public/radin/:token", asyncRoute(async (req, res) => {
+  const variant = await prisma.productVariant.findUnique({
+    where: { qrToken: req.params.token },
+    include: { product: true }
+  });
+
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[ch]));
+
+  if (!variant || !variant.isActive || !variant.product?.isActive) {
+    return res.status(404).type("html").send(
+      "<!doctype html><html lang='fa'><meta charset='utf-8'><body dir='rtl'><h2>محصول پیدا نشد یا در حال حاضر فعال نیست.</h2></body></html>"
+    );
+  }
+
+  const available = Number(variant.stockQuantity || 0) > 0;
+  const price = String(variant.retailPrice || "0");
+  const image = variant.product.imageUrl
+    ? `<img src="${escapeHtml(variant.product.imageUrl)}" alt="" style="max-width:220px;max-height:220px;object-fit:contain">`
+    : "";
+
+  res.type("html").send(`<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(variant.product.name)}</title>
+<style>
+body{margin:0;padding:24px;background:#f7f2e9;color:#292522;font-family:Tahoma,Arial,sans-serif}
+main{max-width:520px;margin:35px auto;background:#fff;padding:24px;border-radius:18px;text-align:center;box-shadow:0 8px 30px #0001}
+h1{font-size:23px} .code{color:#d66b20;font-weight:bold;direction:ltr}
+.price{font-size:22px;font-weight:bold;margin:20px}
+small{color:#777;line-height:2}
+</style>
+</head>
+<body>
+<main>
+${image}
+<h1>${escapeHtml(variant.product.name)}</h1>
+<p>${escapeHtml(variant.title)}</p>
+<p class="price">${escapeHtml(Number(price).toLocaleString("fa-IR"))} ریال</p>
+<p>${available ? "موجود" : "ناموجود"}</p>
+<p class="code">${escapeHtml(variant.radinCode || "")}</p>
+<small>انتخاب هوشمندانه، خرید مطمئن</small>
+</main>
+</body>
+</html>`);
+}));
+
+// ================= END RADIN PRODUCT IDENTITY API =================
+
+
+// Permanent Radin brand QR destination
+app.get("/public/radin-brand", (req, res) => {
+  res.redirect(302, "https://radin-store.pages.dev/");
+});
+
+
+// Supplier payable cheque management
+app.patch("/admin/supplier-payments/:paymentId/cheque", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const paymentId = String(req.params.paymentId || "").trim();
+  const chequeNumber = String(req.body.chequeNumber || "").trim();
+  const bankName = String(req.body.bankName || "").trim();
+  const issuerName = String(req.body.issuerName || "").trim();
+  const dueDate = new Date(req.body.dueDate);
+
+  if (!chequeNumber || chequeNumber.length > 64 || !bankName || bankName.length > 120) {
+    return res.status(400).json({ error: "شماره چک و نام بانک الزامی است." });
+  }
+  if (Number.isNaN(dueDate.getTime())) {
+    return res.status(400).json({ error: "تاریخ سررسید معتبر نیست." });
+  }
+
+  const result = await prisma.$transaction(async (tx) => {
+    const payment = await tx.supplierPayment.findUnique({
+      where: { id: paymentId }
+    });
+
+    if (!payment || payment.method !== "CHEQUE" || payment.status !== "PENDING") {
+      throw Object.assign(new Error("پرداخت چکی در انتظار یا قابل ویرایش پیدا نشد."), { status: 409 });
+    }
+    if (payment.chequeStatus) {
+      throw Object.assign(new Error("مشخصات این چک قبلاً ثبت شده است."), { status: 409 });
+    }
+
+    const updated = await tx.supplierPayment.update({
+      where: { id: paymentId },
+      data: {
+        chequeNumber,
+        bankName,
+        issuerName: issuerName || null,
+        dueDate,
+        chequeStatus: "REGISTERED"
+      }
+    });
+
+    await tx.supplierPaymentChequeHistory.create({
+      data: {
+        supplierPaymentId: paymentId,
+        fromStatus: null,
+        toStatus: "REGISTERED",
+        note: "ثبت مشخصات چک پرداختی",
+        changedById: req.staff.id
+      }
+    });
+
+    return updated;
+  }, { isolationLevel: "Serializable" });
+
+  res.json({
+    ok: true,
+    payment: {
+      id: result.id,
+      amount: result.amount.toString(),
+      chequeNumber: result.chequeNumber,
+      bankName: result.bankName,
+      dueDate: result.dueDate,
+      chequeStatus: result.chequeStatus
+    }
+  });
+}));
+
+app.patch("/admin/supplier-payments/:paymentId/cheque-status", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const paymentId = String(req.params.paymentId || "").trim();
+  const nextStatus = String(req.body.status || "").trim().toUpperCase();
+  const note = String(req.body.note || "").trim();
+
+  const allowed = ["PRESENTED", "CLEARED", "BOUNCED", "CANCELLED"];
+  if (!allowed.includes(nextStatus)) {
+    return res.status(400).json({ error: "وضعیت جدید چک معتبر نیست." });
+  }
+
+  const result = await prisma.$transaction(async (tx) => {
+    const payment = await tx.supplierPayment.findUnique({
+      where: { id: paymentId },
+      include: { invoice: { include: { supplier: true } } }
+    });
+
+    if (!payment || payment.method !== "CHEQUE" || !payment.chequeNumber || !payment.chequeStatus) {
+      throw Object.assign(new Error("چک ثبت‌شده‌ای برای این پرداخت پیدا نشد."), { status: 404 });
+    }
+
+    const current = payment.chequeStatus;
+    if (current === nextStatus) {
+      return { payment, unchanged: true };
+    }
+
+    const transitions = {
+      REGISTERED: ["PRESENTED", "CANCELLED"],
+      PRESENTED: ["CLEARED", "BOUNCED", "CANCELLED"],
+      BOUNCED: ["PRESENTED", "CANCELLED"],
+      CLEARED: [],
+      CANCELLED: []
+    };
+
+    if (!(transitions[current] || []).includes(nextStatus)) {
+      throw Object.assign(new Error("این تغییر وضعیت از مرحله فعلی مجاز نیست."), { status: 409 });
+    }
+
+    const now = new Date();
+    const updateData = { chequeStatus: nextStatus };
+
+    if (nextStatus === "PRESENTED") updateData.presentedAt = now;
+    if (nextStatus === "CLEARED") {
+      if (payment.status !== "PENDING") {
+        throw Object.assign(new Error("وضعیت پرداخت با وضعیت چک هماهنگ نیست."), { status: 409 });
+      }
+      updateData.clearedAt = now;
+      updateData.status = "CONFIRMED";
+      updateData.confirmedAt = now;
+    }
+    if (nextStatus === "BOUNCED") updateData.bouncedAt = now;
+    if (nextStatus === "CANCELLED") {
+      if (payment.status !== "PENDING") {
+        throw Object.assign(new Error("پرداخت انجام‌شده قابل لغو نیست."), { status: 409 });
+      }
+      updateData.status = "VOIDED";
+    }
+
+    const updated = await tx.supplierPayment.update({
+      where: { id: paymentId },
+      data: updateData
+    });
+
+    await tx.supplierPaymentChequeHistory.create({
+      data: {
+        supplierPaymentId: paymentId,
+        fromStatus: current,
+        toStatus: nextStatus,
+        note: note || null,
+        changedById: req.staff.id
+      }
+    });
+
+    // Only actual cheque clearance creates a bank outflow.
+    if (nextStatus === "CLEARED") {
+      const accountId = await supplierPaymentAccount(tx, "CHEQUE");
+      await recordCashLedgerOnce(tx, {
+        accountId,
+        direction: "OUT",
+        entryType: "SUPPLIER_PAYMENT",
+        amount: payment.amount,
+        occurredAt: now,
+        description: "پرداخت چک تأمین‌کننده " + (payment.invoice?.supplier?.name || ""),
+        reference: payment.chequeNumber,
+        sourceType: "SUPPLIER_PAYMENT_CHEQUE",
+        sourceId: payment.id,
+        recordedById: req.staff.id
+      });
+    }
+
+    return { payment: updated, unchanged: false };
+  }, { isolationLevel: "Serializable" });
+
+  res.json({
+    ok: true,
+    unchanged: result.unchanged,
+    payment: {
+      id: result.payment.id,
+      status: result.payment.status,
+      chequeNumber: result.payment.chequeNumber,
+      bankName: result.payment.bankName,
+      chequeStatus: result.payment.chequeStatus,
+      amount: result.payment.amount.toString()
+    }
+  });
+}));
+
+app.get("/admin/supplier-payment-cheques", requireAuth, allowRoles("OWNER", "WAREHOUSE", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
+  const status = req.query.status ? String(req.query.status).toUpperCase() : null;
+  const validStatuses = ["REGISTERED", "PRESENTED", "CLEARED", "BOUNCED", "CANCELLED"];
+
+  if (status && !validStatuses.includes(status)) {
+    return res.status(400).json({ error: "فیلتر وضعیت چک معتبر نیست." });
+  }
+
+  const where = { method: "CHEQUE", ...(status ? { chequeStatus: status } : {}) };
+
+  const rows = await prisma.supplierPayment.findMany({
+    where,
+    include: {
+      invoice: { include: { supplier: true } },
+      chequeStatusHistory: { orderBy: { createdAt: "asc" } }
+    },
+    orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }],
+    take: 500
+  });
+
+  res.json({
+    items: rows.map(item => ({
+      id: item.id,
+      amount: item.amount.toString(),
+      status: item.status,
+      chequeNumber: item.chequeNumber,
+      bankName: item.bankName,
+      issuerName: item.issuerName,
+      dueDate: item.dueDate,
+      chequeStatus: item.chequeStatus,
+      presentedAt: item.presentedAt,
+      clearedAt: item.clearedAt,
+      bouncedAt: item.bouncedAt,
+      invoiceId: item.invoiceId,
+      invoiceNumber: item.invoice?.invoiceNumber || null,
+      supplierName: item.invoice?.supplier?.name || null,
+      history: item.chequeStatusHistory.map(h => ({
+        fromStatus: h.fromStatus,
+        toStatus: h.toStatus,
+        note: h.note,
+        createdAt: h.createdAt
+      }))
+    }))
+  });
+}));
+
+
+// ابطال فاکتور خرید پیش‌نویس؛ بدون اثر بر موجودی و دفتر مالی
+app.post("/admin/supplier-invoices/:id/void", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const result = await prisma.$transaction(async tx => {
+    const invoice = await tx.supplierInvoice.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, status: true, invoiceNumber: true }
+    });
+
+    if (!invoice) {
+      throw Object.assign(new Error("فاکتور تأمین‌کننده پیدا نشد."), { status: 404 });
+    }
+
+    if (invoice.status !== "DRAFT") {
+      throw Object.assign(
+        new Error("فقط فاکتور پیش‌نویس قابل ابطال است؛ فاکتور قطعی‌شده قابل ابطال از این مسیر نیست."),
+        { status: 409 }
+      );
+    }
+
+    const changed = await tx.supplierInvoice.updateMany({
+      where: { id: invoice.id, status: "DRAFT" },
+      data: { status: "VOIDED" }
+    });
+
+    if (changed.count !== 1) {
+      throw Object.assign(new Error("وضعیت فاکتور هم‌زمان تغییر کرده است؛ دوباره بررسی کنید."), { status: 409 });
+    }
+
+    return tx.supplierInvoice.findUnique({ where: { id: invoice.id } });
+  }, { isolationLevel: "Serializable" });
+
+  res.json({
+    message: "فاکتور پیش‌نویس باطل شد؛ موجودی و دفتر مالی تغییری نکردند.",
+    invoice: result
+  });
+}));
+
+
+// تبدیل مبالغ برگشت برای JSON
+const serializeSupplierReturn = row => ({
+  ...row,
+  subtotal: String(row.subtotal),
+  totalAmount: String(row.totalAmount),
+  items: (row.items || []).map(i => ({
+    ...i,
+    unitCost: String(i.unitCost),
+    lineTotal: String(i.lineTotal)
+  }))
+});
+
+
+app.get("/admin/supplier-returns", requireAuth,
+allowRoles("OWNER", "WAREHOUSE", "ORDER_MANAGER"),
+asyncRoute(async (req, res) => {
+  const where = req.query.status
+    ? { status: String(req.query.status) } : {};
+  const rows = await prisma.supplierReturn.findMany({
+    where,
+    include: {
+      supplier: { select: { id: true, name: true } },
+      invoice: { select: { id: true, invoiceNumber: true } },
+      items: { include: { variant: true } }
+    },
+    orderBy: { createdAt: "desc" },
+    take: 300
+  });
+  res.json(rows.map(serializeSupplierReturn));
+}));
+
+
+app.get("/admin/supplier-returns/:id", requireAuth,
+allowRoles("OWNER", "WAREHOUSE", "ORDER_MANAGER"),
+asyncRoute(async (req, res) => {
+  const row = await prisma.supplierReturn.findUnique({
+    where: { id: req.params.id },
+    include: {
+      supplier: true,
+      invoice: { select: { id: true, invoiceNumber: true } },
+      items: { include: { variant: true, supplierInvoiceItem: true } }
+    }
+  });
+  if (!row) throw Object.assign(
+    new Error("سند برگشت پیدا نشد."), { status: 404 }
+  );
+  res.json(serializeSupplierReturn(row));
+}));
+
+app.post("/admin/supplier-returns", requireAuth,
+allowRoles("OWNER", "WAREHOUSE"),
+asyncRoute(async (req, res) => {
+  const body = z.object({
+    invoiceId: z.string().min(1),
+    returnNumber: z.string().max(100).optional().nullable(),
+    returnDate: z.string().optional().nullable(),
+    reason: z.string().trim().min(2).max(500),
+    note: z.string().max(2000).optional().nullable(),
+    items: z.array(z.object({
+      supplierInvoiceItemId: z.string().min(1),
+      quantity: z.coerce.number().int().positive(),
+      note: z.string().max(500).optional().nullable()
+    })).min(1).max(100)
+  }).parse(req.body);
+  const result = await prisma.$transaction(async tx => {
+    const invoice = await tx.supplierInvoice.findFirst({
+      where: { id: body.invoiceId, status: "POSTED" },
+      include: { items: true }
+    });
+    if (!invoice) throw Object.assign(
+      new Error("فاکتور خرید ثبت‌شده پیدا نشد."),
+      { status: 404 }
+    );
+
+    const grouped = new Map();
+    for (const item of body.items) {
+      const old = grouped.get(item.supplierInvoiceItemId);
+      grouped.set(item.supplierInvoiceItemId, {
+        quantity: (old?.quantity || 0) + item.quantity,
+        note: item.note || old?.note || null
+      });
+    }
+
+    const items = [];
+    let subtotal = 0n;
+
+    for (const [sourceId, entry] of grouped) {
+      const source = invoice.items.find(x => x.id === sourceId);
+      if (!source) throw Object.assign(
+        new Error("ردیف متعلق به فاکتور نیست."),
+        { status: 400 }
+      );
+
+      const old = await tx.supplierReturnItem.aggregate({
+        where: {
+          supplierInvoiceItemId: sourceId,
+          supplierReturn: { status: "POSTED" }
+        },
+        _sum: { quantity: true }
+      });
+
+      const alreadyReturned = old._sum.quantity || 0;
+      if (entry.quantity > source.quantity - alreadyReturned) {
+        throw Object.assign(
+          new Error("مقدار برگشت بیشتر از مقدار خریدِ باقی‌مانده است."),
+          { status: 400 }
+        );
+      }
+
+      const lineTotal = BigInt(source.unitCost) * BigInt(entry.quantity);
+      subtotal += lineTotal;
+      items.push({
+        supplierInvoiceItemId: source.id,
+        variantId: source.variantId,
+        quantity: entry.quantity,
+        unitCost: source.unitCost,
+        lineTotal,
+        note: entry.note
+      });
+    }
+    return tx.supplierReturn.create({
+      data: {
+        supplierId: invoice.supplierId,
+        invoiceId: invoice.id,
+        returnNumber: body.returnNumber || null,
+        returnDate: body.returnDate
+          ? supplierDate(body.returnDate) : new Date(),
+        reason: body.reason,
+        note: body.note || null,
+        subtotal,
+        totalAmount: subtotal,
+        createdById: req.staff.id,
+        items: { create: items }
+      },
+      include: { items: true }
+    });
+  }, { isolationLevel: "Serializable" });
+
+  res.status(201).json({
+    message: "پیش‌نویس برگشت ثبت شد.",
+    return: serializeSupplierReturn(result)
+  });
+}));
+
+app.patch("/admin/supplier-returns/:id", requireAuth,
+allowRoles("OWNER", "WAREHOUSE"),
+asyncRoute(async (req, res) => {
+  const body = z.object({
+    returnNumber: z.string().max(100).optional().nullable(),
+    returnDate: z.string().optional().nullable(),
+    reason: z.string().trim().min(2).max(500).optional(),
+    note: z.string().max(2000).optional().nullable(),
+    items: z.array(z.object({
+      supplierInvoiceItemId: z.string().min(1),
+      quantity: z.coerce.number().int().positive(),
+      note: z.string().max(500).optional().nullable()
+    })).min(1).max(100).optional()
+  }).parse(req.body);
+  const result = await prisma.$transaction(async tx => {
+    const current = await tx.supplierReturn.findUnique({
+      where: { id: req.params.id },
+      include: { invoice: { include: { items: true } }, items: true }
+    });
+    if (!current) throw Object.assign(
+      new Error("برگشت پیدا نشد."), { status: 404 }
+    );
+    if (current.status !== "DRAFT") throw Object.assign(
+      new Error("فقط پیش‌نویس قابل ویرایش است."),
+      { status: 409 }
+    );
+
+    const grouped = new Map();
+    for (const item of body.items || current.items) {
+      const old = grouped.get(item.supplierInvoiceItemId);
+      grouped.set(item.supplierInvoiceItemId, {
+        quantity: (old?.quantity || 0) + item.quantity,
+        note: item.note || old?.note || null
+      });
+    }
+    const items = [];
+    let subtotal = 0n;
+
+    for (const [sourceId, entry] of grouped) {
+      const source = current.invoice.items.find(x => x.id === sourceId);
+      if (!source) throw Object.assign(
+        new Error("ردیف متعلق به فاکتور نیست."),
+        { status: 400 }
+      );
+
+      const old = await tx.supplierReturnItem.aggregate({
+        where: {
+          supplierInvoiceItemId: sourceId,
+          supplierReturn: { status: "POSTED" }
+        },
+        _sum: { quantity: true }
+      });
+
+      const alreadyReturned = old._sum.quantity || 0;
+      if (entry.quantity > source.quantity - alreadyReturned) {
+        throw Object.assign(
+          new Error("مقدار برگشت بیشتر از مقدار خرید باقی‌مانده است."),
+          { status: 400 }
+        );
+      }
+
+      const lineTotal = BigInt(source.unitCost) * BigInt(entry.quantity);
+      subtotal += lineTotal;
+      items.push({
+        supplierInvoiceItemId: source.id,
+        variantId: source.variantId,
+        quantity: entry.quantity,
+        unitCost: source.unitCost,
+        lineTotal,
+        note: entry.note
+      });
+    }
+    return tx.supplierReturn.update({
+      where: { id: current.id },
+      data: {
+        returnNumber: body.returnNumber !== undefined
+          ? body.returnNumber : current.returnNumber,
+        returnDate: body.returnDate
+          ? supplierDate(body.returnDate)
+          : current.returnDate,
+        reason: body.reason ?? current.reason,
+        note: body.note !== undefined ? body.note : current.note,
+        subtotal,
+        totalAmount: subtotal,
+        items: {
+          deleteMany: {},
+          create: items
+        }
+      },
+      include: { items: true }
+    });
+  }, { isolationLevel: "Serializable" });
+
+  res.json({
+    message: "پیش‌نویس برگشت ویرایش شد.",
+    return: serializeSupplierReturn(result)
+  });
+}));
+
+app.post("/admin/supplier-returns/:id/post", requireAuth,
+allowRoles("OWNER", "WAREHOUSE"),
+asyncRoute(async (req, res) => {
+  const result = await prisma.$transaction(async tx => {
+    const current = await tx.supplierReturn.findUnique({
+      where: { id: req.params.id },
+      include: { items: true }
+    });
+    if (!current) throw Object.assign(
+      new Error("برگشت پیدا نشد."), { status: 404 }
+    );
+    if (current.status !== "DRAFT") throw Object.assign(
+      new Error("فقط پیش‌نویس قابل ثبت نهایی است."),
+      { status: 409 }
+    );
+    const invoice = await tx.supplierInvoice.findFirst({
+      where: {
+        id: current.invoiceId,
+        supplierId: current.supplierId,
+        status: "POSTED"
+      },
+      include: { items: true }
+    });
+    if (!invoice) throw Object.assign(
+      new Error("فاکتور خرید معتبر نیست."),
+      { status: 409 }
+    );
+
+    for (const item of current.items) {
+      const source = invoice.items.find(
+        x => x.id === item.supplierInvoiceItemId
+      );
+      if (!source || source.variantId !== item.variantId) {
+        throw Object.assign(
+          new Error("ردیف برگشت با فاکتور اصلی مطابقت ندارد."),
+          { status: 409 }
+        );
+      }
+      const previous = await tx.supplierReturnItem.aggregate({
+        where: {
+          supplierInvoiceItemId: source.id,
+          supplierReturn: { status: "POSTED" }
+        },
+        _sum: { quantity: true }
+      });
+      const alreadyReturned = previous._sum.quantity || 0;
+      if (alreadyReturned + item.quantity > source.quantity) {
+        throw Object.assign(
+          new Error("مقدار برگشت از مقدار خرید بیشتر شده است."),
+          { status: 409 }
+        );
+      }
+      if (source.remainingQuantity !== null) {
+        const lotChanged = await tx.supplierInvoiceItem.updateMany({
+          where: {
+            id: source.id,
+            remainingQuantity: { gte: item.quantity }
+          },
+          data: { remainingQuantity: { decrement: item.quantity } }
+        });
+
+        if (lotChanged.count !== 1) {
+          throw Object.assign(
+            new Error("این مقدار از محموله در انبار آزاد نیست یا قبلاً تخصیص یافته است."),
+            { status: 409 }
+          );
+        }
+      }
+
+      const stock = await tx.productVariant.updateMany({
+        where: {
+          id: item.variantId,
+          stockQuantity: { gte: item.quantity }
+        },
+        data: {
+          stockQuantity: { decrement: item.quantity }
+        }
+      });
+      if (stock.count !== 1) throw Object.assign(
+        new Error("موجودی کافی برای ثبت برگشت وجود ندارد."),
+        { status: 409 }
+      );
+
+      await tx.stockMovement.create({
+        data: {
+          variantId: item.variantId,
+          type: "OUT",
+          quantity: item.quantity,
+          supplierReturnItemId: item.id,
+          note: "برگشت کالا به تأمین‌کننده"
+        }
+      });
+    }
+    return tx.supplierReturn.update({
+      where: { id: current.id },
+      data: {
+        status: "POSTED",
+        postedAt: new Date()
+      },
+      include: { items: true }
+    });
+  }, { isolationLevel: "Serializable" });
+
+  res.json({
+    message: "برگشت ثبت نهایی شد.",
+    return: serializeSupplierReturn(result)
+  });
+}));
+
+
+app.post("/admin/supplier-returns/:id/void", requireAuth,
+allowRoles("OWNER"),
+asyncRoute(async (req, res) => {
+  const result = await prisma.$transaction(async tx => {
+    const current = await tx.supplierReturn.findUnique({
+      where: { id: req.params.id },
+      include: { items: true }
+    });
+
+    if (!current) throw Object.assign(
+      new Error("برگشت پیدا نشد."),
+      { status: 404 }
+    );
+
+    if (current.status !== "DRAFT") throw Object.assign(
+      new Error("فقط پیش‌نویس قابل ابطال است."),
+      { status: 409 }
+    );
+
+    const changed = await tx.supplierReturn.updateMany({
+      where: {
+        id: current.id,
+        status: "DRAFT"
+      },
+      data: { status: "VOIDED" }
+    });
+
+    if (changed.count !== 1) throw Object.assign(
+      new Error("وضعیت پیش‌نویس تغییر کرده است؛ دوباره بررسی کنید."),
+      { status: 409 }
+    );
+
+    return tx.supplierReturn.findUnique({
+      where: { id: current.id },
+      include: { items: true }
+    });
+  }, { isolationLevel: "Serializable" });
+
+  res.json({
+    message: "پیش‌نویس برگشت باطل شد.",
+    return: serializeSupplierReturn(result)
+  });
+}));
+
 app.listen(port, () => console.log(`Radin API listening on http://localhost:${port}`));
