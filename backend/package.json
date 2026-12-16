@@ -10,10 +10,12 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "test": "node --test",
-    "check": "node --check src/server.js && node --check src/auth.js && node --check src/db.js"
+    "check": "node --check src/server.js && node --check src/auth.js && node --check src/db.js",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
-    "@prisma/client": "^6.19.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "bcryptjs": "^3.0.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
@@ -21,15 +23,25 @@
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.5.0",
+    "pg": "8.16.3",
     "sharp": "^0.35.6",
     "zod": "^4.1.12"
   },
   "devDependencies": {
-    "prisma": "^6.19.0"
+    "prisma": "7.10.1"
   },
   "allowScripts": {
     "@prisma/client@6.19.3": true,
     "prisma@6.19.3": true,
-    "@prisma/engines@6.19.3": true
+    "@prisma/engines@6.19.3": true,
+    "@prisma/client@7.10.1": true,
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true
+  },
+  "overrides": {
+    "effect": "3.22.1"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }
