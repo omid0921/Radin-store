@@ -125,14 +125,7 @@ function renderCategories(){
  const host=$('#categoryTiles');
  if(!host)return;
  const current=getCategory(state.categoryViewId);
- const items=getChildren(state.categoryViewId).filter(x=>{
-    const branch=getCategoryBranchIds(x.id);
-    return state.products.some(p=>
-      branch.has(p.category?.id) &&
-      Array.isArray(p.variants) &&
-      p.variants.some(v=>Number(v.stockQuantity)>0)
-    );
-  });
+ const items=getChildren(state.categoryViewId);
  const path=[];let node=current;
  while(node){path.unshift(node);node=getCategory(node.parentId);}
  const crumbs=path.map(x=>'<button type="button" data-category-path="'+escapeHtml(x.id)+'">'+escapeHtml(x.name)+'</button>').join('<span>‹</span>');
