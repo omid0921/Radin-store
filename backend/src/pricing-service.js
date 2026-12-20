@@ -15,7 +15,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   retailDiscountValue: 0n,
   wholesaleDiscountEnabled: false,
   wholesaleDiscountType: "PERCENT",
-  wholesaleDiscountValue: 0n
+  wholesaleDiscountValue: 0n,
+  customBasketEnabled: true,
+  customBasketProfitShareBps: 1750
 });
 
 export async function getPricingSettings(db) {

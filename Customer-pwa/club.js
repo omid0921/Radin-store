@@ -1,0 +1,364 @@
+(() => {
+  const page = document.getElementById("clubPage");
+  if (!page) return;
+  const api = (window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/$/, "");
+  const area = document.getElementById("clubMemberArea");
+  const money = value => new Intl.NumberFormat("fa-IR").format(Number(value || 0)) + " تومان";
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+  const show = () => {
+    page.classList.remove("hidden");
+    document.body.classList.add("club-active");
+    history.replaceState(null, "", "#club");
+    window.scrollTo({top:0,behavior:"smooth"});
+    load();
+  };
+  const hide = () => {
+    page.classList.add("hidden");
+    document.body.classList.remove("club-active");
+    history.replaceState(null, "", "#home");
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+  document.querySelectorAll('a[href="#club"]').forEach(a => a.addEventListener("click", e => {
+    e.preventDefault(); show();
+  }));
+  document.getElementById("clubBack").addEventListener("click", hide);
+  document.getElementById("clubLogin").addEventListener("click", () => {
+    document.getElementById("accountOpen")?.click();
+  });
+  document.getElementById("clubRefresh").addEventListener("click", load);
+
+  function progressCard(title, data, kind) {
+    const count = Number(data.completedPurchases || 0);
+    const target = count < 5 ? 5 : count < 50 ? 50 : 50;
+    const percent = count >= 50 ? 100 : Math.min(100, count / target * 100);
+    const current = Number(data.discountPercent || 0);
+    const next = count < 5 ? "۵٪ تخفیف" : count < 50
+      ? (kind === "retail" ? "۱۰٪ تخفیف" : "۵٪ تخفیف") : "بالاترین سطح تخفیف فعال است";
+    const remain = Number(data.purchasesToNextMilestone || 0);
+    return `<article class="club-member-card">
+      <div class="club-card-top"><span>${title}</span><b>✦ RADIN CLUB</b></div>
+      <div class="club-rate">${esc(current)}٪ <small>تخفیف فعلی</small></div>
+      <p>تعداد خریدهای تکمیل‌شده: <strong>${count.toLocaleString("fa-IR")}</strong></p>
+      <div class="club-progress"><i style="width:${percent}%"></i></div>
+      <div class="club-progress-caption">${count >= 50 ? "سطح ویژه شما فعال است" : `${remain.toLocaleString("fa-IR")} خرید تا ${next}`}</div>
+    </article>`;
+  }
+
+
+  async function loadClubExtras(token) {
+    const headers = {Authorization:"Bearer " + token};
+    const [pointsResponse, referralResponse, creditResponse] = await Promise.all([
+      fetch(api + "/customer/club/points", {headers}),
+      fetch(api + "/customer/club/referrals/me", {headers}),
+      fetch(api + "/customer/club/referrals/credits/me", {headers})
+    ]);
+    if (!pointsResponse.ok) throw new Error("دریافت امتیازهای باشگاه انجام نشد.");
+    if (!referralResponse.ok) throw new Error("دریافت اطلاعات معرفی دوستان انجام نشد.");
+    if (!creditResponse.ok) throw new Error("دریافت اعتبار معرفی دوستان انجام نشد.");
+
+    const points = await pointsResponse.json();
+    const referral = await referralResponse.json();
+    const referralCredits = await creditResponse.json();
+    const money = value => {
+      try { return BigInt(value || 0).toLocaleString("fa-IR"); }
+      catch { return "۰"; }
+    };
+    const balance = points.balance || {};
+    const available = Number(balance.available || 0);
+    const rewards = points.rewards || [];
+    const requests = points.requests || [];
+    const history = points.history || [];
+    const rewardDate = value => value ? new Date(value).toLocaleString("fa-IR") : null;
+    const referrals = referral.referrals || [];
+    const statusNames = {
+      REQUESTED:"در انتظار بررسی", APPROVED:"تأییدشده",
+      PREPARING:"در حال آماده‌سازی", SHIPPED:"ارسال‌شده",
+      DELIVERED:"تحویل‌شده", REJECTED:"ردشده", CANCELLED:"لغوشده",
+      PENDING:"در انتظار خرید واجد شرایط",
+      QUALIFIED:"واجد شرایط پاداش", REWARDED:"پاداش ثبت‌شده"
+    };
+
+    area.querySelector("#clubExtrasPanel")?.remove();
+    const panel = document.createElement("section");
+    panel.id = "clubExtrasPanel";
+    panel.className = "club-extra-panel";
+    panel.innerHTML = `
+      <div class="club-welcome">
+        <strong>امتیاز فعالیت و هدیه‌های رادین 🎁</strong>
+        <p>برای یادگیری، مشارکت و همراهی با رادین امتیاز بگیر؛ خرید کردن شرط دریافت هدیه نیست.</p>
+        <div><b>${available.toLocaleString("fa-IR")}</b><small>امتیاز قابل استفاده</small></div>
+        <p>کسب‌شده: ${esc(balance.earned || 0)} | مصرف‌شده: ${esc(balance.spent || 0)} | رزروشده: ${esc(balance.reserved || 0)}</p>
+      </div>
+      <h3>هدیه‌های قابل دریافت</h3>
+      <div class="club-reward-list">
+        ${rewards.length ? rewards.map(r => `
+          <article class="club-history-row">
+            <div>
+              ${r.imageUrl ? `<img src="${esc(r.imageUrl)}" alt="${esc(r.title)}" loading="lazy" style="width:76px;height:76px;object-fit:contain">` : ""}
+              <strong>${esc(r.title)}</strong>
+              <small>${esc(r.description || "")}</small>
+              <small>${esc(r.pointsCost)} امتیاز · موجودی ${esc(r.stockQuantity)}</small>
+              ${r.availableFrom || r.availableUntil ? `<small>زمان ارائه: ${esc(rewardDate(r.availableFrom) || "اکنون")} تا ${esc(rewardDate(r.availableUntil) || "اطلاع ثانوی")}</small>` : ""}
+            </div>
+            <button type="button" data-reward-request="${esc(r.id)}" ${available < Number(r.pointsCost) ? "disabled" : ""}>درخواست هدیه</button>
+          </article>`).join("") : "<p>در حال حاضر هدیه فعالی برای دریافت وجود ندارد؛ به‌زودی موارد جدید اضافه می‌شود.</p>"}
+      </div>
+      <h3>درخواست‌های من</h3>
+      ${requests.length ? requests.map(r => `
+        <div class="club-history-row">
+          <div>
+            <strong>${esc(r.reward?.title || "هدیه")}</strong>
+            <span>${statusNames[r.status] || esc(r.status)} · ${esc(r.pointsReserved)} امتیاز</span>
+            <small>${esc(r.requestNumber || "")}</small>
+          </div>
+          ${r.status === "REQUESTED" ? `<button type="button" data-reward-cancel="${esc(r.id)}">لغو درخواست</button>` : ""}
+        </div>`).join("") : "<p>هنوز درخواستی ثبت نکرده‌ای.</p>"}
+      <h3>سوابق امتیاز</h3>
+      ${history.length ? history.map(h => `
+        <div class="club-history-row">
+          <span>${esc(h.description)}</span>
+          <small>${esc(h.type)} · ${esc(h.amount)} امتیاز</small>
+        </div>`).join("") : "<p>هنوز فعالیت امتیازی ثبت نشده است.</p>"}
+      <hr>
+      <h3>معرفی دوستان؛ سود دوستی برای هر دو طرف 🤝</h3>
+      <p>فرقی نمی‌کند خریدار عادی باشی یا عمده؛ دوستان، آشنایان و همکارانت را دعوت کن. پاداش معرفی پس از خرید واجد شرایط آن‌ها و طبق قوانین رادین محاسبه می‌شود.</p>
+      <div class="club-history-row">
+        <strong>کد دعوت شما: ${esc(referral.referralCode)}</strong>
+        <button type="button" id="clubCopyReferral">کپی کد دعوت</button>
+        <button type="button" id="clubShareReferral">اشتراک‌گذاری دعوت</button>
+      </div>
+      <p>دعوت‌ها: ${esc(referral.counts?.total || 0)} · در انتظار: ${esc(referral.counts?.pending || 0)} · پاداش‌گرفته: ${esc(referral.counts?.rewarded || 0)}</p>
+      <section class="club-welcome" aria-label="اعتبار معرفی دوستان">
+        <h4>اعتبار حاصل از معرفی دوستان 💚</h4>
+        <div class="club-history-row">
+          <span>اعتبار ثبت‌شده</span>
+          <strong>${money(referralCredits.balance)} تومان</strong>
+        </div>
+        <p>مجموع اعتبار کسب‌شده: ${money(referralCredits.earned)} تومان</p>
+        <p>اصلاح اعتبار بابت مرجوعی‌ها: ${money(referralCredits.reversed)} تومان</p>
+        <p>رزروشده در سفارش‌های در انتظار: ${money(referralCredits.reserved)} تومان · مصرف‌شده: ${money(referralCredits.spent)} تومان · بازگشته از مرجوعی: ${money(referralCredits.returned)} تومان</p>
+        <small>این اعتبار مستقل از امتیاز فعالیت و اعتبار خرید حاصل از مرجوعی است؛ می‌توانی هنگام ثبت سفارش از آن استفاده کنی. مصرف اعتبار پس از تحویل سفارش قطعی می‌شود و در صورت لغو، رزرو آن آزاد خواهد شد.</small>
+        <h4>گردش اعتبار معرفی</h4>
+        ${referralCredits.entries?.length ? referralCredits.entries.map(entry => `
+          <div class="club-history-row">
+            <span>${esc(entry.description || (entry.type === "EARNED" ? "اعتبار معرفی" : "اصلاح اعتبار معرفی"))}</span>
+            <small>${entry.type === "EARNED" ? "افزایش" : "اصلاح کاهشی"} · ${money(entry.amount)} تومان</small>
+          </div>`).join("") : "<p>هنوز اعتبار معرفی برای حساب شما ثبت نشده است.</p>"}
+      </section>
+      <form id="clubAcceptReferral">
+        <label>اگر دوستی شما را دعوت کرده، کد او را وارد کنید:</label>
+        <input id="clubReferralInput" maxlength="8" minlength="8" placeholder="کد ۸ رقمی دعوت">
+        <button type="submit">ثبت کد دعوت</button>
+      </form>
+      <p id="clubExtraMessage" role="status"></p>
+      <h4>وضعیت دعوت‌های من</h4>
+      ${referrals.length ? referrals.map(r => `
+        <div class="club-history-row">
+          <span>${esc(r.invitee?.fullName || "عضو دعوت‌شده")}</span>
+          <small>${statusNames[r.status] || esc(r.status)}</small>
+        </div>`).join("") : "<p>هنوز کسی را دعوت نکرده‌ای.</p>"}
+    `;
+    area.appendChild(panel);
+
+    const message = panel.querySelector("#clubExtraMessage");
+    panel.querySelectorAll("[data-reward-request]").forEach(button => {
+      button.addEventListener("click", async () => {
+        if (!confirm("درخواست این هدیه ثبت شود و امتیاز آن رزرو شود؟")) return;
+        button.disabled = true;
+        try {
+          const response = await fetch(api + "/customer/club/rewards/" +
+            encodeURIComponent(button.dataset.rewardRequest) + "/request", {
+              method:"POST", headers:{...headers,"Content-Type":"application/json"},
+              body:JSON.stringify({})
+            });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.message || "ثبت درخواست انجام نشد.");
+          message.textContent = result.message || "درخواست هدیه ثبت شد.";
+          await loadClubExtras(token);
+        } catch(e) {
+          message.textContent = e.message;
+          button.disabled = false;
+        }
+      });
+    });
+
+    panel.querySelectorAll("[data-reward-cancel]").forEach(button => {
+      button.addEventListener("click", async () => {
+        if (!confirm("درخواست هدیه لغو شود؟ امتیاز رزروشده و موجودی هدیه آزاد می‌شود.")) return;
+        button.disabled = true;
+        try {
+          const response = await fetch(api + "/customer/club/reward-requests/" +
+            encodeURIComponent(button.dataset.rewardCancel) + "/cancel", {
+              method:"POST", headers
+            });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.message || "لغو درخواست انجام نشد.");
+          message.textContent = result.message || "درخواست لغو شد.";
+          await loadClubExtras(token);
+        } catch(e) {
+          message.textContent = e.message;
+          button.disabled = false;
+        }
+      });
+    });
+
+    panel.querySelector("#clubShareReferral")?.addEventListener("click", async () => {
+      const text = "به جمع رادین بپیوند! با کد دعوت " + referral.referralCode +
+        " در باشگاه رادین همراه شو.";
+      try {
+        if (navigator.share) await navigator.share({title:"دعوت به باشگاه رادین", text});
+        else {
+          await navigator.clipboard.writeText(text);
+          message.textContent = "متن دعوت کپی شد؛ برای دوستانت بفرست.";
+        }
+      } catch(e) {
+        if (e.name !== "AbortError") message.textContent = "کد دعوت شما: " + referral.referralCode;
+      }
+    });
+
+    panel.querySelector("#clubCopyReferral")?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(referral.referralCode);
+        message.textContent = "کد دعوت کپی شد.";
+      } catch {
+        message.textContent = "کد دعوت شما: " + referral.referralCode;
+      }
+    });
+
+    panel.querySelector("#clubAcceptReferral")?.addEventListener("submit", async event => {
+      event.preventDefault();
+      const code = panel.querySelector("#clubReferralInput").value.trim().toUpperCase();
+      try {
+        const response = await fetch(api + "/customer/club/referrals/accept", {
+          method:"POST", headers:{...headers,"Content-Type":"application/json"},
+          body:JSON.stringify({referralCode:code})
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "ثبت کد دعوت انجام نشد.");
+        message.textContent = result.message;
+        event.target.reset();
+        await loadClubExtras(token);
+      } catch(e) { message.textContent = e.message; }
+    });
+  }
+
+  async function load() {
+    const token = window.RadinCustomerAuth?.getToken();
+    if (!token) {
+      area.innerHTML = `<div class="club-login-card"><div>♡</div><h3>عضویت شما منتظر شروع است</h3><p>وارد حساب کاربری شوید تا تعداد خریدهای تکمیل‌شده، تخفیف وفاداری و سوابق مزایایتان را ببینید.</p><button id="clubLoginInline" type="button">ورود یا ساخت حساب</button></div>`;
+      document.getElementById("clubLoginInline")?.addEventListener("click", () => document.getElementById("accountOpen")?.click());
+      return;
+    }
+    area.innerHTML = '<div class="club-loading">در حال دریافت اطلاعات عضویت شما…</div>';
+    try {
+      const response = await fetch(api + "/customer/club/loyalty", {
+        headers: {Authorization:"Bearer " + token}
+      });
+      if (response.status === 401) throw new Error("نشست شما پایان یافته است؛ دوباره وارد حساب شوید.");
+      if (!response.ok) throw new Error("دریافت اطلاعات باشگاه با خطا روبه‌رو شد.");
+      const data = await response.json();
+      const orders = Array.isArray(data.recentOrders) ? data.recentOrders : [];
+      area.innerHTML = `
+        <div class="club-welcome"><span>کارت عضویت دیجیتال شما</span><strong>عضو ارزشمند خانواده رادین 🧡</strong><small>خریدهای تکمیل‌شده شما مبنای فعال شدن تخفیف‌ها هستند.</small></div>
+        <div class="club-member-grid">
+          ${progressCard("عضویت خرده‌فروشی",data.retail,"retail")}
+          ${progressCard("عضویت عمده‌فروشی",data.wholesale,"wholesale")}
+        </div>
+        <div class="club-savings"><span>مجموع تخفیف وفاداری ثبت‌شده</span><strong>${money(data.totalSavings)}</strong><small>این مبلغ از تخفیف‌های وفاداری سفارش‌های تکمیل‌شده محاسبه شده است.</small></div>
+        <div class="club-history"><h3>آخرین خریدهای واجد شرایط</h3>
+          ${orders.length ? orders.map(o => `<div class="club-history-row"><div><strong>فاکتور ${esc(o.orderNumber)}</strong><small>${o.isWholesaleOrder ? "عمده‌فروشی" : "خرده‌فروشی"} · ${o.deliveredAt ? new Date(o.deliveredAt).toLocaleDateString("fa-IR") : "—"}</small></div><div><b>${money(o.totalAmount)}</b><small>${Number(o.loyaltyDiscountBps || 0)/100}٪ تخفیف · ${money(o.loyaltyDiscountAmount)}</small></div></div>`).join("") : '<p>هنوز خرید تکمیل‌شده‌ای برای نمایش ثبت نشده است.</p>'}
+        </div>`;
+        await loadClubExtras(token);
+  } catch (error) {
+      area.innerHTML = `<div class="club-error">${esc(error.message)}<p>پس از اتصال اینترنت یا ورود دوباره، اطلاعات را به‌روزرسانی کنید.</p></div>`;
+    }
+  }
+
+
+  const dailyQuestions = [
+    {q:"برای انتخاب کابل شارژ مناسب چه چیزی مهم‌تر است؟",o:["فقط رنگ کابل","سازگاری، توان پشتیبانی و کیفیت ساخت","فقط طول کابل"],a:1,e:"کابل باید با دستگاه سازگار باشد و توان موردنیاز را ایمن پشتیبانی کند."},
+    {q:"برای مراقبت بهتر از باتری گوشی چه کاری مناسب‌تر است؟",o:["قرار دادن گوشی در گرمای شدید","استفاده از شارژر و کابل سالم و سازگار","خالی‌کردن اجباری باتری تا صفر"],a:1,e:"شارژر سازگار و دور نگه‌داشتن گوشی از گرمای شدید به سلامت باتری کمک می‌کند."},
+    {q:"هنگام خرید پاوربانک کدام مشخصه مهم است؟",o:["ظرفیت واقعی و توان خروجی","فقط رنگ بدنه","فقط تعداد چراغ‌ها"],a:0,e:"ظرفیت و توان خروجی باید با نیاز و دستگاه شما متناسب باشد."},
+    {q:"برای خرید هندزفری کدام مورد را باید بررسی کرد؟",o:["فقط ظاهر جعبه","راحتی، کیفیت میکروفون و نوع اتصال","فقط رنگ سیم"],a:1,e:"راحتی، کیفیت صدا و میکروفون و نوع اتصال در استفاده روزمره مهم‌اند."},
+    {q:"قبل از خرید شارژر سریع چه چیزی را بررسی کنیم؟",o:["پشتیبانی گوشی از استاندارد شارژر","فقط اندازه شارژر","فقط رنگ کابل"],a:0,e:"گوشی و شارژر باید از استانداردها و توان سازگار پشتیبانی کنند."},
+    {q:"برای اتصال مانیتور به کامپیوتر چه چیزی اهمیت دارد؟",o:["فقط طول میز","سازگاری درگاه‌ها و کابل","رنگ کیس"],a:1,e:"نوع درگاه‌های دو دستگاه را بررسی کنید؛ HDMI و DisplayPort همیشه جایگزین مستقیم هم نیستند."},
+    {q:"کدام روش برای نگهداری فلش مموری بهتر است؟",o:["جداکردن ناگهانی هنگام انتقال فایل","خارج‌کردن ایمن پس از پایان انتقال","قرار دادن کنار حرارت"],a:1,e:"پس از پایان خواندن و نوشتن اطلاعات، فلش را ایمن جدا کنید."},
+    {q:"برای انتخاب ماوس مناسب چه چیزی مهم‌تر است؟",o:["تناسب اندازه و ارگونومی با دست","فقط تعداد رنگ‌های نورپردازی","فقط شکل جعبه"],a:0,e:"راحتی دست، نوع استفاده و دقت حسگر از معیارهای اصلی انتخاب ماوس هستند."},
+    {q:"هنگام خرید کارت حافظه چه چیزی را بررسی کنیم؟",o:["فقط ظاهر کارت","ظرفیت، سرعت و سازگاری دستگاه","فقط نام فروشگاه"],a:1,e:"ظرفیت و کلاس سرعت باید با دستگاه و نوع استفاده شما هماهنگ باشد."},
+    {q:"برای افزایش عمر کابل شارژ چه کاری بهتر است؟",o:["کشیدن کابل از خود سیم","خم‌کردن شدید نزدیک سوکت","جداکردن با گرفتن بدنه سوکت"],a:2,e:"برای جداکردن کابل، بدنه سوکت را بگیرید و از کشیدن یا خم‌کردن شدید سیم پرهیز کنید."}
+  ];
+  const quizDate = new Date();
+  const dayKey = quizDate.toISOString().slice(0,10);
+  const dayNumber = Math.floor(quizDate.getTime()/86400000);
+  const dailyQuizIndex = ((dayNumber % dailyQuestions.length)+dailyQuestions.length)%dailyQuestions.length;
+  const dailyQuiz = dailyQuestions[dailyQuizIndex];
+  const quizTitle = document.getElementById("clubQuizQuestion");
+  const quizOptions = document.getElementById("clubQuizOptions");
+  const quizResult = document.getElementById("clubQuizResult");
+  const quizKey = "radin-club-quiz-v1-" + dayKey;
+
+  if (quizTitle && quizOptions && quizResult) {
+    quizTitle.textContent = dailyQuiz.q;
+    let previous = null;
+    try { previous = JSON.parse(localStorage.getItem(quizKey) || "null"); } catch {}
+    quizOptions.innerHTML = dailyQuiz.o.map((option,index)=>
+      `<button type="button" data-answer="${index}">${option}</button>`
+    ).join("");
+    const finishQuiz = (answer, submit = false) => {
+      const correct = answer === dailyQuiz.a;
+      quizResult.textContent = (correct ? "آفرین! پاسخ درست است. " : "این بار پاسخ درست نبود. ") + dailyQuiz.e;
+      quizOptions.querySelectorAll("button").forEach((button,index)=>{
+        button.disabled = true;
+        if(index === dailyQuiz.a) button.classList.add("club-answer-correct");
+        if(index === answer && !correct) button.classList.add("club-answer-wrong");
+      });
+
+      if (submit) {
+        const token = window.RadinCustomerAuth?.getToken();
+        if (!token) {
+          quizResult.textContent += " برای ثبت امتیاز، ابتدا وارد حساب کاربری شو.";
+        } else {
+          fetch(api + "/customer/club/quiz/answer", {
+            method:"POST",
+            headers:{Authorization:"Bearer " + token,"Content-Type":"application/json"},
+            body:JSON.stringify({questionIndex:dailyQuizIndex,answer})
+          }).then(async response => {
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || "ثبت پاسخ انجام نشد.");
+            quizResult.textContent += " " + data.message;
+            if (data.explanation && !correct) quizResult.textContent += " " + data.explanation;
+            if (data.pointsAwarded > 0 && data.pointStatus === "POSTED") {
+              await load();
+            }
+          }).catch(error => {
+            quizResult.textContent += " " + error.message;
+          });
+        }
+      }
+    };
+    if (previous && Number.isInteger(previous.answer)) finishQuiz(previous.answer);
+    else quizOptions.querySelectorAll("button").forEach(button=>{
+      button.addEventListener("click",()=>{
+        const answer = Number(button.dataset.answer);
+        try { localStorage.setItem(quizKey,JSON.stringify({answer,at:new Date().toISOString()})); } catch {}
+        finishQuiz(answer, true);
+      });
+    });
+  }
+
+  const magazine = document.getElementById("clubMagazineTrack");
+  const moveMagazine = direction => {
+    if (!magazine) return;
+    const card = magazine.querySelector(".club-content-card");
+    const distance = card ? card.getBoundingClientRect().width + 18 : 280;
+    magazine.scrollBy({left: direction * distance, behavior:"smooth"});
+  };
+  document.getElementById("clubMagazinePrev")?.addEventListener("click",()=>moveMagazine(-1));
+  document.getElementById("clubMagazineNext")?.addEventListener("click",()=>moveMagazine(1));
+  if (location.hash === "#club") show();
+  window.addEventListener("radin:customer-auth-changed", load);
+  window.addEventListener("radin:customer-authenticated", load);
+  window.addEventListener("radin:customer-logged-out", load);
+})();

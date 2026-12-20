@@ -1,4 +1,12 @@
+import { validateProductReviewInput } from "./product-reviews.js";
+import { validateContestOptions } from "./club-contests.js";
+import { summarizePollVotes, validatePollOptions } from "./club-polls.js";
+import { getDailyClubQuiz } from "./club-quiz.js";
+import { randomBytes, randomUUID } from "node:crypto";
 import { Router } from "express";
+import { loyaltyBenefits } from "./loyalty.js";
+import { summarizeClubPoints, canRequestClubReward } from "./club-points.js";
+import { isClubRewardAvailable } from "./club-reward-availability.js";
 import { z } from "zod";
 import { prisma } from "./db.js";
 import { normalizeIranMobile } from "./mobile.js";
@@ -8,6 +16,7 @@ import { getClientIp } from "./client-ip.js";
 import {
   createCustomerSession,
   requireCustomerAuth,
+  optionalCustomerAuth,
   revokeCustomerSession
 } from "./customer-auth.js";
 
@@ -326,6 +335,23 @@ router.post("/logout", requireCustomerAuth, async (req, res, next) => {
 });
 
 // List addresses belonging to the authenticated customer
+router.get("/store-credit", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const entries = await prisma.customerCreditEntry.findMany({
+      where: { customerId: req.customer.id },
+      select: { entryType: true, amount: true }
+    });
+    const balance = entries.reduce((sum, item) =>
+      sum + (item.entryType === "CREDIT" ? BigInt(item.amount) : -BigInt(item.amount)), 0n);
+    return res.json({
+      creditBalance: balance.toString(),
+      availableCredit: (balance > 0n ? balance : 0n).toString()
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.get("/addresses", requireCustomerAuth, async (req, res, next) => {
   try {
     const addresses = await prisma.customerAddress.findMany({
@@ -638,6 +664,872 @@ router.get("/products", requireCustomerAuth, async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+});
+
+
+router.get("/club/loyalty", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const orders = await prisma.order.findMany({
+      where: {
+        customerId: req.customer.id,
+        status: "DELIVERED",
+        customerReturns: { none: { status: "COMPLETED" } }
+      },
+      select: {
+        orderNumber: true, isWholesaleOrder: true, deliveredAt: true,
+        totalAmount: true, loyaltyDiscountBps: true,
+        loyaltyDiscountAmount: true
+      },
+      orderBy: { deliveredAt: "desc" }
+    });
+    const retailCount = orders.filter(x => !x.isWholesaleOrder).length;
+    const wholesaleCount = orders.filter(x => x.isWholesaleOrder).length;
+    const totalSavings = orders.reduce(
+      (sum, x) => sum + BigInt(x.loyaltyDiscountAmount || 0n), 0n
+    );
+    return res.json({
+      retail: loyaltyBenefits(retailCount, false),
+      wholesale: loyaltyBenefits(wholesaleCount, true),
+      eligibleOrders: orders.length,
+      totalSavings: totalSavings.toString(),
+      recentOrders: orders.slice(0, 8).map(x => ({
+        orderNumber: x.orderNumber,
+        deliveredAt: x.deliveredAt,
+        isWholesaleOrder: x.isWholesaleOrder,
+        totalAmount: x.totalAmount.toString(),
+        loyaltyDiscountBps: x.loyaltyDiscountBps,
+        loyaltyDiscountAmount: String(x.loyaltyDiscountAmount || 0n)
+      }))
+    });
+  } catch (error) { next(error); }
+});
+
+
+router.get("/club/content", async (req, res, next) => {
+  try {
+    const now = new Date();
+    await prisma.clubContent.updateMany({
+      where: { status: "SCHEDULED", scheduledAt: { lte: now } },
+      data: { status: "PUBLISHED", publishedAt: now }
+    });
+    await prisma.clubContent.updateMany({
+      where: { status: "PUBLISHED", expiresAt: { lte: now } },
+      data: { status: "ARCHIVED" }
+    });
+    const items = await prisma.clubContent.findMany({
+      where: {
+        status: "PUBLISHED",
+        audience: { in: ["ALL", "RETAIL", "WHOLESALE"] },
+        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }]
+      },
+      orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
+      take: 30,
+      select: {
+        id: true, title: true, summary: true, body: true, type: true,
+        imageUrl: true, sourceName: true, sourceUrl: true,
+        featured: true, publishedAt: true
+      }
+    });
+    res.json({ items });
+  } catch (error) { next(error); }
+});
+
+
+// کد دعوت اختصاصی و گزارش دعوت‌های عضو
+router.get("/club/referrals/me", requireCustomerAuth, async (req, res, next) => {
+ try {
+  const customerId = req.customer.id;
+  let customer = await prisma.customer.findUnique({
+   where: { id: customerId },
+   select: { id: true, fullName: true, referralCode: true }
+  });
+  if (!customer) return res.status(404).json({message:"حساب کاربری پیدا نشد."});
+
+  // کد کوتاه و غیرقابل حدس؛ در صورت برخورد، کد تازه ساخته می‌شود.
+  if (!customer.referralCode) {
+   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+   let saved = false;
+   for (let attempt = 0; attempt < 8 && !saved; attempt++) {
+    const bytes = randomBytes(8);
+    const code = Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
+    try {
+     customer = await prisma.customer.update({
+      where: { id: customerId },
+      data: { referralCode: code },
+      select: { id: true, fullName: true, referralCode: true }
+     });
+     saved = true;
+    } catch (error) {
+     if (error.code !== "P2002") throw error;
+    }
+   }
+   if (!saved) throw Object.assign(new Error("ساخت کد دعوت ممکن نشد؛ دوباره تلاش کنید."), {status:503});
+  }
+
+  const referrals = await prisma.clubReferral.findMany({
+   where: { inviterId: customerId },
+   orderBy: { createdAt: "desc" },
+   take: 100,
+   select: {
+    id: true, status: true, createdAt: true, qualifiedAt: true,
+    invitee: { select: { fullName: true } }
+   }
+  });
+
+  const counts = {
+   total: referrals.length,
+   pending: referrals.filter(x => x.status === "PENDING").length,
+   qualified: referrals.filter(x => x.status === "QUALIFIED").length,
+   rewarded: referrals.filter(x => x.status === "REWARDED").length
+  };
+
+  res.json({
+   referralCode: customer.referralCode,
+   shareText: "به جمع رادین بپیوند! با هم دنیای فناوری را جذاب‌تر می‌کنیم.",
+   counts,
+   referrals
+  });
+ } catch (error) { next(error); }
+});
+
+
+// مانده و گردش اعتبار حاصل از معرفی دوستان
+router.get("/club/referrals/credits/me", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const customerId = req.customer.id;
+    const [all, history, usages] = await Promise.all([
+      prisma.clubReferralCreditEntry.findMany({
+        where: { customerId },
+        select: { type: true, amount: true }
+      }),
+      prisma.clubReferralCreditEntry.findMany({
+        where: { customerId },
+        orderBy: { createdAt: "desc" },
+        take: 100,
+        select: { id: true, type: true, amount: true, description: true, createdAt: true }
+      }),
+      prisma.clubReferralCreditUsage.findMany({
+        where: { customerId },
+        select: {
+          reservedAmount: true,
+          spentAmount: true,
+          returnedAmount: true,
+          status: true
+        }
+      })
+    ]);
+
+    const { calculateReferralCreditBalance } = await import("./club-referral-credit.js");
+    const totals = calculateReferralCreditBalance({ entries: all, usages });
+    const serialize = value => value.toString();
+
+    res.json({
+      earned: serialize(totals.earned),
+      reversed: serialize(totals.reversed),
+      reserved: serialize(totals.reserved),
+      spent: serialize(totals.spent),
+      returned: serialize(totals.returned),
+      available: serialize(totals.available),
+      balance: serialize(totals.available),
+      deficit: serialize(totals.deficit),
+      entries: history.map(x => ({ ...x, amount: serialize(x.amount) }))
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// ثبت کد دعوت توسط عضو جدید
+router.post("/club/referrals/accept", requireCustomerAuth, async (req, res, next) => {
+ try {
+  const customerId = req.customer.id;
+  const code = String(req.body?.referralCode || "")
+   .trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+  if (code.length !== 8)
+   return res.status(400).json({message:"کد دعوت باید ۸ کاراکتر باشد."});
+
+  const inviter = await prisma.customer.findUnique({
+   where: { referralCode: code },
+   select: { id: true }
+  });
+  if (!inviter)
+   return res.status(404).json({message:"این کد دعوت معتبر نیست."});
+
+  if (inviter.id === customerId)
+   return res.status(400).json({message:"نمی‌توانید کد دعوت خودتان را ثبت کنید."});
+
+  const existing = await prisma.clubReferral.findUnique({
+   where: { inviteeId: customerId },
+   select: { id: true }
+  });
+  if (existing)
+   return res.status(409).json({message:"برای حساب شما قبلاً کد دعوت ثبت شده است."});
+
+  const previousPurchases = await prisma.order.count({
+   where: { customerId, status: "DELIVERED" }
+  });
+  if (previousPurchases > 0)
+   return res.status(409).json({message:"کد دعوت فقط پیش از اولین خرید تکمیل‌شده قابل ثبت است."});
+
+  const referral = await prisma.clubReferral.create({
+   data: {
+    inviterId: inviter.id,
+    inviteeId: customerId,
+    referralCode: code
+   },
+   select: { id: true, status: true, createdAt: true }
+  });
+
+  res.status(201).json({
+   message:"دعوت شما با موفقیت ثبت شد. پس از تکمیل شرایط دعوت، وضعیت آن به‌روزرسانی می‌شود.",
+   referral
+  });
+ } catch (error) {
+  if (error.code === "P2002")
+   return res.status(409).json({message:"این حساب قبلاً در یک دعوت ثبت شده است."});
+  next(error);
+ }
+});
+
+
+// موجودی امتیاز فعالیت و هدایا؛ مستقل از خرید و اعتبار فاکتور
+router.get("/club/points", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const customerId = req.customer.id;
+    const [entries, history, rewards, requests] = await Promise.all([
+      prisma.clubPointEntry.findMany({
+        where: { customerId },
+        orderBy: { createdAt: "desc" }
+      }),
+      prisma.clubPointEntry.findMany({
+        where: { customerId },
+        orderBy: { createdAt: "desc" },
+        take: 50
+      }),
+      prisma.clubReward.findMany({
+        where: {
+          isActive: true,
+          stockQuantity: { gt: 0 },
+          AND: [
+            { OR: [{ availableFrom: null }, { availableFrom: { lte: new Date() } }] },
+            { OR: [{ availableUntil: null }, { availableUntil: { gt: new Date() } }] }
+          ]
+        },
+        orderBy: { pointsCost: "asc" },
+        select: {
+          id: true, title: true, description: true, imageUrl: true,
+          pointsCost: true, stockQuantity: true, availableFrom: true, availableUntil: true
+        }
+      }),
+      prisma.clubRewardRequest.findMany({
+        where: { customerId },
+        orderBy: { createdAt: "desc" },
+        take: 30,
+        include: {
+          reward: { select: { title: true, imageUrl: true, pointsCost: true } }
+        }
+      })
+    ]);
+    const balance = summarizeClubPoints(entries);
+    res.json({ balance, rewards, requests, history });
+  } catch (error) { next(error); }
+});
+
+// درخواست هدیه؛ امتیاز رزرو و موجودی در یک تراکنش کنترل می‌شود.
+router.post("/club/rewards/:id/request", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const customerId = req.customer.id;
+    const rewardId = String(req.params.id || "");
+    const result = await prisma.$transaction(async tx => {
+      const reward = await tx.clubReward.findUnique({ where: { id: rewardId } });
+      if (!reward) throw Object.assign(new Error("هدیه پیدا نشد."), { status: 404 });
+      const now = new Date();
+      if (!isClubRewardAvailable(reward, now)) {
+        throw Object.assign(new Error("این هدیه در حال حاضر قابل دریافت نیست یا زمان ارائه آن به پایان رسیده است."), { status: 409 });
+      }
+
+      if (reward.maxPerCustomer != null) {
+        const received = await tx.clubRewardRequest.count({
+          where: {
+            customerId,
+            rewardId,
+            status: { in: ["REQUESTED", "APPROVED", "PREPARING", "SHIPPED", "DELIVERED"] }
+          }
+        });
+        if (received >= reward.maxPerCustomer) {
+          throw Object.assign(new Error("سقف دریافت این هدیه برای حساب شما تکمیل شده است."), { status: 409 });
+        }
+      }
+
+      const entries = await tx.clubPointEntry.findMany({
+        where: { customerId, status: "POSTED" },
+        select: { type: true, status: true, amount: true }
+      });
+      const eligibility = canRequestClubReward({
+        entries,
+        pointsCost: reward.pointsCost,
+        stockQuantity: reward.stockQuantity,
+        isActive: reward.isActive
+      });
+      if (!eligibility.ok) {
+        throw Object.assign(new Error(eligibility.reason), { status: 409 });
+      }
+
+      const stock = await tx.clubReward.updateMany({
+        where: {
+          id: rewardId, isActive: true, stockQuantity: { gt: 0 },
+          AND: [
+            { OR: [{ availableFrom: null }, { availableFrom: { lte: now } }] },
+            { OR: [{ availableUntil: null }, { availableUntil: { gt: now } }] }
+          ]
+        },
+        data: { stockQuantity: { decrement: 1 } }
+      });
+      if (stock.count !== 1) {
+        throw Object.assign(new Error("موجودی هدیه تغییر کرده؛ دوباره تلاش کنید."), { status: 409 });
+      }
+
+      const request = await tx.clubRewardRequest.create({
+        data: {
+          requestNumber: "RG-" + randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase(),
+          customerId,
+          rewardId,
+          pointsReserved: reward.pointsCost,
+          status: "REQUESTED"
+        }
+      });
+
+      await tx.clubPointEntry.create({
+        data: {
+          customerId,
+          type: "RESERVE",
+          status: "POSTED",
+          amount: reward.pointsCost,
+          sourceType: "REWARD_REQUEST",
+          sourceId: request.id,
+          idempotencyKey: "reward-reserve:" + request.id,
+          description: "رزرو امتیاز برای درخواست هدیه " + reward.title
+        }
+      });
+      return request;
+    }, { isolationLevel: "Serializable" });
+
+    res.status(201).json({
+      message: "درخواست هدیه ثبت شد و پس از بررسی مدیریت پیگیری می‌شود.",
+      request: result
+    });
+  } catch (error) { next(error); }
+});
+
+
+// لغو درخواست هدیه فقط تا پیش از بررسی مدیریت؛ امتیاز و موجودی هم‌زمان آزاد می‌شوند.
+router.post("/club/reward-requests/:id/cancel", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const customerId = req.customer.id;
+    const result = await prisma.$transaction(async tx => {
+      const request = await tx.clubRewardRequest.findFirst({
+        where: { id: req.params.id, customerId },
+        include: { reward: { select: { title: true } } }
+      });
+      if (!request) throw Object.assign(new Error("درخواست هدیه پیدا نشد."), { status: 404 });
+      if (request.status !== "REQUESTED") {
+        throw Object.assign(new Error("فقط درخواست‌های در انتظار بررسی قابل لغو هستند."), { status: 409 });
+      }
+      const changed = await tx.clubRewardRequest.updateMany({
+        where: { id: request.id, customerId, status: "REQUESTED" },
+        data: { status: "CANCELLED" }
+      });
+      if (changed.count !== 1) {
+        throw Object.assign(new Error("وضعیت درخواست تغییر کرده؛ صفحه را تازه‌سازی کنید."), { status: 409 });
+      }
+      await tx.clubPointEntry.create({
+        data: {
+          customerId, type: "RELEASE", status: "POSTED",
+          amount: request.pointsReserved,
+          sourceType: "REWARD_CANCELLATION", sourceId: request.id,
+          idempotencyKey: "reward-cancel-release:" + request.id,
+          description: "آزادسازی امتیاز به‌دلیل لغو درخواست هدیه"
+        }
+      });
+      await tx.clubReward.update({
+        where: { id: request.rewardId },
+        data: { stockQuantity: { increment: 1 } }
+      });
+      return { id: request.id, requestNumber: request.requestNumber };
+    }, { isolationLevel: "Serializable" });
+    res.json({ message: "درخواست لغو شد؛ امتیاز و موجودی هدیه آزاد شدند.", request: result });
+  } catch (error) { next(error); }
+});
+
+
+// ثبت پاسخ مسابقه روزانه؛ هر عضو فقط یک پاسخ در هر روز
+router.post("/club/quiz/answer", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const questionIndex = Number(req.body?.questionIndex);
+    const answer = Number(req.body?.answer);
+    if (!Number.isInteger(questionIndex) || !Number.isInteger(answer)) {
+      return res.status(400).json({message:"پاسخ مسابقه معتبر نیست."});
+    }
+
+    const daily = getDailyClubQuiz();
+    if (questionIndex !== daily.index ||
+        answer < 0 || answer >= daily.question.o.length) {
+      return res.status(400).json({message:"پرسش روزانه تغییر کرده است؛ صفحه را تازه‌سازی کنید."});
+    }
+
+    const customerId = req.customer.id;
+    const correct = answer === daily.question.a;
+
+    const result = await prisma.$transaction(async tx => {
+      const submission = await tx.clubActivitySubmission.create({
+        data: {
+          customerId,
+          activityKey:"DAILY_QUIZ",
+          activityDate:daily.date,
+          answer,
+          isCorrect:correct
+        }
+      });
+
+      let pointsAwarded = 0;
+      let pointStatus = "NONE";
+
+      if (correct) {
+        const rule = await tx.clubPointRule.findUnique({
+          where:{key:"DAILY_QUIZ_CORRECT"}
+        });
+
+        if (rule?.enabled && rule.points > 0) {
+          const priorWhere = {
+            customerId,
+            sourceType:"CLUB_ACTIVITY",
+            sourceId:rule.id,
+            status:{in:["POSTED","PENDING"]}
+          };
+          const prior = await tx.clubPointEntry.findMany({
+            where:priorWhere,
+            select:{createdAt:true}
+          });
+
+          if (!rule.maxPerCustomer || prior.length < rule.maxPerCustomer) {
+            const start = new Date();
+            start.setUTCHours(0,0,0,0);
+            const todayCount = prior.filter(x => x.createdAt >= start).length;
+
+            if (!rule.dailyLimit || todayCount < rule.dailyLimit) {
+              pointStatus = rule.requiresApproval ? "PENDING" : "POSTED";
+              pointsAwarded = rule.points;
+
+              await tx.clubPointEntry.create({
+                data:{
+                  customerId,
+                  type:"CREDIT",
+                  status:pointStatus,
+                  amount:rule.points,
+                  sourceType:"CLUB_ACTIVITY",
+                  sourceId:rule.id,
+                  idempotencyKey:`club-quiz:${customerId}:${daily.date}`,
+                  description:"امتیاز پاسخ صحیح مسابقه روزانه"
+                }
+              });
+
+              await tx.clubActivitySubmission.update({
+                where:{id:submission.id},
+                data:{pointsAwarded}
+              });
+            }
+          }
+        }
+      }
+
+      return {correct, pointsAwarded, pointStatus};
+    }, {isolationLevel:"Serializable"});
+
+    res.status(201).json({
+      ...result,
+      explanation:daily.question.e,
+      message:result.correct
+        ? result.pointsAwarded
+          ? result.pointStatus === "POSTED"
+            ? "پاسخ درست بود؛ امتیاز به حساب باشگاه شما اضافه شد."
+            : "پاسخ درست بود؛ امتیاز برای تأیید مدیریت ثبت شد."
+          : "پاسخ درست بود؛ برای این فعالیت فعلاً قانون امتیاز فعالی تعریف نشده است."
+        : "پاسخ ثبت شد؛ فردا فرصت تازه‌ای داری."
+    });
+  } catch (error) {
+    if (error.code === "P2002") {
+      return res.status(409).json({message:"پاسخ امروز قبلاً برای حساب شما ثبت شده است."});
+    }
+    next(error);
+  }
+});
+
+
+
+router.get("/club/contests", async (req, res, next) => {
+  try {
+    const now = new Date();
+    const items = await prisma.clubContest.findMany({
+      where: {
+        status: "PUBLISHED",
+        AND: [
+          { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
+          { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }
+        ]
+      },
+      orderBy: [{ startsAt: "desc" }, { createdAt: "desc" }],
+      take: 30,
+      select: {
+        id: true, title: true, description: true, question: true,
+        options: true, startsAt: true, endsAt: true,
+        _count: { select: { submissions: true } }
+      }
+    });
+    res.json({ items });
+  } catch (error) { next(error); }
+});
+
+router.post("/club/contests/:id/answer", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const contest = await prisma.clubContest.findUnique({ where: { id: req.params.id } });
+    if (!contest || contest.status !== "PUBLISHED") {
+      return res.status(404).json({ message: "این مسابقه در دسترس نیست." });
+    }
+    const now = new Date();
+    if (contest.startsAt && contest.startsAt > now) {
+      return res.status(409).json({ message: "زمان شروع مسابقه هنوز نرسیده است." });
+    }
+    if (contest.endsAt && contest.endsAt <= now) {
+      return res.status(409).json({ message: "مهلت شرکت در مسابقه به پایان رسیده است." });
+    }
+    const options = validateContestOptions(contest.options);
+    const answerIndex = Number(req.body?.answerIndex);
+    if (!Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex >= options.length) {
+      return res.status(400).json({ message: "گزینه انتخاب‌شده معتبر نیست." });
+    }
+    const submission = await prisma.clubContestSubmission.create({
+      data: {
+        contestId: contest.id,
+        customerId: req.customer.id,
+        answerIndex,
+        isCorrect: answerIndex === contest.correctOptionIndex
+      }
+    });
+    res.status(201).json({
+      message: submission.isCorrect ? "آفرین! پاسخ شما درست است." : "پاسخ ثبت شد؛ این بار درست نبود.",
+      isCorrect: submission.isCorrect
+    });
+  } catch (error) {
+    if (error.code === "P2002") {
+      return res.status(409).json({ message: "شما قبلاً در این مسابقه شرکت کرده‌اید." });
+    }
+    next(error);
+  }
+});
+
+
+router.post("/club/feedback", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const category = String(req.body?.category || "").trim();
+    const title = String(req.body?.title || "").trim();
+    const body = String(req.body?.body || "").trim();
+    const wantsPublic = req.body?.wantsPublic === true;
+    if (!["SUGGESTION","COMPLAINT","IDEA","QUESTION","OTHER"].includes(category))
+      return res.status(400).json({message:"نوع پیام معتبر نیست."});
+    if (title.length < 3 || title.length > 160 || body.length < 10 || body.length > 5000)
+      return res.status(400).json({message:"عنوان یا متن پیام معتبر نیست."});
+    const item = await prisma.clubFeedback.create({
+      data:{customerId:req.customer.id,category,title,body,wantsPublic}
+    });
+    res.status(201).json({message:"پیامت با موفقیت برای رادین ارسال شد.",item:{id:item.id,status:item.status,createdAt:item.createdAt}});
+  } catch(error){ next(error); }
+});
+
+router.get("/club/feedback/mine", requireCustomerAuth, async (req,res,next)=>{
+  try {
+    const items = await prisma.clubFeedback.findMany({
+      where:{customerId:req.customer.id},
+      orderBy:{createdAt:"desc"},take:50,
+      select:{id:true,category:true,title:true,body:true,wantsPublic:true,status:true,adminReply:true,repliedAt:true,createdAt:true}
+    });
+    res.json({items});
+  } catch(error){next(error);}
+});
+
+router.get("/club/feedback/public", async (req,res,next)=>{
+  try {
+    const items = await prisma.clubFeedback.findMany({
+      where:{wantsPublic:true,publicApproved:true,status:{in:["ANSWERED","CLOSED"]}},
+      orderBy:{repliedAt:"desc"},take:30,
+      select:{id:true,category:true,title:true,body:true,adminReply:true,repliedAt:true}
+    });
+    res.json({items});
+  } catch(error){next(error);}
+});
+
+router.get("/club/polls", async (req, res, next) => {
+  try {
+    const now = new Date();
+    const polls = await prisma.clubPoll.findMany({
+      where: {
+        status: "PUBLISHED",
+        AND: [
+          { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
+          { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }
+        ]
+      },
+      include: { votes: { select: { optionIndex: true } } },
+      orderBy: [{ startsAt: "desc" }, { createdAt: "desc" }],
+      take: 30
+    });
+    res.json({
+      items: polls.map(poll => {
+        const options = Array.isArray(poll.options) ? poll.options : [];
+        const summary = summarizePollVotes(options, poll.votes);
+        return {
+          id: poll.id,
+          title: poll.title,
+          description: poll.description,
+          options: summary.results,
+          totalVotes: summary.total,
+          endsAt: poll.endsAt
+        };
+      })
+    });
+  } catch (error) { next(error); }
+});
+
+router.get("/club/polls/:id/my-vote", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const poll = await prisma.clubPoll.findUnique({
+      where: { id: req.params.id },
+      select: { id: true }
+    });
+    if (!poll) return res.status(404).json({ message: "نظرسنجی پیدا نشد." });
+    const vote = await prisma.clubPollVote.findUnique({
+      where: {
+        pollId_customerId: {
+          pollId: req.params.id,
+          customerId: req.customer.id
+        }
+      },
+      select: { optionIndex: true, createdAt: true }
+    });
+    res.json({ voted: Boolean(vote), vote });
+  } catch (error) { next(error); }
+});
+
+router.post("/club/polls/:id/vote", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const optionIndex = Number(req.body?.optionIndex);
+    if (!Number.isInteger(optionIndex) || optionIndex < 0) {
+      return res.status(400).json({ message: "گزینه انتخاب‌شده معتبر نیست." });
+    }
+
+    const result = await prisma.$transaction(async tx => {
+      const now = new Date();
+      const poll = await tx.clubPoll.findFirst({
+        where: {
+          id: req.params.id,
+          status: "PUBLISHED",
+          AND: [
+            { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
+            { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }
+          ]
+        }
+      });
+      if (!poll) throw Object.assign(new Error("این نظرسنجی فعال نیست."), { status: 404 });
+
+      const options = Array.isArray(poll.options) ? poll.options : [];
+      if (!validatePollOptions(options) || optionIndex >= options.length) {
+        throw Object.assign(new Error("گزینه انتخاب‌شده در این نظرسنجی وجود ندارد."), { status: 400 });
+      }
+
+      const existing = await tx.clubPollVote.findUnique({
+        where: { pollId_customerId: { pollId: poll.id, customerId: req.customer.id } }
+      });
+      if (existing) throw Object.assign(new Error("قبلاً در این نظرسنجی رأی داده‌اید."), { status: 409 });
+
+      await tx.clubPollVote.create({
+        data: { pollId: poll.id, customerId: req.customer.id, optionIndex }
+      });
+
+      let pointsAwarded = 0;
+      let pointStatus = null;
+      const rule = await tx.clubPointRule.findUnique({ where: { key: "CLUB_POLL_VOTE" } });
+
+      if (rule?.enabled && Number(rule.points) > 0) {
+        const customerEntries = await tx.clubPointEntry.findMany({
+          where: { customerId: req.customer.id, sourceType: "CLUB_POLL" },
+          select: { amount: true, status: true, createdAt: true }
+        });
+        const postedOrPending = customerEntries.length;
+        const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+        const todayCount = customerEntries.filter(x => x.createdAt >= dayStart).length;
+        const underCustomerLimit = !rule.maxPerCustomer || postedOrPending < rule.maxPerCustomer;
+        const underDailyLimit = !rule.dailyLimit || todayCount < rule.dailyLimit;
+
+        if (underCustomerLimit && underDailyLimit) {
+          pointsAwarded = Number(rule.points);
+          pointStatus = rule.requiresApproval ? "PENDING" : "POSTED";
+          await tx.clubPointEntry.create({
+            data: {
+              customerId: req.customer.id,
+              type: "CREDIT",
+              amount: BigInt(pointsAwarded),
+              status: pointStatus,
+              sourceType: "CLUB_POLL",
+              sourceId: poll.id,
+              idempotencyKey: `club-poll:${req.customer.id}:${poll.id}`,
+              description: `شرکت در نظرسنجی: ${poll.title}`
+            }
+          });
+        }
+      }
+
+      const votes = await tx.clubPollVote.findMany({
+        where: { pollId: poll.id },
+        select: { optionIndex: true }
+      });
+      return {
+        ...summarizePollVotes(options, votes),
+        pointsAwarded,
+        pointStatus
+      };
+    }, { isolationLevel: "Serializable" });
+
+    res.json({ ok: true, ...result, message: "رأی شما با موفقیت ثبت شد." });
+  } catch (error) {
+    if (error.code === "P2002") {
+      return res.status(409).json({ message: "رأی شما قبلاً ثبت شده است." });
+    }
+    next(error);
+  }
+});
+
+
+// Verified product reviews
+router.get("/products/:id/reviews", optionalCustomerAuth, async (req, res, next) => {
+  try {
+    const productId = String(req.params.id || "");
+    const where = { productId, status: "APPROVED" };
+    const [reviews, aggregate, total] = await Promise.all([
+      prisma.productReview.findMany({
+        where, orderBy: { createdAt: "desc" }, take: 50,
+        select: {
+          id: true, rating: true, title: true, body: true,
+          adminReply: true, createdAt: true
+        }
+      }),
+      prisma.productReview.aggregate({
+        where, _avg: { rating: true }
+      }),
+      prisma.productReview.count({ where })
+    ]);
+    let eligible = [];
+    if (req.customer?.id) {
+      eligible = await prisma.orderItem.findMany({
+        where: {
+          variant: { productId },
+          order: {
+            customerId: req.customer.id,
+            status: "DELIVERED",
+            deliveredAt: { not: null }
+          },
+          customerReturnItems: {
+            none: { customerReturn: { status: "COMPLETED" } }
+          },
+          productReview: null
+        },
+        select: { id: true, productTitle: true, variantTitle: true },
+        take: 20
+      });
+    }
+    res.json({
+      items: reviews,
+      total,
+      average: Number((aggregate._avg.rating || 0).toFixed(1)),
+      eligible
+    });
+  } catch (error) { next(error); }
+});
+
+router.post("/products/:id/reviews", requireCustomerAuth, async (req, res, next) => {
+  try {
+    let input;
+    try {
+      input = validateProductReviewInput(req.body);
+    } catch (validationError) {
+      return res.status(400).json({ message: validationError.message });
+    }
+    const { rating, title, body, orderItemId } = input;
+
+    const item = await prisma.orderItem.findFirst({
+      where: {
+        id: orderItemId,
+        variant: { productId: req.params.id },
+        order: {
+          customerId: req.customer.id,
+          status: "DELIVERED",
+          deliveredAt: { not: null }
+        },
+        customerReturnItems: { none: { customerReturn: { status: "COMPLETED" } } },
+        productReview: null
+      },
+      select: { id: true, productId: true, variant: { select: { productId: true } } }
+    });
+    if (!item)
+      return res.status(403).json({ message: "ثبت نظر فقط برای کالای خریداری‌شده و تحویل‌شده‌ای که مرجوع نشده مجاز است." });
+
+    await prisma.productReview.create({
+      data: {
+        customerId: req.customer.id,
+        productId: item.variant.productId,
+        orderItemId: item.id,
+        rating, title, body,
+        status: "PENDING"
+      }
+    });
+    res.status(201).json({ ok: true, message: "نظر شما ثبت شد و پس از بررسی مدیریت نمایش داده می‌شود." });
+  } catch (error) {
+    if (error.code === "P2002")
+      return res.status(409).json({ message: "برای این قلم سفارش قبلاً نظر ثبت کرده‌اید." });
+    next(error);
+  }
+});
+
+
+router.get("/club/reviews/latest", async (req, res, next) => {
+  try {
+    const items = await prisma.productReview.findMany({
+      where: { status: "APPROVED" },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+      select: {
+        id: true,
+        rating: true,
+        title: true,
+        body: true,
+        adminReply: true,
+        createdAt: true,
+        product: { select: { id: true, name: true, brand: true } },
+        customer: { select: { fullName: true } }
+      }
+    });
+    res.json({
+      items: items.map(x => ({
+        id: x.id,
+        rating: x.rating,
+        title: x.title,
+        body: x.body,
+        adminReply: x.adminReply,
+        createdAt: x.createdAt,
+        product: x.product,
+        customerName: String(x.customer?.fullName || "عضو رادین").trim().split(/\s+/)[0]
+      }))
+    });
+  } catch (error) { next(error); }
 });
 
 export default router;

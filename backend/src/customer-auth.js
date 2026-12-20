@@ -60,6 +60,25 @@ export async function requireCustomerAuth(req, res, next) {
   }
 }
 
+
+export async function optionalCustomerAuth(req, res, next) {
+  try {
+    const header = req.headers.authorization || "";
+    const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+    if (!token) return next();
+    const tokenHash = hashCustomerSessionToken(token);
+    const session = await prisma.customerSession.findUnique({
+      where: { tokenHash }, include: { customer: true }
+    });
+    if (session && !session.revokedAt && session.expiresAt > new Date() &&
+        session.customer.isActive && session.customer.mobileVerifiedAt) {
+      req.customer = session.customer;
+      req.customerSession = session;
+    }
+    return next();
+  } catch (error) { return next(error); }
+}
+
 export async function revokeCustomerSession(sessionId) {
   await prisma.customerSession.updateMany({
     where: { id: sessionId, revokedAt: null },

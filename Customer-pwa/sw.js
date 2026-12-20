@@ -1,24 +1,126 @@
-const CACHE = 'radin-customer-v21';
-const CORE = ['./','./index.html','./styles.css','./config.js','./app.js','./account.js','./detail.js','./gallery.js','./carousel.js','./assets/banners/radin-hero.png','./assets/banners/radin-desktop.png','./assets/banners/radin-bundles-slide.png','./assets/banners/radin-club-slide.png','./manifest.webmanifest','./assets/icon.svg'];
+const CACHE = 'radin-customer-v35-release';
+const RUNTIME = 'radin-customer-runtime-v28';
 
-self.addEventListener('install', event => event.waitUntil(
-  caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting())
-));
+const CORE = [
+  './',
+  './index.html',
+  './styles.css',
+  './config.js',
+  './app.js',
+  './account.js',
+  './detail.js',
+  './gallery.js',
+  './carousel.js', './club.js',
+  './club-feedback.js', './club-reviews.js',
+  './club-contests.js',
+  './assets/banners/radin-hero.png',
+  './assets/banners/radin-desktop.png',
+  './assets/banners/radin-bundles-slide.png',
+  './assets/banners/radin-club-slide.png',
+  './manifest.webmanifest',
+  './assets/icon.svg',"./assets/club/hero-gadgets.svg",
+  "./assets/club/guide-cable.svg",
+  "./assets/club/guide-battery.svg",
+  "./assets/club/guide-audio.svg",
+  "./club-content.js"
+];
 
-self.addEventListener('activate', event => event.waitUntil(
-  caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim())
-));
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const responses = await Promise.all(
+      CORE.map(file => fetch(file, { cache: 'reload' }))
+    );
+
+    if (responses.some(response => !response.ok || response.type !== 'basic')) {
+      throw new Error('هسته آفلاین کامل دریافت نشد؛ نسخه قبلی حفظ می‌شود.');
+    }
+
+    const cache = await caches.open(CACHE);
+    await Promise.all(
+      CORE.map((file, index) => cache.put(file, responses[index]))
+    );
+
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter(key =>
+        key.startsWith('radin-customer-') &&
+        key !== CACHE &&
+        key !== RUNTIME
+      )
+      .map(key => caches.delete(key))
+    );
+    await self.clients.claim();
+  })());
+});
+
+async function fetchWithTimeout(request) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 6000);
+  try {
+    return await fetch(request, { signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 
 self.addEventListener('fetch', event => {
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-    if (event.request.method === 'GET' && response.ok) {
-      const copy = response.clone();
-      caches.open(CACHE).then(cache => cache.put(event.request, copy));
+  const request = event.request;
+  const url = new URL(request.url);
+
+  if (url.pathname.startsWith('/admin/')) return;
+
+  if (
+    request.method !== 'GET' ||
+    url.origin !== self.location.origin ||
+    request.headers.has('authorization')
+  ) return;
+
+  const navigation = request.mode === 'navigate';
+  const staticAsset =
+    ['script', 'style', 'image', 'font', 'manifest'].includes(request.destination) ||
+    /\.(?:js|css|png|jpe?g|webp|svg|ico|woff2?|webmanifest)$/i.test(url.pathname);
+
+  if (!navigation && !staticAsset) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(navigation ? CACHE : RUNTIME);
+
+    try {
+      const response = await fetchWithTimeout(request);
+
+      if (
+        response &&
+        response.ok &&
+        response.type === 'basic' &&
+        response.headers.get('Cache-Control') !== 'no-store'
+      ) {
+        await cache.put(request, response.clone());
+      }
+
+      return response;
+    } catch (_) {
+      const saved = await cache.match(request);
+      if (saved) return saved;
+
+      if (navigation) {
+        const shell = await caches.open(CACHE);
+        const home = await shell.match('./index.html');
+        if (home) return home;
+      }
+
+      return new Response(
+        'اتصال اینترنت برقرار نیست. پس از اتصال دوباره تلاش کنید.',
+        {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        }
+      );
     }
-    return response;
-  }).catch(() => cached || caches.match('./index.html'))));
+  })());
 });

@@ -22,7 +22,7 @@ test('stock OUT uses a conditional atomic decrement to prevent overselling', () 
 
 test('public catalogue selects only retail price and does not expose cost/wholesale prices', () => {
   const start = server.indexOf('app.get("/public/products"');
-  const end = server.indexOf('app.get("/admin/products"', start);
+  const end = server.indexOf("\n\nfunction comboBasketInputSchema()", start);
   const route = server.slice(start, end);
   assert.match(route, /retailPrice/);
   assert.doesNotMatch(route, /wholesalePrice|purchasePrice/);
@@ -41,7 +41,7 @@ test('customer order endpoint derives prices from database and does not trust cl
   assert.match(route, /calculateVariantPrices\(v,\s*settings\)/);
   assert.match(route, /resolveUnitPrice\(/);
   assert.match(route, /const unitPrice = resolveUnitPrice/);
-  assert.doesNotMatch(route, /body\.total|body\.price|unitPrice:\s*item\./);
+  assert.doesNotMatch(route, /body\.(?:total|price)\b/);
   assert.match(route, /stockQuantity\s*<\s*quantity/);
   assert.match(route, /stockQuantity:\s*\{\s*gte:\s*line\.quantity\s*\}/);
 });

@@ -21,7 +21,7 @@
       <a class="radin-slide" href="#catalog" aria-label="سبدهای ترکیبی رادین">
         <img src="assets/banners/radin-bundles-slide.png" alt="سبدهای ترکیبی رادین" loading="lazy">
       </a>
-      <a class="radin-slide" href="#catalog" aria-label="باشگاه مشتریان رادین">
+      <a class="radin-slide" href="#club" aria-label="باشگاه مشتریان رادین">
         <img src="assets/banners/radin-club-slide.png" alt="باشگاه مشتریان رادین" loading="lazy">
       </a>
     </div>
@@ -50,7 +50,47 @@
 <div class="toolbar"><input id="search" type="search" placeholder="جست‌وجوی نام کالا یا برند…" aria-label="جست‌وجوی محصولات">
 <button type="button" id="voiceSearch" class="btn" title="جست‌وجوی صوتی">🎙️</button><select id="categoryFilter" aria-label="فیلتر دسته‌بندی"><option value="">همه دسته‌ها</option></select></div>
 <div id="message" class="message">برای مشاهده کالاها، نشانی سرور فروشگاه باید تنظیم شده باشد.</div>
+<section id="customBasketSection" class="category-section custom-basket-section hidden" aria-label="سبد انتخابی مشتری"><div class="category-heading"><div><span class="eyebrow">انتخاب آزادانه</span><h2>سبد انتخابی خودت را بساز</h2><p>حداقل ۵ مدل متفاوت؛ از هر مدل ۱ تا ۱۰ عدد. سهم تخفیف از سود واقعی کالا محاسبه می‌شود.</p></div></div><div id="customBasketBuilder" class="custom-basket-builder"></div></section>
+<section class="category-section" aria-label="سبدهای ترکیبی"><div class="category-heading"><div><span class="eyebrow">پیشنهادهای ویژه</span><h2>سبدهای ترکیبی رادین</h2><p>چند انتخاب کاربردی در یک خرید</p></div></div><div id="comboBaskets" class="products"></div></section>
 <section id="products" class="products" aria-live="polite"></section>
+
+<section id="clubPage" class="club-page hidden">
+  <div class="club-top">
+    <button id="clubBack" type="button" class="club-back">← بازگشت به فروشگاه</button>
+    <span>RADIN · CUSTOMER CLUB</span>
+  </div>
+  <div class="club-hero">
+    <div class="club-hero-mark">✦</div><div class="club-hero-art"><img src="assets/club/hero-gadgets.svg" alt="مجموعه‌ای از ابزارهای دیجیتال رادین"></div>
+    <span class="club-eyebrow">باشگاه مشتریان رادین</span>
+    <h1>خرید بهتر، همراهی ارزشمندتر 🧡</h1>
+    <p>هر خرید شما یک قدم به مزایای بیشتر نزدیک‌ترتان می‌کند.</p>
+    <div class="club-hero-actions">
+      <button id="clubLogin" type="button">ورود به عضویت من</button>
+      <button id="clubRefresh" type="button">به‌روزرسانی اطلاعات</button>
+    </div>
+  </div>
+  <div id="clubMemberArea">
+    <div class="club-loading">برای مشاهده کارت عضویت و تخفیف‌ها، وارد حساب کاربری شوید.</div>
+  </div>
+  <div class="club-section-title"><span>دنیای جذاب فناوری</span><small>دانستنی‌هایی برای خرید هوشمندانه</small></div>
+  <div class="club-magazine-wrap"><div class="club-magazine-controls"><button type="button" id="clubMagazinePrev" aria-label="مطالب قبلی">‹</button><span>مجله تصویری رادین</span><button type="button" id="clubMagazineNext" aria-label="مطالب بعدی">›</button></div><div class="club-content-grid" id="clubMagazineTrack">
+    <article class="club-content-card"><img src="assets/club/guide-cable.svg" alt="راهنمای تصویری انتخاب کابل" loading="lazy"><span>💡 راهنمای خرید</span><h3>قبل از خرید لوازم جانبی به چه نکاتی توجه کنیم؟</h3><p>سازگاری با دستگاه، کیفیت ساخت، گارانتی معتبر و نیاز واقعی خودتان را بررسی کنید؛ فقط ظاهر یا قیمت پایین معیار انتخاب نیست.</p></article>
+    <article class="club-content-card"><img src="assets/club/guide-battery.svg" alt="راهنمای تصویری باتری" loading="lazy"><span>🔋 نکته کاربردی</span><h3>چطور عمر باتری گوشی را بهتر حفظ کنیم؟</h3><p>از شارژر و کابل سالم و سازگار استفاده کنید، گوشی را در گرمای شدید رها نکنید و هنگام شارژ از فشار کاری سنگین و غیرضروری پرهیز کنید.</p></article>
+    <article class="club-content-card"><img src="assets/club/guide-audio.svg" alt="راهنمای تصویری هدفون" loading="lazy"><span>🎧 انتخاب هوشمندانه</span><h3>هنگام انتخاب هندزفری چه چیزهایی مهم است؟</h3><p>نوع اتصال، راحتی استفاده، کیفیت میکروفون، دوام کابل یا باتری و امکان تعویض سری‌ها را متناسب با مصرفتان بسنجید.</p></article>
+  </div>
+  </div>
+  <div class="club-quiz">
+    <span>🧠 پرسش امروز باشگاه</span>
+    <h3 id="clubQuizQuestion">پرسش روزانه باشگاه</h3>
+    <div id="clubQuizOptions">
+      <button type="button" data-answer="0">فقط رنگ کابل</button>
+      <button type="button" data-answer="1">سازگاری، توان قابل پشتیبانی و کیفیت ساخت</button>
+      <button type="button" data-answer="0">فقط طول کابل</button>
+    </div>
+    <p id="clubQuizResult" aria-live="polite"></p>
+  </div>
+  <div class="club-footer">رادین؛ انتخاب هوشمندانه، خرید مطمئن 🧡</div>
+</section>
 </main>
 <section id="productDetail" class="product-detail hidden" aria-label="جزئیات محصول">
   <div class="detail-top">
@@ -69,7 +109,12 @@
 <button id="manageCheckoutAddresses" class="address-manage-button" type="button">مدیریت و افزودن نشانی‌ها</button>
 </div>
 <label>توضیحات سفارش (اختیاری)<textarea name="notes" maxlength="1000" rows="2" placeholder="توضیح تکمیلی برای فروشگاه"></textarea></label>
-<button id="submitOrder" class="primary full" type="submit">ثبت درخواست سفارش</button>
+<label class="store-credit-option"><input id="useStoreCredit" type="checkbox"> استفاده از اعتبار خرید موجود در حسابم</label>
+<div id="storeCreditPreview" class="store-credit-preview" aria-live="polite">برای مشاهده اعتبار خرید وارد حساب کاربری شو.</div>
+<label class="store-credit-option"><input id="useReferralCredit" type="checkbox"> استفاده از اعتبار معرفی دوستان</label>
+<div id="referralCreditPreview" class="store-credit-preview" aria-live="polite">اعتبار معرفی دوستان پس از ورود به حساب نمایش داده می‌شود.</div>
+<div id="checkoutCreditsTotal" class="store-credit-preview" aria-live="polite"></div>
+      <button id="submitOrder" class="primary full" type="submit">ثبت درخواست سفارش</button>
 </form>
 <p class="notice">پس از ثبت، سفارش با وضعیت «در انتظار بررسی فروشگاه» ذخیره می‌شود. پرداخت آنلاین در این نسخه فعال نیست و فروشگاه برای هماهنگی نهایی با شما تماس می‌گیرد.</p>
 <div id="checkoutMessage" class="checkout-message" role="status" aria-live="polite"></div></div></div>
@@ -148,4 +193,9 @@
 <div id="overlay" class="overlay hidden"></div>
 <script src="config.js"></script><script src="app.js"></script><script src="detail.js"></script><script src="gallery.js"></script><script src="account.js"></script>
 <script src="carousel.js"></script>
+<script src="club-content.js"></script>
+<script src="club-contests.js"></script>
+<script src="club-feedback.js"></script>
+<script src="club-reviews.js"></script>
+<script src="club.js"></script>
 </body></html>
