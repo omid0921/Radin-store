@@ -1,0 +1,98 @@
+name: Radin Linux Compatibility Check
+
+on:
+  push:
+    branches:
+      - "prisma7-*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: radin-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --include=dev
+        env:
+          DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci
+
+      - name: Smoke-test Prisma 7 runtime adapter
+        run: |
+          node --input-type=module <<'JS'
+          import { prisma } from "./src/db.js";
+          await prisma.$disconnect();
+          console.log("Prisma 7 PostgreSQL adapter initialized successfully.");
+          JS
+        env:
+          DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci
+
+      - name: Smoke-test Sharp image decoding
+        run: |
+          node --input-type=module <<'JS'
+          import sharp from "sharp";
+          import { inspectProductImage } from "./src/product-image-validation.js";
+
+          const source = {
+            create: {
+              width: 2,
+              height: 2,
+              channels: 4,
+              background: { r: 255, g: 80, b: 20, alpha: 1 }
+            }
+          };
+
+          const cases = [
+            ["PNG", "image/png", await sharp(source).png().toBuffer()],
+            ["JPEG", "image/jpeg", await sharp(source).jpeg().toBuffer()],
+            ["WEBP", "image/webp", await sharp(source).webp().toBuffer()]
+          ];
+
+          for (const [name, mimetype, buffer] of cases) {
+            const valid = await inspectProductImage({ mimetype, buffer });
+            if (!valid) throw new Error(`${name} decoding failed`);
+            console.log(`${name} decoding passed`);
+          }
+          JS
+
+      - name: Check JavaScript syntax
+        run: |
+          npm run check
+          node --check src/product-image-validation.js
+
+      - name: Run backend tests
+        run: npm test
+
+      - name: Validate Prisma schema
+        run: npx prisma validate
+        env:
+          DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci

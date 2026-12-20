@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { calculateComboAvailability, calculateComboPrice, distributeComboTotal, validateComboWindow } from "../src/combo-baskets.js";
+
+test("ظرفیت سبد از محدودترین جزء و موجودی رزروشده محاسبه می‌شود", () => {
+  assert.equal(calculateComboAvailability([
+    { quantity: 2, variant: { stockQuantity: 11, reservedQuantity: 1 } },
+    { quantity: 1, variant: { stockQuantity: 4, reservedQuantity: 1 } }
+  ]), 3);
+});
+test("سبد کمتر از دو قلم متفاوت پذیرفته نمی‌شود", () => {
+  assert.throws(() => calculateComboAvailability([{ quantity: 1, stockQuantity: 5 }]));
+});
+test("تخفیف درصدی و مبلغی بدون منفی شدن قیمت محاسبه می‌شود", () => {
+  assert.deepEqual(calculateComboPrice({ subtotal: 100000n, discountType: "PERCENT", discountValue: 15 }), { subtotal: 100000n, discount: 15000n, total: 85000n });
+  assert.equal(calculateComboPrice({ subtotal: 100000n, discountType: "AMOUNT", discountValue: 120000 }).total, 0n);
+});
+test("تخفیف درصدی بیش از حد مجاز رد می‌شود", () => {
+  assert.throws(() => calculateComboPrice({ subtotal: 100n, discountType: "PERCENT", discountValue: 91 }));
+});
+test("توزیع مبلغ نهایی دقیقاً با جمع کل برابر است", () => {
+  const rows = distributeComboTotal(850n, [{ id: "a", amount: 600n }, { id: "b", amount: 400n }]);
+  assert.equal(rows.reduce((s, x) => s + x.amount, 0n), 850n);
+});
+test("زمان شروع و پایان عرضه رعایت می‌شود", () => {
+  const now = new Date("2026-12-19T10:00:00Z");
+  assert.equal(validateComboWindow({ isActive: true, startsAt: "2026-12-19T11:00:00Z" }, now), false);
+  assert.equal(validateComboWindow({ isActive: true, endsAt: "2026-12-19T10:00:00Z" }, now), false);
+  assert.equal(validateComboWindow({ isActive: true }, now), true);
+});
+
+test("قیمت اجزای سبد برای مرجوعی با تعداد هر قلم دقیقاً سازگار می‌ماند", async () => {
+  const { calculateComboLineAllocations } = await import("../src/combo-baskets.js");
+  const result = calculateComboLineAllocations({
+    components: [{id:"a",quantity:3,unitPrice:101n},{id:"b",quantity:2,unitPrice:53n}],
+    discountType:"AMOUNT",discountValue:47
+  });
+  assert.equal(result.components.reduce((s,x)=>s+x.lineTotal,0n),result.total);
+  for (const x of result.components) assert.equal(x.lineTotal,x.unitPrice*BigInt(x.quantity));
+});

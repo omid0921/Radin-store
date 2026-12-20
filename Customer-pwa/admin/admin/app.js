@@ -98,6 +98,14 @@ async function dashboard(){
   <button class="btn alt" id="productsTab">محصولات</button>
   <button class="btn alt" id="categoriesTab">دسته‌بندی‌ها</button>
   <button class="btn alt" id="ordersTab">سفارش‌ها</button>
+  <button class="btn alt" id="customerReturnsTab">مرجوعی مشتریان</button>
+        <button class="btn alt" id="wholesaleTab">همکاری‌ها</button>
+<button class="btn alt" id="pricingTab">تنظیمات قیمت</button>
+  <button class="btn alt radin-cheques-dashboard-button" id="chequesTab"><span>دفتر چک</span><span id="chequesDashboardBadge" class="radin-cheques-dashboard-badge">…</span></button>
+<button class="btn alt" id="cashAccountsTab" hidden>صندوق و بانک</button>
+<button class="btn alt" id="financeTab" hidden>درآمد و هزینه</button><button class="btn alt" id="chartOfAccountsTab" hidden>کدینگ حساب‌ها</button><button class="btn alt" id="financialStatementsTab" hidden>صورت‌های مالی</button><button class="btn alt" id="clubContentTab" hidden>مدیریت باشگاه</button><button class="btn alt" id="clubAutomationTab" hidden>مدیریت هوشمند باشگاه</button><button class="btn alt" id="clubNewsTab" hidden>خبرهای فناوری</button><button class="btn alt" id="clubReferralSettingsTab" hidden>اعتبار معرفی دوستان</button><button class="btn alt" id="clubPollsTab" hidden>نظرسنجی‌ها</button><button class="btn alt" id="clubContestsTab" hidden>مسابقات باشگاه</button><button class="btn alt" id="clubFeedbackTab" hidden>پیام‌های کاربران</button><button class="btn alt" id="productReviewsTab" hidden>نظرات محصولات</button><button class="btn alt" id="clubPointsTab" hidden>امتیازها و هدایا</button><button class="btn alt" id="receivablesPayablesTab" hidden>بدهکاران و بستانکاران</button><button class="btn alt" id="suppliersTab">تأمین‌کنندگان</button><button class="btn alt" id="warrantyCenterTab">مرکز ضمانت</button><button class="btn alt" id="serviceCasesTab" hidden>خدمات پس از فروش</button><button class="btn alt" id="radinCodesTab">مرکز کدهای رادین</button><button class="btn alt" id="radinLabelTab">طراحی و چاپ لیبل</button><button class="btn alt" id="radinScannerTab">اسکنر و QR برند</button><button class="btn alt" id="inventoryCountTab">انبارگردانی</button><button class="btn alt" id="inventoryMovementTab">گردش سرمایه انبار</button>
+<button class="btn" id="posTab">صندوق فروش</button>
+<button class="btn alt" id="inventoryValueTab">ارزش موجودی</button><button class="btn alt" id="comboBasketsTab" hidden>سبدهای ترکیبی</button><button class="btn alt" id="customersTab" onclick="customersPage()">مدیریت مشتریان</button>
  </nav>
  <main id="main">
   <section class="panel"><h2>خوش آمدید</h2><p class="muted">در حال آماده‌سازی گزارش مدیریت فروشگاه...</p></section>
@@ -107,6 +115,39 @@ async function dashboard(){
  document.getElementById("productsTab").onclick=productPage;
  document.getElementById("categoriesTab").onclick=categoriesPage;
  document.getElementById("ordersTab").onclick=ordersPage;
+ document.getElementById("customerReturnsTab").onclick=customerReturnsPage;
+        document.getElementById("wholesaleTab").onclick=()=>wholesaleApplicationsPage();
+document.getElementById("pricingTab").onclick=pricingSettingsPage;
+ document.getElementById("chequesTab").onclick=async()=>{
+    await chequesPage();
+    await refreshChequeDashboardBadge();
+  };
+document.getElementById("cashAccountsTab").onclick=cashAccountsPage;
+document.getElementById("financeTab").onclick=financePage;
+document.getElementById("chartOfAccountsTab").onclick=chartOfAccountsPage;
+ document.getElementById("financialStatementsTab").onclick=financialStatementsPage;
+document.getElementById("clubContentTab").onclick=clubContentPage;
+document.getElementById("clubAutomationTab").onclick=clubAutomationPage;
+document.getElementById("clubNewsTab").onclick=clubNewsPage;
+document.getElementById("clubReferralSettingsTab").onclick=clubReferralSettingsPage;
+document.getElementById("clubPollsTab").onclick=clubPollsPage;
+document.getElementById("clubContestsTab").onclick=clubContestsPage;
+document.getElementById("clubFeedbackTab").onclick=clubFeedbackPage;
+document.getElementById("productReviewsTab").onclick=productReviewsPage;
+document.getElementById("clubPointsTab").onclick=clubPointsPage;
+document.getElementById("receivablesPayablesTab").onclick=receivablesPayablesPage;
+document.getElementById("suppliersTab").onclick=suppliersManagementPage;
+document.getElementById("radinCodesTab").onclick=radinCodesPage;
+document.getElementById("warrantyCenterTab").onclick=warrantyCenterPage;
+document.getElementById("serviceCasesTab").onclick=serviceCasesPage;
+document.getElementById("radinLabelTab").onclick=radinLabelDesignerPage;
+document.getElementById("radinScannerTab").onclick=radinScannerPage;
+document.getElementById("inventoryCountTab").onclick=inventoryCountsPage;
+document.getElementById("inventoryValueTab").onclick=inventoryValuePage;
+document.getElementById("comboBasketsTab").onclick=comboBasketsPage;
+document.getElementById("posTab").onclick=posPage;
+document.getElementById("inventoryMovementTab").onclick=inventoryMovementPage;
+  refreshChequeDashboardBadge();
  const main=document.getElementById("main");
  try{
   const results=await Promise.allSettled([api("/admin/products"),api("/admin/orders")]);
@@ -259,9 +300,23 @@ async function productPage(){
           <label class="field">قیمت فروش تکی (تومان) *
             <input name="retailPrice" type="number" min="0" required>
           </label>
-          <label class="field">قیمت همکاری (تومان)
+          <label class="field">قیمت پایه همکاری نقدی (تومان)
             <input name="wholesalePrice" type="number" min="0" value="0">
           </label>
+<section class="radin-new-price-guide">
+  <div class="radin-new-price-guide-head">
+    <strong>ساختار قیمت‌گذاری محصول</strong>
+    <span>۱۷ قیمت فروش</span>
+  </div>
+  <div class="radin-new-price-guide-grid">
+    <div><strong>۱ قیمت</strong><span>خرده‌فروشی</span></div>
+    <div><strong>۴ قیمت</strong><span>عمده نقدی؛ پایه و سه پله تعداد</span></div>
+    <div><strong>۴ قیمت</strong><span>عمده چکی یک‌ماهه</span></div>
+    <div><strong>۴ قیمت</strong><span>عمده چکی دوماهه</span></div>
+    <div><strong>۴ قیمت</strong><span>عمده چکی سه‌ماهه</span></div>
+  </div>
+  <p>قیمت خرید جدا از ۱۷ قیمت فروش است. فقط قیمت خرده‌فروشی و قیمت پایه عمده نقدی را وارد کنید. ۱۵ قیمت دیگر پس از ثبت محصول، با تنظیمات قیمت‌گذاری سرور محاسبه می‌شوند و در فرم ویرایش نمایش داده خواهند شد.</p>
+</section>
           <label class="field">قیمت خرید (تومان)
             <input name="purchasePrice" type="number" min="0" value="0">
           </label>
@@ -272,6 +327,24 @@ async function productPage(){
             <input name="minimumStock" type="number" min="0" value="3">
           </label>
         </div>
+        <section class="radin-warranty-fields">
+          <h3>ضمانت محصول</h3>
+          <label class="field">
+            <span>وضعیت ضمانت</span>
+            <select name="warrantyEnabled" id="newProductWarranty">
+              <option value="false">فاقد ضمانت</option>
+              <option value="true">دارای ضمانت</option>
+            </select>
+          </label>
+          <div class="grid" id="newProductWarrantyDetails" hidden>
+            <label class="field">مدت ضمانت (ماه)
+              <input name="warrantyMonths" type="number" min="1" max="120" value="12">
+            </label>
+            <label class="field">شرایط ضمانت
+              <input name="warrantyTerms" maxlength="1000" placeholder="مثلاً ضمانت تعویض">
+            </label>
+          </div>
+        </section>
         <p class="muted">قیمت‌ها را به تومان وارد کنید. در این مرحله برای هر محصول یک تنوع ثبت می‌شود.</p>
         <button class="btn" id="saveProduct" type="submit">ثبت محصول</button>
         <div id="formMessage" class="message"></div>
@@ -299,6 +372,11 @@ async function productPage(){
     formPanel.hidden=true;
   };
 
+  const warrantySelect = document.getElementById("newProductWarranty");
+  const warrantyDetails = document.getElementById("newProductWarrantyDetails");
+  warrantySelect.addEventListener("change", () => {
+    warrantyDetails.hidden = warrantySelect.value !== "true";
+  });
   document.getElementById("productForm").onsubmit=saveProduct;
   document.getElementById("refresh").onclick=loadProducts;
 
@@ -337,6 +415,13 @@ async function saveProduct(e){
   return;
  }
 
+ const warrantyEnabled = v.get("warrantyEnabled") === "true";
+ const warrantyMonths = warrantyEnabled ? Number(v.get("warrantyMonths")) : null;
+ if (warrantyEnabled && (!Number.isInteger(warrantyMonths) || warrantyMonths < 1 || warrantyMonths > 120)) {
+   msg.textContent = "مدت ضمانت باید بین ۱ تا ۱۲۰ ماه باشد.";
+   return;
+ }
+ const warrantyTerms = warrantyEnabled ? String(v.get("warrantyTerms") || "").trim() || null : null;
  const categoryId=document.getElementById("productCategory").value||null;
 
  const payload={
@@ -350,7 +435,10 @@ async function saveProduct(e){
    wholesalePrice:nums[1],
    purchasePrice:nums[2],
    stockQuantity:nums[3],
-   minimumStock:nums[4]
+   minimumStock:nums[4],
+   warrantyEnabled,
+   warrantyMonths,
+   warrantyTerms
   }]
  };
 
@@ -370,6 +458,10 @@ async function saveProduct(e){
   f.elements.stockQuantity.value=0;
   f.elements.minimumStock.value=3;
   f.elements.variantTitle.value="معمولی";
+  f.elements.warrantyEnabled.value="false";
+  f.elements.warrantyMonths.value="12";
+  f.elements.warrantyTerms.value="";
+  warrantyDetails.hidden = true;
   msg.textContent="محصول «"+d.name+"» با موفقیت ثبت شد.";
   await loadProducts();
  }catch(err){
@@ -399,7 +491,20 @@ async function updateProductDetails(productId, variantId, product, variant, form
   };
   if (!productData.name) throw new Error("نام محصول الزامی است.");
 
+  const warrantyEnabled = values.get("warrantyEnabled") === "true";
+  const warrantyMonths = warrantyEnabled ? Number(values.get("warrantyMonths")) : null;
+  const warrantyTerms = warrantyEnabled
+    ? String(values.get("warrantyTerms") || "").trim() || null
+    : null;
+
+  if (warrantyEnabled && (!Number.isInteger(warrantyMonths) || warrantyMonths < 1 || warrantyMonths > 120)) {
+    throw new Error("مدت ضمانت باید بین ۱ تا ۱۲۰ ماه باشد.");
+  }
+
   const variantData = {
+    warrantyEnabled,
+    warrantyMonths,
+    warrantyTerms,
     title: String(values.get("title")).trim(),
     sku: String(values.get("sku") || "").trim() || null,
     barcode: String(values.get("barcode") || "").trim() || null,
@@ -520,7 +625,84 @@ ${(p.variants||[]).map(v=>`
 <label class="field">قیمت خرید (تومان)<input name="purchasePrice" type="number" min="0" step="1" required value="${esc(v.purchasePrice||0)}"></label>
 <label class="field">قیمت فروش (تومان)<input name="retailPrice" type="number" min="0" step="1" required value="${esc(v.retailPrice||0)}"></label>
 <label class="field">قیمت همکاری (تومان)<input name="wholesalePrice" type="number" min="0" step="1" required value="${esc(v.wholesalePrice||0)}"></label>
+<section class="radin-17-price-display">
+  <div class="radin-17-price-title">
+    <strong>جدول کامل ۱۷ قیمت فروش</strong>
+    <span>محاسبه‌شده توسط سرور · فقط‌خواندنی</span>
+  </div>
+  <div class="radin-17-price-group">
+    <h4>خرده‌فروشی</h4>
+    <div class="radin-17-price-row"><span>قیمت فروش تکی</span><strong>${money(v.retailPrice)}</strong></div>
+  </div>
+  <div class="radin-17-price-group">
+    <h4>عمده نقدی</h4>
+    <div class="radin-17-price-row"><span>قیمت پایه</span><strong>${money(v.wholesalePrice)}</strong></div>
+    <div class="radin-17-price-row"><span>۱ تا ۹ عدد</span><strong>${money(v.wholesaleCashTier1Price)}</strong></div>
+    <div class="radin-17-price-row"><span>۱۰ تا ۹۹ عدد</span><strong>${money(v.wholesaleCashTier2Price)}</strong></div>
+    <div class="radin-17-price-row"><span>۱۰۰ عدد به بالا</span><strong>${money(v.wholesaleCashTier3Price)}</strong></div>
+  </div>
+  <div class="radin-17-price-group">
+    <h4>عمده چکی · یک‌ماهه</h4>
+    <div class="radin-17-price-row"><span>قیمت پایه</span><strong>${money(v.wholesaleCheque1MonthBasePrice)}</strong></div>
+    <div class="radin-17-price-row"><span>۱ تا ۹ عدد</span><strong>${money(v.wholesaleCheque1MonthTier1Price)}</strong></div>
+    <div class="radin-17-price-row"><span>۱۰ تا ۹۹ عدد</span><strong>${money(v.wholesaleCheque1MonthTier2Price)}</strong></div>
+    <div class="radin-17-price-row"><span>۱۰۰ عدد به بالا</span><strong>${money(v.wholesaleCheque1MonthTier3Price)}</strong></div>
+  </div>
+  <div class="radin-17-price-group">
+    <h4>عمده چکی · دوماهه</h4>
+    <div class="radin-17-price-row"><span>قیمت پایه</span><strong>${money(v.wholesaleCheque2MonthBasePrice)}</strong></div>
+    <div class="radin-17-price-row"><span>۱ تا ۹ عدد</span><strong>${money(v.wholesaleCheque2MonthTier1Price)}</strong></div>
+    <div class="radin-17-price-row"><span>۱۰ تا ۹۹ عدد</span><strong>${money(v.wholesaleCheque2MonthTier2Price)}</strong></div>
+    <div class="radin-17-price-row"><span>۱۰۰ عدد به بالا</span><strong>${money(v.wholesaleCheque2MonthTier3Price)}</strong></div>
+  </div>
+  <div class="radin-17-price-group">
+    <h4>عمده چکی · سه‌ماهه</h4>
+    <div class="radin-17-price-row"><span>قیمت پایه</span><strong>${money(v.wholesaleCheque3MonthBasePrice)}</strong></div>
+    <div class="radin-17-price-row"><span>۱ تا ۹ عدد</span><strong>${money(v.wholesaleCheque3MonthTier1Price)}</strong></div>
+    <div class="radin-17-price-row"><span>۱۰ تا ۹۹ عدد</span><strong>${money(v.wholesaleCheque3MonthTier2Price)}</strong></div>
+    <div class="radin-17-price-row"><span>۱۰۰ عدد به بالا</span><strong>${money(v.wholesaleCheque3MonthTier3Price)}</strong></div>
+  </div>
+  <p class="radin-settings-hint">این قیمت‌ها برای نمایش هستند و مستقیماً از اطلاعات محاسبه‌شده سرور دریافت می‌شوند. برای تغییر قیمت‌ها، فقط فیلدهای ورودی بالا را ویرایش کنید.</p>
+</section>
+<section class="radin-warranty-fields">
+<h3>مدیریت ضمانت این کالا</h3>
+<label class="field">وضعیت ضمانت
+<select name="warrantyEnabled">
+<option value="false" ${v.warrantyEnabled ? "" : "selected"}>فاقد ضمانت</option>
+<option value="true" ${v.warrantyEnabled ? "selected" : ""}>دارای ضمانت</option>
+</select>
+</label>
+<label class="field">مدت ضمانت (ماه)
+<input name="warrantyMonths" type="number" min="1" max="120" value="${esc(v.warrantyMonths || 12)}">
+</label>
+<label class="field">شرایط ضمانت
+<input name="warrantyTerms" maxlength="1000" value="${esc(v.warrantyTerms || "")}" placeholder="مثلاً ضمانت تعویض">
+</label>
+<p class="muted">تغییر این موارد فقط روی فروش‌های بعدی اثر دارد؛ اطلاعات سفارش‌های قبلی محفوظ می‌ماند.</p>
+</section>
 <label class="field">حداقل موجودی برای هشدار<input name="minimumStock" type="number" min="0" step="1" required value="${esc(v.minimumStock??3)}"></label>
+<section class="radin-stock-movement-panel" data-stock-panel="${esc(v.id)}" data-reserved="${esc(v.reservedQuantity||0)}">
+  <h4>گردش و کنترل موجودی</h4>
+  <p>موجودی کل: <strong data-stock-current>${quantity(v.stockQuantity)}</strong> عدد</p>
+  <p>موجودی قابل فروش: <strong data-stock-available>${quantity(Math.max(0,Number(v.stockQuantity||0)-Number(v.reservedQuantity||0)))}</strong> عدد</p>
+  <label class="field">نوع عملیات
+    <select data-stock-type>
+      <option value="IN">ورود به انبار</option>
+      <option value="OUT">خروج از انبار</option>
+      <option value="ADJUSTMENT">اصلاح موجودی نهایی</option>
+    </select>
+  </label>
+  <label class="field">تعداد / موجودی نهایی
+    <input data-stock-quantity type="number" min="0" step="1" value="1" required>
+  </label>
+  <label class="field">علت عملیات
+    <input data-stock-reason maxlength="300" minlength="3" placeholder="مثلاً شمارش انبار یا کالای آسیب‌دیده" required>
+  </label>
+  <button class="btn" type="button" data-stock-submit="${esc(v.id)}">ثبت گردش انبار</button>
+  <button class="btn alt" type="button" data-stock-history="${esc(v.id)}">نمایش تاریخچه</button>
+  <div class="message" data-stock-message></div>
+  <div data-stock-history-list></div>
+</section>
 <button class="btn" type="submit">ذخیره تغییرات این تنوع</button>
 <span class="message" data-edit-message></span>
 </form>
@@ -614,7 +796,62 @@ ${flatCategories().map(({category,depth}) =>
   }
 };
 host.onclick=async event=>{
-        const categoryButton=event.target.closest("[data-save-category]");
+        const stockSubmit=event.target.closest("[data-stock-submit]");
+if(stockSubmit){
+  const panel=stockSubmit.closest("[data-stock-panel]");
+  const type=panel.querySelector("[data-stock-type]").value;
+  const quantityValue=Number(panel.querySelector("[data-stock-quantity]").value);
+  const reason=panel.querySelector("[data-stock-reason]").value.trim();
+  const message=panel.querySelector("[data-stock-message]");
+  if(!Number.isSafeInteger(quantityValue)||quantityValue<0||(type!=="ADJUSTMENT"&&quantityValue<1)){
+    message.textContent="تعداد واردشده معتبر نیست.";return;
+  }
+  if(reason.length<3){message.textContent="علت عملیات را حداقل با ۳ حرف وارد کن.";return;}
+  stockSubmit.disabled=true;
+  message.textContent="در حال ثبت گردش...";
+  try{
+    const result=await api("/admin/variants/"+encodeURIComponent(stockSubmit.dataset.stockSubmit)+"/stock-movements",{
+      method:"POST",
+      body:JSON.stringify({type,quantity:quantityValue,reason})
+    });
+    const reserved=Number(panel.dataset.reserved||0);
+    panel.querySelector("[data-stock-current]").textContent=quantity(result.stockQuantity);
+    panel.querySelector("[data-stock-available]").textContent=quantity(Math.max(0,Number(result.stockQuantity)-reserved));
+    panel.querySelector("[data-stock-reason]").value="";
+    panel.querySelector("[data-stock-quantity]").value=type==="ADJUSTMENT"?result.stockQuantity:1;
+    message.textContent="گردش با موفقیت ثبت شد. موجودی جدید: "+quantity(result.stockQuantity);
+    const historyButton=panel.querySelector("[data-stock-history]");
+    if(historyButton)historyButton.click();
+  }catch(error){
+    message.textContent="ثبت انجام نشد: "+error.message;
+  }finally{stockSubmit.disabled=false;}
+  return;
+}
+const stockHistory=event.target.closest("[data-stock-history]");
+if(stockHistory){
+  const panel=stockHistory.closest("[data-stock-panel]");
+  const list=panel.querySelector("[data-stock-history-list]");
+  const message=panel.querySelector("[data-stock-message]");
+  stockHistory.disabled=true;
+  list.textContent="در حال دریافت تاریخچه...";
+  try{
+    const data=await api("/admin/variants/"+encodeURIComponent(stockHistory.dataset.stockHistory)+"/stock-movements?take=50");
+    const labels={IN:"ورود به انبار",OUT:"خروج از انبار",ADJUSTMENT:"اصلاح موجودی"};
+    const rows=data.movements||[];
+    list.innerHTML=rows.length?`<div class="radin-stock-history"><h4>آخرین گردش‌ها</h4><div class="radin-stock-history-list">${rows.map(item=>`
+      <article class="item">
+        <strong>${esc(labels[item.type]||item.type)}</strong>
+        <span>${item.type==="ADJUSTMENT"?"موجودی نهایی":"تعداد"}: ${quantity(item.quantity)}</span>
+        <p>${esc(item.reason)}</p>
+        <small>${esc(new Date(item.createdAt).toLocaleString("fa-IR"))}</small>
+      </article>`).join("")}</div></div>`:"<p class='muted'>برای این تنوع هنوز گردش دستی ثبت نشده است.</p>";
+    message.textContent="";
+  }catch(error){
+    list.textContent="دریافت تاریخچه ناموفق بود: "+error.message;
+  }finally{stockHistory.disabled=false;}
+  return;
+}
+const categoryButton=event.target.closest("[data-save-category]");
 if(categoryButton){
 const item=categoryButton.closest(".item");
 const select=item.querySelector("[data-product-category]");
@@ -975,6 +1212,665 @@ async function saveCategory(e){
  }
 }
 
+
+
+async function serviceCasesPage(){
+ const main=document.getElementById("main");
+ if(!main)return;
+ const labels={
+  NEW:"جدید",RECEIVED:"دریافت دستگاه",DIAGNOSING:"در حال کارشناسی",
+  WAITING_FOR_PARTS:"در انتظار قطعه",IN_REPAIR:"در حال تعمیر",
+  READY_FOR_DELIVERY:"آماده تحویل",DELIVERED:"تحویل‌شده",
+  REJECTED:"ردشده",CANCELLED:"لغوشده"
+ };
+ const types={
+  REPAIR:"تعمیر",WARRANTY_INSPECTION:"بررسی ضمانت",
+  REPLACEMENT:"تعویض",TECHNICAL_SUPPORT:"پشتیبانی فنی"
+ };
+ const transitions={
+  NEW:["RECEIVED","CANCELLED"],
+  RECEIVED:["DIAGNOSING","REJECTED","CANCELLED"],
+  DIAGNOSING:["WAITING_FOR_PARTS","IN_REPAIR","READY_FOR_DELIVERY","REJECTED","CANCELLED"],
+  WAITING_FOR_PARTS:["IN_REPAIR","CANCELLED"],
+  IN_REPAIR:["WAITING_FOR_PARTS","READY_FOR_DELIVERY","CANCELLED"],
+  READY_FOR_DELIVERY:["IN_REPAIR"]
+ };
+ let items=[],query="",status="",busy=false;
+ const date=v=>v?new Date(v).toLocaleString("fa-IR"):"—";
+ const svcMoney=v=>{
+  try{return new Intl.NumberFormat("fa-IR").format(BigInt(v||0))+" تومان";}
+  catch{return money(v);}
+ };
+ const field=(label,id,placeholder,type="text")=>
+  `<label class="field">${label}<input id="${id}" type="${type}" placeholder="${placeholder||""}"></label>`;
+ main.innerHTML=`
+ <section class="panel" style="max-width:1100px;margin:auto">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+   <div><h2>خدمات پس از فروش</h2><p class="muted">پرونده تعمیر، ضمانت و پشتیبانی</p></div>
+   <button class="btn" id="svcNew">+ پرونده جدید</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:18px 0">
+   <input id="svcSearch" type="search" placeholder="شماره پرونده، مشتری، موبایل، سریال یا IMEI">
+   <select id="svcStatus"><option value="">همه وضعیت‌ها</option>
+    ${Object.entries(labels).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}
+   </select>
+   <button class="btn alt" id="svcRefresh">بروزرسانی</button>
+  </div>
+  <div id="svcList"><p class="muted">در حال دریافت پرونده‌ها...</p></div>
+  <div id="svcCreate"></div><div id="svcDetail"></div>
+ </section>`;
+ const list=main.querySelector("#svcList");
+ const create=main.querySelector("#svcCreate");
+ const detail=main.querySelector("#svcDetail");
+
+ function render(){
+  if(!items.length){list.innerHTML='<p class="muted">پرونده‌ای پیدا نشد.</p>';return;}
+  list.innerHTML=items.map(x=>`
+   <article style="border:1px solid var(--border,#ddd);border-radius:12px;padding:13px;margin:9px 0">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+     <strong>${esc(x.caseNumber)} · ${esc(x.title)}</strong>
+     <span>${esc(labels[x.status]||x.status)}</span>
+    </div>
+    <p class="muted">${esc(x.customer?.fullName||"مشتری")} · ${esc(x.customer?.mobile||"")} · ${esc(types[x.type]||x.type)} · ${date(x.createdAt)}</p>
+    <button class="btn alt" data-open="${esc(x.id)}">مدیریت پرونده</button>
+   </article>`).join("");
+ }
+ async function load(){
+  if(busy)return;
+  busy=true;list.innerHTML='<p class="muted">در حال بارگذاری...</p>';
+  try{
+   const q=new URLSearchParams({take:"100"});
+   if(query)q.set("search",query);
+   if(status)q.set("status",status);
+   const d=await api("/admin/service-cases?"+q.toString());
+   items=d.items||[];render();
+  }catch(e){list.innerHTML=`<p class="message">${esc(e.message)}</p>`;}
+  finally{busy=false;}
+ }
+ function newForm(){
+  create.innerHTML=`
+   <div style="border-top:1px solid var(--border,#ddd);margin-top:20px;padding-top:16px">
+    <h3>تشکیل پرونده جدید</h3>
+    <form id="svcForm">
+     ${field("شماره موبایل مشتری","svcMobile","شماره مشتری","tel")}
+     ${field("عنوان پرونده","svcTitle","مثلاً تعمیر گوشی")}
+     <label class="field">نوع درخواست<select id="svcType">
+      ${Object.entries(types).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}
+     </select></label>
+     ${field("شناسه سفارش (اختیاری)","svcOrder","شناسه سفارش")}
+     ${field("شناسه قلم سفارش (اختیاری)","svcItem","شناسه قلم سفارش")}
+     ${field("شناسه دستگاه (اختیاری)","svcUnit","شناسه دستگاه")}
+     <label class="field">شرح مشکل<textarea id="svcComplaint" rows="3" required></textarea></label>
+     <button class="btn" type="submit">ثبت پرونده</button>
+     <button class="btn alt" type="button" id="svcCancel">انصراف</button>
+    </form>
+   </div>`;
+  create.querySelector("#svcCancel").onclick=()=>create.innerHTML="";
+  create.querySelector("#svcForm").onsubmit=async e=>{
+   e.preventDefault();const btn=e.submitter;btn.disabled=true;
+   try{
+    const val=id=>create.querySelector("#"+id).value.trim();
+    const body={
+     mobile:val("svcMobile"),title:val("svcTitle"),type:val("svcType"),
+     customerComplaint:val("svcComplaint"),
+     orderId:val("svcOrder")||null,orderItemId:val("svcItem")||null,
+     inventoryUnitId:val("svcUnit")||null
+    };
+    const result=await api("/admin/service-cases",{method:"POST",body:JSON.stringify(body)});
+    create.innerHTML=`<p class="message">پرونده ${esc(result.caseNumber||"جدید")} ثبت شد.</p>`;
+    await load();
+    if(result.id)openCase(result.id);
+   }catch(err){alert(err.message);}
+   finally{btn.disabled=false;}
+  };
+ }
+ async function openCase(id){
+  detail.innerHTML='<p class="muted">در حال دریافت پرونده...</p>';
+  try{
+   const [x,summary,options]=await Promise.all([
+    api("/admin/service-cases/"+encodeURIComponent(id)),
+    api("/admin/service-cases/"+encodeURIComponent(id)+"/summary"),
+    api("/admin/service-case-options")
+   ]);
+   const staff=options.staff||[];
+   const variants=(options.variants||[]).filter(v=>Number(v.stockQuantity)>0);
+   const next=transitions[x.status]||[];
+   const closed=["DELIVERED","REJECTED","CANCELLED"].includes(x.status);
+   detail.innerHTML=`
+   <div style="border-top:1px solid var(--border,#ddd);margin-top:20px;padding-top:16px">
+    <h3>${esc(x.caseNumber)} · ${esc(x.title)}</h3>
+    <p>مشتری: ${esc(x.customer?.fullName||"—")} · ${esc(x.customer?.mobile||"")}</p>
+    <p>نوع: ${esc(types[x.type]||x.type)} · وضعیت: <strong>${esc(labels[x.status]||x.status)}</strong></p>
+    <p>مسئول فعلی: ${esc(x.assignedTo?.fullName||"تعیین نشده")}</p>
+    <p>شرح مشکل: ${esc(x.customerComplaint)}</p>
+    <h4>کارشناسی و ضمانت</h4>
+    <form id="svcAssessment">
+     <label class="field">تشخیص<textarea id="svcDiagnosis" rows="2">${esc(x.diagnosis||"")}</textarea></label>
+     <label class="field">نتیجه یا اقدام انجام‌شده<textarea id="svcResolution" rows="2">${esc(x.resolution||"")}</textarea></label>
+     <label class="field">وضعیت ضمانت<select id="svcWarranty">
+      <option value="">تعیین‌نشده</option>
+      <option value="true" ${x.warrantyCovered===true?"selected":""}>شامل ضمانت</option>
+      <option value="false" ${x.warrantyCovered===false?"selected":""}>خارج از ضمانت</option>
+     </select></label>
+     <label class="field">توضیح تصمیم ضمانت<textarea id="svcWarrantyNote" rows="2">${esc(x.warrantyDecisionNote||"")}</textarea></label>
+     <label class="field">زمان تقریبی آماده‌شدن<input id="svcEstimate" type="datetime-local" value="${x.estimatedCompletionAt?new Date(x.estimatedCompletionAt).toISOString().slice(0,16):""}"></label>
+     <button class="btn" ${closed?"disabled":""}>ذخیره کارشناسی</button>
+    </form>
+
+    <h4>تخصیص مسئول</h4>
+    <form id="svcAssign">
+     <select id="svcAssignee">
+      <option value="">بدون مسئول</option>
+      ${staff.map(v=>`<option value="${esc(v.id)}" ${x.assignedToId===v.id?"selected":""}>${esc(v.fullName)} · ${esc(v.role)}</option>`).join("")}
+     </select>
+     <button class="btn alt" ${closed?"disabled":""}>ثبت مسئول</button>
+    </form>
+
+    <h4>تغییر وضعیت</h4>
+    <form id="svcStatusForm">
+     <select id="svcNextStatus" ${next.length?"":"disabled"}>
+      ${next.map(v=>`<option value="${v}">${labels[v]}</option>`).join("")}
+     </select>
+     <input id="svcStatusNote" placeholder="توضیح تغییر وضعیت (اختیاری)">
+     <button class="btn alt" ${next.length?"":"disabled"}>ثبت وضعیت</button>
+    </form>
+
+    ${!closed?`
+    <h4>ثبت قطعه مصرفی</h4>
+    <form id="svcPartForm">
+     <select id="svcVariant" required>
+      <option value="">انتخاب قطعه موجودی‌دار</option>
+      ${variants.map(v=>`<option value="${esc(v.id)}">${esc(v.title)} · موجودی ${quantity(v.stockQuantity)}</option>`).join("")}
+     </select>
+     <label class="field">تعداد<input id="svcPartQty" type="number" min="1" value="1" required></label>
+     <label class="field">قیمت هر واحد برای مشتری<input id="svcPartPrice" type="number" min="0" value="0"></label>
+     <input id="svcPartNote" placeholder="توضیح قطعه (اختیاری)">
+     <button class="btn alt">ثبت مصرف قطعه</button>
+     <p class="muted">فقط قطعات غیرسریالی در این فرم قابل ثبت هستند.</p>
+    </form>
+
+    <h4>ثبت اجرت یا هزینه جانبی</h4>
+    <form id="svcCostForm">
+     <select id="svcCostType"><option value="LABOR">اجرت تعمیر</option><option value="OTHER">هزینه جانبی</option></select>
+     <input id="svcCostDesc" required minlength="2" placeholder="شرح هزینه">
+     <input id="svcCostAmount" type="number" min="1" required placeholder="مبلغ به تومان">
+     <label><input id="svcCostBill" type="checkbox" checked> دریافت از مشتری</label>
+     <input id="svcCostNote" placeholder="توضیح (اختیاری)">
+     <button class="btn alt">ثبت هزینه</button>
+    </form>`:""}
+
+    ${x.status==="READY_FOR_DELIVERY"?`
+    <h4>ثبت رسید تحویل</h4>
+    <form id="svcDeliver">
+     <input id="svcRecipient" required minlength="2" placeholder="نام تحویل‌گیرنده">
+     <input id="svcRecipientMobile" placeholder="شماره موبایل تحویل‌گیرنده">
+     <textarea id="svcDeliveryNote" rows="2" placeholder="توضیحات تحویل"></textarea>
+     <button class="btn">ثبت تحویل و بستن پرونده</button>
+    </form>`:""}
+
+    <h4>خلاصه مالی</h4>
+    <p>بهای تمام‌شده قطعات: ${svcMoney(summary.partsCost)}</p>
+    <p>مبلغ قطعات برای مشتری: ${svcMoney(summary.partsCharge)}</p>
+    <p>هزینه‌های قابل دریافت: ${svcMoney(summary.extraCharge)}</p>
+    <strong>جمع قابل دریافت: ${svcMoney(summary.customerTotal)}</strong>
+    <p>دریافت‌شده: ${svcMoney(summary.paidTotal)} · مانده: <strong>${svcMoney(summary.balance)}</strong></p>
+    ${(summary.payments||[]).map(p=>`<p class="muted">${svcMoney(p.amount)} · ${{CASH:"نقدی",BANK_TRANSFER:"انتقال بانکی",CARD_TO_CARD:"کارت‌به‌کارت"}[p.method]||p.method} · ${date(p.createdAt)}</p>`).join("")||'<p class="muted">دریافتی ثبت نشده است.</p>'}
+    ${!closed && summary.balance!=="0"?`
+    <h4>ثبت دریافت وجه</h4>
+    <form id="svcPaymentForm">
+     <input type="hidden" id="svcPaymentKey" value="${crypto.randomUUID()}">
+     <input id="svcPaymentAmount" type="number" min="1" max="${esc(summary.balance)}" step="1" required placeholder="مبلغ دریافتی به تومان">
+     <select id="svcPaymentMethod">
+      <option value="CASH">نقدی</option>
+      <option value="CARD_TO_CARD">کارت‌به‌کارت</option>
+      <option value="BANK_TRANSFER">انتقال بانکی</option>
+     </select>
+     <input id="svcPaymentRef" maxlength="120" placeholder="شماره پیگیری (اختیاری)">
+     <input id="svcPaymentNote" maxlength="500" placeholder="توضیح (اختیاری)">
+     <button class="btn">ثبت دریافت</button>
+     <p class="muted">چک در این فرم ثبت نمی‌شود؛ دریافت فقط پس از وصول واقعی در صندوق یا بانک ثبت خواهد شد.</p>
+    </form>`:""}
+    <h4>قطعات مصرفی</h4>
+    ${(x.parts||[]).map(p=>`<p>${esc(p.variant?.title||"قطعه")} · ${quantity(p.quantity)} · بهای تمام‌شده ${svcMoney(p.totalCost)}</p>`).join("")||'<p class="muted">قطعه‌ای ثبت نشده.</p>'}
+    <h4>هزینه‌ها</h4>
+    ${(x.costs||[]).map(c=>`<p>${esc(c.description)} · ${svcMoney(c.amount)} · ${c.customerCharge?"قابل دریافت":"غیرقابل دریافت از مشتری"}</p>`).join("")||'<p class="muted">هزینه‌ای ثبت نشده.</p>'}
+    <h4>رسید تحویل</h4>
+    ${x.deliveredAt?`<p>تحویل‌گیرنده: ${esc(x.deliveredToName||"—")} · ${esc(x.deliveredToMobile||"")} · ${date(x.deliveredAt)}</p><p>${esc(x.deliveryNote||"")}</p>`:'<p class="muted">هنوز تحویل ثبت نشده.</p>'}
+    <h4>تاریخچه اقدامات</h4>
+    ${(x.events||[]).map(v=>`<p class="muted">${date(v.createdAt)} · ${esc(v.title)} ${esc(v.details||"")}</p>`).join("")||'<p class="muted">تاریخچه‌ای ثبت نشده.</p>'}
+    <button class="btn alt" id="svcCloseDetail">بستن جزئیات</button>
+   </div>`;
+
+   const form=(id,fn)=>detail.querySelector("#"+id)?.addEventListener("submit",async e=>{
+    e.preventDefault();const btn=e.submitter;if(btn)btn.disabled=true;
+    try{await fn();await load();await openCase(idCase);}
+    catch(err){alert(err.message);}
+    finally{if(btn)btn.disabled=false;}
+   });
+   const idCase=id;
+   form("svcAssessment",async()=>{
+    const val=k=>detail.querySelector("#"+k).value.trim();
+    const w=val("svcWarranty");
+    await api(`/admin/service-cases/${encodeURIComponent(id)}/assessment`,{
+     method:"PATCH",body:JSON.stringify({
+      diagnosis:val("svcDiagnosis")||null,resolution:val("svcResolution")||null,
+      warrantyCovered:w===""?null:w==="true",
+      warrantyDecisionNote:val("svcWarrantyNote")||null,
+      estimatedCompletionAt:val("svcEstimate")?new Date(val("svcEstimate")).toISOString():null
+     })
+    });
+   });
+   form("svcAssign",async()=>{
+    await api(`/admin/service-cases/${encodeURIComponent(id)}/assign`,{
+     method:"PATCH",body:JSON.stringify({assignedToId:detail.querySelector("#svcAssignee").value||null})
+    });
+   });
+   form("svcStatusForm",async()=>{
+    await api(`/admin/service-cases/${encodeURIComponent(id)}/status`,{
+     method:"PATCH",body:JSON.stringify({
+      status:detail.querySelector("#svcNextStatus").value,
+      note:detail.querySelector("#svcStatusNote").value.trim()||null
+     })
+    });
+   });
+   form("svcPartForm",async()=>{
+    await api(`/admin/service-cases/${encodeURIComponent(id)}/parts`,{
+     method:"POST",body:JSON.stringify({
+      variantId:detail.querySelector("#svcVariant").value,
+      quantity:Number(detail.querySelector("#svcPartQty").value),
+      customerUnitPrice:String(detail.querySelector("#svcPartPrice").value||0),
+      note:detail.querySelector("#svcPartNote").value.trim()||null
+     })
+    });
+   });
+   form("svcCostForm",async()=>{
+    await api(`/admin/service-cases/${encodeURIComponent(id)}/costs`,{
+     method:"POST",body:JSON.stringify({
+      type:detail.querySelector("#svcCostType").value,
+      description:detail.querySelector("#svcCostDesc").value.trim(),
+      amount:String(detail.querySelector("#svcCostAmount").value),
+      customerCharge:detail.querySelector("#svcCostBill").checked,
+      note:detail.querySelector("#svcCostNote").value.trim()||null
+     })
+    });
+   });
+   form("svcPaymentForm",async()=>{
+    await api(`/admin/service-cases/${encodeURIComponent(id)}/payments`,{
+     method:"POST",body:JSON.stringify({
+      amount:String(detail.querySelector("#svcPaymentAmount").value),
+      idempotencyKey:detail.querySelector("#svcPaymentKey").value,
+      method:detail.querySelector("#svcPaymentMethod").value,
+      reference:detail.querySelector("#svcPaymentRef").value.trim()||null,
+      note:detail.querySelector("#svcPaymentNote").value.trim()||null
+     })
+    });
+   });
+   form("svcDeliver",async()=>{
+    await api(`/admin/service-cases/${encodeURIComponent(id)}/deliver`,{
+     method:"POST",body:JSON.stringify({
+      recipientName:detail.querySelector("#svcRecipient").value.trim(),
+      recipientMobile:detail.querySelector("#svcRecipientMobile").value.trim()||null,
+      note:detail.querySelector("#svcDeliveryNote").value.trim()||null
+     })
+    });
+   });
+   detail.querySelector("#svcCloseDetail").onclick=()=>detail.innerHTML="";
+  }catch(e){detail.innerHTML=`<p class="message">${esc(e.message)}</p>`;}
+ }
+ list.onclick=e=>{
+  const b=e.target.closest("[data-open]");
+  if(b)openCase(b.dataset.open);
+ };
+ main.querySelector("#svcNew").onclick=newForm;
+ main.querySelector("#svcRefresh").onclick=load;
+ main.querySelector("#svcSearch").oninput=e=>{
+  query=normalizeSearchText(e.target.value);load();
+ };
+ main.querySelector("#svcStatus").onchange=e=>{status=e.target.value;load();};
+ await load();
+}
+
+async function customerReturnsPage(){
+ const main=document.getElementById("main");
+ let returns=[];
+ let orders=[];
+ let creating=false;
+ let selectedOrderId="";
+ const statusLabels={
+  REQUESTED:"درخواست ثبت‌شده",RECEIVED:"کالا دریافت‌شده",
+  INSPECTING:"در حال کارشناسی",REVIEWED:"کارشناسی‌شده",
+  COMPLETED:"تکمیل‌شده",REJECTED:"ردشده",CANCELLED:"لغوشده"
+ };
+ const decisionLabels={
+  REFUND:"بازپرداخت وجه",STORE_CREDIT:"اعتبار خرید",
+  EXCHANGE:"تعویض کالا",NO_REFUND:"بدون بازپرداخت"
+ };
+ const dispositionLabels={
+  RESTOCK:"بازگشت به موجودی سالم",REPAIR:"ارسال برای تعمیر",
+  REPLACE:"نیازمند تعویض",SCRAP:"اسقاط",PARTS:"استفاده به‌عنوان قطعه"
+ };
+ const methodLabels={
+  CASH:"نقدی",BANK_TRANSFER:"انتقال بانکی",CARD_TO_CARD:"کارت‌به‌کارت"
+ };
+ const unitLabel=u=>[
+  u.radinUnitCode,
+  u.serialNumber,
+  u.imei1,
+  u.imei2
+ ].filter(Boolean).map(esc).join(" | ") || "شناسه ثبت نشده";
+ const dateLabel=v=>v?new Date(v).toLocaleString("fa-IR"):"—";
+ const field=(label,content)=>`<label class="radin-return-field">${label}${content}</label>`;
+
+ async function load(){
+  const [r,o]=await Promise.all([
+   api("/admin/customer-returns?take=100"),
+   api("/admin/orders")
+  ]);
+  returns=Array.isArray(r.returns)?r.returns:[];
+  const all=Array.isArray(o)?o:(o.orders||[]);
+  orders=all.filter(x=>x.status==="DELIVERED");
+ }
+
+ function createForm(){
+  const order=orders.find(x=>x.id===selectedOrderId);
+  return `
+   <section class="panel radin-return-create">
+    <div class="radin-return-heading">
+     <div><h3>ثبت درخواست مرجوعی</h3><p>فقط سفارش‌های تحویل‌شده قابل انتخاب هستند.</p></div>
+     <button class="btn alt" type="button" data-return-action="close-create">بستن</button>
+    </div>
+    <form data-return-create>
+     ${field("سفارش تحویل‌شده",`
+      <select name="orderId" id="returnOrderSelect" required>
+       <option value="">انتخاب سفارش</option>
+       ${orders.map(o=>`<option value="${esc(o.id)}" ${o.id===selectedOrderId?"selected":""}>
+        ${esc(o.orderNumber||o.id)} — ${esc(o.customerName||"مشتری")} — ${money(o.totalAmount)} تومان
+       </option>`).join("")}
+      </select>`)}
+     ${field("علت کلی مرجوعی",'<textarea name="reason" required minlength="2" maxlength="500" rows="2" placeholder="علت درخواست مشتری"></textarea>')}
+     ${field("توضیحات تکمیلی (اختیاری)",'<textarea name="note" maxlength="2000" rows="2" placeholder="توضیحات پرونده"></textarea>')}
+     <div class="radin-return-items">
+      <strong>اقلام سفارش</strong>
+      ${!order?'<p class="muted">ابتدا سفارش را انتخاب کنید.</p>':
+       (order.items||[]).map(item=>{
+        const units=Array.isArray(item.inventoryUnits)?item.inventoryUnits:[];
+        const tracked=item.variant?.serialTrackingEnabled===true;
+        return `<article class="radin-return-item">
+         <strong>${esc(item.productTitle||"کالا")} ${item.variantTitle?"— "+esc(item.variantTitle):""}</strong>
+         <div class="muted">تعداد خرید: ${quantity(item.quantity)} | قیمت واحد: ${money(item.unitPrice)} تومان</div>
+         ${tracked?`
+          <div class="radin-return-unit-list">
+           <b>دستگاه‌های فروخته‌شده؛ دستگاه موردنظر را انتخاب کنید:</b>
+           ${units.map(u=>`<label class="radin-return-unit">
+            <input type="checkbox" name="unit-${esc(item.id)}" value="${esc(u.id)}">
+            <span>${unitLabel(u)}</span>
+           </label>`).join("")}
+           ${units.length===0?'<p class="muted">دستگاه فروخته‌شده قابل انتخاب پیدا نشد.</p>':""}
+          </div>`:`
+          ${field("تعداد مرجوعی",`<input type="number" name="qty-${esc(item.id)}" min="0" max="${Number(item.quantity)||0}" value="0" step="1">`)}
+         `}
+         <input type="hidden" name="item-${esc(item.id)}" value="${tracked?"tracked":"plain"}">
+        </article>`;
+       }).join("")}
+     </div>
+     <button class="btn" type="submit" ${!order?"disabled":""}>ثبت پرونده مرجوعی</button>
+    </form>
+   </section>`;
+ }
+
+ function inspectForm(r){
+  return `<details class="radin-return-details">
+   <summary>ثبت نتیجه کارشناسی</summary>
+   <form data-return-inspect="${esc(r.id)}">
+    <div class="radin-return-items">
+     ${(r.items||[]).map(item=>`
+      <article class="radin-return-item">
+       <strong>${esc(item.orderItem?.productTitle||"کالا")}</strong>
+       <div class="muted">تعداد: ${quantity(item.quantity)} | مبلغ: ${money(item.lineTotal)} تومان</div>
+       ${item.inventoryUnit?`<div class="muted">شناسه دستگاه: ${unitLabel(item.inventoryUnit)}</div>`:""}
+       ${field("نتیجه بررسی کالا",`
+        <select name="disp-${esc(item.id)}" required>
+         ${Object.entries(dispositionLabels).map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}
+        </select>`)}
+       ${field("یادداشت کارشناسی",`<input name="note-${esc(item.id)}" maxlength="1500" placeholder="شرح وضعیت کالا">`)}
+      </article>`).join("")}
+    </div>
+    ${field("تصمیم مالی",`
+     <select name="decision" required>
+      ${Object.entries(decisionLabels).map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}
+     </select>`)}
+    ${field("مبلغ بازپرداخت (تومان)",'<input name="refundAmount" type="number" min="0" step="1" value="0">')}
+    ${field("مبلغ اعتبار خرید (تومان)",'<input name="storeCreditAmount" type="number" min="0" step="1" value="0">')}
+    ${field("یادداشت پرونده",'<textarea name="note" rows="2" maxlength="2000"></textarea>')}
+    <button class="btn" type="submit">ثبت نتیجه کارشناسی</button>
+   </form>
+  </details>`;
+ }
+
+ function completeForm(r){
+  if(r.decision==="EXCHANGE"){
+   return '<p class="radin-return-warning">تکمیل تعویض تا زمان اتصال سفارش جایگزین در سیستم ممکن نیست.</p>';
+  }
+  return `<details class="radin-return-details">
+   <summary>تکمیل عملیات انبار و مالی</summary>
+   <form data-return-complete="${esc(r.id)}">
+    ${r.decision==="REFUND"?`
+     ${field("روش بازپرداخت",`
+      <select name="refundMethod" required>
+       <option value="CASH">نقدی</option>
+       <option value="BANK_TRANSFER">انتقال بانکی</option>
+       <option value="CARD_TO_CARD">کارت‌به‌کارت</option>
+      </select>`)}
+     ${field("شماره پیگیری بازپرداخت",'<input name="refundReference" maxlength="200" placeholder="اختیاری">')}
+     <p class="radin-return-warning">این مرحله فقط سند بازپرداخت را در انتظار تأیید ثبت می‌کند؛ خروج پول از صندوق یا بانک با تأیید جداگانه مدیر انجام می‌شود.</p>
+    `:r.decision==="STORE_CREDIT"?'<p class="muted">اعتبار خرید در حساب مشتری ثبت می‌شود و پرداخت نقدی انجام نمی‌شود.</p>':'<p class="muted">این پرونده بدون بازپرداخت مالی تکمیل می‌شود.</p>'}
+    <button class="btn" type="submit">تکمیل پرونده</button>
+   </form>
+  </details>`;
+ }
+
+ function card(r){
+  const payment=(r.refundPayments||[]).find(p=>p.type==="REFUND");
+  const items=(r.items||[]).map(i=>`
+   <div class="radin-return-line">
+    <b>${esc(i.orderItem?.productTitle||"کالا")}</b>
+    <span>تعداد: ${quantity(i.quantity)} | ${money(i.lineTotal)} تومان</span>
+    ${i.inventoryUnit?`<small>شناسه: ${unitLabel(i.inventoryUnit)}</small>`:""}
+    ${i.disposition?`<small>نتیجه: ${esc(dispositionLabels[i.disposition]||i.disposition)}</small>`:""}
+    ${i.inspectionNote?`<small>یادداشت: ${esc(i.inspectionNote)}</small>`:""}
+   </div>`).join("");
+  let actions="";
+  if(r.status==="REQUESTED"){
+   actions=`<button class="btn" data-return-action="receive" data-id="${esc(r.id)}">ثبت دریافت کالا</button>
+    <button class="btn alt" data-return-action="cancel" data-id="${esc(r.id)}">لغو درخواست</button>`;
+  }else if(r.status==="RECEIVED"||r.status==="INSPECTING"){
+   actions=inspectForm(r)+
+    `<button class="btn alt" data-return-action="reject" data-id="${esc(r.id)}">رد مرجوعی و تحویل کالا به مشتری</button>`;
+  }else if(r.status==="REVIEWED"){
+   actions=completeForm(r);
+  }else if(r.status==="COMPLETED"&&r.decision==="REFUND"&&payment?.status==="PENDING"){
+   actions=`<div class="radin-return-warning">سند بازپرداخت ${money(payment.amount)} تومان در انتظار تأیید مدیر است.</div>
+    <button class="btn" data-return-action="confirm-refund" data-id="${esc(r.id)}">تأیید انجام بازپرداخت و ثبت در صندوق/بانک</button>`;
+  }
+  return `<article class="item radin-return-card">
+   <div class="radin-return-top">
+    <div><strong>${esc(r.returnNumber||r.id)}</strong>
+     <div class="muted">${esc(r.customer?.fullName||"مشتری حضوری")} — ${esc(r.customer?.mobile||"")}</div>
+    </div>
+    <span class="radin-return-status">${esc(statusLabels[r.status]||r.status)}</span>
+   </div>
+   <div class="radin-return-meta">
+    <span>سفارش: ${esc(r.order?.orderNumber||r.orderId)}</span>
+    <span>تاریخ: ${dateLabel(r.createdAt)}</span>
+   </div>
+   <p><b>علت:</b> ${esc(r.reason||"—")}</p>
+   ${r.note?`<p><b>توضیحات:</b> ${esc(r.note)}</p>`:""}
+   <div class="radin-return-lines">${items}</div>
+   ${r.decision?`<div class="radin-return-finance">
+    تصمیم: <b>${esc(decisionLabels[r.decision]||r.decision)}</b>
+    ${r.refundAmount&&BigInt(r.refundAmount)>0n?` | بازپرداخت: ${money(r.refundAmount)} تومان`:""}
+    ${r.storeCreditAmount&&BigInt(r.storeCreditAmount)>0n?` | اعتبار: ${money(r.storeCreditAmount)} تومان`:""}
+   </div>`:""}
+   ${payment?`<div class="radin-return-payment">
+    سند بازپرداخت: ${money(payment.amount)} تومان — ${esc(methodLabels[payment.method]||payment.method)}
+    — وضعیت: ${payment.status==="CONFIRMED"?"تأییدشده":payment.status==="PENDING"?"در انتظار تأیید":"نامشخص"}
+    ${payment.reference?` — پیگیری: ${esc(payment.reference)}`:""}
+   </div>`:""}
+   ${r.creditEntry?`<div class="radin-return-payment">اعتبار ثبت‌شده مشتری: ${money(r.creditEntry.amount)} تومان</div>`:""}
+   <div class="radin-return-actions">${actions}</div>
+  </article>`;
+ }
+
+ function render(){
+  main.innerHTML=`
+   <section class="panel">
+    <div class="radin-return-heading">
+     <div><h2>مدیریت مرجوعی مشتریان</h2>
+      <p>ثبت درخواست، دریافت کالا، کارشناسی، تعیین تکلیف انبار و تسویه مالی</p>
+     </div>
+     <button class="btn" data-return-action="new">ثبت مرجوعی جدید</button>
+    </div>
+    <div class="radin-return-stats">
+     <div><b>${returns.length}</b><span>کل پرونده‌ها</span></div>
+     <div><b>${returns.filter(x=>x.status==="REQUESTED").length}</b><span>درخواست جدید</span></div>
+     <div><b>${returns.filter(x=>["RECEIVED","INSPECTING"].includes(x.status)).length}</b><span>در انتظار کارشناسی</span></div>
+     <div><b>${returns.filter(x=>x.status==="REVIEWED").length}</b><span>آماده تکمیل</span></div>
+    </div>
+    <div class="radin-return-toolbar">
+     <button class="btn alt" data-return-action="refresh">به‌روزرسانی</button>
+     <span class="muted">آخرین ۱۰۰ پرونده</span>
+    </div>
+   </section>
+   ${creating?createForm():""}
+   <section class="panel">
+    <h3>پرونده‌های مرجوعی</h3>
+    <div class="radin-return-list">
+     ${returns.length?returns.map(card).join(""):'<p class="muted">هنوز پرونده مرجوعی ثبت نشده است.</p>'}
+    </div>
+   </section>`;
+ }
+
+ async function refresh(){
+  try{await load();render();}
+  catch(e){main.innerHTML=`<section class="panel"><p class="error">${esc(e.message)}</p><button class="btn" data-return-action="refresh">تلاش دوباره</button></section>`;}
+ }
+
+ main.onclick=async e=>{
+  const b=e.target.closest("[data-return-action]");
+  if(!b)return;
+  const action=b.dataset.returnAction,id=b.dataset.id;
+  try{
+   if(action==="new"){creating=true;selectedOrderId="";render();return;}
+   if(action==="close-create"){creating=false;render();return;}
+   if(action==="refresh"){await refresh();return;}
+   if(action==="cancel"){
+    if(!confirm("درخواست مرجوعی لغو شود؟ سوابق آن حفظ خواهد شد."))return;
+    await api(`/admin/customer-returns/${encodeURIComponent(id)}/cancel`,{method:"PATCH",body:JSON.stringify({note:"لغو توسط مدیر"})});
+   }
+   if(action==="receive"){
+    if(!confirm("آیا کالا واقعاً از مشتری دریافت شده است؟ دستگاه‌های سریال‌دار وارد قرنطینه می‌شوند."))return;
+    await api(`/admin/customer-returns/${encodeURIComponent(id)}/receive`,{method:"PATCH",body:JSON.stringify({})});
+   }
+   if(action==="reject"){
+    const reason=prompt("دلیل رد مرجوعی را وارد کنید:");
+    if(reason===null)return;
+    if(reason.trim().length<2)throw Error("دلیل رد باید حداقل دو نویسه باشد.");
+    if(!confirm("آیا کالا واقعاً به مشتری تحویل داده شده است؟ فقط پس از تحویل فیزیکی تأیید کنید."))return;
+    await api(`/admin/customer-returns/${encodeURIComponent(id)}/reject`,{
+     method:"PATCH",
+     body:JSON.stringify({
+      reason:reason.trim(),
+      returnedToCustomer:true
+     })
+    });
+   }
+   if(action==="confirm-refund"){
+    if(!confirm("فقط در صورتی تأیید کنید که وجه واقعاً به مشتری پرداخت شده باشد. این کار خروجی صندوق/بانک را ثبت می‌کند."))return;
+    await api(`/admin/customer-returns/${encodeURIComponent(id)}/confirm-refund`,{method:"PATCH",body:JSON.stringify({note:"تأیید مدیر پس از انجام واقعی بازپرداخت"})});
+   }
+   await refresh();
+  }catch(err){alert(err.message||"عملیات انجام نشد.");}
+ };
+
+ main.onchange=e=>{
+  if(e.target.id==="returnOrderSelect"){
+   selectedOrderId=e.target.value;
+   render();
+  }
+ };
+
+ main.onsubmit=async e=>{
+  const form=e.target;
+  if(!form.matches("[data-return-create],[data-return-inspect],[data-return-complete]"))return;
+  e.preventDefault();
+  const fd=new FormData(form);
+  const num=v=>String(v||"0").trim();
+  try{
+   if(form.matches("[data-return-create]")){
+    const order=orders.find(x=>x.id===fd.get("orderId"));
+    if(!order)throw Error("سفارش را انتخاب کنید.");
+    const items=[];
+    for(const item of order.items||[]){
+     const kind=fd.get("item-"+item.id);
+     if(kind==="tracked"){
+      const ids=fd.getAll("unit-"+item.id);
+      if(ids.length)items.push({orderItemId:item.id,quantity:ids.length,inventoryUnitIds:ids});
+     }else{
+      const qty=Number(fd.get("qty-"+item.id)||0);
+      if(qty>0)items.push({orderItemId:item.id,quantity:qty});
+     }
+    }
+    if(!items.length)throw Error("حداقل یک قلم یا دستگاه را انتخاب کنید.");
+    await api("/admin/customer-returns",{
+     method:"POST",
+     body:JSON.stringify({
+      orderId:fd.get("orderId"),reason:fd.get("reason"),
+      note:fd.get("note")||null,items
+     })
+    });
+    creating=false;selectedOrderId="";
+   }else if(form.matches("[data-return-inspect]")){
+    const id=form.dataset.returnInspect;
+    const r=returns.find(x=>x.id===id);
+    if(!r)throw Error("پرونده پیدا نشد؛ صفحه را به‌روزرسانی کنید.");
+    const items=(r.items||[]).map(i=>({
+     id:i.id,
+     disposition:fd.get("disp-"+i.id),
+     inspectionNote:fd.get("note-"+i.id)||null
+    }));
+    const decision=fd.get("decision");
+    const refundAmount=num(fd.get("refundAmount"));
+    const storeCreditAmount=num(fd.get("storeCreditAmount"));
+    if(!/^\d+$/.test(refundAmount)||!/^\d+$/.test(storeCreditAmount))throw Error("مبلغ‌ها باید عدد صحیح باشند.");
+    await api(`/admin/customer-returns/${encodeURIComponent(id)}/inspect`,{
+     method:"PATCH",
+     body:JSON.stringify({
+      decision,refundAmount,storeCreditAmount,
+      note:fd.get("note")||null,items
+     })
+    });
+   }else if(form.matches("[data-return-complete]")){
+    const id=form.dataset.returnComplete;
+    const r=returns.find(x=>x.id===id);
+    if(!r)throw Error("پرونده پیدا نشد؛ صفحه را به‌روزرسانی کنید.");
+    if(!confirm("نتیجه کارشناسی قطعی است؟ عملیات انبار و سند مالی این پرونده ثبت می‌شود."))return;
+    await api(`/admin/customer-returns/${encodeURIComponent(id)}/complete`,{
+     method:"PATCH",
+     body:JSON.stringify({
+      ...(r.decision==="REFUND"?{
+       refundMethod:fd.get("refundMethod"),
+       refundReference:fd.get("refundReference")||null
+      }:{})
+     })
+    });
+   }
+   await refresh();
+  }catch(err){alert(err.message||"ثبت اطلاعات انجام نشد.");}
+ };
+
+ await refresh();
+}
+
 async function ordersPage(){
  const main=document.getElementById("main");
  main.innerHTML=`
@@ -989,6 +1885,9 @@ async function ordersPage(){
  const host=document.getElementById("ordersList");
  const statusLabels={PENDING_REVIEW:"در انتظار بررسی",CONFIRMED:"تأییدشده",PREPARING:"در حال آماده‌سازی",SHIPPED:"ارسال‌شده",DELIVERED:"تحویل‌شده",CANCELLED:"لغوشده",EXPIRED:"منقضی‌شده"};
  const paymentLabels={UNPAID:"پرداخت‌نشده",PAID:"پرداخت‌شده",REFUNDED:"بازپرداخت‌شده"};
+ const methodLabels={STANDARD:"عادی",CHEQUE:"چکی"};
+  const pricingLabels={RETAIL:"خرده‌فروشی",RETAIL_CREDIT:"اعتباری خرده‌فروشی",WHOLESALE_CASH:"عمده نقدی",WHOLESALE_CHEQUE:"عمده چکی"};
+  const creditLabels={NOT_REQUIRED:"نیازی به بررسی ندارد",PENDING_REVIEW:"در انتظار بررسی اعتبار",APPROVED:"اعتبار تأییدشده",REJECTED:"اعتبار ردشده"};
  try{
   const d=await api("/admin/orders");
   const a=Array.isArray(d)?d:(d.orders||[]);
@@ -997,6 +1896,101 @@ async function ordersPage(){
    const items=Array.isArray(o.items)?o.items:[];
    const date=o.createdAt?new Date(o.createdAt).toLocaleString("fa-IR"):"ثبت نشده";
    const canCancel=o.paymentStatus==="UNPAID"&&["PENDING_REVIEW","CONFIRMED","PREPARING"].includes(o.status);
+   const retailCreditPending=o.pricingType==="RETAIL_CREDIT"&&o.creditStatus==="PENDING_REVIEW";
+      const creditReviewCard=retailCreditPending?`
+        <section class="radin-order-credit">
+          <strong>بررسی اعتبار خرده‌فروشی</strong>
+          <div>پیش‌پرداخت موردنیاز: <b>${money(o.downPaymentAmount||"0")}</b> تومان</div>
+          <div>مبلغ چک: <b>${money(o.chequeAmount||"0")}</b> تومان</div>
+          <label>تاریخ سررسید چک
+            <input type="date" data-credit-date="${esc(o.id)}">
+          </label>
+          <label>یادداشت بررسی مدیر
+            <textarea rows="2" data-credit-note="${esc(o.id)}" placeholder="نتیجه بررسی و توضیحات..."></textarea>
+          </label>
+          <div class="radin-credit-actions">
+            <button class="btn" type="button" data-credit-review="APPROVED" data-order-id="${esc(o.id)}">تأیید اعتبار</button>
+            <button class="btn alt" type="button" data-credit-review="REJECTED" data-order-id="${esc(o.id)}">رد درخواست</button>
+          </div>
+        </section>`:"";
+      const downRequired = BigInt(o.downPaymentAmount || "0");
+      const downPayments = (Array.isArray(o.payments) ? o.payments : [])
+        .filter(p => p.type === "DOWN_PAYMENT");
+      const confirmedTotal = downPayments
+        .filter(p => p.status === "CONFIRMED")
+        .reduce((sum, p) => sum + BigInt(p.amount || "0"), 0n);
+      const pendingTotal = downPayments
+        .filter(p => p.status === "PENDING")
+        .reduce((sum, p) => sum + BigInt(p.amount || "0"), 0n);
+      const remainingDeposit = downRequired - confirmedTotal - pendingTotal;
+      const paymentMethodLabels = {
+        CASH: "نقدی",
+        BANK_TRANSFER: "انتقال بانکی",
+        CARD_TO_CARD: "کارت‌به‌کارت"
+      };
+      const paymentStatusLabels = {
+        PENDING: "در انتظار تأیید",
+        CONFIRMED: "تأیید و دریافت‌شده",
+        REJECTED: "ردشده"
+      };
+      const paymentRows = downPayments.length
+        ? downPayments.map(payment => `
+          <div class="item" style="background:#fffaf3;margin-top:8px">
+            <strong>${money(payment.amount)} تومان</strong>
+            <div>روش: ${esc(paymentMethodLabels[payment.method] || payment.method || "نامشخص")}</div>
+            <div>وضعیت: ${esc(paymentStatusLabels[payment.status] || payment.status || "نامشخص")}</div>
+            <div>شناسه پیگیری: ${esc(payment.reference || "ثبت نشده")}</div>
+            <div>توضیحات: ${esc(payment.note || "بدون توضیحات")}</div>
+            ${payment.status === "PENDING" && retailCreditPending ? `
+              <div class="radin-credit-actions">
+                <button class="btn" type="button" data-payment-review="CONFIRMED"
+                  data-order-id="${esc(o.id)}" data-payment-id="${esc(payment.id)}">تأیید دریافت</button>
+                <button class="btn alt" type="button" data-payment-review="REJECTED"
+                  data-order-id="${esc(o.id)}" data-payment-id="${esc(payment.id)}">رد دریافت</button>
+              </div>` : ""}
+          </div>`).join("")
+        : '<p class="muted">هنوز پیش‌پرداختی ثبت نشده است.</p>';
+
+      const paymentCard = o.pricingType === "RETAIL_CREDIT" ? `
+        <section class="radin-order-credit radin-order-payments">
+          <strong>ثبت و مدیریت پیش‌پرداخت</strong>
+          <div>مبلغ موردنیاز: <b>${money(downRequired.toString())}</b> تومان</div>
+          <div>مبلغ تأییدشده: <b>${money(confirmedTotal.toString())}</b> تومان</div>
+          <div>مبلغ در انتظار تأیید: <b>${money(pendingTotal.toString())}</b> تومان</div>
+          <div>مانده ثبت‌نشده: <b>${money((remainingDeposit > 0n ? remainingDeposit : 0n).toString())}</b> تومان</div>
+          <hr>
+          <strong>ثبت دریافت جدید</strong>
+          ${retailCreditPending && remainingDeposit > 0n ? `
+            <label>مبلغ دریافت (تومان)
+              <input type="number" min="1" step="1" data-payment-amount="${esc(o.id)}"
+                placeholder="مبلغ دریافتی">
+            </label>
+            <label>روش دریافت
+              <select data-payment-method="${esc(o.id)}">
+                <option value="CASH">نقدی</option>
+                <option value="BANK_TRANSFER">انتقال بانکی</option>
+                <option value="CARD_TO_CARD">کارت‌به‌کارت</option>
+              </select>
+            </label>
+            <label>شماره پیگیری (اختیاری)
+              <input type="text" data-payment-reference="${esc(o.id)}">
+            </label>
+            <label>توضیحات (اختیاری)
+              <textarea rows="2" data-payment-note="${esc(o.id)}"></textarea>
+            </label>
+            <button class="btn" type="button" data-payment-submit="${esc(o.id)}">ثبت پیش‌پرداخت</button>
+          ` : retailCreditPending ? '<div class="muted">مبلغ موردنیاز با دریافت‌های ثبت‌شده تکمیل شده است.</div>' : '<div class="muted">ثبت دریافت جدید در این مرحله غیرفعال است.</div>'}
+          <hr>
+          <strong>سوابق دریافت‌ها</strong>
+          ${paymentRows}
+        </section>` : "";
+
+      const chequeActive = o.paymentMethod==="CHEQUE" && o.paymentStatus==="UNPAID" && ["PENDING_REVIEW","CONFIRMED","PREPARING"].includes(o.status);
+   const chequeAlert = !chequeActive ? "" : o.chequeDecisionReminderSentAt
+    ? '<div style="color:#b45309;font-weight:bold">نیازمند تصمیم مدیر: مهلت ۴۸ ساعته سفارش چکی رسیده است؛ سفارش را لغو یا حفظ کنید.</div>'
+    : o.chequeReminderSentAt
+     ? '<div style="color:#a16207;font-weight:bold">یادآوری مدیر: سفارش چکی بیش از ۲۴ ساعت در انتظار تعیین تکلیف است.</div>'
+     : "";
    return `
    <article class="item">
     <details>
@@ -1010,12 +2004,25 @@ async function ordersPage(){
       تاریخ: ${esc(date)}<br>
       وضعیت: ${esc(statusLabels[o.status]||o.status||"نامشخص")}<br>
       پرداخت: ${esc(paymentLabels[o.paymentStatus]||o.paymentStatus||"نامشخص")}<br>
+      روش پرداخت: ${esc(methodLabels[o.paymentMethod]||"نامشخص")}<br>
+      نوع قیمت‌گذاری: ${esc(pricingLabels[o.pricingType]||"نامشخص")}<br>
+      وضعیت اعتبار: ${esc(creditLabels[o.creditStatus]||"نامشخص")}<br>
+      ${o.pricingType==="RETAIL_CREDIT"?`پیش‌پرداخت ۳۳٪: ${money(o.downPaymentAmount||"0")} تومان<br>مبلغ چک: ${money(o.chequeAmount||"0")} تومان<br>سررسید چک: ${o.chequeDueDate?esc(new Date(o.chequeDueDate).toLocaleDateString("fa-IR")):"هنوز تعیین نشده"}<br>یادداشت بررسی: ${esc(o.creditReviewNote||"ثبت نشده")}<br>`:""}
+      ${o.pricingType==="WHOLESALE_CHEQUE"?`مدت محاسبه چک: ${quantity(o.chequeMonths||0)} ماه<br>مبلغ چک: ${money(o.chequeAmount||"0")} تومان<br>`:""}
+      ${chequeAlert}
       مبلغ کل: ${money(o.totalAmount)}
       <hr><strong>اطلاعات مشتری</strong><br>
-      نام: ${esc(o.customerName||"")}<br>
-      موبایل: ${esc(o.mobile||"")}<br>
+      نام حساب مشتری: ${esc(o.customerName||"")}<br>
+      موبایل حساب مشتری: ${esc(o.mobile||"")}<br>
+      <hr><strong>اطلاعات گیرنده و نشانی ثبت‌شده سفارش</strong><br>
+      عنوان نشانی: ${esc(o.addressTitle||"ثبت نشده")}<br>
+      نام گیرنده: ${esc(o.recipientName||o.customerName||"ثبت نشده")}<br>
+      موبایل گیرنده: ${esc(o.recipientMobile||o.mobile||"ثبت نشده")}<br>
+      استان: ${esc(o.province||"ثبت نشده")}<br>
       شهر: ${esc(o.city||"")}<br>
-      نشانی: ${esc(o.address||"")}<br>
+      نشانی کامل: ${esc(o.address||"")}<br>
+      پلاک: ${esc(o.plaque||"ثبت نشده")}<br>
+      واحد: ${esc(o.unit||"ثبت نشده")}<br>
       کد پستی: ${esc(o.postalCode||"ثبت نشده")}<br>
       توضیحات: ${esc(o.notes||"بدون توضیحات")}
       <hr><strong>اقلام سفارش (${quantity(items.length)} مورد)</strong>
@@ -1025,14 +2032,202 @@ async function ordersPage(){
         تنوع: ${esc(it.variantTitle||"—")}<br>
         تعداد: ${quantity(it.quantity)} عدد<br>
         قیمت واحد: ${money(it.unitPrice)}<br>
-        جمع: ${money(it.lineTotal)}
+        جمع: ${money(it.lineTotal)}<br>
+        <strong>ضمانت:</strong> ${it.warrantyEnabled
+          ? `دارای ضمانت - ${quantity(it.warrantyMonths || 0)} ماه<br>
+             شروع: ${it.warrantyStartAt ? esc(new Date(it.warrantyStartAt).toLocaleDateString("fa-IR")) : "پس از تحویل فعال می‌شود"}<br>
+             پایان: ${it.warrantyEndAt ? esc(new Date(it.warrantyEndAt).toLocaleDateString("fa-IR")) : "پس از فعال‌سازی مشخص می‌شود"}<br>
+             شرایط: ${esc(it.warrantyTerms || "طبق شرایط ضمانت رادین")}`
+          : "فاقد ضمانت"}
        </div>`).join(""):"اقلامی ثبت نشده است."}
      </div>
     </details>
-    ${canCancel?`<button class="btn alt" type="button" data-cancel-order="${esc(o.id)}">لغو سفارش</button>`:""}
+    <button class="btn" type="button" data-order-print="${esc(o.id)}">چاپ فاکتور فروش</button>
+    ${creditReviewCard}${paymentCard}${canCancel?`<button class="btn alt" type="button" data-cancel-order="${esc(o.id)}">لغو سفارش</button>`:""}
    </article>`;
   }).join("");
+  function printOrderInvoice(order) {
+   const w = window.open("", "_blank");
+   if (!w) {
+     alert("مرورگر اجازه بازشدن پنجره چاپ را نداد.");
+     return;
+   }
+
+   const dateText = value => value
+     ? new Date(value).toLocaleDateString("fa-IR")
+     : "ثبت نشده";
+
+   const rows = (order.items || []).map((it, i) => {
+     const warranty = it.warrantyEnabled
+       ? `دارای ضمانت - ${quantity(it.warrantyMonths || 0)} ماه<br>
+          شروع: ${it.warrantyStartAt ? dateText(it.warrantyStartAt) : "پس از تحویل فعال می‌شود"}<br>
+          پایان: ${it.warrantyEndAt ? dateText(it.warrantyEndAt) : "پس از فعال‌سازی مشخص می‌شود"}<br>
+          شرایط: ${esc(it.warrantyTerms || "طبق شرایط ضمانت رادین")}`
+       : "فاقد ضمانت";
+
+     return `<tr>
+       <td>${quantity(i + 1)}</td>
+       <td>${esc(it.productTitle || "کالا")}<br>${esc(it.variantTitle || "—")}</td>
+       <td>${quantity(it.quantity)}</td>
+       <td>${money(it.unitPrice)}</td>
+       <td>${money(it.lineTotal)}</td>
+       <td>${warranty}</td>
+     </tr>`;
+   }).join("");
+
+   w.document.write(`<!doctype html>
+   <html lang="fa" dir="rtl">
+   <head>
+   <meta charset="utf-8">
+   <title>فاکتور فروش رادین</title>
+   <style>
+   body{font-family:Tahoma,Arial;padding:24px;color:#222;line-height:2}
+   h2{text-align:center}
+   .sub{text-align:center;color:#777}
+   .info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
+   table{width:100%;border-collapse:collapse;margin-top:18px}
+   th,td{border:1px solid #bbb;padding:8px;text-align:right;vertical-align:top}
+   th{background:#f5eee4}
+   .total{font-size:18px;font-weight:bold;margin-top:20px}
+   .note{margin-top:24px;border-top:1px solid #ddd;padding-top:12px}
+   @media print{body{padding:8px}}
+   </style>
+   </head>
+   <body>
+   <h2>فروشگاه رادین</h2>
+   <div class="sub">انتخاب هوشمندانه، خرید مطمئن</div>
+   <h3 style="text-align:center">فاکتور فروش / سفارش</h3>
+   <div class="info">
+   <div>شماره سفارش: ${esc(order.orderNumber || order.id)}</div>
+   <div>تاریخ ثبت: ${dateText(order.createdAt)}</div>
+   <div>نام مشتری: ${esc(order.customerName || "—")}</div>
+   <div>شماره همراه: ${esc(order.mobile || "—")}</div>
+   <div>وضعیت سفارش: ${esc(order.status || "—")}</div>
+   <div>وضعیت پرداخت: ${esc(order.paymentStatus || "—")}</div>
+   </div>
+   <table>
+   <thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th>
+   <th>قیمت واحد</th><th>جمع</th><th>ضمانت</th></tr></thead>
+   <tbody>${rows || '<tr><td colspan="6">اقلامی ثبت نشده است.</td></tr>'}</tbody>
+   </table>
+   <div class="total">مبلغ کل سفارش: ${money(order.totalAmount)} تومان</div>
+   <div class="note">
+   <strong>توضیحات:</strong> ${esc(order.notes || "—")}<br>
+   تاریخ شروع ضمانت، در صورت داشتن ضمانت، مطابق زمان تحویل سفارش محاسبه می‌شود.
+   </div>
+   <script>window.onload=()=>window.print();<\/script>
+   </body></html>`);
+   w.document.close();
+  }
+
   host.addEventListener("click",async event=>{
+   const printBtn = event.target.closest("[data-order-print]");
+   if (printBtn) {
+     const order = a.find(item => item.id === printBtn.dataset.orderPrint);
+     if (order) printOrderInvoice(order);
+     return;
+   }
+
+   const reviewBtn=event.target.closest("[data-credit-review]");
+    if(reviewBtn&&!reviewBtn.disabled){
+      const orderId=reviewBtn.dataset.orderId;
+      const decision=reviewBtn.dataset.creditReview;
+      const card=reviewBtn.closest(".radin-order-credit");
+      const dateInput=card?.querySelector("[data-credit-date]");
+      const noteInput=card?.querySelector("[data-credit-note]");
+      const dueDate=dateInput?.value||"";
+      const note=noteInput?.value||"";
+      if(decision==="APPROVED"&&!dueDate){
+        alert("برای تأیید اعتبار، تاریخ سررسید چک را وارد کنید.");
+        return;
+      }
+      const question=decision==="APPROVED"
+        ?"آیا اعتبار این سفارش را با تاریخ چک انتخاب‌شده تأیید می‌کنید؟"
+        :"آیا درخواست اعتبار این سفارش رد شود؟";
+      if(!window.confirm(question))return;
+      reviewBtn.disabled=true;
+      reviewBtn.textContent="در حال ثبت...";
+      try{
+        await api("/admin/orders/"+encodeURIComponent(orderId)+"/credit-review",{
+          method:"PATCH",
+          body:JSON.stringify({
+            decision,
+            chequeDueDate:decision==="APPROVED"?dueDate:null,
+            note
+          })
+        });
+        alert(decision==="APPROVED"?"اعتبار سفارش تأیید شد.":"درخواست اعتبار رد شد.");
+        await ordersPage();
+      }catch(e){
+        alert("ثبت نتیجه بررسی انجام نشد: "+e.message);
+        reviewBtn.disabled=false;
+        reviewBtn.textContent=decision==="APPROVED"?"تأیید اعتبار":"رد درخواست";
+      }
+      return;
+    }
+    const paymentSubmit = event.target.closest("[data-payment-submit]");
+   if (paymentSubmit && !paymentSubmit.disabled) {
+     const orderId = paymentSubmit.dataset.paymentSubmit;
+     const card = paymentSubmit.closest(".radin-order-payments");
+     const amount = card?.querySelector("[data-payment-amount]")?.value?.trim() || "";
+     const method = card?.querySelector("[data-payment-method]")?.value || "CASH";
+     const reference = card?.querySelector("[data-payment-reference]")?.value?.trim() || "";
+     const note = card?.querySelector("[data-payment-note]")?.value?.trim() || "";
+
+     if (!/^\d+$/.test(amount) || BigInt(amount) <= 0n) {
+       alert("مبلغ دریافت باید یک عدد صحیح و بیشتر از صفر باشد.");
+       return;
+     }
+     if (!window.confirm("آیا ثبت این دریافت را تأیید می‌کنید؟")) return;
+
+     paymentSubmit.disabled = true;
+     paymentSubmit.textContent = "در حال ثبت...";
+     try {
+       await api("/admin/orders/" + encodeURIComponent(orderId) + "/payments", {
+         method: "POST",
+         body: JSON.stringify({ amount, method, reference, note })
+       });
+       alert("دریافت ثبت شد و در انتظار تأیید مدیر است.");
+       await ordersPage();
+     } catch (e) {
+       alert("ثبت دریافت انجام نشد: " + e.message);
+       paymentSubmit.disabled = false;
+       paymentSubmit.textContent = "ثبت پیش‌پرداخت";
+     }
+     return;
+   }
+
+   const paymentReview = event.target.closest("[data-payment-review]");
+   if (paymentReview && !paymentReview.disabled) {
+     const orderId = paymentReview.dataset.orderId;
+     const paymentId = paymentReview.dataset.paymentId;
+     const decision = paymentReview.dataset.paymentReview;
+     const question = decision === "CONFIRMED"
+       ? "آیا این مبلغ واقعاً دریافت شده و تأیید می‌کنید؟"
+       : "آیا این رسید یا دریافت را رد می‌کنید؟";
+     if (!window.confirm(question)) return;
+
+     paymentReview.disabled = true;
+     paymentReview.textContent = "در حال ثبت...";
+     try {
+       await api(
+         "/admin/orders/" + encodeURIComponent(orderId) +
+         "/payments/" + encodeURIComponent(paymentId) + "/review",
+         {
+           method: "PATCH",
+           body: JSON.stringify({ decision })
+         }
+       );
+       alert(decision === "CONFIRMED" ? "دریافت تأیید شد." : "دریافت رد شد.");
+       await ordersPage();
+     } catch (e) {
+       alert("ثبت نتیجه دریافت انجام نشد: " + e.message);
+       paymentReview.disabled = false;
+       paymentReview.textContent = decision === "CONFIRMED" ? "تأیید دریافت" : "رد دریافت";
+     }
+     return;
+   }
+
    const btn=event.target.closest("[data-cancel-order]");
    if(!btn||btn.disabled)return;
    if(!window.confirm("آیا از لغو این سفارش مطمئن هستید؟ موجودی کالا به انبار برمی‌گردد."))return;
@@ -1044,4 +2239,7968 @@ async function ordersPage(){
   });
  }catch(e){host.textContent="دریافت سفارش‌ها انجام نشد: "+e.message;}
 }
+
+async function wholesaleApplicationsPage(selectedStatus=""){
+  const main=document.getElementById("main");
+  if(!main)return;
+
+  const labels={
+    PENDING:"در انتظار بررسی",
+    APPROVED:"تأییدشده",
+    REJECTED:"ردشده"
+  };
+
+  const creditLabels={
+    NOT_REQUIRED:"نیازی به اعتبارسنجی ندارد",
+    PENDING:"در انتظار اعتبارسنجی",
+    VERIFIED:"اعتبارسنجی موفق",
+    FAILED:"اعتبارسنجی ناموفق"
+  };
+
+  main.innerHTML=`
+    <section class="panel wholesale-admin">
+      <div class="header">
+        <div>
+          <h2>درخواست‌های همکاری</h2>
+          <div class="muted">بررسی درخواست همکاری نقدی و اعتباری مشتریان</div>
+        </div>
+        <button class="btn alt" id="refreshWholesale">به‌روزرسانی</button>
+      </div>
+
+      <div class="wholesale-admin-notice">
+        درخواست نقدی مستقل از اعتبارسنجی چکی است.
+        برای تأیید درخواست اعتباری، نتیجه موفق اعتبارسنجی الزامی است.
+        در نسخه‌های بعدی، استعلام‌های واقعی به فرایند فعال‌سازی خودکار اعتبار متصل می‌شوند.
+      </div>
+
+      <label class="field">
+        فیلتر وضعیت
+        <select id="wholesaleStatusFilter">
+          <option value="">همه درخواست‌ها</option>
+          <option value="PENDING">در انتظار بررسی</option>
+          <option value="APPROVED">تأییدشده</option>
+          <option value="REJECTED">ردشده</option>
+        </select>
+      </label>
+
+      <div id="wholesaleApplicationsList" class="muted">در حال دریافت درخواست‌ها...</div>
+    </section>`;
+
+  const filter=document.getElementById("wholesaleStatusFilter");
+  const host=document.getElementById("wholesaleApplicationsList");
+
+  filter.value=selectedStatus;
+  document.getElementById("refreshWholesale").onclick=()=>wholesaleApplicationsPage(filter.value);
+  filter.onchange=()=>wholesaleApplicationsPage(filter.value);
+
+  try{
+    const query=selectedStatus?"?status="+encodeURIComponent(selectedStatus):"";
+    const data=await api("/admin/wholesale-applications"+query);
+    const rows=Array.isArray(data)?data:[];
+
+    if(!rows.length){
+      host.innerHTML='<p class="muted">درخواستی با این وضعیت ثبت نشده است.</p>';
+      return;
+    }
+
+    host.innerHTML=`
+      <div class="wholesale-admin-count">تعداد درخواست‌ها: ${quantity(rows.length)}</div>
+      ${rows.map(item=>{
+        const isCredit=item.type==="CREDIT";
+        const type=isCredit?"همکاری اعتباری":"همکاری نقدی";
+        const date=item.createdAt?new Date(item.createdAt).toLocaleString("fa-IR"):"ثبت نشده";
+        const checkedDate=item.creditCheckedAt?new Date(item.creditCheckedAt).toLocaleString("fa-IR"):"ثبت نشده";
+        const reviewer=item.reviewedBy?.fullName||"ثبت نشده";
+        const checkStatus=item.creditCheckStatus||"NOT_REQUIRED";
+        const checkLabel=creditLabels[checkStatus]||"نامشخص";
+
+        const creditEditor=isCredit?`
+          <div class="wholesale-credit-review">
+            <strong>اعتبارسنجی خرید چکی</strong>
+            <div class="muted">وضعیت فعلی: ${esc(checkLabel)}</div>
+            ${item.creditCheckedAt?`<div class="muted">زمان بررسی: ${esc(checkedDate)}</div>`:""}
+            <label class="field">
+              نتیجه اعتبارسنجی
+              <select data-credit-status>
+                <option value="">بدون تغییر</option>
+                <option value="VERIFIED" ${checkStatus==="VERIFIED"?"selected":""}>موفق و تأییدشده</option>
+                <option value="FAILED" ${checkStatus==="FAILED"?"selected":""}>ناموفق</option>
+              </select>
+            </label>
+            <label class="field">
+              توضیحات اعتبارسنجی
+              <textarea data-credit-note rows="2" maxlength="1000" placeholder="نتیجه استعلام یا علت مغایرت...">${esc(item.creditCheckNote||"")}</textarea>
+            </label>
+          </div>`:"";
+
+        const actions=item.status==="PENDING"?`
+          <div class="wholesale-admin-actions">
+            <button class="btn" type="button" data-review-id="${esc(item.id)}" data-review-status="APPROVED">تأیید درخواست</button>
+            <button class="btn alt" type="button" data-review-id="${esc(item.id)}" data-review-status="REJECTED">رد درخواست</button>
+          </div>`:"";
+
+        return `
+          <article class="item wholesale-admin-card">
+            <div class="wholesale-admin-card-head">
+              <strong>${esc(item.businessName||"کسب‌وکار ثبت‌نشده")}</strong>
+              <span class="wholesale-status wholesale-status-${esc(item.status)}">${esc(labels[item.status]||"نامشخص")}</span>
+            </div>
+
+            <div class="wholesale-admin-details">
+              <div><b>نوع درخواست:</b> ${type}</div>
+              <div><b>نام متقاضی:</b> ${esc(item.fullName||"ثبت نشده")}</div>
+              <div><b>موبایل:</b> ${esc(item.mobile||"ثبت نشده")}</div>
+              <div><b>شهر:</b> ${esc(item.city||"ثبت نشده")}</div>
+              <div><b>نشانی:</b> ${esc(item.address||"ثبت نشده")}</div>
+              <div><b>تاریخ ثبت:</b> ${esc(date)}</div>
+              ${item.status!=="PENDING"?`
+                <div><b>بررسی‌کننده:</b> ${esc(reviewer)}</div>
+                <div><b>یادداشت مدیر:</b> ${esc(item.adminNote||"بدون یادداشت")}</div>
+              `:""}
+              ${isCredit&&item.status!=="PENDING"?`
+                <div><b>وضعیت اعتبارسنجی:</b> ${esc(checkLabel)}</div>
+                <div><b>توضیحات اعتبارسنجی:</b> ${esc(item.creditCheckNote||"بدون توضیح")}</div>
+                <div><b>زمان اعتبارسنجی:</b> ${esc(checkedDate)}</div>
+              `:""}
+            </div>
+
+            ${creditEditor}
+            ${actions}
+          </article>`;
+      }).join("")}`;
+
+    host.addEventListener("click",async event=>{
+      const button=event.target.closest("[data-review-id]");
+      if(!button||button.disabled)return;
+
+      const nextStatus=button.dataset.reviewStatus;
+      const action=nextStatus==="APPROVED"?"تأیید":"رد";
+      const card=button.closest(".wholesale-admin-card");
+      const creditSelect=card?.querySelector("[data-credit-status]");
+      const creditNoteField=card?.querySelector("[data-credit-note]");
+      const creditStatus=creditSelect?.value||"";
+      const creditNote=creditNoteField?.value?.trim()||null;
+
+      if(creditSelect && nextStatus==="APPROVED" && creditStatus!=="VERIFIED"){
+        alert("برای تأیید همکاری اعتباری، ابتدا نتیجه موفق اعتبارسنجی را ثبت کنید.");
+        creditSelect.focus();
+        return;
+      }
+
+      if(creditSelect && creditStatus==="FAILED" && nextStatus==="APPROVED"){
+        alert("درخواست دارای اعتبارسنجی ناموفق قابل تأیید نیست.");
+        return;
+      }
+
+      if(!window.confirm("درخواست همکاری را "+action+" می‌کنید؟"))return;
+
+      const note=window.prompt("یادداشت مدیر (اختیاری):","");
+      if(note===null)return;
+
+      button.disabled=true;
+      button.textContent="در حال ثبت...";
+
+      try{
+        const payload={
+          status:nextStatus,
+          adminNote:note.trim()||null
+        };
+
+        if(creditSelect && creditStatus){
+          payload.creditCheckStatus=creditStatus;
+        }
+
+        if(creditSelect){
+          payload.creditCheckNote=creditNote;
+        }
+
+        await api("/admin/wholesale-applications/"+encodeURIComponent(button.dataset.reviewId),{
+          method:"PATCH",
+          body:JSON.stringify(payload)
+        });
+
+        alert("بررسی درخواست با موفقیت ثبت شد.");
+        await wholesaleApplicationsPage(selectedStatus);
+      }catch(error){
+        alert("ثبت بررسی انجام نشد: "+error.message);
+        button.disabled=false;
+        button.textContent=action+" درخواست";
+      }
+    });
+
+  }catch(error){
+    host.innerHTML='<p class="message">دریافت درخواست‌ها ناموفق بود: '+esc(error.message)+'</p>';
+  }
+}
 loginPage();
+
+
+async function pricingSettingsPage(){
+  const main=document.getElementById("main");
+  if(!main)return;
+
+  main.innerHTML=`
+    <section class="panel radin-settings-intro">
+      <div class="header">
+        <div>
+          <h2>تنظیمات قیمت‌گذاری رادین</h2>
+          <div class="muted">مدیریت نرخ چک و تخفیف‌های مستقل فروشگاه</div>
+        </div>
+        <span class="radin-settings-mark">RADIN PRICING</span>
+      </div>
+      <p class="muted">تغییر این تنظیمات به‌تنهایی قیمت محصولات ثبت‌شده را تغییر نمی‌دهد. اعمال گروهی روی محصولات باید جداگانه و با تأیید مدیر انجام شود.</p>
+    </section>
+
+    <form id="pricingSettingsForm">
+      <section class="panel radin-settings-card">
+        <div class="radin-settings-heading">
+          <span class="radin-settings-number">01</span>
+          <div><h3>نرخ فروش چکی</h3><p class="muted">محاسبه مرکب برای سررسیدهای یک، دو و سه‌ماهه</p></div>
+        </div>
+        <label class="field">نرخ افزایش ماهانه چک (درصد)
+          <input name="monthlyRate" type="number" min="0" max="100" step="0.01" value="4" required>
+        </label>
+        <div class="radin-settings-hint">نرخ پیش‌فرض ۴٪ در ماه است. قیمت چکی از قیمت عمده نقدی همان پله محاسبه می‌شود.</div>
+      </section>
+
+      <section class="panel radin-settings-card">
+        <div class="radin-settings-heading">
+          <span class="radin-settings-number">02</span>
+          <div><h3>تخفیف پله‌ای عمده نقدی</h3><p class="muted">برای خریدهای حجمی؛ هر پله مستقل تنظیم می‌شود</p></div>
+        </div>
+        <div class="grid">
+          <label class="field">تعداد ۱ تا ۹ عدد (درصد)
+            <input name="tier1" type="number" min="0" max="100" step="0.01" value="0" required>
+          </label>
+          <label class="field">تعداد ۱۰ تا ۹۹ عدد (درصد)
+            <input name="tier2" type="number" min="0" max="100" step="0.01" value="0" required>
+          </label>
+          <label class="field">تعداد ۱۰۰ عدد به بالا (درصد)
+            <input name="tier3" type="number" min="0" max="100" step="0.01" value="0" required>
+          </label>
+        </div>
+        <div class="radin-settings-hint">درصدهای فعلی صفر هستند و تا زمان تعیین شما تغییر نمی‌کنند.</div>
+      </section>
+
+      <section class="panel radin-settings-card">
+        <div class="radin-settings-heading">
+          <span class="radin-settings-number">03</span>
+          <div><h3>تخفیف خرده‌فروشی</h3><p class="muted">کاملاً مستقل از تخفیف همکاران</p></div>
+        </div>
+        <label class="radin-settings-toggle"><input name="retailEnabled" type="checkbox"> فعال‌سازی تخفیف خرده‌فروشی</label>
+        <div class="grid">
+          <label class="field">نوع تخفیف
+            <select name="retailType"><option value="PERCENT">درصدی</option><option value="AMOUNT">مبلغ ثابت (تومان)</option></select>
+          </label>
+          <label class="field">مقدار تخفیف
+            <input name="retailValue" type="number" min="0" step="1" value="0" required>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel radin-settings-card">
+        <div class="radin-settings-heading">
+          <span class="radin-settings-number">04</span>
+          <div><h3>تخفیف عمده‌فروشی</h3><p class="muted">مستقل از تخفیف مشتریان عادی</p></div>
+        </div>
+        <label class="radin-settings-toggle"><input name="wholesaleEnabled" type="checkbox"> فعال‌سازی تخفیف عمده‌فروشی</label>
+        <div class="grid">
+          <label class="field">نوع تخفیف
+            <select name="wholesaleType"><option value="PERCENT">درصدی</option><option value="AMOUNT">مبلغ ثابت (تومان)</option></select>
+          </label>
+          <label class="field">مقدار تخفیف
+            <input name="wholesaleValue" type="number" min="0" step="1" value="0" required>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel radin-settings-card">
+        <div class="radin-settings-heading">
+          <span class="radin-settings-number">05</span>
+          <div><h3>سبد انتخابی مشتری</h3><p class="muted">تخفیف از سود واقعی کالا محاسبه می‌شود، نه از قیمت فروش.</p></div>
+        </div>
+        <label class="radin-settings-toggle"><input name="customBasketEnabled" type="checkbox"> فعال‌سازی سبد انتخابی مشتری</label>
+        <label class="field">سهم مشتری از سود واقعی هر کالا (درصد)
+          <input name="customBasketProfitShare" type="number" min="0" max="100" step="0.01" value="17.5" required>
+        </label>
+        <div class="radin-settings-hint">مشتری باید حداقل ۵ مدل متفاوت انتخاب کند؛ از هر مدل حداکثر ۱۰ عدد. تعداد مدل‌های متفاوت محدود نیست.</div>
+      </section>
+
+      <section class="panel radin-settings-actions">
+        <button class="btn" id="savePricingSettings" type="submit">ذخیره تنظیمات</button>
+        <button class="btn alt" id="reloadPricingSettings" type="button">بارگذاری دوباره</button>
+        <div id="pricingSettingsMessage" class="message" role="status"></div>
+      </section>
+    </form>`;
+
+  const form=document.getElementById("pricingSettingsForm");
+  const message=document.getElementById("pricingSettingsMessage");
+  const saveButton=document.getElementById("savePricingSettings");
+
+  function setValue(name,value){
+    const field=form.elements[name];
+    if(field)field.value=String(value??0);
+  }
+
+  async function loadSettings(){
+    message.textContent="در حال دریافت تنظیمات...";
+    try{
+      const data=await api("/admin/pricing-settings");
+      setValue("monthlyRate",Number(data.monthlyChequeRateBps??400)/100);
+      setValue("tier1",Number(data.cashTier1DiscountBps??0)/100);
+      setValue("tier2",Number(data.cashTier2DiscountBps??0)/100);
+      setValue("tier3",Number(data.cashTier3DiscountBps??0)/100);
+      form.elements.retailEnabled.checked=Boolean(data.retailDiscountEnabled);
+      setValue("retailType",data.retailDiscountType||"PERCENT");
+      setValue("retailValue",data.retailDiscountValue??0);
+      form.elements.wholesaleEnabled.checked=Boolean(data.wholesaleDiscountEnabled);
+      setValue("wholesaleType",data.wholesaleDiscountType||"PERCENT");
+      setValue("wholesaleValue",data.wholesaleDiscountValue??0);
+      form.elements.customBasketEnabled.checked=data.customBasketEnabled!==false;
+      setValue("customBasketProfitShare",Number(data.customBasketProfitShareBps??1750)/100);
+      message.textContent="تنظیمات با موفقیت دریافت شد.";
+    }catch(error){
+      message.textContent="دریافت تنظیمات انجام نشد: "+error.message;
+    }
+  }
+
+  function percentToBps(name){
+    const value=Number(form.elements[name].value);
+    if(!Number.isFinite(value)||value<0||value>100)throw Error("درصدها باید بین صفر تا ۱۰۰ باشند.");
+    return Math.round(value*100);
+  }
+
+  function amountValue(name){
+    const value=String(form.elements[name].value).trim();
+    if(!/^\d{1,18}$/.test(value))throw Error("مبلغ تخفیف باید عدد صحیح و معتبر باشد.");
+    return value;
+  }
+
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    saveButton.disabled=true;
+    message.textContent="در حال ذخیره تنظیمات...";
+    try{
+      const payload={
+        monthlyChequeRateBps:percentToBps("monthlyRate"),
+        cashTier1DiscountBps:percentToBps("tier1"),
+        cashTier2DiscountBps:percentToBps("tier2"),
+        cashTier3DiscountBps:percentToBps("tier3"),
+        retailDiscountEnabled:form.elements.retailEnabled.checked,
+        retailDiscountType:form.elements.retailType.value,
+        retailDiscountValue:amountValue("retailValue"),
+        wholesaleDiscountEnabled:form.elements.wholesaleEnabled.checked,
+        wholesaleDiscountType:form.elements.wholesaleType.value,
+        wholesaleDiscountValue:amountValue("wholesaleValue"),
+        customBasketEnabled:form.elements.customBasketEnabled.checked,
+        customBasketProfitShareBps:percentToBps("customBasketProfitShare")
+      };
+      const result=await api("/admin/pricing-settings",{
+        method:"PATCH",
+        body:JSON.stringify(payload)
+      });
+      message.textContent=result.message||"تنظیمات ذخیره شد.";
+    }catch(error){
+      message.textContent="ذخیره انجام نشد: "+error.message;
+    }finally{
+      saveButton.disabled=false;
+    }
+  };
+
+  document.getElementById("reloadPricingSettings").onclick=loadSettings;
+  await loadSettings();
+}
+
+
+
+async function chequesPage() {
+  const main = document.getElementById("main");
+  if (!main) return;
+
+  const money = value => {
+    try {
+      return new Intl.NumberFormat("fa-IR").format(BigInt(value || 0)) + " تومان";
+    } catch {
+      return "—";
+    }
+  };
+
+  const statusLabels = {
+    REGISTERED: "ثبت‌شده",
+    PRESENTED: "ارائه‌شده به بانک",
+    CLEARED: "وصول‌شده",
+    BOUNCED: "برگشتی",
+    REPLACED: "جایگزین‌شده",
+    CANCELLED: "باطل‌شده"
+  };
+
+  const statusClasses = {
+    REGISTERED: "registered",
+    PRESENTED: "presented",
+    CLEARED: "cleared",
+    BOUNCED: "bounced",
+    REPLACED: "replaced",
+    CANCELLED: "cancelled"
+  };
+
+  main.innerHTML = `
+    <section class="panel radin-cheque-intro">
+      <div class="header">
+        <div>
+          <h2>دفتر چک رادین</h2>
+          <div class="muted">ثبت، پیگیری سررسید و مدیریت وضعیت چک‌های مشتریان</div>
+        </div>
+        <span class="radin-settings-mark">RADIN CHEQUES</span>
+      </div>
+      <p class="muted">تا پیش از وصول قطعی، چک دریافت مالی محسوب نمی‌شود؛ با ثبت وضعیت وصول‌شده، دریافت تأییدشده در دفتر مالی ثبت خواهد شد.</p>
+    </section>
+
+    <section class="panel radin-cheque-summary-panel">
+      <div class="radin-cheque-heading">
+        <div>
+          <h3>خلاصه وضعیت دفتر چک</h3>
+          <div class="muted">آمار و مبالغ بر اساس اطلاعات ثبت‌شده در سرور</div>
+        </div>
+        <span class="radin-settings-mark">LIVE SUMMARY</span>
+      </div>
+      <div id="chequeSummary" class="radin-cheque-summary-grid">
+        <div class="radin-cheque-summary-card"><span>گزارش</span><strong>در حال دریافت...</strong></div>
+      </div>
+    </section>
+
+    <section class="panel radin-cheque-followup-panel">
+      <div class="radin-cheque-heading">
+        <div>
+          <h3>پیگیری سررسید چک‌ها</h3>
+          <div class="muted">چک‌های فعال و نیازمند پیگیری</div>
+        </div>
+      </div>
+      <div id="chequeFollowup">
+        <p class="muted">در حال دریافت فهرست پیگیری...</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="radin-cheque-heading">
+        <h3>ثبت چک جدید</h3>
+        <span class="muted">فیلدهای ستاره‌دار الزامی هستند.</span>
+      </div>
+      <form id="chequeCreateForm" class="radin-cheque-form">
+        <label class="field">شناسه مشتری *
+          <input name="customerId" required maxlength="100" placeholder="شناسه مشتری">
+        </label>
+        <label class="field">شناسه سفارش
+          <input name="orderId" maxlength="100" placeholder="اختیاری">
+        </label>
+        <label class="field">شماره چک *
+          <input name="chequeNumber" required maxlength="80">
+        </label>
+        <label class="field">نام بانک *
+          <input name="bankName" required maxlength="120">
+        </label>
+        <label class="field">نام صادرکننده *
+          <input name="issuerName" required maxlength="160">
+        </label>
+        <label class="field">مبلغ چک به تومان *
+          <input name="amount" type="number" min="1" step="1" required>
+        </label>
+        <label class="field">تاریخ سررسید *
+          <input name="dueDate" type="date" required>
+        </label>
+        <label class="field">شناسه چک قبلی (برای چک جایگزین)
+          <input name="replacementOfId" maxlength="100" placeholder="اختیاری">
+        </label>
+        <label class="field radin-cheque-wide">توضیحات
+          <textarea name="note" rows="2" maxlength="1000"></textarea>
+        </label>
+        <div class="radin-cheque-wide">
+          <button class="btn" type="submit" id="saveChequeBtn">ثبت چک</button>
+        </div>
+      </form>
+      <div id="chequeFormMessage" class="message"></div>
+    </section>
+
+    <section class="panel">
+      <div class="radin-cheque-heading">
+        <div>
+          <h3>فهرست چک‌ها</h3>
+          <div class="muted">برای مشاهده سوابق هر چک، بخش تاریخچه را باز کنید.</div>
+        </div>
+        <div class="radin-cheque-filters">
+          <select id="chequeStatusFilter">
+            <option value="">همه وضعیت‌ها</option>
+            <option value="REGISTERED">ثبت‌شده</option>
+            <option value="PRESENTED">ارائه‌شده</option>
+            <option value="CLEARED">وصول‌شده</option>
+            <option value="BOUNCED">برگشتی</option>
+            <option value="REPLACED">جایگزین‌شده</option>
+            <option value="CANCELLED">باطل‌شده</option>
+          </select>
+<div class="radin-cheque-advanced-filters">
+  <label>
+    جست‌وجوی مشتری، شماره چک یا بانک
+    <input id="chequeSearchText" type="search"
+      placeholder="نام، موبایل، شماره چک، بانک یا صادرکننده">
+  </label>
+  <label>
+    از تاریخ سررسید
+    <input id="chequeDueFrom" type="date">
+  </label>
+  <label>
+    تا تاریخ سررسید
+    <input id="chequeDueTo" type="date">
+  </label>
+  <button type="button" class="btn alt" id="clearChequeFilters">
+    پاک‌کردن فیلترها
+  </button>
+</div>
+
+          <button class="btn alt" type="button" id="reloadCheques">به‌روزرسانی</button>
+        </div>
+      </div>
+      <div id="chequesList" class="radin-cheque-list">
+        <p class="muted">در حال دریافت اطلاعات...</p>
+      </div>
+    </section>
+  `;
+
+
+main.insertAdjacentHTML("beforeend", `
+  <section class="panel radin-followup-panel" id="chequeFollowUpPanel">
+    <div class="radin-cheque-heading">
+      <h3>ثبت و مشاهده سوابق پیگیری</h3>
+      <span class="muted">تاریخچه تماس‌ها و اقدامات هر چک</span>
+    </div>
+    <form id="chequeFollowUpForm" class="radin-followup-form">
+      <label class="field">انتخاب چک
+        <select id="followUpChequeId" required>
+          <option value="">در حال دریافت چک‌ها...</option>
+        </select>
+      </label>
+      <label class="field">روش پیگیری
+        <select id="followUpMethod">
+          <option value="CALL">تماس تلفنی</option>
+          <option value="IN_PERSON">مراجعه حضوری</option>
+          <option value="MESSAGE">پیام</option>
+          <option value="OTHER">سایر</option>
+        </select>
+      </label>
+      <label class="field">نتیجه پیگیری
+        <select id="followUpResult">
+          <option value="REACHED">پاسخ‌گو بود</option>
+          <option value="NO_ANSWER">پاسخ نداد</option>
+          <option value="PROMISED">وعده پرداخت داد</option>
+          <option value="PAYMENT_MADE">پرداخت انجام شد</option>
+          <option value="DISPUTE">اعتراض یا اختلاف</option>
+          <option value="OTHER">سایر</option>
+        </select>
+      </label>
+      <label class="field">تاریخ اقدام بعدی (اختیاری)
+        <input id="followUpNextDate" type="datetime-local">
+      </label>
+      <label class="field radin-followup-note">یادداشت پیگیری
+        <textarea id="followUpNote" rows="3" maxlength="2000" required placeholder="شرح تماس، قول پرداخت یا نتیجه پیگیری..."></textarea>
+      </label>
+      <div class="radin-followup-actions">
+        <button class="btn" type="submit">ثبت پیگیری</button>
+        <button class="btn alt" type="button" id="reloadFollowUps">نمایش سوابق</button>
+      </div>
+      <p id="followUpMessage" class="muted" aria-live="polite"></p>
+    </form>
+    <div id="chequeFollowUpHistory" class="radin-followup-history">
+      <p class="muted">برای مشاهده سوابق، یک چک انتخاب کن.</p>
+    </div>
+  </section>
+`);
+
+
+main.insertAdjacentHTML("beforeend", `
+  <section class="panel radin-followup-tasks" id="chequeFollowUpTasks">
+    <div class="radin-cheque-heading">
+      <h3>کارهای پیگیری</h3>
+      <span class="muted">برنامه اقدام‌های عقب‌افتاده و امروز</span>
+    </div>
+    <div class="radin-task-columns">
+      <div>
+        <h4>پیگیری‌های عقب‌افتاده</h4>
+        <div id="overdueFollowUpTasks"><p class="muted">در حال دریافت...</p></div>
+      </div>
+      <div>
+        <h4>اقدام‌های امروز</h4>
+        <div id="todayFollowUpTasks"><p class="muted">در حال دریافت...</p></div>
+      </div>
+    </div>
+    <button class="btn alt" type="button" id="reloadFollowUpTasks">به‌روزرسانی فهرست</button>
+  </section>
+`);
+
+const overdueTasksBox = document.getElementById("overdueFollowUpTasks");
+const todayTasksBox = document.getElementById("todayFollowUpTasks");
+
+const renderFollowUpTask = item => {
+  const cheque = item.cheque || {};
+  const customer = cheque.customer || {};
+  return `
+    <article class="radin-task-item">
+      <strong>چک ${esc(cheque.chequeNumber || "—")}</strong>
+      <div>${esc(customer.name || customer.mobile || "مشتری")}</div>
+      <div>${esc(money(cheque.amount || 0))}</div>
+      <div class="muted">بانک: ${esc(cheque.bankName || "—")}</div>
+      <div class="muted">اقدام: ${esc(item.nextActionAt ? new Date(item.nextActionAt).toLocaleString("fa-IR") : "—")}</div>
+      <p>${esc(item.note || "")}</p>
+      <div class="radin-task-buttons"><button class="btn alt radin-task-open" type="button" data-cheque-id="${esc(cheque.id || "")}">ثبت پیگیری جدید</button><button class="btn radin-task-complete" type="button" data-task-id="${esc(item.id)}">انجام شد</button></div>
+    </article>
+  `;
+};
+
+const loadFollowUpTasks = async () => {
+  overdueTasksBox.innerHTML = '<p class="muted">در حال دریافت...</p>';
+  todayTasksBox.innerHTML = '<p class="muted">در حال دریافت...</p>';
+
+  try {
+    const data = await api("/admin/cheques/follow-ups/tasks");
+
+    overdueTasksBox.innerHTML = data.overdue.length
+      ? data.overdue.map(renderFollowUpTask).join("")
+      : '<p class="muted">پیگیری عقب‌افتاده‌ای وجود ندارد.</p>';
+
+    todayTasksBox.innerHTML = data.todayTasks.length
+      ? data.todayTasks.map(renderFollowUpTask).join("")
+      : '<p class="muted">برای امروز اقدامی ثبت نشده است.</p>';
+
+
+    document.querySelectorAll(".radin-task-complete").forEach(button => {
+      button.addEventListener("click", async () => {
+        const id = button.dataset.taskId;
+        if (!id || !confirm("این اقدام پیگیری به‌عنوان انجام‌شده ثبت شود؟")) return;
+
+        button.disabled = true;
+        try {
+          await api("/admin/cheques/follow-ups/" +
+            encodeURIComponent(id) + "/complete", {
+              method: "PATCH",
+              body: JSON.stringify({})
+            });
+          await loadFollowUpTasks();
+        } catch (error) {
+          alert(error.message || "ثبت تکمیل پیگیری ناموفق بود.");
+          button.disabled = false;
+        }
+      });
+    });
+
+document.querySelectorAll(".radin-task-open").forEach(button => {
+      button.addEventListener("click", () => {
+        const id = button.dataset.chequeId;
+        if (id && followUpSelect.querySelector(`option[value="${CSS.escape(id)}"]`)) {
+          followUpSelect.value = id;
+          loadFollowUpHistory();
+          document.getElementById("chequeFollowUpPanel").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        }
+      });
+    });
+  } catch (error) {
+    const message = esc(error.message || "دریافت فهرست کارها ناموفق بود.");
+    overdueTasksBox.innerHTML = `<p class="muted">${message}</p>`;
+    todayTasksBox.innerHTML = `<p class="muted">${message}</p>`;
+  }
+};
+
+document.getElementById("reloadFollowUpTasks")
+  .addEventListener("click", loadFollowUpTasks);
+
+
+const followUpSelect = document.getElementById("followUpChequeId");
+const followUpForm = document.getElementById("chequeFollowUpForm");
+const followUpMessage = document.getElementById("followUpMessage");
+const followUpHistory = document.getElementById("chequeFollowUpHistory");
+
+const followUpMethodLabels = {
+  CALL: "تماس تلفنی",
+  IN_PERSON: "مراجعه حضوری",
+  MESSAGE: "پیام",
+  OTHER: "سایر"
+};
+
+const followUpResultLabels = {
+  REACHED: "پاسخ‌گو بود",
+  NO_ANSWER: "پاسخ نداد",
+  PROMISED: "وعده پرداخت",
+  PAYMENT_MADE: "پرداخت انجام شد",
+  DISPUTE: "اعتراض یا اختلاف",
+  OTHER: "سایر"
+};
+
+const loadFollowUpOptions = async () => {
+  try {
+    const rows = await api("/admin/cheques");
+    const selected = followUpSelect.value;
+    followUpSelect.innerHTML =
+      '<option value="">انتخاب چک...</option>' +
+      rows.map(item => {
+        const label = [
+          "شماره " + item.chequeNumber,
+          item.customer?.name || item.customerId,
+          money(item.amount)
+        ].join(" | ");
+        return `<option value="${esc(item.id)}">${esc(label)}</option>`;
+      }).join("");
+    if (rows.some(item => item.id === selected)) {
+      followUpSelect.value = selected;
+    }
+  } catch (error) {
+    followUpSelect.innerHTML = '<option value="">دریافت چک‌ها ناموفق بود</option>';
+    followUpMessage.textContent = error.message || "خطا در دریافت فهرست چک‌ها.";
+  }
+};
+
+const loadFollowUpHistory = async () => {
+  const id = followUpSelect.value;
+  if (!id) {
+    followUpHistory.innerHTML = '<p class="muted">ابتدا یک چک انتخاب کن.</p>';
+    return;
+  }
+
+  followUpHistory.innerHTML = '<p class="muted">در حال دریافت سوابق...</p>';
+
+  try {
+    const rows = await api(
+      "/admin/cheques/" + encodeURIComponent(id) + "/follow-ups"
+    );
+
+    if (!rows.length) {
+      followUpHistory.innerHTML = '<p class="muted">هنوز سابقه‌ای برای این چک ثبت نشده است.</p>';
+      return;
+    }
+
+    followUpHistory.innerHTML = rows.map(item => `
+      <article class="radin-followup-entry">
+        <div class="radin-followup-entry-head">
+          <strong>${esc(followUpResultLabels[item.result] || item.result)}</strong>
+          <span>${esc(followUpMethodLabels[item.method] || item.method)}</span>
+        </div>
+        <p>${esc(item.note)}</p>
+        <div class="muted">
+          ثبت: ${esc(item.createdAt ? new Date(item.createdAt).toLocaleString("fa-IR") : "—")}
+          · ثبت‌کننده: ${esc(item.recordedBy?.name || "—")}
+        </div>
+        ${item.nextActionAt ? `<div class="radin-followup-next">اقدام بعدی: ${esc(new Date(item.nextActionAt).toLocaleString("fa-IR"))}</div>` : ""}
+      </article>
+    `).join("");
+  } catch (error) {
+    followUpHistory.innerHTML = `<p class="muted">${esc(error.message || "دریافت سوابق ناموفق بود.")}</p>`;
+  }
+};
+
+followUpSelect.addEventListener("change", loadFollowUpHistory);
+document.getElementById("reloadFollowUps").addEventListener("click", loadFollowUpHistory);
+
+followUpForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const chequeId = followUpSelect.value;
+  const note = document.getElementById("followUpNote").value.trim();
+
+  if (!chequeId || !note) {
+    followUpMessage.textContent = "چک و یادداشت پیگیری را وارد کن.";
+    return;
+  }
+
+  const rawDate = document.getElementById("followUpNextDate").value;
+  const payload = {
+    method: document.getElementById("followUpMethod").value,
+    result: document.getElementById("followUpResult").value,
+    note,
+    nextActionAt: rawDate ? new Date(rawDate).toISOString() : null
+  };
+
+  const submitButton = followUpForm.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  followUpMessage.textContent = "در حال ثبت پیگیری...";
+
+  try {
+    await api("/admin/cheques/" + encodeURIComponent(chequeId) + "/follow-ups", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+    followUpForm.reset();
+    followUpSelect.value = chequeId;
+    followUpMessage.textContent = "پیگیری با موفقیت ثبت شد.";
+    await loadFollowUpTasks();
+    await loadFollowUpHistory();
+  } catch (error) {
+    followUpMessage.textContent = error.message || "ثبت پیگیری انجام نشد.";
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+await loadFollowUpOptions();
+await loadFollowUpTasks();
+
+
+main.insertAdjacentHTML("afterbegin", `
+  <section class="panel radin-due-alert-panel">
+    <div class="radin-cheque-heading">
+      <h3>هشدارهای خودکار سررسید</h3>
+      <button class="btn alt" id="refreshDueAlerts" type="button">بروزرسانی هشدارها</button>
+    </div>
+    <div id="radinDueAlertsContent">
+      <p class="muted">در حال دریافت هشدارها...</p>
+    </div>
+  </section>
+`);
+
+const loadDueAlerts = async () => {
+  const target = document.getElementById("radinDueAlertsContent");
+  if (!target) return;
+
+  target.innerHTML = '<p class="muted">در حال بروزرسانی...</p>';
+
+  try {
+    const data = await api("/admin/cheques/due-alerts");
+    const groups = [
+      ["OVERDUE", "چک‌های عقب‌افتاده"],
+      ["TODAY", "سررسید امروز"],
+      ["DAYS_1_3", "۱ تا ۳ روز مانده"],
+      ["DAYS_4_7", "۴ تا ۷ روز مانده"]
+    ];
+
+    const moneyAlert = value => {
+      try {
+        return new Intl.NumberFormat("fa-IR").format(BigInt(value || 0)) + " تومان";
+      } catch {
+        return "—";
+      }
+    };
+
+    target.innerHTML = groups.map(([key, title]) => {
+      const items = data.alerts?.[key] || [];
+      return `
+        <div class="radin-due-alert-group radin-due-${key.toLowerCase()}">
+          <div class="radin-due-alert-title">
+            <strong>${title}</strong>
+            <span>${items.length.toLocaleString("fa-IR")} چک</span>
+          </div>
+          ${items.length ? items.map(item => `
+            <div class="radin-due-alert-item">
+              <strong>چک ${esc(item.chequeNumber || "—")}</strong>
+              <span>${esc(item.customer?.name || "مشتری")}</span>
+              <span>${esc(item.customer?.mobile || "")}</span>
+              <span>${moneyAlert(item.amount)}</span>
+              <span>سررسید: ${esc(item.dueDate)}</span>
+              <span>${esc(item.bankName || "")}</span>
+            </div>
+          `).join("") : '<p class="muted">موردی وجود ندارد.</p>'}
+        </div>
+      `;
+    }).join("");
+  } catch (error) {
+    target.innerHTML = `<p class="error">${esc(error.message || "دریافت هشدارها ناموفق بود.")}</p>`;
+  }
+};
+
+document.getElementById("refreshDueAlerts")?.addEventListener("click", loadDueAlerts);
+
+
+main.insertAdjacentHTML("afterbegin", `
+  <section class="panel radin-cheque-export-panel">
+    <div class="radin-cheque-heading">
+      <div>
+        <h3>گزارش و خروجی دفتر چک</h3>
+        <p class="muted">دریافت فهرست چک‌ها برای نگهداری و بررسی در Excel</p>
+      </div>
+
+      <select id="chequeReportType" class="radin-cheque-report-select"
+        aria-label="نوع گزارش دفتر چک">
+        <option value="ALL">همه چک‌ها</option>
+        <option value="BOUNCED">چک‌های برگشتی</option>
+        <option value="CLEARED">چک‌های وصول‌شده</option>
+        <option value="ACTIVE">چک‌های فعال در انتظار وصول</option>
+        <option value="OVERDUE">چک‌های سررسید گذشته</option>
+        <option value="TODAY">چک‌های سررسید امروز</option>
+        <option value="NEXT7">چک‌های هفت روز آینده</option>
+      </select>
+
+      <button class="btn radin-cheque-export-button" id="radinExportChequesCsv" type="button">
+        دریافت فایل Excel
+      </button>
+    </div>
+    <p id="radinChequeExportMessage" class="muted" aria-live="polite"></p>
+  </section>
+`);
+
+
+
+main.insertAdjacentHTML("afterbegin", `
+  <section class="panel radin-expense-report" id="radinChequeExpenseReport">
+    <div class="radin-cheque-heading">
+      <div>
+        <h3>گزارش مدیریتی هزینه‌های چک</h3>
+        <p class="muted">هزینه‌های جانبی چک؛ مستقل از اصل مبلغ چک</p>
+      </div>
+      <button class="btn alt" type="button" id="refreshChequeExpenseReport">به‌روزرسانی گزارش</button>
+    </div>
+
+    <div class="radin-expense-report-filters">
+      <label>از تاریخ
+        <input type="date" id="expenseReportFrom">
+      </label>
+      <label>تا تاریخ
+        <input type="date" id="expenseReportTo">
+      </label>
+      <label>وضعیت
+        <select id="expenseReportStatus">
+          <option value="">همه وضعیت‌ها</option>
+          <option value="PENDING">در انتظار</option>
+          <option value="PAID">پرداخت‌شده</option>
+          <option value="RECOVERED">دریافت‌شده از مشتری</option>
+          <option value="WAIVED">بخشوده‌شده</option>
+          <option value="CANCELLED">لغوشده</option>
+        </select>
+      </label>
+      <label>پرداخت‌کننده
+        <select id="expenseReportPayer">
+          <option value="">همه</option>
+          <option value="STORE">فروشگاه</option>
+          <option value="CUSTOMER">مشتری</option>
+          <option value="OTHER">شخص دیگر</option>
+        </select>
+      </label>
+      <label>دسته هزینه
+        <select id="expenseReportCategory">
+          <option value="">همه دسته‌ها</option>
+          <option value="BANK_FEE">هزینه بانکی</option>
+          <option value="RETURN_PENALTY">جریمه برگشت</option>
+          <option value="LEGAL_FEE">هزینه حقوقی</option>
+          <option value="FOLLOW_UP">هزینه پیگیری</option>
+          <option value="OTHER">سایر</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="radin-expense-report-actions">
+      <button class="btn" type="button" id="runChequeExpenseReport">اعمال فیلتر و نمایش</button>
+      <button class="btn alt" type="button" id="clearChequeExpenseReport">پاک‌کردن فیلترها</button>
+      <button class="btn alt" type="button" id="exportChequeExpenseReport">خروجی CSV گزارش</button>
+    </div>
+
+    <p id="chequeExpenseReportMessage" class="muted" aria-live="polite"></p>
+    <div id="chequeExpenseReportResult">
+      <p class="muted">برای دریافت گزارش، دکمه نمایش را بزنید.</p>
+    </div>
+  </section>
+`);
+
+const expenseReportLabels = {
+  status: {
+    PENDING: "در انتظار تعیین تکلیف",
+    PAID: "پرداخت‌شده",
+    RECOVERED: "دریافت‌شده از مشتری",
+    WAIVED: "بخشوده‌شده",
+    CANCELLED: "لغوشده"
+  },
+  payer: {
+    STORE: "فروشگاه",
+    CUSTOMER: "مشتری",
+    OTHER: "شخص دیگر"
+  },
+  category: {
+    BANK_FEE: "هزینه بانکی",
+    RETURN_PENALTY: "جریمه برگشت",
+    LEGAL_FEE: "هزینه حقوقی",
+    FOLLOW_UP: "هزینه پیگیری",
+    OTHER: "سایر"
+  }
+};
+
+let currentChequeExpenseReport = null;
+
+const runChequeExpenseReport = async () => {
+  const resultBox = document.getElementById("chequeExpenseReportResult");
+  const message = document.getElementById("chequeExpenseReportMessage");
+  const button = document.getElementById("runChequeExpenseReport");
+  if (!resultBox || !message || !button) return;
+
+  const params = new URLSearchParams();
+  const fields = {
+    from: "expenseReportFrom",
+    to: "expenseReportTo",
+    status: "expenseReportStatus",
+    payer: "expenseReportPayer",
+    category: "expenseReportCategory"
+  };
+
+  for (const [key, id] of Object.entries(fields)) {
+    const value = document.getElementById(id)?.value || "";
+    if (value) params.set(key, value);
+  }
+
+  if (params.get("from") && params.get("to") && params.get("from") > params.get("to")) {
+    message.textContent = "تاریخ شروع نباید بعد از تاریخ پایان باشد.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "در حال دریافت گزارش...";
+  resultBox.innerHTML = '<p class="muted">در حال محاسبه...</p>';
+
+  try {
+    const query = params.toString();
+    const report = await api("/admin/cheque-expenses/summary" + (query ? "?" + query : ""));
+    currentChequeExpenseReport = report;
+
+    const total = report.total || { count: 0, amount: "0" };
+
+    const renderRows = (rows, key, title) => {
+      if (!rows?.length) {
+        return '<section class="radin-expense-report-group"><h4>' + title +
+          '</h4><p class="muted">اطلاعاتی وجود ندارد.</p></section>';
+      }
+
+      return '<section class="radin-expense-report-group"><h4>' + title + '</h4>' +
+        rows.map(row => {
+          const label = expenseReportLabels[key]?.[row[key]] || row[key] || "—";
+          return '<div class="radin-expense-report-row"><strong>' + esc(label) +
+            '</strong><span>' + Number(row.count || 0).toLocaleString("fa-IR") +
+            ' مورد</span><b>' + money(row.amount || "0") + '</b></div>';
+        }).join("") + '</section>';
+    };
+
+    resultBox.innerHTML =
+      '<div class="radin-expense-report-total">' +
+        '<div><small>تعداد هزینه‌ها</small><strong>' +
+          Number(total.count || 0).toLocaleString("fa-IR") + '</strong></div>' +
+        '<div><small>مجموع مبلغ ثبت‌شده</small><strong>' +
+          money(total.amount || "0") + '</strong></div>' +
+      '</div>' +
+      '<div class="radin-expense-status-cards">' +
+        Object.entries(expenseReportLabels.status).map(([key, label]) =>
+          '<div><small>' + esc(label) + '</small><strong>' +
+          money(report.statusTotals?.[key] || "0") + '</strong></div>'
+        ).join("") +
+      '</div>' +
+      '<div class="radin-expense-report-groups">' +
+        renderRows(report.byPayer, "payer", "تفکیک بر اساس پرداخت‌کننده") +
+        renderRows(report.byCategory, "category", "تفکیک بر اساس دسته هزینه") +
+        renderRows(report.byStatus, "status", "تفکیک بر اساس وضعیت") +
+      '</div>';
+
+    message.textContent = "گزارش با موفقیت به‌روزرسانی شد.";
+  } catch (error) {
+    currentChequeExpenseReport = null;
+    resultBox.innerHTML = '<p class="message">دریافت گزارش ناموفق بود: ' +
+      esc(error.message) + '</p>';
+    message.textContent = "گزارش دریافت نشد.";
+  } finally {
+    button.disabled = false;
+  }
+};
+
+document.getElementById("runChequeExpenseReport").addEventListener("click", runChequeExpenseReport);
+document.getElementById("refreshChequeExpenseReport").addEventListener("click", runChequeExpenseReport);
+
+document.getElementById("clearChequeExpenseReport").addEventListener("click", () => {
+  for (const id of [
+    "expenseReportFrom",
+    "expenseReportTo",
+    "expenseReportStatus",
+    "expenseReportPayer",
+    "expenseReportCategory"
+  ]) {
+    const field = document.getElementById(id);
+    if (field) field.value = "";
+  }
+  runChequeExpenseReport();
+});
+
+document.getElementById("exportChequeExpenseReport").addEventListener("click", () => {
+  if (!currentChequeExpenseReport) {
+    alert("ابتدا گزارش را دریافت کنید.");
+    return;
+  }
+
+  const report = currentChequeExpenseReport;
+  const rows = [["بخش", "عنوان", "تعداد", "مبلغ (تومان)"]];
+
+  rows.push(["مجموع", "کل هزینه‌های ثبت‌شده", report.total?.count || 0, report.total?.amount || "0"]);
+
+  for (const [key, label] of Object.entries(expenseReportLabels.status)) {
+    rows.push(["وضعیت", label, "", report.statusTotals?.[key] || "0"]);
+  }
+
+  for (const [key, title] of [
+    ["byPayer", "پرداخت‌کننده"],
+    ["byCategory", "دسته هزینه"],
+    ["byStatus", "وضعیت"]
+  ]) {
+    for (const item of report[key] || []) {
+      const field = key === "byPayer" ? "payer" : key === "byCategory" ? "category" : "status";
+      rows.push([
+        title,
+        expenseReportLabels[field]?.[item[field]] || item[field],
+        item.count,
+        item.amount
+      ]);
+    }
+  }
+
+  const csv = "\uFEFF" + rows.map(row =>
+    row.map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"').join(",")
+  ).join("\r\n");
+
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "radin-cheque-expenses-report.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+});
+
+
+document.getElementById("radinExportChequesCsv")?.addEventListener("click", async () => {
+  const button = document.getElementById("radinExportChequesCsv");
+  const message = document.getElementById("radinChequeExportMessage");
+  if (!button || !message) return;
+
+  button.disabled = true;
+  message.textContent = "در حال آماده‌سازی گزارش...";
+
+  try {
+    const payload = await api("/admin/cheques");
+    let rows = Array.isArray(payload)
+      ? payload
+      : (payload.cheques || payload.items || []);
+
+    if (!Array.isArray(rows)) {
+      throw new Error("ساختار اطلاعات دریافتی قابل شناسایی نیست.");
+    }
+
+    const labels = {
+      REGISTERED: "ثبت‌شده",
+      PRESENTED: "ارائه‌شده به بانک",
+      CLEARED: "وصول‌شده",
+      BOUNCED: "برگشتی",
+      REPLACED: "جایگزین‌شده",
+      CANCELLED: "باطل‌شده"
+    };
+
+    const statusFilter =
+      document.getElementById("chequeStatusFilter")?.value || "";
+    const searchText =
+      (document.getElementById("chequeSearchText")?.value || "")
+        .trim().toLocaleLowerCase();
+    const dueFrom =
+      document.getElementById("chequeDueFrom")?.value || "";
+    const dueTo =
+      document.getElementById("chequeDueTo")?.value || "";
+    const reportType =
+      document.getElementById("chequeReportType")?.value || "ALL";
+
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Tehran",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date());
+
+    const part = key => parts.find(x => x.type === key)?.value || "";
+    const today = `${part("year")}-${part("month")}-${part("day")}`;
+
+    const todayDate = new Date(today + "T00:00:00Z");
+    const next7Date = new Date(todayDate);
+    next7Date.setUTCDate(next7Date.getUTCDate() + 7);
+    const next7 = next7Date.toISOString().slice(0, 10);
+
+    rows = rows.filter(item => {
+      const due = item.dueDate
+        ? String(item.dueDate).slice(0, 10)
+        : "";
+
+      const searchable = [
+        item.chequeNumber,
+        item.bankName,
+        item.issuerName,
+        item.customer?.name,
+        item.customer?.mobile,
+        item.customerId,
+        item.order?.orderNumber,
+        item.orderId
+      ].filter(Boolean).join(" ").toLocaleLowerCase();
+
+      if (statusFilter && item.status !== statusFilter) return false;
+      if (searchText && !searchable.includes(searchText)) return false;
+      if (dueFrom && (!due || due < dueFrom)) return false;
+      if (dueTo && (!due || due > dueTo)) return false;
+
+      const active = ["REGISTERED", "PRESENTED"].includes(item.status);
+
+      switch (reportType) {
+        case "BOUNCED":
+          return item.status === "BOUNCED";
+        case "CLEARED":
+          return item.status === "CLEARED";
+        case "ACTIVE":
+          return active;
+        case "OVERDUE":
+          return active && due && due < today;
+        case "TODAY":
+          return active && due === today;
+        case "NEXT7":
+          return active && due > today && due <= next7;
+        default:
+          return true;
+      }
+    });
+
+    if (!rows.length) {
+      message.textContent = "با فیلترهای انتخاب‌شده چکی پیدا نشد.";
+      return;
+    }
+
+    const reportLabels = {
+      ALL: "همه چک‌ها",
+      BOUNCED: "چک‌های برگشتی",
+      CLEARED: "چک‌های وصول‌شده",
+      ACTIVE: "چک‌های فعال در انتظار وصول",
+      OVERDUE: "چک‌های سررسید گذشته",
+      TODAY: "چک‌های سررسید امروز",
+      NEXT7: "چک‌های هفت روز آینده"
+    };
+
+    const totalAmount = rows.reduce(
+      (sum, item) => sum + BigInt(item.amount || 0),
+      0n
+    );
+
+    const columns = [
+      ["chequeNumber", "شماره چک"],
+      ["customerName", "نام مشتری"],
+      ["customerMobile", "موبایل مشتری"],
+      ["bankName", "نام بانک"],
+      ["issuerName", "صادرکننده چک"],
+      ["amount", "مبلغ (تومان)"],
+      ["dueDate", "تاریخ سررسید"],
+      ["status", "وضعیت"],
+      ["orderNumber", "شماره سفارش"],
+      ["note", "توضیحات"],
+      ["createdAt", "تاریخ ثبت"],
+      ["replacementNumber", "شماره چک جایگزین‌شده"]
+    ];
+
+    const csvCell = value => {
+      let text = value == null ? "" : String(value);
+      text = text.replace(/[\r\n]+/g, " ").trim();
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+
+    const dataRows = rows.map(item => {
+      const values = {
+        chequeNumber: item.chequeNumber,
+        customerName: item.customer?.name || "",
+        customerMobile: item.customer?.mobile || "",
+        bankName: item.bankName,
+        issuerName: item.issuerName,
+        amount: item.amount,
+        dueDate: item.dueDate ? String(item.dueDate).slice(0, 10) : "",
+        status: labels[item.status] || item.status || "",
+        orderNumber: item.order?.orderNumber || "",
+        note: item.note || "",
+        createdAt: item.createdAt ? String(item.createdAt).slice(0, 10) : "",
+        replacementNumber: item.replacementOf?.chequeNumber || ""
+      };
+
+      return columns.map(([key]) => csvCell(values[key])).join(",");
+    });
+
+    const summaryRows = [
+      [csvCell("گزارش دفتر چک")],
+      [csvCell("نوع گزارش"), csvCell(reportLabels[reportType])],
+      [csvCell("تاریخ تهیه"), csvCell(today)],
+      [csvCell("تعداد چک‌ها"), csvCell(rows.length)],
+      [csvCell("مجموع مبلغ (تومان)"), csvCell(totalAmount.toString())],
+      []
+    ];
+
+    const header = columns.map(([, title]) => csvCell(title)).join(",");
+    const csv = "\uFEFF" + [
+      ...summaryRows.map(row => row.join(",")),
+      header,
+      ...dataRows
+    ].join("\r\n");
+
+    const blob = new Blob([csv], {
+      type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `radin-cheques-${reportType.toLowerCase()}-${today}.csv`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+
+    message.textContent =
+      `${rows.length.toLocaleString("fa-IR")} چک | مجموع مبلغ: ` +
+      `${totalAmount.toLocaleString("fa-IR")} تومان | فایل گزارش آماده شد.`;
+
+  } catch (error) {
+    message.textContent = error.message || "ساخت گزارش ناموفق بود.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+const list = document.getElementById("chequesList");
+  const message = document.getElementById("chequeFormMessage");
+  const summaryBox = document.getElementById("chequeSummary");
+  const followupBox = document.getElementById("chequeFollowup");
+
+  const loadChequeFollowup = async () => {
+    try {
+      const result = await api("/admin/cheques/follow-up");
+
+      const renderList = (items, emptyText) => {
+        if (!items.length) return `<p class="muted">${emptyText}</p>`;
+
+        return items.map(item => {
+          const date = new Date(item.dueDate).toLocaleDateString("fa-IR");
+          const customer = item.customer?.name || "مشتری بدون نام";
+          const mobile = item.customer?.mobile || "";
+          const amount = money(item.amount);
+          const order = item.order?.orderNumber
+            ? "فاکتور " + esc(item.order.orderNumber)
+            : "چک حساب مشتری";
+
+          return `
+            <article class="radin-cheque-followup-item">
+              <div class="radin-cheque-followup-top">
+                <strong>چک ${esc(item.chequeNumber)}</strong>
+                <span>${esc(date)}</span>
+              </div>
+              <div class="radin-cheque-followup-customer">${esc(customer)}</div>
+              <div class="muted">${esc(mobile)} · ${esc(item.bankName || "")}</div>
+              <div class="radin-cheque-followup-bottom">
+                <strong>${amount}</strong>
+                <small>${order}</small>
+              </div>
+            </article>`;
+        }).join("");
+      };
+
+      followupBox.innerHTML = `
+        <div class="radin-cheque-followup-columns">
+          <div>
+            <h4>سررسیدگذشته (${result.overdue?.length || 0})</h4>
+            ${renderList(result.overdue || [], "چک سررسیدگذشته‌ای وجود ندارد.")}
+          </div>
+          <div>
+            <h4>سررسید تا ۷ روز آینده (${result.dueSoon?.length || 0})</h4>
+            ${renderList(result.dueSoon || [], "چک نزدیک سررسیدی وجود ندارد.")}
+          </div>
+        </div>`;
+    } catch (error) {
+      followupBox.innerHTML =
+        '<p class="message">دریافت فهرست پیگیری ناموفق بود: ' +
+        esc(error.message) + '</p>';
+    }
+  };
+
+
+
+  const loadChequeSummary = async () => {
+    try {
+      const result = await api("/admin/cheques/summary");
+      const data = result?.summary || {};
+
+      const cards = [
+        ["کل چک‌ها", data.total],
+        ["ثبت‌شده", data.REGISTERED],
+        ["ارائه‌شده به بانک", data.PRESENTED],
+        ["وصول‌شده", data.CLEARED],
+        ["برگشتی", data.BOUNCED],
+        ["سررسید نزدیک (۷ روز)", data.DUE_SOON],
+        ["سررسیدگذشته", data.OVERDUE]
+      ];
+
+      summaryBox.innerHTML = cards.map(([label, item]) => {
+        const count = Number(item?.count || 0);
+        const amount = money(item?.amount || "0");
+        return `<article class="radin-cheque-summary-card">
+          <span>${label}</span>
+          <strong>${new Intl.NumberFormat("fa-IR").format(count)} فقره</strong>
+          <small>${amount}</small>
+        </article>`;
+      }).join("");
+    } catch (error) {
+      summaryBox.innerHTML =
+        '<p class="message">دریافت گزارش ناموفق بود: ' + esc(error.message) + '</p>';
+    }
+  };
+
+  const loadCheques = async () => {
+    await loadChequeSummary();
+      await loadChequeFollowup();
+    list.innerHTML = '<p class="muted">در حال دریافت اطلاعات...</p>';
+    try {
+      const status = document.getElementById("chequeStatusFilter").value;
+      const query = status ? "?status=" + encodeURIComponent(status) : "";
+      const result = await api("/admin/cheques" + query);
+
+let rows = Array.isArray(result) ? result : (result?.cheques || []);
+
+const searchText = (document.getElementById("chequeSearchText")?.value || "")
+  .trim().toLocaleLowerCase();
+const dueFrom = document.getElementById("chequeDueFrom")?.value || "";
+const dueTo = document.getElementById("chequeDueTo")?.value || "";
+
+rows = rows.filter(c => {
+  const searchable = [
+    c.chequeNumber, c.bankName, c.issuerName,
+    c.customer?.name, c.customer?.mobile, c.customerId,
+    c.order?.orderNumber, c.orderId
+  ].filter(Boolean).join(" ").toLocaleLowerCase();
+
+  const dueDate = c.dueDate ? String(c.dueDate).slice(0, 10) : "";
+  const matchesText = !searchText || searchable.includes(searchText);
+  const matchesFrom = !dueFrom || (dueDate && dueDate >= dueFrom);
+  const matchesTo = !dueTo || (dueDate && dueDate <= dueTo);
+
+  return matchesText && matchesFrom && matchesTo;
+});
+
+
+      if (!rows.length) {
+        list.innerHTML = '<p class="muted">چکی برای نمایش پیدا نشد.</p>';
+        return;
+      }
+
+      list.innerHTML = rows.map(c => {
+        const actions = [];
+        if (c.status === "REGISTERED") {
+          actions.push('<button class="btn alt" data-cheque-action="PRESENTED" data-id="' + esc(c.id) + '">تحویل به بانک</button>');
+          actions.push('<button class="btn alt" data-cheque-action="CANCELLED" data-id="' + esc(c.id) + '">ابطال</button>');
+        } else if (c.status === "PRESENTED") {
+          actions.push('<button class="btn" data-cheque-action="CLEARED" data-id="' + esc(c.id) + '">ثبت وصول</button>');
+          actions.push('<button class="btn alt" data-cheque-action="BOUNCED" data-id="' + esc(c.id) + '">ثبت برگشت</button>');
+          actions.push('<button class="btn alt" data-cheque-action="CANCELLED" data-id="' + esc(c.id) + '">ابطال</button>');
+        } else if (c.status === "BOUNCED") {
+          actions.push('<button class="btn alt" data-cheque-action="CANCELLED" data-id="' + esc(c.id) + '">ابطال</button>');
+        }
+
+        const history = (c.statusHistory || []).map(h =>
+          '<div class="radin-cheque-history-row"><strong>' +
+          esc(statusLabels[h.toStatus] || h.toStatus) +
+          '</strong><span>' + esc(h.note || "بدون توضیح") +
+          '</span><small>' + esc(h.createdAt ? new Date(h.createdAt).toLocaleString("fa-IR") : "") +
+          '</small></div>'
+        ).join("");
+
+        return `
+          <article class="radin-cheque-item">
+            <div class="radin-cheque-item-top">
+              <div>
+                <strong>چک شماره ${esc(c.chequeNumber)}</strong>
+                <div class="muted">${esc(c.bankName)} · ${esc(c.issuerName)}</div>
+              </div>
+              <span class="radin-cheque-status ${statusClasses[c.status] || ""}">
+                ${esc(statusLabels[c.status] || c.status)}
+              </span>
+            </div>
+            <div class="radin-cheque-data">
+              <div><small>مبلغ</small><strong>${money(c.amount)}</strong></div>
+              <div><small>سررسید</small><strong>${esc(c.dueDate ? new Date(c.dueDate).toLocaleDateString("fa-IR") : "—")}</strong></div>
+              <div><small>مشتری</small><strong>${esc(c.customer?.name || c.customerId || "—")}</strong></div>
+              <div><small>شناسه سفارش</small><strong>${esc(c.order?.orderNumber || c.orderId || "—")}</strong></div>
+            </div>
+            ${c.replacementOf ? '<p class="muted">جایگزین چک: ' + esc(c.replacementOf.chequeNumber) + '</p>' : ""}
+            ${c.replacements?.length ? '<p class="muted">تعداد چک جایگزین ثبت‌شده: ' + c.replacements.length + '</p>' : ""}
+
+            <section class="radin-cheque-expenses">
+              <button type="button" class="btn alt" data-load-cheque-expenses="${esc(c.id)}">
+                نمایش و مدیریت هزینه‌های جانبی
+              </button>
+              <div class="radin-cheque-expense-panel" data-expense-panel="${esc(c.id)}" hidden>
+                <div data-expense-list="${esc(c.id)}">
+                  <p class="muted">برای مشاهده هزینه‌ها دکمه بالا را بزنید.</p>
+                </div>
+                <form class="radin-cheque-expense-form" data-cheque-expense-form="${esc(c.id)}">
+                  <h4>ثبت هزینه جدید</h4>
+                  <label>عنوان هزینه
+                    <input name="title" required maxlength="160" placeholder="مثلاً کارمزد برگشت چک">
+                  </label>
+                  <label class="radin-cash-wide">حساب مقابل در دفتر کل
+            <select name="counterpartAccountId" id="cashCounterpartAccount" required>
+              <option value="">در حال دریافت حساب‌ها...</option>
+            </select>
+          </label>
+          <label>مبلغ (تومان)
+                    <input name="amount" inputmode="numeric" required pattern="[0-9]+" placeholder="مبلغ به تومان">
+                  </label>
+                  <label>نوع هزینه
+                    <select name="category" required>
+                      <option value="BANK_FEE">هزینه بانکی</option>
+                      <option value="RETURN_PENALTY">جریمه برگشت</option>
+                      <option value="LEGAL_FEE">هزینه حقوقی</option>
+                      <option value="FOLLOW_UP">هزینه پیگیری</option>
+                      <option value="OTHER">سایر</option>
+                    </select>
+                  </label>
+                  <label>پرداخت‌کننده
+                    <select name="payer" required>
+                      <option value="STORE">فروشگاه</option>
+                      <option value="CUSTOMER">مشتری</option>
+                      <option value="OTHER">شخص دیگر</option>
+                    </select>
+                  </label>
+                  <label>توضیحات
+                    <textarea name="note" rows="2" maxlength="1000"></textarea>
+                  </label>
+                  <button class="btn" type="submit">ثبت هزینه</button>
+                  <p class="muted" data-expense-message="${esc(c.id)}"></p>
+                </form>
+              </div>
+            </section>
+
+            <div class="radin-cheque-actions">${actions.join("")}</div>
+            <details class="radin-cheque-history">
+              <summary>تاریخچه تغییر وضعیت (${(c.statusHistory || []).length})</summary>
+              ${history || '<p class="muted">تاریخچه‌ای ثبت نشده است.</p>'}
+            </details>
+          </article>
+        `;
+      }).join("");
+    } catch (error) {
+      list.innerHTML = '<p class="message">دریافت چک‌ها ناموفق بود: ' + esc(error.message) + '</p>';
+    }
+  };
+
+  document.getElementById("chequeCreateForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const amount = String(data.get("amount") || "").trim();
+
+    if (!/^[1-9]\d{0,17}$/.test(amount)) {
+      message.textContent = "مبلغ باید عدد صحیح و بزرگ‌تر از صفر باشد.";
+      return;
+    }
+
+    const payload = {
+      customerId: String(data.get("customerId") || "").trim(),
+      orderId: String(data.get("orderId") || "").trim() || null,
+      chequeNumber: String(data.get("chequeNumber") || "").trim(),
+      bankName: String(data.get("bankName") || "").trim(),
+      issuerName: String(data.get("issuerName") || "").trim(),
+      amount,
+      dueDate: String(data.get("dueDate") || ""),
+      replacementOfId: String(data.get("replacementOfId") || "").trim() || null,
+      note: String(data.get("note") || "").trim() || null
+    };
+
+    const button = document.getElementById("saveChequeBtn");
+    button.disabled = true;
+    message.textContent = "در حال ثبت چک...";
+    try {
+      await api("/admin/cheques", {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      form.reset();
+      message.textContent = "چک با موفقیت ثبت شد.";
+      await loadCheques();
+    } catch (error) {
+      message.textContent = "ثبت چک ناموفق بود: " + error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  list.addEventListener("click", async event => {
+    const button = event.target.closest("[data-cheque-action]");
+    if (!button) return;
+
+    const labels = {
+      PRESENTED: "تحویل به بانک",
+      CLEARED: "وصول",
+      BOUNCED: "برگشت",
+      CANCELLED: "ابطال"
+    };
+    const action = button.dataset.chequeAction;
+    const note = prompt("توضیح این تغییر وضعیت (اختیاری):") || "";
+
+    if (!confirm("وضعیت چک به «" + labels[action] + "» تغییر کند؟")) return;
+
+    button.disabled = true;
+    try {
+      await api("/admin/cheques/" + encodeURIComponent(button.dataset.id) + "/status", {
+        method: "PATCH",
+        body: JSON.stringify({ status: action, note })
+      });
+      await loadCheques();
+    } catch (error) {
+      alert("تغییر وضعیت انجام نشد: " + error.message);
+      button.disabled = false;
+    }
+  });
+
+
+  const expenseCategoryLabels = {
+    BANK_FEE: "هزینه بانکی",
+    RETURN_PENALTY: "جریمه برگشت",
+    LEGAL_FEE: "هزینه حقوقی",
+    FOLLOW_UP: "هزینه پیگیری",
+    OTHER: "سایر"
+  };
+
+  const expensePayerLabels = {
+    STORE: "فروشگاه",
+    CUSTOMER: "مشتری",
+    OTHER: "شخص دیگر"
+  };
+
+  const expenseStatusLabels = {
+    PENDING: "در انتظار تعیین تکلیف",
+    PAID: "پرداخت‌شده",
+    RECOVERED: "دریافت‌شده از مشتری",
+    WAIVED: "بخشیده‌شده",
+    CANCELLED: "لغوشده"
+  };
+
+  const loadExpenseList = async chequeId => {
+    const panel = list.querySelector('[data-expense-panel="' + chequeId + '"]');
+    const target = list.querySelector('[data-expense-list="' + chequeId + '"]');
+    if (!panel || !target) return;
+
+    target.innerHTML = '<p class="muted">در حال دریافت هزینه‌ها...</p>';
+
+    try {
+      const result = await api("/admin/cheques/" + encodeURIComponent(chequeId) + "/expenses");
+      const expenses = result.expenses || [];
+
+      if (!expenses.length) {
+        target.innerHTML = '<p class="muted">هنوز هزینه‌ای برای این چک ثبت نشده است.</p>';
+        return;
+      }
+
+      let total = 0n;
+      for (const item of expenses) total += BigInt(item.amount || 0);
+
+      target.innerHTML =
+        '<div class="radin-expense-total"><span>مجموع هزینه‌های ثبت‌شده</span><strong>' +
+        money(total.toString()) + '</strong></div>' +
+        expenses.map(item => {
+          const history = (item.statusHistory || []).map(h =>
+            '<div class="radin-expense-history-row"><strong>' +
+            esc(expenseStatusLabels[h.toStatus] || h.toStatus) +
+            '</strong><span>' + esc(h.note || "بدون توضیح") +
+            '</span><small>' +
+            esc(h.createdAt ? new Date(h.createdAt).toLocaleString("fa-IR") : "") +
+            '</small></div>'
+          ).join("");
+
+          const payment = item.recoveryPayment;
+        const paymentMethodLabels = {
+          CASH: "نقدی",
+          BANK_TRANSFER: "انتقال بانکی",
+          CARD_TO_CARD: "کارت‌به‌کارت",
+          CHEQUE: "چک"
+        };
+        const recoveryCard = payment
+          ? '<div class="radin-expense-recovery">' +
+            '<strong>سند دریافت مالی متصل</strong>' +
+            '<div><span>شناسه سند</span><b dir="ltr">' + esc(payment.id) + '</b></div>' +
+            '<div><span>مبلغ دریافت</span><b>' + money(payment.amount) + '</b></div>' +
+            '<div><span>روش دریافت</span><b>' + esc(paymentMethodLabels[payment.method] || payment.method) + '</b></div>' +
+            '<div><span>وضعیت سند</span><b>' + esc(payment.status === "CONFIRMED" ? "تأییدشده" : payment.status) + '</b></div>' +
+            '<div><span>زمان دریافت</span><b>' + esc(payment.receivedAt ? new Date(payment.receivedAt).toLocaleString("fa-IR") : "—") + '</b></div>' +
+            '</div>'
+          : (item.status === "RECOVERED"
+              ? '<p class="message">هزینه دریافت‌شده علامت خورده، اما سند مالی متصل در پاسخ API وجود ندارد؛ نیازمند بررسی است.</p>'
+              : "");
+
+        const actions = item.status === "PENDING"
+            ? '<div class="radin-expense-actions">' +
+              '<button type="button" class="btn" data-expense-action="PAID" data-expense-payer="' + esc(item.payer) + '" data-cheque-id="' +
+              esc(chequeId) + '" data-expense-id="' + esc(item.id) + '">پرداخت شد</button>' +
+              '<button type="button" class="btn alt" data-expense-action="RECOVERED" data-cheque-id="' +
+              esc(chequeId) + '" data-expense-id="' + esc(item.id) + '">از مشتری دریافت شد</button>' +
+              '<button type="button" class="btn alt" data-expense-action="WAIVED" data-cheque-id="' +
+              esc(chequeId) + '" data-expense-id="' + esc(item.id) + '">بخشوده شد</button>' +
+              '<button type="button" class="btn alt" data-expense-action="CANCELLED" data-cheque-id="' +
+              esc(chequeId) + '" data-expense-id="' + esc(item.id) + '">لغو</button>' +
+              '</div>'
+            : "";
+
+          return '<article class="radin-expense-item">' +
+            '<div class="radin-expense-item-top"><strong>' + esc(item.title) +
+            '</strong><span>' + esc(expenseStatusLabels[item.status] || item.status) +
+            '</span></div>' +
+            '<div class="radin-expense-data">' +
+            '<div><small>مبلغ</small><strong>' + money(item.amount) + '</strong></div>' +
+            '<div><small>دسته</small><strong>' +
+            esc(expenseCategoryLabels[item.category] || item.category) + '</strong></div>' +
+            '<div><small>پرداخت‌کننده</small><strong>' +
+            esc(expensePayerLabels[item.payer] || item.payer) + '</strong></div>' +
+            '<div><small>تاریخ ثبت</small><strong>' +
+            esc(item.createdAt ? new Date(item.createdAt).toLocaleDateString("fa-IR") : "—") +
+            '</strong></div></div>' +
+            (item.note ? '<p class="muted">' + esc(item.note) + '</p>' : "") +
+            actions +
+            recoveryCard +
+          '<details><summary>تاریخچه وضعیت</summary>' +
+            (history || '<p class="muted">بدون سابقه</p>') +
+            '</details></article>';
+        }).join("");
+    } catch (error) {
+      target.innerHTML = '<p class="message">دریافت هزینه‌ها ناموفق بود: ' +
+        esc(error.message) + '</p>';
+    }
+  };
+
+  list.addEventListener("click", async event => {
+    const loadButton = event.target.closest("[data-load-cheque-expenses]");
+    if (loadButton) {
+      const chequeId = loadButton.dataset.loadChequeExpenses;
+      const panel = list.querySelector('[data-expense-panel="' + chequeId + '"]');
+      if (!panel) return;
+
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) await loadExpenseList(chequeId);
+      return;
+    }
+
+    const actionButton = event.target.closest("[data-expense-action]");
+    if (actionButton) {
+      const { expenseAction, expensePayer, chequeId, expenseId } = actionButton.dataset;
+      const note = prompt("توضیح این تغییر وضعیت (اختیاری):");
+      if (note === null) return;
+
+      actionButton.disabled = true;
+      try {
+        let expensePaymentMethod = null;
+
+        if (expenseAction === "PAID" && expensePayer === "STORE") {
+          const methodInput = prompt(
+            "روش پرداخت فروشگاه را وارد کن:\nCASH = نقدی\nBANK_TRANSFER = انتقال بانکی\nCARD_TO_CARD = کارت‌به‌کارت",
+            "CASH"
+          );
+
+          if (methodInput === null) return;
+
+          expensePaymentMethod = methodInput.trim().toUpperCase();
+
+          if (!["CASH", "BANK_TRANSFER", "CARD_TO_CARD"].includes(expensePaymentMethod)) {
+            alert("روش پرداخت معتبر نیست.");
+            return;
+          }
+        }
+
+        if (expenseAction === "RECOVERED") {
+          const methodInput = prompt(
+            "روش دریافت را وارد کن:\nCASH = نقدی\nBANK_TRANSFER = انتقال بانکی\nCARD_TO_CARD = کارت‌به‌کارت",
+            "CASH"
+          );
+          if (methodInput === null) {
+            actionButton.disabled = false;
+            return;
+          }
+
+          const method = methodInput.trim().toUpperCase();
+          if (!["CASH", "BANK_TRANSFER", "CARD_TO_CARD"].includes(method)) {
+            alert("روش دریافت معتبر نیست. یکی از سه مقدار CASH، BANK_TRANSFER یا CARD_TO_CARD را وارد کن.");
+            actionButton.disabled = false;
+            return;
+          }
+
+          const result = await api(
+            "/admin/cheques/" + encodeURIComponent(chequeId) +
+            "/expenses/" + encodeURIComponent(expenseId) + "/recover",
+            {
+              method: "POST",
+              body: JSON.stringify({ method, note: note.trim() || null })
+            }
+          );
+
+          alert("دریافت ثبت شد. مبلغ: " + money(result.payment.amount) +
+            "\nشناسه سند مالی: " + result.payment.id);
+        } else {
+          await api(
+            "/admin/cheques/" + encodeURIComponent(chequeId) +
+            "/expenses/" + encodeURIComponent(expenseId) + "/status",
+            {
+              method: "PATCH",
+              body: JSON.stringify({
+                status: expenseAction,
+                note: note.trim() || null,
+                ...(expensePaymentMethod ? { method: expensePaymentMethod } : {})
+              })
+            }
+          );
+        }
+        await loadExpenseList(chequeId);
+      } catch (error) {
+        alert("تغییر وضعیت هزینه انجام نشد: " + error.message);
+      } finally {
+        actionButton.disabled = false;
+      }
+    }
+  });
+
+  list.addEventListener("submit", async event => {
+    const form = event.target.closest("[data-cheque-expense-form]");
+    if (!form) return;
+
+    event.preventDefault();
+    const chequeId = form.dataset.chequeExpenseForm;
+    const data = new FormData(form);
+    const amount = String(data.get("amount") || "").trim();
+    const message = list.querySelector('[data-expense-message="' + chequeId + '"]');
+
+    if (!/^[1-9]\d{0,17}$/.test(amount)) {
+      message.textContent = "مبلغ باید عدد صحیح و بزرگ‌تر از صفر باشد.";
+      return;
+    }
+
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    message.textContent = "در حال ثبت هزینه...";
+
+    try {
+      await api("/admin/cheques/" + encodeURIComponent(chequeId) + "/expenses", {
+        method: "POST",
+        body: JSON.stringify({
+          title: String(data.get("title") || "").trim(),
+          amount,
+          category: String(data.get("category") || ""),
+          payer: String(data.get("payer") || ""),
+          note: String(data.get("note") || "").trim() || null
+        })
+      });
+
+      form.reset();
+      message.textContent = "هزینه با موفقیت ثبت شد.";
+      await loadExpenseList(chequeId);
+    } catch (error) {
+      message.textContent = "ثبت هزینه ناموفق بود: " + error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  document.getElementById("reloadCheques").onclick = loadCheques;
+  document.getElementById("chequeStatusFilter").onchange = loadCheques;
+
+  const searchFilter = document.getElementById("chequeSearchText");
+  const fromFilter = document.getElementById("chequeDueFrom");
+  const toFilter = document.getElementById("chequeDueTo");
+  const clearFilters = document.getElementById("clearChequeFilters");
+
+  searchFilter?.addEventListener("input", loadCheques);
+  fromFilter?.addEventListener("change", loadCheques);
+  toFilter?.addEventListener("change", loadCheques);
+
+  clearFilters?.addEventListener("click", () => {
+    if (searchFilter) searchFilter.value = "";
+    if (fromFilter) fromFilter.value = "";
+    if (toFilter) toFilter.value = "";
+
+    const statusFilter = document.getElementById("chequeStatusFilter");
+    if (statusFilter) statusFilter.value = "";
+
+    loadCheques();
+  });
+
+  await loadDueAlerts();
+  await loadCheques();
+}
+
+
+async function refreshChequeDashboardBadge() {
+  const badge = document.getElementById("chequesDashboardBadge");
+  if (!badge) return;
+
+  try {
+    const data = await api("/admin/cheques/due-alerts");
+    const alerts = data.alerts || {};
+    const overdue = (alerts.OVERDUE || []).length;
+    const today = (alerts.TODAY || []).length;
+    const near = (alerts.DAYS_1_3 || []).length +
+      (alerts.DAYS_4_7 || []).length;
+    const total = Number(data.total || 0);
+
+    badge.textContent = total.toLocaleString("fa-IR");
+    badge.title =
+      `عقب‌افتاده: ${overdue} | امروز: ${today} | نزدیک: ${near}`;
+
+    badge.classList.toggle("has-overdue", overdue > 0);
+    badge.classList.toggle("has-alerts", total > 0);
+  } catch (error) {
+    badge.textContent = "!";
+    badge.title = "دریافت تعداد هشدارها ناموفق بود.";
+  }
+}
+
+
+
+async function customersPage() {
+  const main = document.getElementById("main");
+  if (!main) return;
+
+  const money = value => {
+    try {
+      return BigInt(value || 0).toLocaleString("fa-IR") + " تومان";
+    } catch {
+      return "—";
+    }
+  };
+
+  const paymentLabels = {
+    DOWN_PAYMENT: "پیش‌پرداخت",
+    ORDER_PAYMENT: "پرداخت سفارش",
+    ACCOUNT_SETTLEMENT: "تسویه حساب",
+    REFUND: "بازپرداخت",
+    CASH: "نقدی",
+    BANK_TRANSFER: "انتقال بانکی",
+    CARD_TO_CARD: "کارت‌به‌کارت",
+    CHEQUE: "چک"
+  };
+
+  const statusLabels = {
+    PENDING: "در انتظار بررسی",
+    CONFIRMED: "تأییدشده",
+    REJECTED: "ردشده",
+    REGISTERED: "ثبت‌شده",
+    PRESENTED: "ارائه‌شده به بانک",
+    CLEARED: "وصول‌شده",
+    BOUNCED: "برگشتی",
+    REPLACED: "جایگزین‌شده",
+    CANCELLED: "باطل‌شده"
+  };
+
+  main.innerHTML = `
+    <section class="panel radin-customers-panel">
+      <div class="radin-customer-heading">
+        <div>
+          <h2>مدیریت مشتریان</h2>
+          <p class="muted">جست‌وجو و مشاهده پرونده مالی مشتریان رادین</p>
+        </div>
+      </div>
+      <div class="radin-customer-search">
+        <input id="radinCustomerSearch" type="search"
+          placeholder="نام یا شماره موبایل مشتری">
+        <button class="btn" id="radinCustomerSearchBtn">جست‌وجو</button>
+      </div>
+      <div id="radinCustomersMessage" class="muted"></div>
+      <div id="radinCustomersList"></div>
+    </section>
+    <section id="radinCustomerStatement" class="panel radin-customer-statement">
+      <p class="muted">برای مشاهده صورتحساب، یک مشتری را انتخاب کن.</p>
+    </section>
+  `;
+
+  const search = document.getElementById("radinCustomerSearch");
+  const list = document.getElementById("radinCustomersList");
+  const message = document.getElementById("radinCustomersMessage");
+  const statement = document.getElementById("radinCustomerStatement");
+  let currentStatementData = null;
+
+
+  statement.addEventListener("click", event => {
+    const exportButton = event.target.closest("[data-customer-export]");
+    const printButton = event.target.closest("[data-customer-print]");
+
+    if (printButton) {
+      window.print();
+      return;
+    }
+
+    if (!exportButton || !currentStatementData) return;
+
+    const data = currentStatementData;
+    const rows = [
+      ["نوع سابقه", "شماره", "تاریخ", "وضعیت", "روش یا بانک", "مبلغ تومان", "توضیحات"]
+    ];
+
+    for (const order of (data.orders || [])) {
+      rows.push([
+        "سفارش",
+        order.orderNumber || order.id,
+        order.createdAt || "",
+        order.status || "",
+        order.paymentMethod || "",
+        order.totalAmount || "0",
+        order.paymentStatus || ""
+      ]);
+    }
+
+    for (const item of (data.events || [])) {
+      const isCheque = item.kind === "CHEQUE";
+      rows.push([
+        isCheque ? "چک" : (item.type || "پرداخت"),
+        isCheque ? item.chequeNumber : (item.reference || item.id),
+        item.createdAt || item.dueDate || "",
+        item.status || "",
+        isCheque ? item.bankName : item.method,
+        item.amount || "0",
+        (
+              (item.note || "") +
+              (item.chequeExpense
+                ? " | بازیافت هزینه چک: " + (item.chequeExpense.title || "") +
+                  "؛ مبلغ هزینه: " + (item.chequeExpense.amount || "0")
+                : "") +
+              (isCheque && item.recoveredExpenses?.length
+                ? " | هزینه‌های جانبی: " +
+                  item.recoveredExpenses.map(x => x.title || "").join("؛ ")
+                : "")
+            )
+      ]);
+    }
+
+    const csvCell = value =>
+      '"' + String(value ?? "").replace(/"/g, '""') + '"';
+
+    const csv = "\uFEFF" + rows.map(row =>
+      row.map(csvCell).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob([csv], {
+      type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const customerName = (data.customer?.name || "customer")
+      .replace(/[\\/:*?"<>|]/g, "_");
+
+    link.href = url;
+    link.download = "radin-statement-" + customerName + ".csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  async function loadCustomers() {
+    message.textContent = "در حال دریافت فهرست مشتریان...";
+    list.innerHTML = "";
+
+    try {
+      const q = search.value.trim();
+      const data = await api("/admin/customers?q=" + encodeURIComponent(q));
+      const customers = data.customers || [];
+
+      message.textContent = customers.length
+        ? `${customers.length.toLocaleString("fa-IR")} مشتری نمایش داده شده؛ سقف هر درخواست ۱۰۰ نفر است.`
+        : "مشتری‌ای با این مشخصات پیدا نشد.";
+
+      list.innerHTML = customers.map(c => `
+        <article class="radin-customer-row">
+          <div>
+            <strong>${esc(c.name || "بدون نام")}</strong>
+            <small>${esc(c.mobile || "بدون شماره موبایل")}</small>
+          </div>
+          <button class="btn alt" data-customer-id="${esc(c.id)}">
+            پرونده مالی
+          </button>
+        </article>
+      `).join("");
+
+    } catch (error) {
+      message.textContent = error.message || "دریافت مشتریان ناموفق بود.";
+    }
+  }
+
+  async function loadStatement(customerId) {
+    statement.innerHTML = '<p class="muted">در حال دریافت صورتحساب...</p>';
+
+    try {
+      const data = await api(
+        "/admin/customers/" + encodeURIComponent(customerId) + "/statement"
+      );
+
+      const customer = data.customer || {};
+      const totals = data.totals || {};
+      const events = data.events || [];
+      const orders = data.orders || [];
+      const openCheques = data.openCheques || [];
+    const accountBalance = data.accountBalance || {};
+    const returns = data.returns || [];
+    const creditEntries = data.creditEntries || [];
+      currentStatementData = data;
+
+      statement.innerHTML = `
+        <div class="radin-customer-statement-heading">
+          <div>
+            <h3>صورتحساب مشتری</h3>
+            <strong>${esc(customer.name || "بدون نام")}</strong>
+            <small>${esc(customer.mobile || "")}</small>
+          </div>
+          <span>${events.length.toLocaleString("fa-IR")} رویداد مالی</span>
+                          <div class="radin-customer-actions">
+                            <button type="button" class="btn alt" data-customer-export>خروجی CSV</button>
+                            <button type="button" class="btn" data-customer-print>چاپ صورتحساب</button>
+                          </div>
+        </div>
+
+        <div class="radin-customer-totals">
+          <div><small>بدهی سفارش‌های تحویل‌شده</small><strong>${money(accountBalance.outstandingReceivable)}</strong></div>
+          <div><small>اضافه‌پرداخت مشتری</small><strong>${money(accountBalance.customerOverpayment)}</strong></div>
+          <div><small>اعتبار فروشگاهی باقی‌مانده</small><strong>${money(accountBalance.storeCreditBalance)}</strong></div>
+          <div><small>بازپرداخت در انتظار</small><strong>${money(accountBalance.pendingRefunds)}</strong></div>
+
+          <div>
+            <small>دریافت‌های تأییدشده</small>
+            <strong>${money(totals.confirmedReceipts)}</strong>
+          </div>
+          <div>
+            <small>بازپرداخت‌های تأییدشده</small>
+            <strong>${money(totals.confirmedRefunds)}</strong>
+          </div>
+          <div>
+            <small>تعداد سوابق دریافت</small>
+            <strong>${Number(totals.paymentRecords || 0).toLocaleString("fa-IR")}</strong>
+          </div>
+          <div>
+            <small>تعداد سوابق چک</small>
+            <strong>${Number(totals.chequeRecords || 0).toLocaleString("fa-IR")}</strong>
+          </div>
+        </div>
+
+        <section class="radin-customer-history-section">
+                      <h4>سوابق سفارش‌ها</h4>
+                      ${orders.length ? orders.map(order => `
+                        <article class="radin-customer-event">
+                          <div>
+                            <strong>سفارش ${esc(order.orderNumber || order.id)}</strong>
+                            <small>وضعیت سفارش: ${esc(order.status || "—")}</small>
+                            <small>وضعیت پرداخت: ${esc(order.paymentStatus || "—")}</small>
+                            <small>نوع قیمت‌گذاری: ${esc(order.pricingType || "—")}</small>
+                            ${order.chequeDueDate ? `<small>سررسید چک: ${esc(String(order.chequeDueDate).slice(0, 10))}</small>` : ""}
+                            ${order.chequeMonths ? `<small>مدت چک: ${Number(order.chequeMonths).toLocaleString("fa-IR")} ماه</small>` : ""}
+                            <small>${esc(order.createdAt ? new Date(order.createdAt).toLocaleString("fa-IR") : "")}</small>
+                          </div>
+                          <div class="radin-customer-event-amount">
+                            <strong>${money(order.totalAmount)}</strong>
+                            ${BigInt(order.chequeAmount || 0) > 0n ? `<small>مبلغ چک: ${money(order.chequeAmount)}</small>` : ""}
+                          </div>
+                        </article>
+                      `).join("") : '<p class="muted">سفارشی برای این مشتری ثبت نشده است.</p>'}
+                    </section>
+
+                    <section class="radin-customer-history-section">
+                      <h4>چک‌های باز و نیازمند پیگیری</h4>
+                      ${openCheques.length ? openCheques.map(item => `
+                        <article class="radin-customer-event">
+                          <div>
+                            <strong>چک شماره ${esc(item.chequeNumber || "—")}</strong>
+                            <small>${esc(item.bankName || "")} • ${esc(statusLabels[item.status] || item.status || "")}</small>
+                            <small>سررسید: ${esc(item.dueDate ? String(item.dueDate).slice(0, 10) : "—")}</small>
+                            ${item.order?.orderNumber ? `<small>سفارش: ${esc(item.order.orderNumber)}</small>` : ""}
+                            ${item.replacementOf?.chequeNumber ? `<small>جایگزین چک: ${esc(item.replacementOf.chequeNumber)}</small>` : ""}
+                          </div>
+                          <div class="radin-customer-event-amount">
+                            <strong>${money(item.amount)}</strong>
+                            <small>هنوز دریافت قطعی نیست</small>
+                          </div>
+                        </article>
+                      `).join("") : '<p class="muted">چک باز یا نیازمند پیگیری وجود ندارد.</p>'}
+                    </section>
+
+
+        <section class="radin-customer-history-section">
+          <h4>سوابق مرجوعی کالا</h4>
+          ${returns.length ? returns.map(item => `
+            <article class="radin-customer-event">
+              <div>
+                <strong>${esc(item.returnNumber || "مرجوعی")}</strong>
+                <small>سفارش: ${esc(item.order?.orderNumber || item.orderId || "—")}</small>
+                <small>دلیل: ${esc(item.reason || "—")}</small>
+                <small>تصمیم: ${esc(({REFUND:"بازپرداخت",STORE_CREDIT:"اعتبار فروشگاهی",EXCHANGE:"تعویض",NO_REFUND:"بدون بازپرداخت"})[item.decision] || item.decision || "در انتظار تصمیم")}</small>
+                <small>تاریخ تکمیل: ${esc(item.completedAt ? new Date(item.completedAt).toLocaleDateString("fa-IR") : "—")}</small>
+              </div>
+              <div class="radin-customer-event-amount">
+                <strong>${money(item.refundAmount)}</strong>
+                ${BigInt(item.storeCreditAmount || 0) > 0n ? `<small>اعتبار: ${money(item.storeCreditAmount)}</small>` : ""}
+              </div>
+            </article>
+          `).join("") : '<p class="muted">مرجوعی تکمیل‌شده‌ای ثبت نشده است.</p>'}
+        </section>
+        <section class="radin-customer-history-section">
+          <h4>گردش اعتبار فروشگاهی</h4>
+          ${creditEntries.length ? creditEntries.map(item => `
+            <article class="radin-customer-event">
+              <div><strong>${item.entryType === "CREDIT" ? "افزایش اعتبار مشتری" : "مصرف اعتبار مشتری"}</strong>
+              <small>${esc(item.description || "—")}</small>
+              <small>${esc(item.createdAt ? new Date(item.createdAt).toLocaleString("fa-IR") : "—")}</small></div>
+              <div class="radin-customer-event-amount"><strong>${money(item.amount)}</strong></div>
+            </article>
+          `).join("") : '<p class="muted">گردش اعتباری ثبت نشده است.</p>'}
+        </section>
+<div class="radin-customer-events">
+          ${events.length ? events.map(item => {
+            const isCheque = item.kind === "CHEQUE";
+            const title = isCheque
+              ? "چک شماره " + (item.chequeNumber || "—")
+              : (paymentLabels[item.type] || item.type || "دریافت مالی");
+
+            const detail = isCheque
+              ? [
+                  item.bankName || "",
+                  statusLabels[item.status] || item.status || "",
+                  item.dueDate ? "سررسید: " + String(item.dueDate).slice(0, 10) : ""
+                ].filter(Boolean).join(" • ")
+              : [
+                  paymentLabels[item.method] || item.method || "",
+                  statusLabels[item.status] || item.status || "",
+                  item.reference || ""
+                ].filter(Boolean).join(" • ");
+
+
+        const expenseCategoryLabels = {
+          BANK_FEE: "هزینه بانکی",
+          RETURN_PENALTY: "جریمه برگشت",
+          LEGAL_FEE: "هزینه حقوقی",
+          FOLLOW_UP: "هزینه پیگیری",
+          OTHER: "سایر"
+        };
+        const recoveryMethodLabels = {
+          CASH: "نقدی",
+          BANK_TRANSFER: "انتقال بانکی",
+          CARD_TO_CARD: "کارت‌به‌کارت",
+          CHEQUE: "چک"
+        };
+
+        const expenseInfo = !isCheque && item.chequeExpense
+          ? '<div class="radin-customer-linked-expense">' +
+            '<strong>دریافت مرتبط با هزینه چک</strong>' +
+            '<small>عنوان: ' + esc(item.chequeExpense.title || "—") + '</small>' +
+            '<small>نوع: ' + esc(expenseCategoryLabels[item.chequeExpense.category] || item.chequeExpense.category || "—") + '</small>' +
+            '<small>مبلغ هزینه: ' + money(item.chequeExpense.amount) + '</small>' +
+            '<small>وضعیت هزینه: ' + esc(item.chequeExpense.status || "—") + '</small>' +
+            '<small>این دریافت به هزینه ثبت‌شده متصل است و درآمد مستقل محسوب نمی‌شود.</small>' +
+            '</div>'
+          : "";
+
+        const recoveredInfo = isCheque && item.recoveredExpenses?.length
+          ? '<div class="radin-customer-linked-expense">' +
+            '<strong>هزینه‌های جانبی و بازیافت آن‌ها</strong>' +
+            item.recoveredExpenses.map(expense =>
+              '<div class="radin-customer-recovery-row">' +
+              '<small>' + esc(expense.title || "هزینه جانبی") + ' · ' +
+              esc(expenseCategoryLabels[expense.category] || expense.category || "—") + '</small>' +
+              '<small>مبلغ هزینه: ' + money(expense.amount) + '</small>' +
+              (expense.recoveryPayment
+                ? '<small>سند دریافت: ' + esc(expense.recoveryPayment.id) +
+                  ' · مبلغ: ' + money(expense.recoveryPayment.amount) +
+                  ' · روش: ' + esc(recoveryMethodLabels[expense.recoveryPayment.method] || expense.recoveryPayment.method || "—") +
+                  ' · وضعیت: ' + esc(expense.recoveryPayment.status || "—") +
+                  '</small>'
+                : '<small>سند دریافت متصل موجود نیست.</small>') +
+              '</div>'
+            ).join("") +
+            '</div>'
+          : "";
+
+return `
+              <article class="radin-customer-event">
+                <div>
+                  <strong>${esc(title)}</strong>
+                  <small>${esc(detail)}</small>
+                  <small>${esc(item.createdAt ? new Date(item.createdAt).toLocaleString("fa-IR") : "")}</small>
+                  ${item.order?.orderNumber
+                    ? `<small>سفارش: ${esc(item.order.orderNumber)}</small>` : ""}
+                  ${item.note ? `<small>${esc(item.note)}</small>` : ""}
+                        ${expenseInfo}${recoveredInfo}
+                </div>
+                <div class="radin-customer-event-amount">
+                  <strong>${money(item.amount)}</strong>
+                  ${item.type === "REFUND" && item.status === "CONFIRMED"
+                    ? '<small>بازپرداخت تأییدشده</small>'
+                    : item.countsAsConfirmedReceipt
+                      ? '<small class="radin-confirmed-label">دریافت تأییدشده</small>'
+                      : isCheque
+                        ? '<small>سند چک؛ نه دریافت قطعی</small>'
+                        : ""}
+                </div>
+              </article>
+            `;
+          }).join("") : '<p class="muted">برای این مشتری سابقه‌ای ثبت نشده است.</p>'}
+        </div>
+      `;
+    } catch (error) {
+      statement.innerHTML =
+        `<p class="error">${esc(error.message || "دریافت صورتحساب ناموفق بود.")}</p>`;
+    }
+  }
+
+  document.getElementById("radinCustomerSearchBtn")
+    .addEventListener("click", loadCustomers);
+
+  search.addEventListener("keydown", event => {
+    if (event.key === "Enter") loadCustomers();
+  });
+
+  list.addEventListener("click", event => {
+    const button = event.target.closest("[data-customer-id]");
+    if (button) loadStatement(button.dataset.customerId);
+  });
+
+  await loadCustomers();
+}
+
+
+
+// RADIN CASH ACCOUNTS ADMIN PAGE
+async function cashAccountsPage() {
+  const main = document.getElementById("main");
+  if (!main) return;
+
+  const money = value => {
+    try {
+      return new Intl.NumberFormat("fa-IR").format(BigInt(value || 0)) + " تومان";
+    } catch { return "—"; }
+  };
+
+  const safe = value => typeof esc === "function"
+    ? esc(String(value ?? ""))
+    : String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[c]));
+
+  const types = {
+    CASH:"صندوق نقدی", BANK:"حساب بانکی"
+  };
+  const labels = {
+    OPENING_BALANCE:"موجودی افتتاحیه",
+    SALE_RECEIPT:"دریافت فروش",
+    CUSTOMER_PAYMENT:"دریافت از مشتری",
+    SUPPLIER_PAYMENT:"پرداخت به تأمین‌کننده",
+    EXPENSE:"هزینه",
+    REFUND:"بازپرداخت",
+    CHEQUE_CLEARANCE:"وصول چک",
+    CHEQUE_EXPENSE:"هزینه چک",
+    TRANSFER:"انتقال وجه",
+    ADJUSTMENT:"اصلاح حساب"
+  };
+
+  main.innerHTML = `
+  <section class="radin-cash-page">
+    <header class="radin-cash-header">
+      <div>
+        <span class="radin-cash-eyebrow">RADIN FINANCE</span>
+        <h2>صندوق و حساب‌های بانکی</h2>
+        <p>مدیریت موجودی، دریافت‌ها، پرداخت‌ها و انتقال وجه</p>
+      </div>
+      <button class="btn alt" id="cashReload">به‌روزرسانی</button>
+    </header>
+
+    <div id="cashTotals" class="radin-cash-summary">در حال دریافت اطلاعات...</div>
+
+    <div class="radin-cash-layout">
+      <section class="radin-cash-panel">
+        <h3>ایجاد صندوق یا حساب بانکی</h3>
+        <form id="cashAccountForm" class="radin-cash-form">
+          <label>نام حساب
+            <input name="name" required maxlength="100" placeholder="مثلاً صندوق اصلی">
+          </label>
+          <label>نوع حساب
+            <select name="type" id="cashAccountType">
+              <option value="CASH">صندوق نقدی</option>
+              <option value="BANK">حساب بانکی</option>
+            </select>
+          </label>
+          <label id="cashBankField" hidden>نام بانک
+            <input name="bankName">
+          </label>
+          <label>نام صاحب حساب
+            <input name="accountHolder">
+          </label>
+          <label>شماره حساب نمایشی
+            <input name="accountNumberMasked" placeholder="اطلاعات غیرحساس">
+          </label>
+          <label>موجودی افتتاحیه (تومان)
+            <input name="openingBalance" type="number" min="0" step="1" value="0">
+          </label>
+          <label class="radin-cash-wide">توضیحات
+            <textarea name="note" rows="2"></textarea>
+          </label>
+          <button class="btn primary" type="submit">ایجاد حساب</button>
+          <p id="cashAccountMessage" class="radin-cash-message"></p>
+        </form>
+      </section>
+
+      <section class="radin-cash-panel">
+        <h3>ثبت دریافت یا پرداخت</h3>
+        <form id="cashEntryForm" class="radin-cash-form">
+          <label>حساب
+            <select name="accountId" id="cashEntryAccount" required></select>
+          </label>
+          <label>نوع گردش
+            <select name="direction">
+              <option value="IN">دریافت</option>
+              <option value="OUT">پرداخت</option>
+            </select>
+          </label>
+          <label>دسته‌بندی
+            <select name="entryType">
+              <option value="CUSTOMER_PAYMENT">دریافت از مشتری</option>
+              <option value="SALE_RECEIPT">دریافت فروش</option>
+              <option value="SUPPLIER_PAYMENT">پرداخت به تأمین‌کننده</option>
+              <option value="EXPENSE">هزینه فروشگاه</option>
+              <option value="REFUND">بازپرداخت</option>
+              <option value="ADJUSTMENT">اصلاح حساب</option>
+            </select>
+          </label>
+          <label>مبلغ (تومان)
+            <input name="amount" type="number" min="1" step="1" required>
+          </label>
+          <label>طرف حساب
+            <input name="counterparty" placeholder="نام مشتری یا تأمین‌کننده">
+          </label>
+          <label>شماره پیگیری
+            <input name="reference">
+          </label>
+          <label class="radin-cash-wide">شرح گردش
+            <input name="description" required maxlength="500">
+          </label>
+          <button class="btn primary" type="submit">ثبت گردش مالی</button>
+          <p id="cashEntryMessage" class="radin-cash-message"></p>
+        </form>
+      </section>
+
+      <section class="radin-cash-panel">
+        <h3>انتقال وجه بین حساب‌ها</h3>
+        <p class="radin-cash-hint">انتقال با دو سند مرتبط برای حساب مبدأ و مقصد ثبت می‌شود.</p>
+        <form id="cashTransferForm" class="radin-cash-form">
+          <label>حساب مبدأ
+            <select name="fromAccountId" id="cashTransferFrom" required></select>
+          </label>
+          <label>حساب مقصد
+            <select name="toAccountId" id="cashTransferTo" required></select>
+          </label>
+          <label>مبلغ (تومان)
+            <input name="amount" type="number" min="1" step="1" required>
+          </label>
+          <label>شماره پیگیری
+            <input name="reference">
+          </label>
+          <label class="radin-cash-wide">شرح انتقال
+            <input name="description" value="انتقال بین حساب‌ها">
+          </label>
+          <button class="btn primary" type="submit">ثبت انتقال</button>
+          <p id="cashTransferMessage" class="radin-cash-message"></p>
+        </form>
+      </section>
+    </div>
+
+    <section class="radin-cash-panel">
+      <h3>حساب‌های ثبت‌شده</h3>
+      <div id="cashAccountsList">در حال دریافت...</div>
+    </section>
+
+    <section class="radin-cash-panel">
+      <div class="radin-cash-section-head">
+        <h3 id="cashEntriesTitle">گردش حساب</h3>
+        <select id="cashEntryStatusFilter">
+          <option value="">تمام اسناد</option>
+          <option value="POSTED">اسناد معتبر</option>
+          <option value="VOIDED">اسناد باطل‌شده</option>
+        </select>
+      </div>
+      <div id="cashEntriesList" class="radin-cash-table-wrap">
+        ابتدا یک حساب را انتخاب کن.
+      </div>
+    </section>
+  </section>`;
+
+  let selectedAccountId = "";
+  const formData = form => Object.fromEntries(new FormData(form).entries());
+
+  const message = (id, value, error=false) => {
+    const node = document.getElementById(id);
+    if (!node) return;
+    node.textContent = value;
+    node.classList.toggle("is-error", error);
+  };
+
+  const loadAccounts = async () => {
+    const [result, summary, chartResult] = await Promise.all([
+      api("/admin/cash-accounts"),
+      api("/admin/cash-ledger/summary"),
+      api("/admin/finance/chart-of-accounts")
+    ]);
+
+    const accounts = result.accounts || [];
+    const totals = summary.totals || {};
+
+    document.getElementById("cashTotals").innerHTML = `
+      <article class="radin-cash-card">
+        <small>مجموع دریافت</small><strong>${money(totals.incoming)}</strong>
+      </article>
+      <article class="radin-cash-card">
+        <small>مجموع پرداخت</small><strong>${money(totals.outgoing)}</strong>
+      </article>
+      <article class="radin-cash-card radin-cash-highlight">
+        <small>موجودی خالص</small><strong>${money(totals.balance)}</strong>
+      </article>`;
+
+    const options = accounts.map(a =>
+      `<option value="${safe(a.id)}">${safe(a.name)} · ${safe(types[a.type] || a.type)}</option>`
+    ).join("");
+
+    for (const id of ["cashEntryAccount","cashTransferFrom","cashTransferTo"]) {
+      const select = document.getElementById(id);
+      const previous = select.value;
+      select.innerHTML = options || '<option value="">حسابی ثبت نشده</option>';
+      if (accounts.some(a => a.id === previous)) select.value = previous;
+    }
+
+    const chartAccounts = (chartResult.accounts || []).filter(a =>
+      a.isActive &&
+      !accounts.some(c => c.chartAccountId === a.id) &&
+      !["1000","2000","3000","4000","5000","6000"].includes(a.code)
+    );
+    const counterpart = document.getElementById("cashCounterpartAccount");
+    const previousCounterpart = counterpart.value;
+    counterpart.innerHTML = '<option value="">انتخاب حساب مقابل</option>' +
+      chartAccounts.map(a =>
+        `<option value="${safe(a.id)}">${safe(a.code)} · ${safe(a.name)}</option>`
+      ).join("");
+    if (chartAccounts.some(a => a.id === previousCounterpart)) {
+      counterpart.value = previousCounterpart;
+    }
+
+    document.getElementById("cashAccountsList").innerHTML = accounts.length
+      ? `<div class="radin-cash-account-grid">${accounts.map(a => `
+        <article class="radin-cash-account">
+          <div class="radin-cash-account-top">
+            <strong>${safe(a.name)}</strong>
+            <span>${safe(types[a.type] || a.type)}</span>
+          </div>
+          <small>${safe(a.bankName || "حساب صندوق")}</small>
+          <strong class="radin-cash-balance">${money(a.balance)}</strong>
+          <small>دریافت: ${money(a.incoming)} · پرداخت: ${money(a.outgoing)}</small>
+          <div class="radin-cash-actions">
+            <button class="btn alt cash-open" data-id="${safe(a.id)}" data-name="${safe(a.name)}">گردش حساب</button>
+            <button class="btn alt cash-toggle" data-id="${safe(a.id)}" data-active="${a.isActive ? "1":"0"}">${a.isActive ? "غیرفعال‌سازی":"فعال‌سازی"}</button>
+          </div>
+        </article>`).join("")}</div>`
+      : '<p class="radin-cash-empty">هنوز حسابی ثبت نشده است.</p>';
+
+    if (selectedAccountId && !accounts.some(a => a.id === selectedAccountId)) {
+      selectedAccountId = "";
+    }
+  };
+
+  const loadEntries = async () => {
+    const list = document.getElementById("cashEntriesList");
+    if (!selectedAccountId) {
+      list.innerHTML = '<p class="radin-cash-empty">برای مشاهده گردش مالی، یک حساب را انتخاب کن.</p>';
+      return;
+    }
+
+    list.textContent = "در حال دریافت گردش حساب...";
+    const status = document.getElementById("cashEntryStatusFilter").value;
+    const query = status ? "?status=" + encodeURIComponent(status) : "";
+    const result = await api(
+      "/admin/cash-accounts/" + encodeURIComponent(selectedAccountId) + "/entries" + query
+    );
+    const entries = result.entries || [];
+
+    list.innerHTML = entries.length ? `
+      <table class="radin-cash-table">
+        <thead><tr>
+          <th>تاریخ</th><th>شرح</th><th>نوع سند</th>
+          <th>ورود / خروج</th><th>مبلغ</th><th>وضعیت</th><th>عملیات</th>
+        </tr></thead>
+        <tbody>${entries.map(item => `
+          <tr>
+            <td>${safe(item.occurredAt ? new Date(item.occurredAt).toLocaleDateString("fa-IR") : "—")}</td>
+            <td>${safe(item.description || "—")}${item.reference ? `<small>پیگیری: ${safe(item.reference)}</small>` : ""}</td>
+            <td>${safe(labels[item.entryType] || item.entryType)}</td>
+            <td>${item.direction === "IN" ? "دریافت" : "پرداخت"}</td>
+            <td>${money(item.amount)}</td>
+            <td>${item.status === "POSTED" ? "معتبر" : "باطل‌شده"}</td>
+            <td>${item.status === "POSTED"
+              ? item.entryType === "TRANSFER"
+                ? item.transferGroupId
+                  ? `<button class="btn alt cash-transfer-void" data-group-id="${safe(item.transferGroupId)}">ابطال انتقال</button>`
+                  : "شناسه انتقال ناقص"
+                : `<button class="btn alt cash-void" data-id="${safe(item.id)}">ابطال سند</button>`
+              : "—"}</td>
+          </tr>`).join("")}</tbody>
+      </table>` : '<p class="radin-cash-empty">سندی برای این حساب ثبت نشده است.</p>';
+  };
+
+  document.getElementById("cashAccountType").onchange = event => {
+    document.getElementById("cashBankField").hidden = event.target.value !== "BANK";
+  };
+
+  document.getElementById("cashAccountForm").onsubmit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = formData(form);
+    data.openingBalance = data.openingBalance || "0";
+    try {
+      await api("/admin/cash-accounts", {
+        method:"POST", body:JSON.stringify(data)
+      });
+      form.reset();
+      document.getElementById("cashBankField").hidden = true;
+      message("cashAccountMessage", "حساب با موفقیت ثبت شد.");
+      await loadAccounts();
+    } catch (error) {
+      message("cashAccountMessage", error.message || "ثبت حساب انجام نشد.", true);
+    }
+  };
+
+  document.getElementById("cashEntryForm").onsubmit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    try {
+      await api("/admin/cash-ledger", {
+        method:"POST", body:JSON.stringify(formData(form))
+      });
+      form.reset();
+      message("cashEntryMessage", "گردش مالی ثبت شد.");
+      await loadAccounts();
+      await loadEntries();
+    } catch (error) {
+      message("cashEntryMessage", error.message || "ثبت گردش انجام نشد.", true);
+    }
+  };
+
+  document.getElementById("cashTransferForm").onsubmit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = formData(form);
+    if (data.fromAccountId === data.toAccountId) {
+      message("cashTransferMessage", "حساب مبدأ و مقصد باید متفاوت باشند.", true);
+      return;
+    }
+    try {
+      await api("/admin/cash-ledger/transfers", {
+        method:"POST", body:JSON.stringify(data)
+      });
+      form.reset();
+      message("cashTransferMessage", "انتقال وجه ثبت شد.");
+      await loadAccounts();
+      await loadEntries();
+    } catch (error) {
+      message("cashTransferMessage", error.message || "انتقال انجام نشد.", true);
+    }
+  };
+
+  document.getElementById("cashAccountsList").addEventListener("click", async event => {
+    const open = event.target.closest(".cash-open");
+    const toggle = event.target.closest(".cash-toggle");
+
+    if (open) {
+      selectedAccountId = open.dataset.id;
+      document.getElementById("cashEntriesTitle").textContent = "گردش حساب: " + open.dataset.name;
+      try {
+        await loadEntries();
+        document.getElementById("cashEntriesTitle").scrollIntoView({behavior:"smooth",block:"start"});
+      } catch (error) { alert(error.message || "دریافت گردش حساب انجام نشد."); }
+    }
+
+    if (toggle) {
+      const active = toggle.dataset.active === "1";
+      if (!confirm(active ? "این حساب غیرفعال شود؟" : "این حساب فعال شود؟")) return;
+      try {
+        await api("/admin/cash-accounts/" + encodeURIComponent(toggle.dataset.id), {
+          method:"PATCH", body:JSON.stringify({isActive:!active})
+        });
+        await loadAccounts();
+      } catch (error) { alert(error.message || "تغییر وضعیت حساب انجام نشد."); }
+    }
+  });
+
+  document.getElementById("cashEntriesList").addEventListener("click", async event => {
+    const button = event.target.closest(".cash-void, .cash-transfer-void");
+    if (!button) return;
+
+    const isTransfer = button.classList.contains("cash-transfer-void");
+    const reason = prompt(isTransfer ? "علت ابطال انتقال را وارد کن:" : "علت ابطال سند را وارد کن:");
+    if (!reason || reason.trim().length < 3) return;
+
+    const message = isTransfer
+      ? "هر دو سند مبدأ و مقصد این انتقال با هم باطل می‌شوند. ادامه می‌دهی؟"
+      : "سند باطل شود؟ سابقه آن حفظ خواهد شد.";
+    if (!confirm(message)) return;
+
+    button.disabled = true;
+    try {
+      const endpoint = isTransfer
+        ? "/admin/cash-ledger/transfers/" + encodeURIComponent(button.dataset.groupId) + "/void"
+        : "/admin/cash-ledger/" + encodeURIComponent(button.dataset.id) + "/void";
+
+      await api(endpoint, {
+        method: "PATCH",
+        body: JSON.stringify({reason: reason.trim()})
+      });
+      await loadAccounts();
+      await loadEntries();
+    } catch (error) {
+      alert(error.message || "ابطال سند انجام نشد.");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  document.getElementById("cashEntryStatusFilter").onchange = () =>
+    loadEntries().catch(error => alert(error.message));
+
+  document.getElementById("cashReload").onclick = async () => {
+    try { await loadAccounts(); await loadEntries(); }
+    catch (error) { alert(error.message || "دریافت اطلاعات انجام نشد."); }
+  };
+
+  try {
+    await loadAccounts();
+    await loadEntries();
+  } catch (error) {
+    main.querySelector(".radin-cash-page").insertAdjacentHTML(
+      "afterbegin",
+      `<p class="radin-cash-error">${safe(error.message || "دریافت اطلاعات انجام نشد.")}</p>`
+    );
+  }
+}
+// END RADIN CASH ACCOUNTS ADMIN PAGE
+
+
+async function financePageBase() {
+  const main = document.getElementById("main");
+  main.innerHTML = `
+  <section class="radin-finance-page">
+    <div class="radin-finance-heading">
+      <div><small>مدیریت مالی رادین</small><h2>درآمدها و هزینه‌ها</h2>
+      <p>ثبت و مدیریت دریافت‌ها و پرداخت‌های فروشگاه</p></div>
+      <button class="btn alt" id="financeRefresh">به‌روزرسانی</button>
+    </div>
+
+    <div class="radin-finance-grid">
+      <section class="panel radin-finance-card">
+        <h3>ثبت درآمد یا هزینه</h3>
+        <form id="financeEntryForm" class="radin-finance-form">
+          <label>نوع تراکنش
+            <select name="kind" id="financeKind">
+              <option value="EXPENSE">هزینه</option>
+              <option value="INCOME">درآمد</option>
+            </select>
+          </label>
+          <label>دسته‌بندی
+            <select name="categoryId" id="financeCategory" required></select>
+          </label>
+          <label>حساب نقدی یا بانکی
+            <select name="accountId" id="financeAccount" required></select>
+          </label>
+          <label>مبلغ به ریال
+            <input name="amount" inputmode="numeric" pattern="[0-9]+" required>
+          </label>
+          <label>تاریخ
+            <input name="occurredAt" type="date">
+          </label>
+          <label>طرف حساب
+            <input name="counterparty" maxlength="150">
+          </label>
+          <label>شماره مرجع
+            <input name="reference" maxlength="150">
+          </label>
+          <label class="radin-finance-wide">شرح
+            <textarea name="description" maxlength="500" required></textarea>
+          </label>
+          <button class="btn radin-finance-wide" type="submit">ثبت تراکنش</button>
+          <div id="financeEntryMessage" class="message radin-finance-wide"></div>
+        </form>
+      </section>
+
+      <section class="panel radin-finance-card">
+        <h3>تعریف دسته‌بندی مالی</h3>
+        <form id="financeCategoryForm" class="radin-finance-form">
+          <label>نوع دسته
+            <select name="kind">
+              <option value="EXPENSE">هزینه</option>
+              <option value="INCOME">درآمد</option>
+            </select>
+          </label>
+          <label>نام دسته
+            <input name="name" maxlength="100" required placeholder="مثلاً اجاره">
+          </label>
+          <label>حساب دفتر کل
+            <select name="chartAccountCode" id="financeCategoryGlAccount">
+              <option value="">حساب پیش‌فرض سیستم</option>
+            </select>
+          </label>
+          <label>ترتیب نمایش
+            <input name="sortOrder" type="number" value="0">
+          </label>
+          <label>توضیحات
+            <input name="note" maxlength="500">
+          </label>
+          <button class="btn radin-finance-wide" type="submit">افزودن دسته</button>
+          <div id="financeCategoryMessage" class="message radin-finance-wide"></div>
+        </form>
+        <div id="financeCategoryList" class="radin-finance-category-list"></div>
+      </section>
+    </div>
+
+    <section class="panel radin-finance-card">
+      <h3>دفتر درآمدهای فروشگاه</h3>
+      <p class="muted">درآمد ابتدا ثبت و تأیید می‌شود؛ دریافت وجه می‌تواند کامل یا مرحله‌ای باشد.</p>
+      <form id="incomeRecordForm" class="radin-finance-form">
+        <label>عنوان درآمد<input name="title" required maxlength="150" placeholder="مثلاً درآمد خدمات"></label>
+        <label>دسته‌بندی درآمد<select name="categoryId" id="incomeCategory" required></select></label>
+        <label>مبلغ کل به ریال<input name="totalAmount" inputmode="numeric" pattern="[0-9]+" required></label>
+        <label>تاریخ تحقق درآمد<input name="incurredAt" type="date"></label>
+        <label>سررسید دریافت<input name="dueAt" type="date"></label>
+        <label>طرف حساب<input name="counterparty" maxlength="150"></label>
+        <label class="radin-finance-wide">شرح<textarea name="description" maxlength="1000"></textarea></label>
+        <button class="btn radin-finance-wide" type="submit">ثبت پیش‌نویس درآمد</button>
+        <div id="incomeRecordMessage" class="message radin-finance-wide"></div>
+      </form>
+      <div id="incomeRecordsList">در حال بارگذاری درآمدها...</div>
+    </section>
+    <section class="panel radin-finance-card">
+      <h3>دفتر هزینه‌های فروشگاه</h3>
+      <form id="expenseRecordForm" class="radin-finance-form">
+        <label>عنوان هزینه<input name="title" required maxlength="150" placeholder="مثلاً اجاره فروشگاه"></label>
+        <label>دسته‌بندی هزینه<select name="categoryId" id="expenseCategory" required></select></label>
+        <label>مبلغ کل به ریال<input name="totalAmount" inputmode="numeric" pattern="[0-9]+" required></label>
+        <label>تاریخ تحقق<input name="incurredAt" type="date"></label>
+        <label>سررسید پرداخت<input name="dueAt" type="date"></label>
+        <label>طرف حساب<input name="counterparty" maxlength="150"></label>
+        <label class="radin-finance-wide">شرح<textarea name="description" maxlength="1000"></textarea></label>
+        <button class="btn radin-finance-wide" type="submit">ثبت پیش‌نویس هزینه</button>
+        <div id="expenseRecordMessage" class="message radin-finance-wide"></div>
+      </form>
+      <div id="expenseRecordsList">در حال بارگذاری هزینه‌ها...</div>
+    </section>
+
+    <section class="panel radin-finance-card">
+      <h3>تراکنش‌های اخیر</h3>
+      <div id="financeRecent" class="radin-finance-table-wrap">در حال بارگذاری...</div>
+    </section>
+  </section>`;
+
+  const $ = id => document.getElementById(id);
+  let categories = [];
+  let accounts = [];
+  let chartAccounts = [];
+
+  function showMessage(id, text, error=false) {
+    $(id).textContent = text;
+    $(id).classList.toggle("error", error);
+  }
+
+  function renderCategoryOptions() {
+    const kind = $("financeKind").value;
+    const list = categories.filter(c => c.kind === kind && c.isActive);
+    $("financeCategory").innerHTML =
+      '<option value="">انتخاب دسته‌بندی</option>' +
+      list.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  }
+
+  function glOptions(kind, selected="") {
+    const type = kind === "EXPENSE" ? "EXPENSE" : "REVENUE";
+    return '<option value="">حساب پیش‌فرض سیستم</option>' +
+      chartAccounts.filter(a => a.type === type && a.isActive).map(a =>
+        `<option value="${esc(a.code)}" ${a.code === selected ? "selected" : ""}>${esc(a.code)} - ${esc(a.name)}</option>`
+      ).join("");
+  }
+
+  function renderGLAccountOptions() {
+    $("financeCategoryGlAccount").innerHTML =
+      glOptions($("financeCategoryForm").elements.kind.value);
+  }
+
+  function renderCategories() {
+    $("financeCategoryList").innerHTML = ["INCOME","EXPENSE"].map(kind => {
+      const list = categories.filter(c => c.kind === kind);
+      return `<div class="radin-finance-category-group">
+        <h4>${kind === "INCOME" ? "دسته‌های درآمد" : "دسته‌های هزینه"}</h4>
+        ${list.map(c => `<div class="radin-finance-category-row">
+          <div>
+            <span>${esc(c.name)}${c.isActive ? "" : " (غیرفعال)"}</span>
+            <select data-gl-account="${esc(c.id)}">${glOptions(kind,c.chartAccountCode || "")}</select>
+            <small>${c.chartAccount ? "حساب فعلی: " + esc(c.chartAccount.code + " - " + c.chartAccount.name) : "حساب پیش‌فرض سیستم"}</small>
+          </div>
+          <button class="btn alt" data-save-gl="${esc(c.id)}">ذخیره حساب</button>
+          <button class="btn alt" data-cat="${esc(c.id)}" data-active="${c.isActive}">
+            ${c.isActive ? "غیرفعال‌کردن" : "فعال‌کردن"}
+          </button>
+        </div>`).join("") || '<p class="muted">دسته‌ای ثبت نشده است.</p>'}
+      </div>`;
+    }).join("");
+
+    $("financeCategoryList").querySelectorAll("[data-save-gl]").forEach(btn => {
+      btn.onclick = async () => {
+        const id = btn.dataset.saveGl;
+        const select = Array.from($("financeCategoryList").querySelectorAll("[data-gl-account]"))
+          .find(x => x.dataset.glAccount === id);
+        try {
+          await api("/admin/finance/categories/" + encodeURIComponent(id), {
+            method: "PATCH",
+            body: JSON.stringify({ chartAccountCode: select.value || null })
+          });
+          await loadData();
+          alert("حساب دفتر کل دسته ذخیره شد.");
+        } catch(e) { alert(e.message || "ذخیره حساب انجام نشد."); }
+      };
+    });
+
+    $("financeCategoryList").querySelectorAll("[data-cat]").forEach(btn => {
+      btn.onclick = async () => {
+        try {
+          await api("/admin/finance/categories/" + encodeURIComponent(btn.dataset.cat), {
+            method: "PATCH",
+            body: JSON.stringify({isActive: btn.dataset.active !== "true"})
+          });
+          await loadData();
+        } catch(e) { alert(e.message || "تغییر وضعیت انجام نشد."); }
+      };
+    });
+  }
+
+  async function loadRecent() {
+    const results = await Promise.all(accounts.filter(a => a.isActive).map(async a => {
+      const d = await api("/admin/cash-accounts/" + encodeURIComponent(a.id) + "/entries");
+      return (d.entries || []).map(x => ({...x, accountName:a.name}));
+    }));
+
+    const entries = results.flat()
+      .sort((a,b) => new Date(b.occurredAt) - new Date(a.occurredAt))
+      .slice(0,30);
+
+    if (!entries.length) {
+      $("financeRecent").innerHTML = '<p class="muted">تراکنشی ثبت نشده است.</p>';
+      return;
+    }
+
+    $("financeRecent").innerHTML = `
+      <table class="radin-finance-table">
+        <thead><tr><th>تاریخ</th><th>نوع</th><th>دسته</th><th>حساب</th><th>شرح</th><th>مبلغ ریال</th></tr></thead>
+        <tbody>${entries.map(x => `<tr>
+          <td>${esc(String(x.occurredAt || "").slice(0,10))}</td>
+          <td>${x.direction === "IN" ? "دریافت" : "پرداخت"}</td>
+          <td>${esc(x.category?.name || "بدون دسته")}</td>
+          <td>${esc(x.accountName)}</td>
+          <td>${esc(x.description || "")}</td>
+          <td>${Number(x.amount || 0).toLocaleString("fa-IR")}</td>
+        </tr>`).join("")}</tbody>
+      </table>`;
+  }
+
+  async function loadData() {
+    const [c,a,g] = await Promise.all([
+      api("/admin/finance/categories?all=true"),
+      api("/admin/cash-accounts"),
+      api("/admin/finance/chart-of-accounts")
+    ]);
+    categories = c.categories || [];
+    accounts = a.accounts || [];
+    chartAccounts = g.accounts || [];
+
+    renderCategories();
+    renderCategoryOptions();
+    $("incomeCategory").innerHTML =
+      '<option value="">انتخاب دسته درآمد</option>' +
+      categories.filter(c => c.kind === "INCOME" && c.isActive).map(c =>
+        `<option value="${esc(c.id)}">${esc(c.name)}</option>`
+      ).join("");
+    $("expenseCategory").innerHTML =
+      '<option value="">انتخاب دسته هزینه</option>' +
+      categories.filter(c => c.kind === "EXPENSE" && c.isActive).map(c =>
+        `<option value="${esc(c.id)}">${esc(c.name)}</option>`
+      ).join("");
+
+    $("financeAccount").innerHTML =
+      '<option value="">انتخاب حساب</option>' +
+      accounts.filter(a => a.isActive).map(a =>
+        `<option value="${esc(a.id)}">${esc(a.name)} - ${a.type === "BANK" ? "بانک" : "صندوق"}</option>`
+      ).join("");
+
+    await loadRecent();
+    await loadExpenses();
+    await loadIncomes();
+  }
+
+  $("financeKind").onchange = renderCategoryOptions;
+  $("financeCategoryForm").elements.kind.onchange = renderGLAccountOptions;
+  renderGLAccountOptions();
+  $("financeRefresh").onclick = () => loadData().catch(e => alert(e.message));
+
+  $("financeCategoryForm").onsubmit = async ev => {
+    ev.preventDefault();
+    const f = new FormData(ev.currentTarget);
+    try {
+      await api("/admin/finance/categories", {
+        method:"POST",
+        body:JSON.stringify({
+          name:f.get("name"), kind:f.get("kind"),
+          chartAccountCode:f.get("chartAccountCode") || null,
+          sortOrder:Number(f.get("sortOrder") || 0), note:f.get("note")
+        })
+      });
+      ev.currentTarget.reset();
+      showMessage("financeCategoryMessage","دسته‌بندی اضافه شد.");
+      await loadData();
+    } catch(e) {
+      showMessage("financeCategoryMessage",e.message || "ثبت دسته انجام نشد.",true);
+    }
+  };
+
+  $("financeEntryForm").onsubmit = async ev => {
+    ev.preventDefault();
+    const f = new FormData(ev.currentTarget);
+    const data = Object.fromEntries(f.entries());
+    data.amount = String(data.amount || "").replace(/[٬,\s]/g,"");
+    if (!data.occurredAt) delete data.occurredAt;
+
+    try {
+      await api("/admin/finance/transactions", {
+        method:"POST", body:JSON.stringify(data)
+      });
+      ev.currentTarget.reset();
+      showMessage("financeEntryMessage","تراکنش با موفقیت ثبت شد.");
+      renderCategoryOptions();
+      await loadData();
+    } catch(e) {
+      showMessage("financeEntryMessage",e.message || "ثبت تراکنش انجام نشد.",true);
+    }
+  };
+
+
+
+  async function loadIncomes() {
+    const box = $("incomeRecordsList");
+    const data = await api("/admin/finance/incomes");
+    const rows = data.incomes || [];
+    const money = n => Number(n || 0).toLocaleString("fa-IR");
+    const labels = {
+      DRAFT:"پیش‌نویس", UNRECEIVED:"وصول‌نشده",
+      PARTIAL:"دریافت جزئی", RECEIVED:"تسویه‌شده", OVERDUE:"سررسیدگذشته"
+    };
+    const outstanding = rows.filter(x => x.status === "POSTED")
+      .reduce((n, x) => n + BigInt(x.balance?.remaining || 0), 0n);
+    box.innerHTML = `<p><strong>مانده وصول‌نشده اسناد نمایش‌داده‌شده: ${money(outstanding)} ریال</strong></p>` +
+      (!rows.length ? '<p class="muted">هنوز درآمدی ثبت نشده است.</p>' :
+      `<div class="radin-finance-table-wrap"><table class="radin-finance-table">
+      <thead><tr><th>عنوان</th><th>دسته</th><th>مبلغ کل</th><th>دریافتی</th><th>مانده</th><th>سررسید</th><th>وضعیت</th><th>سوابق دریافت</th><th>عملیات</th></tr></thead>
+      <tbody>${rows.map(x => {
+        const b = x.balance || {};
+        const history = x.receipts?.length
+          ? `<details><summary>${x.receipts.length} دریافت</summary>${x.receipts.map(r =>
+              `<div>${esc(String(r.receivedAt || "").slice(0,10))} | ${money(r.amount)} ریال | ${esc(r.account?.name || "حساب")}${r.note ? " | " + esc(r.note) : ""}</div>`
+            ).join("")}</details>` : "—";
+        let actions = "—";
+        if (x.status === "DRAFT") {
+          actions = `<button class="btn alt" data-income-post="${esc(x.id)}">تأیید درآمد</button>
+            <button class="btn" data-income-void="${esc(x.id)}">ابطال</button>`;
+        } else if (x.status === "POSTED" && b.remaining !== "0") {
+          actions = `<div class="radin-finance-form">
+            <select data-income-account="${esc(x.id)}"><option value="">انتخاب حساب</option>
+            ${accounts.filter(a => a.isActive).map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("")}</select>
+            <input data-income-amount="${esc(x.id)}" inputmode="numeric" placeholder="مبلغ دریافتی">
+            <input data-income-date="${esc(x.id)}" type="date" aria-label="تاریخ دریافت">
+            <button class="btn" data-income-receive="${esc(x.id)}">ثبت دریافت</button>
+          </div><button class="btn" data-income-void="${esc(x.id)}">ابطال بدون دریافت</button>`;
+        } else if (x.status === "POSTED") actions = "وصول کامل";
+        return `<tr>
+          <td>${esc(x.title)}</td><td>${esc(x.category?.name || "-")}</td>
+          <td>${money(x.totalAmount)}</td><td>${money(b.received)}</td>
+          <td>${money(b.remaining)}</td><td>${x.dueAt ? esc(String(x.dueAt).slice(0,10)) : "—"}</td>
+          <td>${x.status === "VOIDED" ? "باطل‌شده" : labels[x.status === "DRAFT" ? "DRAFT" : b.status] || "ثبت‌شده"}</td>
+          <td>${history}</td><td>${actions}</td></tr>`;
+      }).join("")}</tbody></table></div>`);
+  }
+
+  $("incomeRecordForm").onsubmit = async ev => {
+    ev.preventDefault();
+    const f = new FormData(ev.currentTarget);
+    const data = Object.fromEntries(f.entries());
+    data.totalAmount = String(data.totalAmount || "").replace(/[٬,\s]/g, "");
+    if (!data.incurredAt) delete data.incurredAt;
+    if (!data.dueAt) delete data.dueAt;
+    try {
+      await api("/admin/finance/incomes", { method:"POST", body:JSON.stringify(data) });
+      ev.currentTarget.reset();
+      showMessage("incomeRecordMessage", "پیش‌نویس درآمد ثبت شد.");
+      await loadIncomes();
+    } catch(e) {
+      showMessage("incomeRecordMessage", e.message || "ثبت درآمد انجام نشد.", true);
+    }
+  };
+
+  $("incomeRecordsList").onclick = async ev => {
+    const postId = ev.target.closest("[data-income-post]")?.dataset.incomePost;
+    const receiveId = ev.target.closest("[data-income-receive]")?.dataset.incomeReceive;
+    const voidId = ev.target.closest("[data-income-void]")?.dataset.incomeVoid;
+    try {
+      if (voidId) {
+        if (!confirm("این سند درآمد بدون دریافت وجه باطل شود؟")) return;
+        await api("/admin/finance/incomes/" + encodeURIComponent(voidId) + "/void", { method:"POST", body:"{}" });
+      } else if (postId) {
+        if (!confirm("درآمد تأیید و در سود و زیان ثبت شود؟")) return;
+        await api("/admin/finance/incomes/" + encodeURIComponent(postId) + "/post", { method:"POST", body:"{}" });
+      } else if (receiveId) {
+        const accountId = $("incomeRecordsList").querySelector(`[data-income-account="${receiveId}"]`)?.value;
+        const amount = String($("incomeRecordsList").querySelector(`[data-income-amount="${receiveId}"]`)?.value || "").replace(/[٬,\s]/g, "");
+        const receivedAt = $("incomeRecordsList").querySelector(`[data-income-date="${receiveId}"]`)?.value;
+        if (!accountId || !amount) return alert("حساب و مبلغ دریافتی را وارد کن.");
+        await api("/admin/finance/incomes/" + encodeURIComponent(receiveId) + "/receipts", {
+          method:"POST", body:JSON.stringify({ accountId, amount, ...(receivedAt ? { receivedAt } : {}) })
+        });
+      } else return;
+      await loadIncomes();
+      await loadRecent();
+    } catch(e) {
+      alert(e.message || "عملیات درآمد انجام نشد.");
+    }
+  };
+
+  async function loadExpenses() {
+    const box = $("expenseRecordsList");
+    const data = await api("/admin/finance/expenses");
+    const rows = data.expenses || [];
+    if (!rows.length) {
+      box.innerHTML = '<p class="muted">هنوز هزینه‌ای ثبت نشده است.</p>';
+      return;
+    }
+    const money = n => Number(n || 0).toLocaleString("fa-IR");
+    const status = {
+      DRAFT:"پیش‌نویس", UNPAID:"پرداخت‌نشده",
+      PARTIAL:"پرداخت جزئی", PAID:"تسویه‌شده", OVERDUE:"سررسیدگذشته"
+    };
+    box.innerHTML = `<div class="radin-finance-table-wrap"><table class="radin-finance-table">
+      <thead><tr><th>هزینه</th><th>دسته</th><th>مبلغ کل</th><th>پرداخت‌شده</th><th>مانده</th><th>سررسید</th><th>وضعیت</th><th>سوابق پرداخت</th><th>عملیات</th></tr></thead>
+      <tbody>${rows.map(e => {
+        const b = e.balance || {};
+        return `<tr>
+          <td>${esc(e.title)}</td><td>${esc(e.category?.name || "-")}</td>
+          <td>${money(e.totalAmount)}</td><td>${money(b.paid)}</td>
+          <td>${money(b.remaining)}</td>
+          <td>${e.dueAt ? esc(String(e.dueAt).slice(0,10)) : "—"}</td>
+          <td>${e.status === "VOIDED" ? "باطل‌شده" : status[e.status === "DRAFT" ? "DRAFT" : b.status] || "ثبت‌شده"}</td>
+          <td>${e.payments?.length ? `<details><summary>${e.payments.length} پرداخت</summary>${e.payments.map(p => `<div>${esc(String(p.paidAt || "").slice(0,10))} | ${money(p.amount)} ریال | ${esc(p.account?.name || "حساب")}${p.note ? " | " + esc(p.note) : ""}</div>`).join("")}</details>` : "—"}</td>
+          <td>${e.status === "VOIDED"
+            ? "—"
+            : e.status === "DRAFT"
+              ? `<button class="btn alt" data-expense-post="${esc(e.id)}">تأیید هزینه</button><button class="btn" data-expense-void="${esc(e.id)}">ابطال</button>`
+              : b.remaining !== "0"
+                ? `<div class="radin-finance-form">
+                  <select data-expense-account="${esc(e.id)}">
+                    <option value="">انتخاب حساب</option>
+                    ${accounts.filter(a => a.isActive).map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("")}
+                  </select>
+                  <input data-expense-amount="${esc(e.id)}" inputmode="numeric" placeholder="مبلغ پرداخت">
+                  <input data-expense-date="${esc(e.id)}" type="date" aria-label="تاریخ پرداخت">
+                  <button class="btn" data-expense-pay="${esc(e.id)}">ثبت پرداخت</button>
+                </div><button class="btn" data-expense-void="${esc(e.id)}">ابطال</button>` : "تسویه کامل"}
+          </td>
+        </tr>`;
+      }).join("")}</tbody></table></div>`;
+  }
+
+  $("expenseRecordForm").onsubmit = async ev => {
+    ev.preventDefault();
+    const f = new FormData(ev.currentTarget);
+    const data = Object.fromEntries(f.entries());
+    data.totalAmount = String(data.totalAmount || "").replace(/[٬,\s]/g, "");
+    if (!data.incurredAt) delete data.incurredAt;
+    if (!data.dueAt) delete data.dueAt;
+    try {
+      await api("/admin/finance/expenses", { method:"POST", body:JSON.stringify(data) });
+      ev.currentTarget.reset();
+      showMessage("expenseRecordMessage", "پیش‌نویس هزینه ثبت شد.");
+      await loadExpenses();
+    } catch(e) {
+      showMessage("expenseRecordMessage", e.message || "ثبت هزینه انجام نشد.", true);
+    }
+  };
+
+  $("expenseRecordsList").onclick = async ev => {
+    const postId = ev.target.closest("[data-expense-post]")?.dataset.expensePost;
+    const payId = ev.target.closest("[data-expense-pay]")?.dataset.expensePay;
+    const voidId = ev.target.closest("[data-expense-void]")?.dataset.expenseVoid;
+    try {
+      if (voidId) {
+        if (!confirm("این هزینه بدون پرداخت باطل شود؟")) return;
+        await api("/admin/finance/expenses/" + encodeURIComponent(voidId) + "/void", { method:"POST", body:"{}" });
+        showMessage("هزینه باطل شد.");
+      } else if (postId) {
+        if (!confirm("هزینه تأیید و در سود و زیان ثبت شود؟")) return;
+        await api("/admin/finance/expenses/" + encodeURIComponent(postId) + "/post", { method:"POST", body:"{}" });
+      } else if (payId) {
+        const accountId = $(`expenseRecordsList`).querySelector(`[data-expense-account="${payId}"]`)?.value;
+        const amountInput = $(`expenseRecordsList`).querySelector(`[data-expense-amount="${payId}"]`);
+        const amount = String(amountInput?.value || "").replace(/[٬,\s]/g, "");
+        const paidAt = $(`expenseRecordsList`).querySelector(`[data-expense-date="${payId}"]`)?.value;
+        if (!accountId || !amount) return alert("حساب و مبلغ پرداخت را وارد کن.");
+        await api("/admin/finance/expenses/" + encodeURIComponent(payId) + "/payments", {
+          method:"POST", body:JSON.stringify({ accountId, amount, ...(paidAt ? { paidAt } : {}) })
+        });
+      } else return;
+      await loadExpenses();
+      await loadRecent();
+    } catch(e) {
+      alert(e.message || "عملیات انجام نشد.");
+    }
+  };
+
+  try {
+    await loadData();
+  } catch(e) {
+    $("financeRecent").textContent = e.message || "بارگذاری اطلاعات انجام نشد.";
+  }
+}
+
+
+
+// finance-report-ui-v1
+async function financePage() {
+  await financePageBase();
+
+  const main = document.getElementById("main");
+  if (!main || document.getElementById("financeReportPanel")) return;
+
+  const panel = document.createElement("section");
+  panel.id = "financeReportPanel";
+  panel.className = "finance-report-panel";
+  panel.innerHTML = `
+    <div class="finance-report-head">
+      <div>
+        <h2>گزارش جامع مالی</h2>
+        <p>گزارش درآمد، هزینه و گردش ثبت‌شده صندوق‌ها و بانک‌ها</p>
+      </div>
+      <button type="button" id="financeCsvBtn">خروجی CSV</button>
+    </div>
+    <div class="finance-report-filters">
+      <label>از تاریخ
+        <input type="date" id="financeFrom">
+      </label>
+      <label>تا تاریخ
+        <input type="date" id="financeTo">
+      </label>
+      <label>نوع تراکنش
+        <select id="financeDirection">
+          <option value="">همه</option>
+          <option value="IN">درآمد / ورودی</option>
+          <option value="OUT">هزینه / خروجی</option>
+        </select>
+      </label>
+      <label>دسته‌بندی
+        <select id="financeCategory">
+          <option value="">همه دسته‌ها</option>
+        </select>
+      </label>
+      <button type="button" id="financeReportRefresh">نمایش گزارش</button>
+    </div>
+    <div class="finance-report-summary" id="financeReportSummary">
+      در حال دریافت گزارش...
+    </div>
+    <div class="finance-report-table-wrap">
+      <table class="finance-report-table">
+        <thead>
+          <tr>
+            <th>تاریخ</th><th>شرح</th><th>دسته</th>
+            <th>صندوق / بانک</th><th>جهت</th><th>نوع سند</th><th>مبلغ (ریال)</th>
+          </tr>
+        </thead>
+        <tbody id="financeReportRows">
+          <tr><td colspan="6">در حال بارگذاری...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+  main.appendChild(panel);
+
+  let reportData = null;
+  let visibleEntries = [];
+
+  const money = value => {
+    try { return BigInt(value || 0).toLocaleString("fa-IR"); }
+    catch (_) { return "—"; }
+  };
+  const safe = value => typeof esc === "function"
+    ? esc(String(value ?? ""))
+    : String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[c]));
+
+  const entryTypeLabels = {
+    SALE_RECEIPT: "دریافت فروش",
+    CUSTOMER_PAYMENT: "دریافت از مشتری",
+    SUPPLIER_PAYMENT: "پرداخت به تأمین‌کننده",
+    EXPENSE: "هزینه",
+    REFUND: "برگشت وجه",
+    ADJUSTMENT: "اصلاح موجودی",
+    OPENING_BALANCE: "مانده افتتاحیه",
+    TRANSFER: "انتقال بین حساب‌ها",
+    CHEQUE_CLEARANCE: "وصول چک",
+    CHEQUE_EXPENSE_RECOVERY: "بازیافت هزینه چک"
+  };
+
+
+  panel.insertAdjacentHTML("beforeend", `
+    <section id="financeProfitLossPanel" style="margin-top:22px;padding:16px;border:1px solid var(--border-color,#ddd);border-radius:14px">
+      <h3>گزارش سود و زیان فروشگاه</h3>
+      <p style="font-size:13px;opacity:.75">مبنای گزارش: تحویل فروش کالا، تکمیل مرجوعی و اسناد هزینه و درآمد ثبت‌شده در بازه انتخابی.</p>
+      <button type="button" id="financeProfitLossRefresh">به‌روزرسانی سود و زیان</button>
+      <div id="financeProfitLossSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:14px">
+        در انتظار دریافت گزارش...
+      </div>
+    </section>
+  `);
+
+  const loadProfitLoss = async () => {
+    const summary = panel.querySelector("#financeProfitLossSummary");
+    summary.textContent = "در حال محاسبه سود و زیان...";
+    const params = new URLSearchParams();
+    const from = panel.querySelector("#financeFrom").value;
+    const to = panel.querySelector("#financeTo").value;
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
+
+    try {
+      const result = await api("/admin/finance/profit-loss" +
+        (params.toString() ? "?" + params.toString() : ""));
+      const profit = value => value === null || value === undefined
+        ? "نامشخص"
+        : money(value);
+      const coverage = result.costCoverage === "COMPLETE"
+        ? "بهای تمام‌شده کامل است"
+        : "بهای تمام‌شده بعضی کالاها مشخص نیست؛ سود قطعی قابل اعلام نیست";
+
+      summary.innerHTML = `
+        <div><span>فروش ناخالص</span><strong>${profit(result.sales.grossSales)}</strong></div>
+        <div><span>مرجوعی و اعتبار مشتری</span><strong>${profit(result.sales.returnedRevenue)}</strong></div>
+        <div><span>فروش خالص</span><strong>${profit(result.sales.netSales)}</strong></div>
+        <div><span>بهای تمام‌شده فروش خالص</span><strong>${profit(result.sales.costOfGoodsSold)}</strong></div>
+        <div><span>سود ناخالص کالا</span><strong>${profit(result.sales.grossProfit)}</strong></div>
+        <div><span>هزینه‌های عملیاتی ثبت‌شده</span><strong>${profit(result.operatingExpenses)}</strong></div>
+        <div><span>سایر درآمدهای ثبت‌شده</span><strong>${profit(result.otherIncome)}</strong></div>
+        <div><span>از این مبلغ: درآمدهای تعهدی</span><strong>${profit(result.accruedIncome)}</strong></div>
+        <div><span>سود ناخالص مجموع</span><strong>${profit(result.grossProfit)}</strong></div>
+        <div><span>سود خالص</span><strong>${profit(result.netProfit)}</strong></div>
+        <div style="grid-column:1/-1;font-size:13px">${safe(coverage)}
+          <br>تعداد کالاهای فروش با بهای نامشخص: ${Number(result.sales.unknownCostQuantity).toLocaleString("fa-IR")}
+          <br>تعداد کالاهای برگشتی با بهای نامشخص: ${Number(result.sales.unknownReturnedCostQuantity).toLocaleString("fa-IR")}
+        </div>
+      `;
+    } catch (error) {
+      summary.textContent = "دریافت گزارش سود و زیان ناموفق بود.";
+      console.error("Profit and loss report:", error);
+    }
+  };
+
+  panel.querySelector("#financeProfitLossRefresh").addEventListener("click", loadProfitLoss);
+  const render = () => {
+    if (!reportData) return;
+    const direction = panel.querySelector("#financeDirection").value;
+    const category = panel.querySelector("#financeCategory").value;
+
+    visibleEntries = reportData.entries.filter(row =>
+      (!direction || row.direction === direction) &&
+      (!category || (row.categoryId || "uncategorized") === category)
+    );
+
+    const nonOperatingTypes = new Set([
+      "OPENING_BALANCE",
+      "TRANSFER",
+      "CHEQUE_CLEARANCE",
+      "CHEQUE_EXPENSE_RECOVERY"
+    ]);
+
+    const operationalEntries = visibleEntries.filter(
+      x => !nonOperatingTypes.has(x.entryType)
+    );
+
+    const nonOperatingEntries = visibleEntries.filter(
+      x => nonOperatingTypes.has(x.entryType)
+    );
+
+    const income = operationalEntries
+      .filter(x => x.direction === "IN")
+      .reduce((n, x) => n + BigInt(x.amount), 0n);
+
+    const expense = operationalEntries
+      .filter(x => x.direction === "OUT")
+      .reduce((n, x) => n + BigInt(x.amount), 0n);
+
+    const refunds = operationalEntries
+      .filter(x => x.direction === "OUT" && x.entryType === "REFUND")
+      .reduce((n, x) => n + BigInt(x.amount), 0n);
+
+    const operatingExpense = expense - refunds;
+
+    const movementIn = nonOperatingEntries
+      .filter(x => x.direction === "IN")
+      .reduce((n, x) => n + BigInt(x.amount), 0n);
+
+    const movementOut = nonOperatingEntries
+      .filter(x => x.direction === "OUT")
+      .reduce((n, x) => n + BigInt(x.amount), 0n);
+
+    panel.querySelector("#financeReportSummary").innerHTML = `
+      <div><span>دریافت عملیاتی</span><strong>${money(income)}</strong></div>
+      <div><span>هزینه عملیاتی بدون برگشت وجه</span><strong>${money(operatingExpense)}</strong></div>
+      <div><span>برگشت وجه مشتریان</span><strong>${money(refunds)}</strong></div>
+      <div><span>کل خروجی عملیاتی</span><strong>${money(expense)}</strong></div>
+      <div><span>خالص جریان عملیاتی نقدی با احتساب برگشت وجه</span><strong>${money(income - expense)}</strong></div>
+      <div><span>تعداد اسناد عملیاتی</span><strong>${operationalEntries.length.toLocaleString("fa-IR")}</strong></div>
+      <div><span>گردش غیرعملیاتی ورودی</span><strong>${money(movementIn)}</strong></div>
+      <div><span>گردش غیرعملیاتی خروجی</span><strong>${money(movementOut)}</strong></div>
+      <div><span>تعداد گردش غیرعملیاتی</span><strong>${nonOperatingEntries.length.toLocaleString("fa-IR")}</strong></div>
+    `;
+
+    const body = panel.querySelector("#financeReportRows");
+    if (!visibleEntries.length) {
+      body.innerHTML = '<tr><td colspan="7">تراکنشی در این بازه پیدا نشد.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = visibleEntries.map(row => `
+      <tr>
+        <td>${safe(new Date(row.occurredAt).toLocaleDateString("fa-IR"))}</td>
+        <td>${safe(row.description || "—")}</td>
+        <td>${safe(row.categoryName || "بدون دسته")}</td>
+        <td>${safe(row.accountName || "—")}</td>
+        <td>${row.direction === "IN" ? "ورودی" : "خروجی"}</td>
+        <td>${safe(entryTypeLabels[row.entryType] || row.entryType || "نامشخص")}</td>
+        <td>${money(row.amount)}</td>
+      </tr>
+    `).join("");
+  };
+
+  const loadReport = async () => {
+    const from = panel.querySelector("#financeFrom").value;
+    const to = panel.querySelector("#financeTo").value;
+    if (from && to && from > to) {
+      alert("تاریخ شروع نباید بعد از تاریخ پایان باشد.");
+      return;
+    }
+
+    const params = new URLSearchParams();
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
+
+    const summary = panel.querySelector("#financeReportSummary");
+    summary.textContent = "در حال دریافت گزارش...";
+    try {
+      const result = await api("/admin/finance/report" +
+        (params.toString() ? "?" + params.toString() : ""));
+      reportData = result;
+      const select = panel.querySelector("#financeCategory");
+      const previous = select.value;
+      const categories = new Map();
+      for (const row of result.entries || []) {
+        const key = row.categoryId || "uncategorized";
+        categories.set(key, row.categoryName || "بدون دسته");
+      }
+      select.innerHTML = '<option value="">همه دسته‌ها</option>' +
+        Array.from(categories.entries()).map(([id, name]) =>
+          `<option value="${safe(id)}">${safe(name)}</option>`
+        ).join("");
+      if (categories.has(previous)) select.value = previous;
+      render();
+    } catch (error) {
+      summary.textContent = "دریافت گزارش ناموفق بود. اتصال سرور را بررسی کن.";
+      console.error("Finance report:", error);
+    }
+  };
+
+  panel.querySelector("#financeReportRefresh").addEventListener("click", loadReport);
+  panel.querySelector("#financeDirection").addEventListener("change", render);
+  panel.querySelector("#financeCategory").addEventListener("change", render);
+
+  panel.querySelector("#financeCsvBtn").addEventListener("click", () => {
+    if (!visibleEntries.length) {
+      alert("تراکنشی برای خروجی گرفتن وجود ندارد.");
+      return;
+    }
+    const cells = [
+      ["تاریخ","شرح","دسته","صندوق یا بانک","جهت","نوع سند","مبلغ ریال"],
+      ...visibleEntries.map(row => [
+        new Date(row.occurredAt).toISOString(),
+        row.description || "",
+        row.categoryName || "بدون دسته",
+        row.accountName || "",
+        row.direction === "IN" ? "ورودی" : "خروجی",
+        entryTypeLabels[row.entryType] || row.entryType || "نامشخص",
+        row.amount
+      ])
+    ];
+    const csv = "\uFEFF" + cells.map(line =>
+      line.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(",")
+    ).join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "radin-finance-report.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+
+  await loadReport();
+  await loadProfitLoss();
+}
+
+
+
+
+async function suppliersManagementPage() {
+  const root = document.getElementById("main");
+  if (!root) return;
+
+  root.innerHTML = `
+    <section class="radin-suppliers">
+      <div class="radin-supplier-head">
+        <div>
+          <h2>مدیریت تأمین‌کنندگان</h2>
+          <p>ثبت خرید، کنترل موجودی و مدیریت بدهی تأمین‌کنندگان</p>
+        </div>
+        <button class="btn alt" id="supplierRefresh">به‌روزرسانی</button>
+      </div>
+
+      <div class="radin-supplier-grid">
+        <section class="radin-supplier-card">
+          <h3>ثبت تأمین‌کننده جدید</h3>
+          <form id="supplierCreateForm" class="radin-supplier-form">
+            <input name="name" placeholder="نام تأمین‌کننده *" required>
+            <input name="businessName" placeholder="نام شرکت یا فروشگاه">
+            <input name="mobile" placeholder="شماره موبایل">
+            <input name="phone" placeholder="تلفن ثابت">
+            <input name="city" placeholder="شهر">
+            <input name="nationalId" placeholder="شناسه یا کد ملی">
+            <textarea name="address" placeholder="نشانی"></textarea>
+            <textarea name="note" placeholder="توضیحات"></textarea>
+            <button class="btn" type="submit">ثبت تأمین‌کننده</button>
+          </form>
+        </section>
+
+        <section class="radin-supplier-card">
+          <h3>ساخت پیش‌نویس فاکتور خرید</h3>
+          <form id="supplierInvoiceForm" class="radin-supplier-form">
+            <select name="supplierId" id="supplierInvoiceSupplier" required>
+              <option value="">انتخاب تأمین‌کننده</option>
+            </select>
+            <input name="invoiceNumber" placeholder="شماره فاکتور">
+            <label>تاریخ فاکتور</label>
+            <input name="invoiceDate" type="date">
+            <h4>افزودن کالا به فاکتور</h4>
+<select id="supplierVariantSelect">
+<option value="">در حال دریافت فهرست کالاها...</option>
+</select>
+<input id="supplierVariantSearch" placeholder="جست‌وجوی کالا یا شناسه">
+<input id="supplierVariantBarcode" placeholder="اسکن بارکد کالا و زدن Enter">
+<div class="radin-invoice-item-inputs">
+<input id="supplierItemQuantity" type="number" min="1" step="1" value="1" placeholder="تعداد">
+<input id="supplierItemUnitCost" inputmode="numeric" placeholder="قیمت خرید هر واحد (ریال)">
+<button class="btn alt" type="button" id="supplierAddInvoiceItem">افزودن کالا</button>
+</div>
+<div class="radin-invoice-warranty-fields">
+  <label>ضمانت این خرید
+    <select id="supplierItemWarranty">
+      <option value="default">مطابق ضمانت تعریف‌شده کالا</option>
+      <option value="true">دارای ضمانت</option>
+      <option value="false">فاقد ضمانت</option>
+    </select>
+  </label>
+  <input id="supplierItemWarrantyMonths" type="number" min="1" max="120" value="12" placeholder="مدت ضمانت به ماه">
+  <input id="supplierItemWarrantyTerms" maxlength="1000" placeholder="شرایط ضمانت این خرید">
+</div>
+<div id="supplierInvoiceItems" class="radin-invoice-items">
+<p>هنوز کالایی به فاکتور اضافه نشده است.</p>
+</div>
+<div id="supplierInvoiceItemsTotal" class="radin-invoice-total">جمع اقلام: ۰ ریال</div>
+            <input name="discountAmount" inputmode="numeric" value="0" placeholder="تخفیف (ریال)">
+            <input name="shippingAmount" inputmode="numeric" value="0" placeholder="هزینه حمل (ریال)">
+            <textarea name="note" placeholder="توضیحات فاکتور"></textarea>
+            <button class="btn" type="submit">ذخیره پیش‌نویس</button>
+          </form>
+          <p class="radin-supplier-hint">پیش‌نویس به‌تنهایی موجودی انبار را تغییر نمی‌دهد. برای ورود کالا باید فاکتور را قطعی کنی.</p>
+        </section>
+      </div>
+
+      <section class="radin-supplier-card">
+        <h3>فهرست تأمین‌کنندگان</h3>
+        <input id="supplierSearch" placeholder="جست‌وجو بر اساس نام، موبایل یا شرکت">
+        <div id="supplierList" class="radin-supplier-table">در حال دریافت اطلاعات...</div>
+      </section>
+
+      <section class="radin-supplier-card">
+        <h3>فاکتورهای خرید</h3>
+        <div id="supplierInvoiceList" class="radin-supplier-table">در حال دریافت اطلاعات...</div>
+      </section>
+
+
+
+
+<section class="radin-supplier-card" id="supplierReturnsPanel">
+  <div class="radin-supplier-head">
+    <div>
+      <h3>برگشت کالا به تأمین‌کننده</h3>
+      <p>ثبت، ویرایش، پیگیری و چاپ اسناد برگشت از فاکتورهای قطعی</p>
+    </div>
+    <button class="btn alt" type="button" id="supplierReturnsRefresh">به‌روزرسانی</button>
+  </div>
+
+  <form id="supplierReturnForm" class="radin-supplier-form">
+    <h4 id="supplierReturnFormTitle">ثبت برگشت جدید</h4>
+    <label>فاکتور خرید قطعی</label>
+    <select id="supplierReturnInvoice" required>
+      <option value="">انتخاب فاکتور</option>
+    </select>
+    <div id="supplierReturnInvoiceInfo" class="radin-supplier-hint">ابتدا فاکتور را انتخاب کن.</div>
+    <div class="radin-invoice-item-inputs">
+      <input name="returnNumber" placeholder="شماره سند برگشت">
+      <input name="returnDate" type="date">
+    </div>
+    <input name="reason" required minlength="2" placeholder="علت برگشت کالا *">
+    <textarea name="note" placeholder="توضیحات تکمیلی"></textarea>
+    <h4>اقلام فاکتور و تعداد برگشتی</h4>
+    <div id="supplierReturnItemsBox">ابتدا فاکتور را انتخاب کن.</div>
+    <div id="supplierReturnTotal">جمع مبلغ برگشت: ۰ ریال</div>
+    <div class="radin-invoice-item-inputs">
+      <button class="btn" type="submit" id="supplierReturnSave">ذخیره پیش‌نویس</button>
+      <button class="btn alt" type="button" id="supplierReturnCancelEdit" hidden>لغو ویرایش</button>
+    </div>
+    <p class="radin-supplier-hint">پیش‌نویس موجودی را تغییر نمی‌دهد؛ اثر انبار و بدهی پس از ثبت نهایی اعمال می‌شود.</p>
+  </form>
+
+  <div class="radin-supplier-head">
+    <h4>اسناد برگشت</h4>
+    <select id="supplierReturnStatusFilter">
+      <option value="">همه وضعیت‌ها</option>
+      <option value="DRAFT">پیش‌نویس</option>
+      <option value="POSTED">ثبت نهایی‌شده</option>
+      <option value="VOIDED">باطل‌شده</option>
+    </select>
+  </div>
+  <div id="supplierReturnList">در حال دریافت...</div>
+  <div id="supplierReturnDetail" class="radin-supplier-card" hidden></div>
+</section>
+
+<section class="radin-supplier-card" id="supplierPayableChequesPanel">
+  <div class="radin-supplier-head">
+    <div>
+      <h3>مدیریت چک‌های پرداختی تأمین‌کنندگان</h3>
+      <p>ثبت مشخصات، سررسید، ارائه به بانک، وصول و پیگیری چک برگشتی</p>
+    </div>
+    <button class="btn alt" type="button" id="supplierChequesRefresh">به‌روزرسانی چک‌ها</button>
+  </div>
+  <label>فیلتر وضعیت</label>
+  <select id="supplierChequeStatusFilter">
+    <option value="">همه چک‌ها</option>
+    <option value="REGISTERED">ثبت‌شده</option>
+    <option value="PRESENTED">ارائه‌شده به بانک</option>
+    <option value="CLEARED">وصول‌شده</option>
+    <option value="BOUNCED">برگشت‌خورده</option>
+    <option value="CANCELLED">باطل‌شده</option>
+  </select>
+  <div id="supplierPayableChequeList" class="radin-supplier-table">در حال دریافت چک‌ها...</div>
+  <p class="radin-supplier-hint">خروج وجه فقط پس از ثبت وصول چک در دفتر بانک ثبت می‌شود.</p>
+</section>
+<section class="radin-supplier-card" id="supplierInvoiceDetailPanel">
+<h3>جزئیات و ویرایش فاکتور خرید</h3>
+<p>برای مشاهده یا ویرایش، فاکتور را از فهرست بالا انتخاب کن.</p>
+</section>
+
+<section class="radin-supplier-card" id="supplierStatementPanel">
+        <h3>صورت‌حساب تأمین‌کننده</h3>
+        <p>برای مشاهده جزئیات، از فهرست تأمین‌کنندگان گزینه صورت‌حساب را انتخاب کن.</p>
+      </section>
+    </section>
+  `;
+
+  const request = async (url, options = {}) => {
+    const result = await api(url, options);
+    return result;
+  };
+
+  const money = value => {
+    const n = Number(value || 0);
+    return Number.isFinite(n) ? n.toLocaleString("fa-IR") : "۰";
+  };
+
+  const safe = value => typeof esc === "function"
+    ? esc(String(value ?? ""))
+    : String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      }[ch]));
+
+  const supplierList = root.querySelector("#supplierList");
+  const invoiceList = root.querySelector("#supplierInvoiceList");
+  const supplierSelect = root.querySelector("#supplierInvoiceSupplier");
+  const variantSelect = root.querySelector("#supplierVariantSelect");
+  const variantSearch = root.querySelector("#supplierVariantSearch");
+
+const variantBarcodeInput = root.querySelector("#supplierVariantBarcode");
+
+variantBarcodeInput.addEventListener("keydown", async event => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+
+  const code = variantBarcodeInput.value.trim();
+  if (!code) return;
+
+  variantBarcodeInput.disabled = true;
+
+  try {
+    await loadRadinVariants(code);
+
+    const data = await request(
+      "/admin/radin-codes?search=" + encodeURIComponent(code)
+    );
+
+    const variants = Array.isArray(data) ? data : (data.items || []);
+    const normalized = code.toLowerCase();
+
+    const match = variants.find(item =>
+      [
+        item.radinCode,
+        item.radinBarcode,
+        item.factoryBarcode,
+        item.factorySku
+      ].some(value =>
+        String(value || "").trim().toLowerCase() === normalized
+      )
+    );
+
+    if (!match) {
+      variantBarcodeInput.placeholder =
+        "کد دقیق پیدا نشد؛ از فهرست کالاها انتخاب کن";
+      return;
+    }
+
+    let option = [...variantSelect.options].find(
+      item => item.value === match.variantId
+    );
+
+    if (!option) {
+      option = document.createElement("option");
+      option.value = match.variantId;
+      option.textContent = [
+        match.productName,
+        match.variantName,
+        match.radinCode || ""
+      ].filter(Boolean).join(" | ");
+      variantSelect.appendChild(option);
+    }
+
+    variantSelect.value = match.variantId;
+    variantBarcodeInput.value = "";
+    variantBarcodeInput.placeholder =
+      "انتخاب شد: " + [match.productName, match.variantName]
+        .filter(Boolean).join(" - ");
+
+  } catch (error) {
+    variantBarcodeInput.placeholder =
+      error.message || "جست‌وجوی بارکد ناموفق بود";
+  } finally {
+    variantBarcodeInput.disabled = false;
+  }
+});
+
+
+let supplierInvoiceItems = [];
+
+const invoiceItemsBox = root.querySelector("#supplierInvoiceItems");
+const invoiceItemsTotal = root.querySelector("#supplierInvoiceItemsTotal");
+const itemQuantityInput = root.querySelector("#supplierItemQuantity");
+const itemUnitCostInput = root.querySelector("#supplierItemUnitCost");
+const addInvoiceItemButton = root.querySelector("#supplierAddInvoiceItem");
+
+function renderSupplierInvoiceItems() {
+  if (!supplierInvoiceItems.length) {
+    invoiceItemsBox.innerHTML = "<p>هنوز کالایی به فاکتور اضافه نشده است.</p>";
+  } else {
+    invoiceItemsBox.innerHTML = `
+      <div class="radin-supplier-table-wrap"><table>
+        <thead><tr><th>کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th><th>ضمانت</th><th>حذف</th></tr></thead>
+        <tbody>
+          ${supplierInvoiceItems.map((item, index) => `
+            <tr>
+              <td>${safe(item.productName)}<br><small>${safe(item.variantName)}</small></td>
+              <td>${money(item.quantity)}</td>
+              <td>${money(item.unitCost)} ریال</td>
+              <td>${money((BigInt(item.quantity) * BigInt(item.unitCost)).toString())} ریال</td><td>${item.warrantyEnabled === null ? "پیش‌فرض کالا" : item.warrantyEnabled ? `${money(item.warrantyMonths || 0)} ماه` : "بدون ضمانت"}</td>
+              <td><button type="button" class="btn alt" data-remove-invoice-item="${index}">حذف</button></td>
+            </tr>`).join("")}
+        </tbody>
+      </table></div>`;
+  }
+
+  const total = supplierInvoiceItems.reduce(
+    (sum, item) => sum + BigInt(item.quantity) * BigInt(item.unitCost), 0n
+  );
+  invoiceItemsTotal.textContent = "جمع اقلام: " + money(total.toString()) + " ریال";
+}
+
+addInvoiceItemButton.addEventListener("click", () => {
+  const variantId = variantSelect.value;
+  const selected = variantSelect.selectedOptions[0];
+  const quantity = Number(itemQuantityInput.value);
+  const unitCost = String(itemUnitCostInput.value).replace(/[,\s٬]/g, "");
+  const warrantyChoice = root.querySelector("#supplierItemWarranty").value;
+  const warrantyEnabled = warrantyChoice === "default" ? null : warrantyChoice === "true";
+  const warrantyMonths = warrantyEnabled === false || warrantyEnabled === null
+    ? null : Number(root.querySelector("#supplierItemWarrantyMonths").value);
+  const warrantyTerms = root.querySelector("#supplierItemWarrantyTerms").value.trim() || null;
+  if (warrantyEnabled === true && (!Number.isInteger(warrantyMonths) || warrantyMonths < 1 || warrantyMonths > 120))
+    return alert("مدت ضمانت باید بین ۱ تا ۱۲۰ ماه باشد.");
+
+  if (!variantId) return alert("ابتدا کالا را انتخاب یا اسکن کن.");
+  if (!Number.isSafeInteger(quantity) || quantity <= 0)
+    return alert("تعداد کالا معتبر نیست.");
+  if (!/^\d{1,18}$/.test(unitCost) || BigInt(unitCost) <= 0n)
+    return alert("قیمت خرید هر واحد معتبر نیست.");
+
+  const existing = supplierInvoiceItems.find(item => item.variantId === variantId);
+
+  if (existing) {
+    if (existing.unitCost !== unitCost)
+      return alert("این کالا قبلاً با قیمت دیگری ثبت شده؛ ابتدا ردیف قبلی را حذف کن.");
+    existing.quantity += quantity;
+  } else {
+    const label = selected?.textContent || "کالای انتخاب‌شده";
+    const parts = label.split("|").map(part => part.trim());
+    supplierInvoiceItems.push({
+      variantId,
+      productName: parts[0] || label,
+      variantName: parts[1] || "",
+      quantity,
+      unitCost,
+      warrantyEnabled,
+      warrantyMonths,
+      warrantyTerms
+    });
+  }
+
+  itemQuantityInput.value = "1";
+  itemUnitCostInput.value = "";
+  renderSupplierInvoiceItems();
+});
+
+invoiceItemsBox.addEventListener("click", event => {
+  const button = event.target.closest("[data-remove-invoice-item]");
+  if (!button) return;
+  const index = Number(button.dataset.removeInvoiceItem);
+  if (!Number.isInteger(index) || index < 0 || index >= supplierInvoiceItems.length) return;
+  supplierInvoiceItems.splice(index, 1);
+  renderSupplierInvoiceItems();
+});
+
+
+const statementPanel = root.querySelector("#supplierStatementPanel");
+
+  let suppliers = [];
+
+  async function loadSuppliers(search = "") {
+    const data = await request(
+      "/admin/suppliers" + (search ? "?search=" + encodeURIComponent(search) : "")
+    );
+    suppliers = Array.isArray(data) ? data : (data.suppliers || data.items || []);
+
+    supplierSelect.innerHTML =
+      '<option value="">انتخاب تأمین‌کننده</option>' +
+      suppliers.map(s => `<option value="${safe(s.id)}">${safe(s.name)}</option>`).join("");
+
+    supplierList.innerHTML = suppliers.length ? `
+      <div class="radin-supplier-table-wrap"><table>
+        <thead><tr><th>نام</th><th>موبایل</th><th>تعداد فاکتور</th><th>عملیات</th></tr></thead>
+        <tbody>${suppliers.map(s => `
+          <tr>
+            <td>${safe(s.name)}</td>
+            <td>${safe(s.mobile || "—")}</td>
+            <td>${money(s._count?.invoices || 0)}</td>
+            <td><button class="btn alt" data-supplier-statement="${safe(s.id)}">صورت‌حساب</button></td>
+          </tr>`).join("")}
+        </tbody>
+      </table></div>` : "<p>هنوز تأمین‌کننده‌ای ثبت نشده است.</p>";
+  }
+
+
+  async function loadRadinVariants(search = "") {
+    const data = await request(
+      "/admin/radin-codes" + (search ? "?search=" + encodeURIComponent(search) : "")
+    );
+    const variants = Array.isArray(data) ? data : (data.items || []);
+
+    variantSelect.innerHTML =
+      '<option value="">انتخاب کالا و تنوع</option>' +
+      variants.map(v => {
+        const label = [
+          v.productName,
+          v.variantName,
+          v.radinCode || "بدون شناسه"
+        ].filter(Boolean).join(" | ");
+        return `<option value="${safe(v.variantId)}">${safe(label)}</option>`;
+      }).join("");
+
+    if (!variants.length) {
+      variantSelect.innerHTML = '<option value="">کالایی پیدا نشد</option>';
+    }
+  }
+
+  async function loadInvoices() {
+    const data = await request("/admin/supplier-invoices");
+    const invoices = Array.isArray(data) ? data : (data.invoices || data.items || []);
+
+    invoiceList.innerHTML = invoices.length ? `
+      <div class="radin-supplier-table-wrap"><table>
+        <thead><tr><th>شماره</th><th>تأمین‌کننده</th><th>مبلغ کل</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+        <tbody>${invoices.map(inv => `
+          <tr>
+            <td>${safe(inv.invoiceNumber || inv.id)}</td>
+            <td>${safe(inv.supplier?.name || "—")}</td>
+            <td>${money(inv.totalAmount)} ریال</td>
+            <td>${inv.status === "POSTED" ? "قطعی‌شده" : inv.status === "VOIDED" ? "باطل‌شده" : "پیش‌نویس"}</td>
+            <td>
+              <button class="btn alt" data-view-supplier-invoice="${safe(inv.id)}">مشاهده</button> <button class="btn alt" data-edit-supplier-invoice="${safe(inv.id)}">ویرایش</button> ${inv.status === "DRAFT"
+                ? `<button class="btn" data-post-invoice="${safe(inv.id)}">قطعی‌کردن و ورود کالا</button>`
+                : ""}
+            </td>
+          </tr>`).join("")}
+        </tbody>
+      </table></div>` : "<p>هنوز فاکتوری ثبت نشده است.</p>";
+  }
+
+  root.querySelector("#supplierCreateForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const body = Object.fromEntries(form.entries());
+    if (!body.name.trim()) return alert("نام تأمین‌کننده را وارد کن.");
+
+    try {
+      await request("/admin/suppliers", {
+        method: "POST",
+        body: JSON.stringify(body)
+      });
+      alert("تأمین‌کننده ثبت شد.");
+      event.currentTarget.reset();
+      await loadSuppliers(root.querySelector("#supplierSearch").value);
+    } catch (error) {
+      alert(error.message || "ثبت تأمین‌کننده انجام نشد.");
+    }
+  });
+
+
+root.querySelector("#supplierInvoiceForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const invoiceForm = event.currentTarget;
+  const form = new FormData(invoiceForm);
+  const value = Object.fromEntries(form.entries());
+
+  const discountAmount = String(value.discountAmount || "0").replace(/[,\s٬]/g, "");
+  const shippingAmount = String(value.shippingAmount || "0").replace(/[,\s٬]/g, "");
+
+  if (!value.supplierId) return alert("تأمین‌کننده را انتخاب کن.");
+  if (!supplierInvoiceItems.length) return alert("حداقل یک کالا اضافه کن.");
+  if (!/^\d{1,18}$/.test(discountAmount)) return alert("مبلغ تخفیف معتبر نیست.");
+  if (!/^\d{1,18}$/.test(shippingAmount)) return alert("هزینه حمل معتبر نیست.");
+
+  const items = supplierInvoiceItems.map(item => ({
+    variantId: item.variantId,
+    quantity: item.quantity,
+    unitCost: item.unitCost,
+    ...(item.warrantyEnabled !== null ? {
+      warrantyEnabled: item.warrantyEnabled,
+      warrantyMonths: item.warrantyMonths,
+      warrantyTerms: item.warrantyTerms
+    } : {})
+  }));
+
+  try {
+    await request("/admin/supplier-invoices", {
+      method: "POST",
+      body: JSON.stringify({
+        supplierId: value.supplierId,
+        invoiceNumber: value.invoiceNumber || null,
+        invoiceDate: value.invoiceDate || null,
+        note: value.note || null,
+        discountAmount,
+        shippingAmount,
+        items
+      })
+    });
+
+    alert("پیش‌نویس فاکتور چندقلمی ذخیره شد؛ موجودی هنوز تغییر نکرده است.");
+    invoiceForm.reset();
+    supplierInvoiceItems = [];
+    renderSupplierInvoiceItems();
+    await loadInvoices();
+  } catch (error) {
+    alert(error.message || "ثبت فاکتور انجام نشد.");
+  }
+});
+
+
+const supplierInvoiceDetailPanel = root.querySelector("#supplierInvoiceDetailPanel");
+
+invoiceList.addEventListener("click", async event => {
+  const viewButton = event.target.closest("[data-view-supplier-invoice]");
+  const editButton = event.target.closest("[data-edit-supplier-invoice]");
+  const button = viewButton || editButton;
+  if (!button) return;
+
+  const invoiceId = button.dataset.viewSupplierInvoice ||
+                    button.dataset.editSupplierInvoice;
+  const editing = Boolean(editButton);
+
+  try {
+    const invoice = await request(
+      `/admin/supplier-invoices/${encodeURIComponent(invoiceId)}`
+    );
+
+    const statusLabel = invoice.status === "POSTED" ? "قطعی‌شده" :
+      invoice.status === "VOIDED" ? "باطل‌شده" : "پیش‌نویس";
+
+    const itemRows = (invoice.items || []).map((item, index) => {
+      const productName = item.variant?.product?.name || item.productName || "کالا";
+      const variantName = item.variant?.title || item.variantName || "";
+      const qty = BigInt(item.quantity || 0);
+      const landed = item.landedTotalCost == null ? null : BigInt(item.landedTotalCost);
+      const average = landed !== null && qty > 0n ? landed / qty : null;
+      const remainder = landed !== null && qty > 0n ? landed % qty : null;
+      return `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${safe(productName)} ${safe(variantName)}</td>
+          <td>${money(item.quantity)}</td>
+          <td>${money(item.unitCost)} ریال</td>
+          <td>${money(item.lineTotal)} ریال</td>
+          <td>${item.landedDiscountAmount == null ? "—" : money(item.landedDiscountAmount) + " ریال"}</td>
+          <td>${item.landedShippingAmount == null ? "—" : money(item.landedShippingAmount) + " ریال"}</td>
+          <td>${landed === null ? "—" : money(landed.toString()) + " ریال"}</td>
+          <td>${average === null ? "—" : money(average.toString()) + " ریال" + (remainder ? `<small>؛ باقی‌مانده تقسیم: ${remainder}</small>` : "")}</td>
+          <td>${item.warrantyEnabled ? `${money(item.warrantyMonths || 0)} ماه` : "فاقد ضمانت"}</td>
+        </tr>`;
+    }).join("");
+
+    if (!editing) {
+      supplierInvoiceDetailPanel.innerHTML = `
+        <div class="radin-supplier-head">
+          <div>
+            <h3>فاکتور ${safe(invoice.invoiceNumber || invoice.id)}</h3>
+            <p>تأمین‌کننده: ${safe(invoice.supplier?.name || "—")}</p>
+            <p>وضعیت: ${statusLabel}</p>
+          </div>
+          <button class="btn" id="supplierPrintInvoice">چاپ فاکتور</button>
+        <thead><tr><th>ردیف</th><th>کالا</th><th>تعداد</th><th>قیمت خام واحد</th><th>جمع خام</th><th>تخفیف تخصیصی</th><th>حمل تخصیصی</th><th>بهای تمام‌شده کل</th><th>میانگین بهای واقعی واحد</th><th>ضمانت</th></tr></thead>
+        <div class="radin-supplier-summary">
+          <div><small>جمع اقلام</small><strong>${money(invoice.subtotal)} ریال</strong></div>
+          <div><small>تخفیف</small><strong>${money(invoice.discountAmount)} ریال</strong></div>
+          <div><small>هزینه حمل</small><strong>${money(invoice.shippingAmount)} ریال</strong></div>
+          <div><small>مبلغ نهایی</small><strong>${money(invoice.totalAmount)} ریال</strong></div>
+        </div>
+        <div class="radin-supplier-table-wrap"><table>
+          <thead><tr><th>ردیف</th><th>کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
+          <tbody>${itemRows || "<tr><td colspan='10'>بدون کالا</td></tr>"}</tbody>
+        </table></div>
+        <p>${safe(invoice.note || "")}</p>
+        ${invoice.status === "DRAFT"
+          ? `<div class="radin-supplier-actions">
+              <button class="btn alt" data-edit-supplier-invoice="${safe(invoice.id)}">ویرایش پیش‌نویس</button>
+              <button class="btn danger" data-void-supplier-invoice="${safe(invoice.id)}">ابطال پیش‌نویس</button>
+            </div>`
+          : "<p class='radin-supplier-hint'>این فاکتور قطعی یا باطل شده و قابل ویرایش نیست.</p>"}
+      `;
+
+      supplierInvoiceDetailPanel.querySelector("#supplierPrintInvoice")
+        .addEventListener("click", () => {
+          const printWindow = window.open("", "_blank");
+          if (!printWindow) return alert("مرورگر اجازه بازشدن پنجره چاپ را نداد.");
+
+          printWindow.document.write(`
+            <!doctype html><html lang="fa" dir="rtl">
+            <head><meta charset="utf-8"><title>فاکتور خرید رادین</title>
+            <style>
+              body{font-family:Tahoma,Arial;padding:25px;color:#222}
+              h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:20px}
+              <thead><tr><th>ردیف</th><th>کالا</th><th>تعداد</th><th>قیمت خام واحد</th><th>جمع خام</th><th>تخفیف تخصیصی</th><th>حمل تخصیصی</th><th>بهای تمام‌شده کل</th><th>میانگین بهای واقعی واحد</th><th>ضمانت</th></tr></thead>
+              .summary{margin-top:20px;line-height:2}
+              @media print{button{display:none}}
+            </style></head><body>
+            <h2>رادین | فاکتور خرید</h2>
+            <p>شماره فاکتور: ${safe(invoice.invoiceNumber || invoice.id)}</p>
+            <p>تأمین‌کننده: ${safe(invoice.supplier?.name || "—")}</p>
+            <p>وضعیت: ${statusLabel}</p>
+            <table><thead><tr><th>ردیف</th><th>کالا</th><th>تعداد</th><th>قیمت خام واحد</th><th>جمع خام</th><th>تخفیف تخصیصی</th><th>حمل تخصیصی</th><th>بهای تمام‌شده کل</th><th>میانگین بهای واقعی واحد</th><th>ضمانت</th></tr></thead>
+            <tbody>${itemRows}</tbody></table>
+            <div class="summary">
+              جمع اقلام: ${money(invoice.subtotal)} ریال<br>
+              تخفیف: ${money(invoice.discountAmount)} ریال<br>
+              حمل: ${money(invoice.shippingAmount)} ریال<br>
+              <strong>مبلغ نهایی: ${money(invoice.totalAmount)} ریال</strong>
+            </div>
+            <p>${safe(invoice.note || "")}</p>
+            <script>window.onload=()=>window.print();<\/script>
+            </body></html>`);
+          printWindow.document.close();
+        });
+      return;
+    }
+
+    if (invoice.status !== "DRAFT") {
+      return alert("فقط پیش‌نویس قابل ویرایش است.");
+    }
+
+    await loadRadinVariants();
+    const availableOptions = [...variantSelect.options]
+      .filter(option => option.value)
+      .map(option => `<option value="${safe(option.value)}">${safe(option.textContent)}</option>`)
+      .join("");
+
+    let editableItems = (invoice.items || []).map(item => ({
+      variantId: item.variantId,
+      quantity: Number(item.quantity),
+      unitCost: String(item.unitCost)
+    }));
+
+    supplierInvoiceDetailPanel.innerHTML = `
+      <h3>ویرایش پیش‌نویس فاکتور</h3>
+      <form id="supplierInvoiceEditForm" class="radin-supplier-form">
+        <label>شماره فاکتور</label>
+        <input name="invoiceNumber" value="${safe(invoice.invoiceNumber || "")}">
+        <label>تاریخ فاکتور</label>
+        <input name="invoiceDate" type="date" value="${safe(String(invoice.invoiceDate || "").slice(0,10))}">
+        <label>تخفیف (ریال)</label>
+        <input name="discountAmount" inputmode="numeric" value="${safe(invoice.discountAmount || "0")}">
+        <label>هزینه حمل (ریال)</label>
+        <input name="shippingAmount" inputmode="numeric" value="${safe(invoice.shippingAmount || "0")}">
+        <label>توضیحات</label>
+        <textarea name="note">${safe(invoice.note || "")}</textarea>
+        <h4>اقلام فاکتور</h4>
+        <div id="supplierEditInvoiceItems"></div>
+        <button type="button" class="btn alt" id="supplierEditAddItem">افزودن ردیف</button>
+        <button class="btn" type="submit">ذخیره تغییرات پیش‌نویس</button>
+      </form>`;
+
+    const editForm = supplierInvoiceDetailPanel.querySelector("#supplierInvoiceEditForm");
+    const editItemsBox = editForm.querySelector("#supplierEditInvoiceItems");
+
+    function renderEditItems() {
+      editItemsBox.innerHTML = editableItems.map((item, index) => `
+        <div class="radin-edit-invoice-row" data-edit-row="${index}">
+          <select data-edit-variant>${availableOptions}</select>
+          <input data-edit-quantity type="number" min="1" step="1"
+            value="${safe(item.quantity)}" placeholder="تعداد">
+          <input data-edit-cost inputmode="numeric"
+            value="${safe(item.unitCost)}" placeholder="قیمت واحد">
+          <button type="button" class="btn alt" data-edit-remove="${index}">حذف ردیف</button>
+        </div>`).join("");
+
+      [...editItemsBox.querySelectorAll("[data-edit-row]")].forEach((row, index) => {
+        row.querySelector("[data-edit-variant]").value = editableItems[index].variantId;
+      });
+    }
+
+    renderEditItems();
+
+    editForm.querySelector("#supplierEditAddItem").addEventListener("click", () => {
+      editableItems.push({variantId:"", quantity:1, unitCost:""});
+      renderEditItems();
+    });
+
+    editItemsBox.addEventListener("click", event => {
+      const remove = event.target.closest("[data-edit-remove]");
+      if (!remove) return;
+      editableItems.splice(Number(remove.dataset.editRemove), 1);
+      renderEditItems();
+    });
+
+    editForm.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const items = [...editItemsBox.querySelectorAll("[data-edit-row]")].map(row => ({
+        variantId: row.querySelector("[data-edit-variant]").value,
+        quantity: Number(row.querySelector("[data-edit-quantity]").value),
+        unitCost: String(row.querySelector("[data-edit-cost]").value).replace(/[,\s٬]/g, "")
+      }));
+
+      if (!items.length || items.some(item =>
+        !item.variantId ||
+        !Number.isSafeInteger(item.quantity) || item.quantity <= 0 ||
+        !/^\d{1,18}$/.test(item.unitCost)
+      )) return alert("اطلاعات اقلام فاکتور را کامل و صحیح وارد کن.");
+
+      const values = Object.fromEntries(new FormData(editForm).entries());
+      const discountAmount = String(values.discountAmount || "0").replace(/[,\s٬]/g, "");
+      const shippingAmount = String(values.shippingAmount || "0").replace(/[,\s٬]/g, "");
+
+      if (!/^\d{1,18}$/.test(discountAmount) ||
+          !/^\d{1,18}$/.test(shippingAmount)) {
+        return alert("مبلغ تخفیف یا حمل معتبر نیست.");
+      }
+
+      try {
+        await request(`/admin/supplier-invoices/${encodeURIComponent(invoice.id)}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            invoiceNumber: values.invoiceNumber || null,
+            invoiceDate: values.invoiceDate || null,
+            note: values.note || null,
+            discountAmount,
+            shippingAmount,
+            items
+          })
+        });
+
+        alert("پیش‌نویس فاکتور به‌روزرسانی شد؛ موجودی تغییر نکرده است.");
+        await loadInvoices();
+        const refreshed = await request(
+          `/admin/supplier-invoices/${encodeURIComponent(invoice.id)}`
+        );
+        supplierInvoiceDetailPanel.innerHTML =
+          `<h3>پیش‌نویس ذخیره شد: ${safe(refreshed.invoiceNumber || refreshed.id)}</h3>
+           <p>برای مشاهده جزئیات، دوباره روی دکمه مشاهده بزن.</p>`;
+      } catch (error) {
+        alert(error.message || "ذخیره ویرایش انجام نشد.");
+      }
+    });
+
+  } catch (error) {
+    alert(error.message || "دریافت اطلاعات فاکتور انجام نشد.");
+  }
+});
+
+
+invoiceList.addEventListener("click", async event => {
+    const button = event.target.closest("[data-post-invoice]");
+    if (!button) return;
+    if (!confirm("فاکتور قطعی شود و تعداد کالاهای آن به موجودی انبار اضافه شود؟")) return;
+
+    button.disabled = true;
+    try {
+      await request(`/admin/supplier-invoices/${encodeURIComponent(button.dataset.postInvoice)}/post`, {
+        method: "POST",
+        body: JSON.stringify({})
+      });
+      alert("فاکتور قطعی شد و ورود کالا ثبت شد.");
+      await loadInvoices();
+    } catch (error) {
+      alert(error.message || "قطعی‌کردن فاکتور انجام نشد.");
+      button.disabled = false;
+    }
+  });
+
+  supplierInvoiceDetailPanel.addEventListener("click", async event => {
+  const button = event.target.closest("[data-void-supplier-invoice]");
+  if (!button) return;
+
+  const invoiceId = button.dataset.voidSupplierInvoice;
+  if (!confirm("این پیش‌نویس باطل شود؟ موجودی و دفتر مالی تغییری نخواهند کرد.")) return;
+
+  button.disabled = true;
+  try {
+    await request(`/admin/supplier-invoices/${encodeURIComponent(invoiceId)}/void`, {
+      method: "POST",
+      body: JSON.stringify({})
+    });
+
+    alert("پیش‌نویس فاکتور با موفقیت باطل شد.");
+    supplierInvoiceDetailPanel.innerHTML = "";
+    await loadInvoices();
+  } catch (error) {
+    alert(error.message || "ابطال پیش‌نویس انجام نشد.");
+    button.disabled = false;
+  }
+});
+
+supplierList.addEventListener("click", async event => {
+    const button = event.target.closest("[data-supplier-statement]");
+    if (!button) return;
+
+    try {
+      const data = await request(
+        `/admin/suppliers/${encodeURIComponent(button.dataset.supplierStatement)}/statement`
+      );
+      const balance = data.balance || {};
+      const payableNow = BigInt(balance.availableBalance || "0");
+      const debtBalance = BigInt(balance.balance || "0");
+      const supplierCredit = debtBalance < 0n ? -debtBalance : 0n;
+
+      const invoices = data.invoices || [];
+      const paymentMethodLabels = {
+        CASH: "نقدی",
+        BANK_TRANSFER: "انتقال بانکی",
+        CARD_TO_CARD: "کارت‌به‌کارت",
+        CHEQUE: "چک"
+      };
+      const paymentStatusLabels = {
+        CONFIRMED: "قطعی",
+        PENDING: "در انتظار",
+        VOIDED: "باطل‌شده"
+      };
+
+      statementPanel.innerHTML = `
+        <h3>صورت‌حساب: ${safe(data.supplier?.name || "تأمین‌کننده")}</h3>
+        <div class="radin-supplier-summary">
+          <div><small>جمع فاکتورهای قطعی</small><strong>${money(balance.invoiceTotal)} ریال</strong></div>
+          <div><small>پرداخت قطعی</small><strong>${money(balance.paidTotal)} ریال</strong></div>
+          <div><small>کسر بابت برگشت خرید</small><strong>${money(balance.returnTotal)} ریال</strong></div>
+          <div><small>پرداخت در انتظار</small><strong>${money(balance.pendingTotal)} ریال</strong></div>
+          <div><small>مانده بدهی</small><strong>${money(debtBalance > 0n ? debtBalance : 0n)} ریال</strong></div>
+          <div><small>قابل پرداخت فعلی</small><strong>${money(payableNow > 0n ? payableNow : 0n)} ریال</strong></div>
+          <div><small>بستانکاری تأمین‌کننده</small><strong>${money(supplierCredit)} ریال</strong></div>
+        </div>
+        <div class="radin-supplier-table-wrap"><table>
+          <thead><tr><th>فاکتور</th><th>وضعیت</th><th>مبلغ</th><th>برگشت خرید</th><th>پرداخت‌ها</th></tr></thead>
+          <tbody>${invoices.map(inv => `
+            <tr>
+              <td>${safe(inv.invoiceNumber || inv.id)}</td>
+              <td>${inv.status === "POSTED" ? "قطعی" : inv.status === "VOIDED" ? "باطل" : "پیش‌نویس"}</td>
+              <td>${money(inv.totalAmount)} ریال</td>
+              <td>${(inv.returns || []).map(r =>
+                `${safe(r.returnNumber || r.id)} - ${money(r.totalAmount)} ریال${r.reason ? " - " + safe(r.reason) : ""}`
+              ).join("<br>") || "—"}</td>
+              <td>${(inv.payments || []).map(p =>
+                `${money(p.amount)} ریال - ${safe(paymentMethodLabels[p.method] || p.method)} - ${safe(paymentStatusLabels[p.status] || p.status)}`
+              ).join("<br>") || "—"}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table></div>
+        <form id="supplierPaymentForm" class="radin-supplier-form">
+          <h4>ثبت پرداخت تأمین‌کننده</h4>
+          <select name="invoiceId" required>
+            <option value="">انتخاب فاکتور قطعی</option>
+            ${invoices.filter(i => i.status === "POSTED").map(i =>
+              `<option value="${safe(i.id)}">${safe(i.invoiceNumber || i.id)} - ${money(i.totalAmount)} ریال</option>`
+            ).join("")}
+          </select>
+          <select name="method" required>
+            <option value="CASH">نقدی</option>
+            <option value="BANK_TRANSFER">انتقال بانکی</option>
+            <option value="CARD_TO_CARD">کارت‌به‌کارت</option>
+            <option value="CHEQUE">چک پرداختی</option>
+          </select>
+          <input name="amount" inputmode="numeric" placeholder="مبلغ پرداخت (ریال)" required>
+          <input name="reference" placeholder="شماره پیگیری یا مرجع">
+          <textarea name="note" placeholder="توضیحات پرداخت"></textarea>
+          <button class="btn" type="submit">ثبت پرداخت</button>
+        </form>
+        <p class="radin-supplier-hint">پرداخت چکی تا زمان وصول، از موجودی صندوق و بانک کسر نمی‌شود.</p>
+      `;
+
+      const paymentForm = statementPanel.querySelector("#supplierPaymentForm");
+      paymentForm.addEventListener("submit", async ev => {
+        ev.preventDefault();
+        const values = Object.fromEntries(new FormData(paymentForm).entries());
+        const amount = String(values.amount).replace(/[,\s٬]/g, "");
+        if (!/^\d{1,18}$/.test(amount) || BigInt(amount) <= 0n) {
+          return alert("مبلغ پرداخت معتبر نیست.");
+        }
+        try {
+          await request(`/admin/supplier-invoices/${encodeURIComponent(values.invoiceId)}/payments`, {
+            method: "POST",
+            body: JSON.stringify({
+              method: values.method,
+              amount,
+              reference: values.reference || null,
+              note: values.note || null
+            })
+          });
+          alert(values.method === "CHEQUE"
+            ? "چک پرداختی ثبت شد و تا زمان وصول، در انتظار باقی می‌ماند."
+            : "پرداخت ثبت و به دفتر صندوق و بانک متصل شد.");
+          await loadInvoices();
+          button.click();
+        } catch (error) {
+          alert(error.message || "ثبت پرداخت انجام نشد.");
+        }
+      });
+    } catch (error) {
+      alert(error.message || "دریافت صورت‌حساب انجام نشد.");
+    }
+  });
+
+
+// SUPPLIER PAYABLE CHEQUES
+const chequePanel = root.querySelector("#supplierPayableChequesPanel");
+const chequeList = root.querySelector("#supplierPayableChequeList");
+const chequeFilter = root.querySelector("#supplierChequeStatusFilter");
+
+const chequeLabels = {
+  REGISTERED: "ثبت‌شده",
+  PRESENTED: "ارائه‌شده به بانک",
+  CLEARED: "وصول‌شده",
+  BOUNCED: "برگشت‌خورده",
+  CANCELLED: "باطل‌شده"
+};
+
+function chequeDate(value) {
+  if (!value) return "—";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("fa-IR");
+}
+
+async function loadSupplierPayableCheques() {
+  const status = chequeFilter.value;
+  const url = "/admin/supplier-payment-cheques" +
+    (status ? "?status=" + encodeURIComponent(status) : "");
+  chequeList.textContent = "در حال دریافت...";
+  const data = await request(url);
+  const items = data.items || [];
+
+  if (!items.length) {
+    chequeList.innerHTML = "<p>چکی برای نمایش وجود ندارد.</p>";
+    return;
+  }
+
+  chequeList.innerHTML = `
+    <div class="radin-supplier-table-wrap"><table>
+      <thead><tr>
+        <th>تأمین‌کننده / فاکتور</th><th>مبلغ</th>
+        <th>شماره و بانک</th><th>سررسید</th><th>وضعیت</th><th>عملیات</th>
+      </tr></thead>
+      <tbody>
+      ${items.map(item => {
+        let actions = "";
+        if (!item.chequeNumber || !item.chequeStatus) {
+          actions = `
+            <form data-cheque-register="${safe(item.id)}" class="radin-supplier-form">
+              <input name="chequeNumber" placeholder="شماره چک *" required maxlength="64">
+              <input name="bankName" placeholder="نام بانک *" required maxlength="120">
+              <input name="issuerName" placeholder="نام صادرکننده">
+              <label>تاریخ سررسید</label>
+              <input name="dueDate" type="date" required>
+              <button class="btn" type="submit">ثبت مشخصات</button>
+            </form>`;
+        } else {
+          const next = {
+            REGISTERED: ["PRESENTED", "CANCELLED"],
+            PRESENTED: ["CLEARED", "BOUNCED", "CANCELLED"],
+            BOUNCED: ["PRESENTED", "CANCELLED"],
+            CLEARED: [],
+            CANCELLED: []
+          }[item.chequeStatus] || [];
+          actions = next.map(status => `
+            <button type="button" class="btn alt"
+              data-cheque-id="${safe(item.id)}" data-cheque-next="${status}">
+              ${{PRESENTED:"ارائه به بانک",CLEARED:"ثبت وصول",BOUNCED:"ثبت برگشت",CANCELLED:"ابطال"}[status]}
+            </button>`).join(" ");
+        }
+
+        const history = (item.history || []).map(h =>
+          `<p>${safe(chequeLabels[h.toStatus] || h.toStatus)} — ${safe(chequeDate(h.createdAt))} ${safe(h.note || "")}</p>`
+        ).join("");
+
+        return `<tr>
+          <td>${safe(item.supplierName || "—")}<br><small>${safe(item.invoiceNumber || item.invoiceId || "")}</small></td>
+          <td>${money(item.amount)} ریال</td>
+          <td>${safe(item.chequeNumber || "ثبت‌نشده")}<br>${safe(item.bankName || "")}<br>${safe(item.issuerName || "")}</td>
+          <td>${chequeDate(item.dueDate)}</td>
+          <td>${safe(chequeLabels[item.chequeStatus] || "ثبت مشخصات نشده")}</td>
+          <td>${actions}
+            ${history ? `<details><summary>تاریخچه</summary>${history}</details>` : ""}
+          </td>
+        </tr>`;
+      }).join("")}
+      </tbody>
+    </table></div>`;
+}
+
+chequePanel.addEventListener("submit", async event => {
+  const form = event.target.closest("[data-cheque-register]");
+  if (!form) return;
+  event.preventDefault();
+  const values = Object.fromEntries(new FormData(form).entries());
+  const button = form.querySelector("button");
+  button.disabled = true;
+  try {
+    await request(`/admin/supplier-payments/${encodeURIComponent(form.dataset.chequeRegister)}/cheque`, {
+      method: "PATCH",
+      body: JSON.stringify(values)
+    });
+    alert("مشخصات چک ثبت شد.");
+    await loadSupplierPayableCheques();
+  } catch (error) {
+    alert(error.message || "ثبت چک ناموفق بود.");
+    button.disabled = false;
+  }
+});
+
+chequePanel.addEventListener("click", async event => {
+  const button = event.target.closest("[data-cheque-next]");
+  if (!button) return;
+  const status = button.dataset.chequeNext;
+  const warning = status === "CLEARED"
+    ? "آیا چک واقعاً وصول شده؟ خروج وجه در دفتر بانک ثبت خواهد شد."
+    : `وضعیت چک به «${chequeLabels[status]}» تغییر کند؟`;
+  if (!confirm(warning)) return;
+
+  let note = "";
+  if (status === "BOUNCED" || status === "CANCELLED")
+    note = prompt("علت یا توضیح (اختیاری):") || "";
+
+  button.disabled = true;
+  try {
+    await request(`/admin/supplier-payments/${encodeURIComponent(button.dataset.chequeId)}/cheque-status`, {
+      method: "PATCH",
+      body: JSON.stringify({status, note})
+    });
+    alert("وضعیت چک ثبت شد.");
+    await loadSupplierPayableCheques();
+  } catch (error) {
+    alert(error.message || "تغییر وضعیت ناموفق بود.");
+    button.disabled = false;
+  }
+});
+
+chequeFilter.addEventListener("change", () =>
+  loadSupplierPayableCheques().catch(e => chequeList.textContent = e.message)
+);
+root.querySelector("#supplierChequesRefresh").addEventListener("click", () =>
+  loadSupplierPayableCheques().catch(e => alert(e.message))
+);
+
+
+// ===== RADIN SUPPLIER RETURNS UI =====
+const returnPanel = root.querySelector("#supplierReturnsPanel");
+const returnForm = root.querySelector("#supplierReturnForm");
+const returnInvoiceSelect = root.querySelector("#supplierReturnInvoice");
+const returnItemsBox = root.querySelector("#supplierReturnItemsBox");
+const returnTotalBox = root.querySelector("#supplierReturnTotal");
+const returnListBox = root.querySelector("#supplierReturnList");
+const returnDetailBox = root.querySelector("#supplierReturnDetail");
+const returnFilter = root.querySelector("#supplierReturnStatusFilter");
+const returnCancelEdit = root.querySelector("#supplierReturnCancelEdit");
+let returnCurrentInvoice = null;
+let returnEditingId = null;
+
+const returnStatusText = {
+  DRAFT: "پیش‌نویس",
+  POSTED: "ثبت نهایی‌شده",
+  VOIDED: "باطل‌شده"
+};
+
+function returnDateText(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+async function loadReturnInvoices() {
+  const data = await request("/admin/supplier-invoices");
+  const rows = Array.isArray(data) ? data : (data.invoices || data.items || []);
+  returnInvoiceSelect.innerHTML =
+    '<option value="">انتخاب فاکتور خرید قطعی</option>' +
+    rows.filter(x => x.status === "POSTED").map(x =>
+      `<option value="${safe(x.id)}">${safe(x.invoiceNumber || x.id)} | ${safe(x.supplier?.name || "تأمین‌کننده")}</option>`
+    ).join("");
+}
+
+async function loadSupplierReturns() {
+  const status = returnFilter.value;
+  const data = await request("/admin/supplier-returns" +
+    (status ? "?status=" + encodeURIComponent(status) : ""));
+  const rows = Array.isArray(data) ? data : (data.returns || data.items || []);
+
+  returnListBox.innerHTML = rows.length ? `
+    <div class="radin-supplier-table-wrap"><table>
+      <thead><tr><th>شماره</th><th>تأمین‌کننده</th><th>فاکتور</th><th>مبلغ</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+      <tbody>${rows.map(x => `
+        <tr>
+          <td>${safe(x.returnNumber || x.id)}</td>
+          <td>${safe(x.supplier?.name || "—")}</td>
+          <td>${safe(x.invoice?.invoiceNumber || "—")}</td>
+          <td>${money(x.totalAmount)} ریال</td>
+          <td>${safe(returnStatusText[x.status] || x.status)}</td>
+          <td>
+            <button class="btn alt" data-return-view="${safe(x.id)}" type="button">جزئیات</button>
+            ${x.status === "DRAFT" ? `
+              <button class="btn alt" data-return-edit="${safe(x.id)}" type="button">ویرایش</button>
+              <button class="btn" data-return-post="${safe(x.id)}" type="button">ثبت نهایی</button>
+              <button class="btn alt" data-return-void="${safe(x.id)}" type="button">ابطال</button>
+            ` : ""}
+          </td>
+        </tr>`).join("")}</tbody>
+    </table></div>` : "<p>سندی برای نمایش وجود ندارد.</p>";
+}
+
+async function renderReturnInvoice(invoiceId, existingItems = []) {
+  if (!invoiceId) {
+    returnCurrentInvoice = null;
+    returnItemsBox.textContent = "ابتدا فاکتور را انتخاب کن.";
+    returnTotalBox.textContent = "جمع مبلغ برگشت: ۰ ریال";
+    return;
+  }
+
+  const invoice = await request(`/admin/supplier-invoices/${encodeURIComponent(invoiceId)}`);
+  if (invoice.status !== "POSTED") throw new Error("فقط فاکتور قطعی قابل برگشت است.");
+  returnCurrentInvoice = invoice;
+
+  const data = await request("/admin/supplier-returns");
+  const docs = Array.isArray(data) ? data : (data.returns || data.items || []);
+  const returned = new Map();
+
+  docs.filter(x => x.status === "POSTED").forEach(doc =>
+    (doc.items || []).forEach(item =>
+      returned.set(item.supplierInvoiceItemId,
+        (returned.get(item.supplierInvoiceItemId) || 0) + Number(item.quantity || 0))
+    )
+  );
+
+  const editing = new Map(existingItems.map(x => [x.supplierInvoiceItemId, Number(x.quantity || 0)]));
+  const items = invoice.items || [];
+
+  root.querySelector("#supplierReturnInvoiceInfo").innerHTML =
+    `<strong>تأمین‌کننده:</strong> ${safe(invoice.supplier?.name || "—")}<br>
+     <strong>فاکتور:</strong> ${safe(invoice.invoiceNumber || invoice.id)}`;
+
+  returnItemsBox.innerHTML = items.length ? `
+    <div class="radin-supplier-table-wrap"><table>
+      <thead><tr><th>کالا</th><th>خرید</th><th>برگشت قبلی</th><th>مانده</th><th>تعداد جدید</th><th>قیمت واحد</th></tr></thead>
+      <tbody>${items.map(item => {
+        const name = item.variant?.product?.name || item.variant?.title ||
+          item.variant?.name || item.variant?.radinCode || "کالا";
+        const bought = Number(item.quantity || 0);
+        const old = returned.get(item.id) || 0;
+        const current = editing.get(item.id) || 0;
+        const remaining = Math.max(0, bought - old);
+        return `<tr data-return-row="${safe(item.id)}">
+          <td>${safe(name)}</td>
+          <td>${money(bought)}</td><td>${money(old)}</td><td>${money(remaining)}</td>
+          <td><input data-return-qty type="number" min="0" max="${remaining + current}"
+            step="1" value="${current}" style="max-width:85px" ${remaining + current <= 0 ? "disabled" : ""}></td>
+          <td data-return-cost="${safe(item.unitCost)}">${money(item.unitCost)} ریال</td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table></div>` : "<p>این فاکتور قلمی ندارد.</p>";
+
+  updateReturnTotal();
+}
+
+function updateReturnTotal() {
+  let total = 0n;
+  returnItemsBox.querySelectorAll("[data-return-row]").forEach(row => {
+    const qty = Math.max(0, Number(row.querySelector("[data-return-qty]")?.value || 0));
+    const cost = BigInt(row.querySelector("[data-return-cost]")?.dataset.returnCost || "0");
+    if (Number.isSafeInteger(qty)) total += cost * BigInt(qty);
+  });
+  returnTotalBox.textContent = `جمع مبلغ برگشت: ${money(total.toString())} ریال`;
+}
+
+function collectReturnItems() {
+  const items = [];
+  returnItemsBox.querySelectorAll("[data-return-row]").forEach(row => {
+    const quantity = Number(row.querySelector("[data-return-qty]")?.value || 0);
+    if (quantity > 0) items.push({ supplierInvoiceItemId: row.dataset.returnRow, quantity });
+  });
+  return items;
+}
+
+function resetReturnForm() {
+  returnEditingId = null;
+  returnCurrentInvoice = null;
+  returnForm.reset();
+  returnInvoiceSelect.disabled = false;
+  returnItemsBox.textContent = "ابتدا فاکتور را انتخاب کن.";
+  returnTotalBox.textContent = "جمع مبلغ برگشت: ۰ ریال";
+  root.querySelector("#supplierReturnFormTitle").textContent = "ثبت برگشت جدید";
+  root.querySelector("#supplierReturnSave").textContent = "ذخیره پیش‌نویس";
+  returnCancelEdit.hidden = true;
+}
+
+returnInvoiceSelect.addEventListener("change", async () => {
+  try { await renderReturnInvoice(returnInvoiceSelect.value); }
+  catch (e) { alert(e.message || "دریافت فاکتور ناموفق بود."); }
+});
+
+returnItemsBox.addEventListener("input", e => {
+  if (e.target.matches("[data-return-qty]")) updateReturnTotal();
+});
+
+returnForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!returnCurrentInvoice) return alert("فاکتور خرید را انتخاب کن.");
+
+  const items = collectReturnItems();
+  if (!items.length) return alert("تعداد برگشتی حداقل یک قلم را وارد کن.");
+
+  const values = Object.fromEntries(new FormData(returnForm).entries());
+  const body = {
+    returnNumber: values.returnNumber || null,
+    returnDate: values.returnDate || null,
+    reason: (values.reason || "").trim(),
+    note: values.note || null,
+    items
+  };
+  if (body.reason.length < 2) return alert("علت برگشت را وارد کن.");
+
+  const button = root.querySelector("#supplierReturnSave");
+  button.disabled = true;
+  try {
+    if (returnEditingId) {
+      await request(`/admin/supplier-returns/${encodeURIComponent(returnEditingId)}`, {
+        method: "PATCH", body: JSON.stringify(body)
+      });
+      alert("پیش‌نویس ویرایش شد.");
+    } else {
+      await request("/admin/supplier-returns", {
+        method: "POST",
+        body: JSON.stringify({ ...body, invoiceId: returnCurrentInvoice.id })
+      });
+      alert("پیش‌نویس ذخیره شد؛ موجودی هنوز تغییر نکرده است.");
+    }
+    resetReturnForm();
+    await loadSupplierReturns();
+  } catch (error) {
+    alert(error.message || "ذخیره برگشت انجام نشد.");
+  } finally { button.disabled = false; }
+});
+
+returnCancelEdit.addEventListener("click", resetReturnForm);
+
+async function editSupplierReturn(id) {
+  const doc = await request(`/admin/supplier-returns/${encodeURIComponent(id)}`);
+  if (doc.status !== "DRAFT") throw new Error("فقط پیش‌نویس قابل ویرایش است.");
+
+  returnEditingId = doc.id;
+  returnInvoiceSelect.value = doc.invoiceId;
+  returnInvoiceSelect.disabled = true;
+  await renderReturnInvoice(doc.invoiceId, doc.items || []);
+
+  returnForm.elements.returnNumber.value = doc.returnNumber || "";
+  returnForm.elements.returnDate.value = returnDateText(doc.returnDate);
+  returnForm.elements.reason.value = doc.reason || "";
+  returnForm.elements.note.value = doc.note || "";
+  root.querySelector("#supplierReturnFormTitle").textContent = "ویرایش پیش‌نویس برگشت";
+  root.querySelector("#supplierReturnSave").textContent = "ذخیره تغییرات";
+  returnCancelEdit.hidden = false;
+  returnPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function showReturnDetail(doc) {
+  const rows = (doc.items || []).map((item, i) => `
+    <tr><td>${i + 1}</td>
+    <td>${safe(item.variant?.product?.name || item.variant?.title || item.variant?.name || "کالا")}</td>
+    <td>${money(item.quantity)}</td><td>${money(item.unitCost)} ریال</td>
+    <td>${money(item.lineTotal)} ریال</td></tr>`).join("");
+
+  returnDetailBox.hidden = false;
+  returnDetailBox.innerHTML = `
+    <h3>برگه برگشت ${safe(doc.returnNumber || doc.id)}</h3>
+    <p>تأمین‌کننده: ${safe(doc.supplier?.name || "—")} | فاکتور: ${safe(doc.invoice?.invoiceNumber || "—")}</p>
+    <p>تاریخ: ${safe(returnDateText(doc.returnDate))} | وضعیت: ${safe(returnStatusText[doc.status] || doc.status)}</p>
+    <p>علت: ${safe(doc.reason || "—")}</p>
+    <div class="radin-supplier-table-wrap"><table>
+      <thead><tr><th>ردیف</th><th>کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <h3>جمع مبلغ برگشت: ${money(doc.totalAmount)} ریال</h3>
+    <p>${safe(doc.note || "")}</p>
+    <button class="btn alt" type="button" data-return-print>چاپ برگه</button>`;
+}
+
+returnListBox.addEventListener("click", async e => {
+  const view = e.target.closest("[data-return-view]");
+  const edit = e.target.closest("[data-return-edit]");
+  const post = e.target.closest("[data-return-post]");
+  const cancel = e.target.closest("[data-return-void]");
+
+  try {
+    if (view) {
+      const doc = await request(`/admin/supplier-returns/${encodeURIComponent(view.dataset.returnView)}`);
+      showReturnDetail(doc);
+      returnDetailBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (edit) {
+      await editSupplierReturn(edit.dataset.returnEdit);
+    } else if (post) {
+      if (!confirm("برگشت قطعی شود؟ موجودی کاهش و بدهی تأمین‌کننده اصلاح می‌شود.")) return;
+      post.disabled = true;
+      await request(`/admin/supplier-returns/${encodeURIComponent(post.dataset.returnPost)}/post`, {
+        method: "POST", body: JSON.stringify({})
+      });
+      alert("برگشت ثبت نهایی شد.");
+      await loadSupplierReturns();
+      await loadInvoices();
+    } else if (cancel) {
+      if (!confirm("پیش‌نویس برگشت باطل شود؟")) return;
+      cancel.disabled = true;
+      await request(`/admin/supplier-returns/${encodeURIComponent(cancel.dataset.returnVoid)}/void`, {
+        method: "POST", body: JSON.stringify({})
+      });
+      alert("پیش‌نویس باطل شد.");
+      await loadSupplierReturns();
+    }
+  } catch (error) {
+    alert(error.message || "عملیات انجام نشد.");
+    if (post) post.disabled = false;
+    if (cancel) cancel.disabled = false;
+  }
+});
+
+returnDetailBox.addEventListener("click", e => {
+  if (!e.target.closest("[data-return-print]")) return;
+  const w = window.open("", "_blank");
+  if (!w) return alert("پنجره چاپ توسط مرورگر مسدود شده است.");
+  w.document.write(`<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">
+    <title>برگه برگشت رادین</title>
+    <style>body{font-family:Tahoma,Arial;padding:24px}table{width:100%;border-collapse:collapse}
+    td,th{border:1px solid #aaa;padding:8px;text-align:right}button{display:none}</style>
+    <body>${returnDetailBox.innerHTML}</body></html>`);
+  w.document.close();
+  w.focus();
+  w.print();
+});
+
+returnFilter.addEventListener("change", () =>
+  loadSupplierReturns().catch(e => returnListBox.textContent = e.message)
+);
+
+root.querySelector("#supplierReturnsRefresh").addEventListener("click", async () => {
+  try {
+    await loadReturnInvoices();
+    await loadSupplierReturns();
+  } catch (e) { alert(e.message || "به‌روزرسانی انجام نشد."); }
+});
+
+try {
+  await loadReturnInvoices();
+  await loadSupplierReturns();
+} catch (e) {
+  returnListBox.textContent = e.message || "دریافت اطلاعات برگشت ناموفق بود.";
+}
+// ===== END RADIN SUPPLIER RETURNS UI =====
+
+
+variantSearch.addEventListener("input", async event => {
+    try { await loadRadinVariants(event.target.value.trim()); }
+    catch (error) { variantSelect.innerHTML = '<option value="">خطا در دریافت کالاها</option>'; }
+  });
+
+  root.querySelector("#supplierSearch").addEventListener("input", async event => {
+    try { await loadSuppliers(event.target.value.trim()); }
+    catch (error) { supplierList.textContent = error.message || "خطا در جست‌وجو"; }
+  });
+
+  root.querySelector("#supplierRefresh").addEventListener("click", async () => {
+    try {
+      await loadSuppliers(root.querySelector("#supplierSearch").value);
+      await loadInvoices();
+    } catch (error) {
+      alert(error.message || "به‌روزرسانی انجام نشد.");
+    }
+  });
+
+  try {
+    await loadSuppliers();
+    await loadRadinVariants();
+    await loadInvoices();
+      await loadSupplierPayableCheques();
+  } catch (error) {
+    supplierList.textContent = error.message || "دریافت اطلاعات انجام نشد.";
+    invoiceList.textContent = "فهرست فاکتورها بارگذاری نشد.";
+  }
+}
+
+
+
+// ================= RADIN CENTRAL CODE MANAGEMENT =================
+
+async function warrantyCenterPage() {
+  const root = document.getElementById("main");
+  if (!root) return;
+
+  root.innerHTML = `
+    <section class="radin-suppliers">
+      <div class="radin-supplier-head">
+        <div>
+          <h2>مرکز مدیریت ضمانت</h2>
+          <p>جست‌وجو و پیگیری ضمانت دستگاه‌های فروخته‌شده</p>
+        </div>
+        <button class="btn alt" id="warrantyRefresh">به‌روزرسانی</button>
+      </div>
+      <section class="radin-supplier-card">
+        <div id="warrantyAlerts">در حال محاسبه هشدارها...</div>
+        <input id="warrantySearch" placeholder="نام کالا، کد رادین، سریال یا IMEI">
+        <select id="warrantyFilter">
+          <option value="ALL">همه ضمانت‌ها</option>
+          <option value="ACTIVE">ضمانت‌های فعال</option>
+          <option value="EXPIRING">پایان ضمانت تا ۳۰ روز آینده</option>
+          <option value="EXPIRED">ضمانت‌های منقضی‌شده</option>
+        </select>
+        <div id="warrantyList">در حال دریافت اطلاعات...</div>
+      </section>
+      <section class="radin-supplier-card" id="warrantyHistory" style="display:none"></section>
+    </section>
+  `;
+
+  const list = root.querySelector("#warrantyList");
+  const alerts = root.querySelector("#warrantyAlerts");
+  const search = root.querySelector("#warrantySearch");
+  const filter = root.querySelector("#warrantyFilter");
+  const history = root.querySelector("#warrantyHistory");
+  const safe = value => typeof esc === "function"
+    ? esc(String(value ?? ""))
+    : String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    }[ch]));
+  let skip = 0;
+
+  async function load() {
+    list.textContent = "در حال دریافت ضمانت‌ها...";
+    const q = new URLSearchParams({
+      search: search.value.trim(),
+      filter: filter.value,
+      take: "50",
+      skip: String(skip)
+    });
+    const d = await api("/admin/warranties?" + q);
+    const al = d.alerts || {};
+    const fa = n => Number(n || 0).toLocaleString("fa-IR");
+    alerts.innerHTML = `
+      <div class="radin-supplier-table-wrap"><table>
+        <thead><tr><th>وضعیت هشدار</th><th>تعداد</th></tr></thead>
+        <tbody>
+          <tr><td>پایان ضمانت تا ۲۴ ساعت آینده</td><td>${fa(al.due1)}</td></tr>
+          <tr><td>پایان ضمانت از ۲ تا ۷ روز آینده</td><td>${fa(al.due7)}</td></tr>
+          <tr><td>پایان ضمانت از ۸ تا ۳۰ روز آینده</td><td>${fa(al.due30)}</td></tr>
+          <tr><td>ضمانت‌های منقضی‌شده</td><td>${fa(al.expired)}</td></tr>
+        </tbody>
+      </table></div>`;
+    const date = value => value
+      ? safe(new Date(value).toLocaleDateString("fa-IR"))
+      : "—";
+
+    list.innerHTML = d.items?.length ? `
+      <p>تعداد نتایج: ${Number(d.total).toLocaleString("fa-IR")}</p>
+      <div class="radin-supplier-table-wrap"><table>
+        <thead><tr>
+          <th>کالا</th><th>کد رادین</th><th>سریال و IMEI</th>
+          <th>شروع ضمانت</th><th>پایان ضمانت</th><th>وضعیت</th><th>سوابق</th>
+        </tr></thead>
+        <tbody>${d.items.map(x => {
+          const expired = new Date(x.warrantyEndAt) < new Date();
+          const days = Math.ceil((new Date(x.warrantyEndAt)-new Date())/86400000);
+          const state = expired ? "منقضی‌شده" : days <= 30 ? "در آستانه پایان" : "فعال";
+          const ids = [x.serialNumber,x.imei1,x.imei2].filter(Boolean);
+          return `<tr>
+            <td>${safe(x.productName)}<br><small>${safe(x.variantName)}</small></td>
+            <td dir="ltr">${safe(x.radinUnitCode)}</td>
+            <td dir="ltr">${ids.map(safe).join("<br>") || "—"}</td>
+            <td>${date(x.warrantyStartAt)}</td>
+            <td>${date(x.warrantyEndAt)}</td>
+            <td>${state}</td>
+            <td><button class="btn alt" data-warranty-history="${safe(x.id)}">تاریخچه</button></td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table></div>
+      <button class="btn alt" data-warranty-page="${Math.max(0,skip-50)}" ${skip===0?"disabled":""}>قبلی</button>
+      <button class="btn alt" data-warranty-page="${skip+50}" ${skip+50>=d.total?"disabled":""}>بعدی</button>
+    ` : "موردی برای این جست‌وجو پیدا نشد.";
+  }
+
+  async function loadHistory(id) {
+    history.style.display = "";
+    history.textContent = "در حال دریافت تاریخچه...";
+    const d = await api(`/admin/inventory-units/${encodeURIComponent(id)}/history?take=100`);
+    const names = {
+      PURCHASED:"خرید", RESERVED:"رزرو", SOLD:"فروش",
+      RELEASED:"آزادسازی رزرو", CUSTOMER_RETURNED:"دریافت از مشتری",
+      QUARANTINED:"قرنطینه", RESTOCKED:"بازگشت به انبار",
+      WARRANTY_STARTED:"شروع ضمانت", WARRANTY_ENDED:"پایان ضمانت",
+      NOTE_UPDATED:"یادداشت یا تغییر وضعیت"
+    };
+    history.innerHTML = `<h3>تاریخچه دستگاه</h3>` +
+      (d.items?.length ? `<div class="radin-supplier-table-wrap"><table>
+        <thead><tr><th>رویداد</th><th>زمان</th><th>جزئیات</th></tr></thead>
+        <tbody>${d.items.map(x => `<tr>
+          <td>${safe(names[x.action] || x.action)}</td>
+          <td>${x.createdAt ? safe(new Date(x.createdAt).toLocaleString("fa-IR")) : "—"}</td>
+          <td>${x.details ? safe(JSON.stringify(x.details)) : "—"}</td>
+        </tr>`).join("")}</tbody></table></div>` : "تاریخچه‌ای ثبت نشده است.");
+  }
+
+  list.addEventListener("click", async event => {
+    const h = event.target.closest("[data-warranty-history]");
+    const pg = event.target.closest("[data-warranty-page]");
+    try {
+      if (h) await loadHistory(h.dataset.warrantyHistory);
+      if (pg && !pg.disabled) {
+        skip = Number(pg.dataset.warrantyPage);
+        await load();
+      }
+    } catch (error) {
+      alert(error.message || "دریافت اطلاعات ناموفق بود.");
+    }
+  });
+
+  search.addEventListener("input", () => {
+    skip = 0;
+    load().catch(e => list.textContent = e.message || "خطا در جست‌وجو");
+  });
+  filter.addEventListener("change", () => {
+    skip = 0;
+    load().catch(e => list.textContent = e.message || "خطا در دریافت اطلاعات");
+  });
+  root.querySelector("#warrantyRefresh").addEventListener("click", () => {
+    load().catch(e => alert(e.message || "به‌روزرسانی ناموفق بود."));
+  });
+
+  try { await load(); }
+  catch (error) { list.textContent = error.message || "دریافت ضمانت‌ها ناموفق بود."; }
+}
+
+async function radinCodesPage() {
+  const root = document.getElementById("main");
+  if (!root) return;
+
+  root.innerHTML = `
+    <section class="radin-suppliers">
+      <div class="radin-supplier-head">
+        <div>
+          <h2>مرکز شناسه و کدهای رادین</h2>
+          <p>مدیریت شناسه داخلی، بارکد و QR اختصاصی هر تنوع کالا</p>
+        </div>
+        <button class="btn alt" id="radinCodesRefresh">به‌روزرسانی</button>
+      </div>
+
+      <section class="radin-supplier-card">
+        <input id="radinCodesSearch" placeholder="جست‌وجوی نام کالا، تنوع، شناسه یا بارکد">
+        <div id="radinCodesList" class="radin-supplier-table">در حال دریافت کالاها...</div>
+      </section>
+
+      <section class="radin-supplier-card" id="radinUnitsPanel" style="display:none">
+        <h3 id="radinUnitsTitle">دستگاه‌های ثبت‌شده</h3>
+        <input id="radinUnitsSearch" placeholder="جست‌وجوی کد، سریال یا IMEI">
+        <div id="radinUnitsList"></div>
+        <div id="radinUnitsHistory"></div>
+      </section>
+      <section class="radin-supplier-card">
+        <h3>راهنمای کدهای رادین</h3>
+        <p>شناسه RD برای شناسایی داخلی کالا استفاده می‌شود.</p>
+        <p>بارکد کارخانه و SKU اصلی کالا حفظ می‌شوند و با شناسه رادین جایگزین نمی‌شوند.</p>
+        <p>QR اختصاصی هر تنوع، صفحه عمومی همان کالا را باز می‌کند.</p>
+      </section>
+    </section>
+  `;
+
+  const list = root.querySelector("#radinCodesList");
+  const search = root.querySelector("#radinCodesSearch");
+
+  const safe = value => typeof esc === "function"
+    ? esc(String(value ?? ""))
+    : String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      }[ch]));
+
+
+  const unitsPanel=root.querySelector("#radinUnitsPanel");
+  const unitsList=root.querySelector("#radinUnitsList");
+  const unitsHistory=root.querySelector("#radinUnitsHistory");
+  const unitsSearch=root.querySelector("#radinUnitsSearch");
+  let activeVariantId="";
+
+  async function loadUnits(id,skip=0){
+    activeVariantId=id;
+    unitsPanel.style.display="";
+    unitsHistory.innerHTML="";
+    unitsList.textContent="در حال دریافت دستگاه‌ها...";
+    const q=new URLSearchParams({
+      take:"50",skip:String(skip),search:unitsSearch.value.trim()
+    });
+    const d=await api(`/admin/variants/${encodeURIComponent(id)}/inventory-units?${q}`);
+    unitsPanel.querySelector("#radinUnitsTitle").textContent=
+      `${d.variant?.productName||""} ${d.variant?.variantName||""} — ${d.total} دستگاه`;
+    unitsList.innerHTML=d.items?.length?`
+      <table><thead><tr><th>کد رادین</th><th>سریال و IMEI</th><th>وضعیت</th><th>تاریخچه</th></tr></thead>
+      <tbody>${d.items.map(x=>`<tr>
+      <td dir="ltr">${safe(x.radinUnitCode||"—")}</td>
+      <td dir="ltr">${[x.serialNumber,x.imei1,x.imei2].filter(Boolean).map(safe).join("<br>")||"—"}</td>
+      <td>${safe(x.status)}</td>
+      <td><button class="btn alt" data-unit-history="${safe(x.id)}">مشاهده</button></td>
+      </tr>`).join("")}</tbody></table>
+      <button class="btn alt" data-units-page="${Math.max(0,skip-50)}" ${skip===0?"disabled":""}>قبلی</button>
+      <button class="btn alt" data-units-page="${skip+50}" ${skip+50>=d.total?"disabled":""}>بعدی</button>
+    `:"دستگاهی پیدا نشد.";
+  }
+
+  async function loadUnitHistory(id){
+    unitsHistory.textContent="در حال دریافت تاریخچه...";
+    const d=await api(`/admin/inventory-units/${encodeURIComponent(id)}/history?take=100`);
+
+    const statusNames={
+      DRAFT:"پیش‌نویس",IN_STOCK:"موجود در انبار",
+      RESERVED:"رزرو شده",SOLD:"فروخته‌شده",
+      QUARANTINED:"قرنطینه",
+      RETURNED_TO_SUPPLIER:"مرجوع به تأمین‌کننده",
+      RETURN_PENDING:"در انتظار مرجوعی"
+    };
+    const eventNames={
+      PURCHASED:"ثبت خرید",RESERVED:"رزرو برای سفارش",
+      SOLD:"ثبت فروش",RELEASED:"آزادسازی رزرو",
+      CUSTOMER_RETURNED:"دریافت از مشتری",
+      QUARANTINED:"ورود به قرنطینه",
+      RESTOCKED:"بازگشت به موجودی",
+      SUPPLIER_RETURN_PENDING:"آماده‌سازی مرجوعی به تأمین‌کننده",
+      RETURNED_TO_SUPPLIER:"مرجوعی به تأمین‌کننده",
+      WARRANTY_STARTED:"شروع ضمانت",
+      WARRANTY_ENDED:"پایان ضمانت",
+      NOTE_UPDATED:"ثبت یادداشت یا تغییر وضعیت",
+      RECONCILED:"تطبیق موجودی"
+    };
+    const actorNames={
+      STAFF:"کارمند یا مدیر",SYSTEM:"سیستم",CUSTOMER:"مشتری"
+    };
+    const unit=d.unit||{};
+    const identifiers=[
+      unit.serialNumber?"سریال: "+unit.serialNumber:"",
+      unit.imei1?"IMEI 1: "+unit.imei1:"",
+      unit.imei2?"IMEI 2: "+unit.imei2:""
+    ].filter(Boolean);
+
+    unitsHistory.innerHTML=`
+      <h3>تاریخچه دستگاه ${safe(unit.radinUnitCode||"")}</h3>
+      <p>مشخصات: ${identifiers.length?identifiers.map(safe).join(" | "):"شناسه‌ای ثبت نشده است."}</p>
+      <p>تعداد رویدادهای ثبت‌شده: ${Number(d.total||0).toLocaleString("fa-IR")}</p>
+      ${d.items?.length?`
+        <div class="radin-supplier-table-wrap"><table>
+          <thead><tr>
+            <th>رویداد</th><th>وضعیت قبلی</th><th>وضعیت جدید</th>
+            <th>ثبت‌کننده</th><th>زمان</th><th>جزئیات</th>
+          </tr></thead>
+          <tbody>${d.items.map(x=>`
+            <tr>
+              <td>${safe(eventNames[x.action]||x.action||"نامشخص")}</td>
+              <td>${safe(statusNames[x.fromStatus]||x.fromStatus||"—")}</td>
+              <td>${safe(statusNames[x.toStatus]||x.toStatus||"—")}</td>
+              <td>${safe(actorNames[x.actorType]||x.actorType||"نامشخص")}</td>
+              <td>${x.createdAt?safe(new Date(x.createdAt).toLocaleString("fa-IR")):"—"}</td>
+              <td>${x.details?`<code>${safe(JSON.stringify(x.details))}</code>`:"—"}</td>
+            </tr>
+          `).join("")}</tbody>
+        </table></div>
+      `:"<p>برای این دستگاه هنوز رویدادی ثبت نشده است.</p>"}
+      <p class="radin-supplier-hint">آخرین ۱۰۰ رویداد نمایش داده می‌شود.</p>
+    `;
+  }
+
+  unitsSearch.addEventListener("input",()=>{
+    if(activeVariantId) loadUnits(activeVariantId,0).catch(e=>unitsList.textContent=e.message);
+  });
+  unitsPanel.addEventListener("click",e=>{
+    const h=e.target.closest("[data-unit-history]");
+    const pg=e.target.closest("[data-units-page]");
+    if(h) loadUnitHistory(h.dataset.unitHistory).catch(e=>unitsHistory.textContent=e.message);
+    if(pg&&!pg.disabled) loadUnits(activeVariantId,Number(pg.dataset.unitsPage)).catch(e=>unitsList.textContent=e.message);
+  });
+
+  async function load(searchText = "") {
+    const data = await api(
+      "/admin/radin-codes" + (searchText ? "?search=" + encodeURIComponent(searchText) : "")
+    );
+    const items = Array.isArray(data) ? data : (data.items || []);
+
+    list.innerHTML = items.length ? `
+      <div class="radin-supplier-table-wrap"><table>
+        <thead>
+          <tr>
+            <th>کالا و تنوع</th>
+            <th>شناسه رادین</th>
+            <th>بارکد رادین</th>
+            <th>بارکد کارخانه</th>
+            <th>موجودی</th>
+            <th>QR</th>
+            <th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${items.map(item => `
+            <tr>
+              <td>${safe(item.productName)}<br><small>${safe(item.variantName)}</small></td>
+              <td dir="ltr">${safe(item.radinCode || "تولید نشده")}</td>
+              <td dir="ltr">${safe(item.radinBarcode || "تولید نشده")}</td>
+              <td dir="ltr">${safe(item.factoryBarcode || item.factorySku || "—")}</td>
+              <td>${Number(item.stockQuantity || 0).toLocaleString("fa-IR")}</td>
+              <td>
+                ${item.qrUrl
+                  ? `<a href="${safe(item.qrUrl)}" target="_blank" rel="noopener">مشاهده صفحه QR</a>`
+                  : "تولید نشده"}
+              </td>
+              <td>
+                <button class="btn alt" data-show-units="${safe(item.variantId)}">دستگاه‌ها</button>
+                ${item.radinCode && item.radinBarcode && item.qrToken
+                  ? `<button class="btn alt" data-copy-code="${safe(item.radinCode)}">کپی شناسه</button>`
+                  : `<button class="btn" data-generate-code="${safe(item.variantId)}">تولید کدها</button>`}
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table></div>
+      <p class="radin-supplier-hint">نمایش حداکثر ۳۰۰ تنوع در هر بار دریافت.</p>
+    ` : "<p>تنوع کالایی پیدا نشد.</p>";
+  }
+
+  list.addEventListener("click", async event => {
+    const generate = event.target.closest("[data-generate-code]");
+    const copy = event.target.closest("[data-copy-code]");
+    const showUnits = event.target.closest("[data-show-units]");
+    if (showUnits) {
+      try { await loadUnits(showUnits.dataset.showUnits, 0); }
+      catch (error) { alert(error.message || "دریافت دستگاه‌ها ناموفق بود."); }
+      return;
+    }
+
+
+    if (copy) {
+      try {
+        await navigator.clipboard.writeText(copy.dataset.copyCode);
+        alert("شناسه کپی شد.");
+      } catch {
+        alert("کپی خودکار در این مرورگر در دسترس نیست.");
+      }
+      return;
+    }
+
+    if (!generate) return;
+    if (!confirm("برای این تنوع کالا شناسه، بارکد و QR اختصاصی ساخته شود؟")) return;
+
+    generate.disabled = true;
+    try {
+      await api(`/admin/variants/${encodeURIComponent(generate.dataset.generateCode)}/radin-codes`, {
+        method: "POST",
+        body: JSON.stringify({})
+      });
+      alert("کدهای اختصاصی رادین ساخته شدند.");
+      await load(search.value.trim());
+    } catch (error) {
+      alert(error.message || "ساخت کدها انجام نشد.");
+      generate.disabled = false;
+    }
+  });
+
+  search.addEventListener("input", async event => {
+    try { await load(event.target.value.trim()); }
+    catch (error) { list.textContent = error.message || "دریافت اطلاعات ناموفق بود."; }
+  });
+
+  root.querySelector("#radinCodesRefresh").addEventListener("click", async () => {
+    try { await load(search.value.trim()); }
+    catch (error) { alert(error.message || "به‌روزرسانی ناموفق بود."); }
+  });
+
+  try { await load(); }
+  catch (error) { list.textContent = error.message || "دریافت اطلاعات ناموفق بود."; }
+}
+// ================= END RADIN CENTRAL CODE MANAGEMENT =================
+
+
+
+// ================= RADIN LABEL DESIGNER =================
+
+async function radinLabelDesignerPage() {
+  const root = document.getElementById("main");
+  if (!root) return;
+
+  root.innerHTML = `
+    <section class="radin-suppliers radin-label-designer">
+      <div class="radin-supplier-head">
+        <div>
+          <h2>طراحی و چاپ لیبل رادین</h2>
+          <p>ساخت لیبل اختصاصی با بارکد و QR برای کالاهای فروشگاه</p>
+        </div>
+        <button class="btn alt" id="labelRefresh">به‌روزرسانی کالاها</button>
+      </div>
+
+      <section class="radin-supplier-card">
+        <h3>تنظیمات طراحی</h3>
+        <div class="radin-label-controls">
+          <div>
+            <label>اندازه لیبل</label>
+            <select id="labelSize">
+              <option value="50x30">۵۰ × ۳۰ میلی‌متر</option>
+              <option value="60x40">۶۰ × ۴۰ میلی‌متر</option>
+              <option value="70x50">۷۰ × ۵۰ میلی‌متر</option>
+            </select>
+          </div>
+          <div>
+            <label>نمایش قیمت</label>
+            <select id="labelPrice">
+              <option value="yes">نمایش قیمت خرده</option>
+              <option value="no">بدون قیمت</option>
+            </select>
+          </div>
+          <div>
+            <label>جست‌وجوی کالا</label>
+            <input id="labelSearch" placeholder="نام کالا، شناسه یا بارکد">
+          </div>
+        </div>
+        <p class="radin-supplier-hint">
+          ابتدا کالاها را انتخاب کن. کالاهای بدون کد را می‌توانی از همین صفحه کدگذاری کنی.
+        </p>
+      </section>
+
+      <section class="radin-supplier-card">
+        <div class="radin-label-list-head">
+          <h3>انتخاب کالاها</h3>
+          <button class="btn alt" id="labelSelectAll">انتخاب همه موارد نمایش‌داده‌شده</button>
+        </div>
+        <div id="labelProductsList">در حال دریافت کالاها...</div>
+        <div class="radin-label-actions">
+          <button class="btn" id="labelGenerateMissing">تولید کد برای کالاهای انتخاب‌شده</button>
+          <button class="btn alt" id="labelPreview">ساخت پیش‌نمایش لیبل‌ها</button>
+          <button class="btn" id="labelPrint">چاپ / ذخیره PDF</button>
+        </div>
+        <p id="labelStatus" class="radin-supplier-hint"></p>
+      </section>
+
+      <section class="radin-supplier-card">
+        <h3>پیش‌نمایش لیبل</h3>
+        <div id="radinLabelSheet" class="radin-label-sheet">
+          <p>پس از انتخاب کالا و ساخت پیش‌نمایش، لیبل‌ها اینجا نمایش داده می‌شوند.</p>
+        </div>
+      </section>
+    </section>
+  `;
+
+  const list = root.querySelector("#labelProductsList");
+  const sheet = root.querySelector("#radinLabelSheet");
+  const status = root.querySelector("#labelStatus");
+  const search = root.querySelector("#labelSearch");
+
+  let products = [];
+  let selected = new Set();
+
+  const safe = value => typeof esc === "function"
+    ? esc(String(value ?? ""))
+    : String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      }[ch]));
+
+  async function loadProducts(term = "") {
+    const data = await api(
+      "/admin/radin-codes" + (term ? "?search=" + encodeURIComponent(term) : "")
+    );
+
+    products = Array.isArray(data) ? data : (data.items || []);
+
+    const visibleIds = new Set(products.map(p => p.variantId));
+    selected = new Set([...selected].filter(id => visibleIds.has(id)));
+
+    list.innerHTML = products.length ? `
+      <div class="radin-supplier-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>انتخاب</th>
+              <th>کالا</th>
+              <th>شناسه</th>
+              <th>وضعیت کد</th>
+              <th>موجودی</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${products.map(p => `
+              <tr>
+                <td>
+                  <input type="checkbox" data-label-select="${safe(p.variantId)}"
+                    ${selected.has(p.variantId) ? "checked" : ""}>
+                </td>
+                <td>${safe(p.productName)}<br><small>${safe(p.variantName)}</small></td>
+                <td dir="ltr">${safe(p.radinCode || "بدون شناسه")}</td>
+                <td>${p.radinCode && p.qrToken && p.radinBarcode
+                  ? "کدگذاری شده" : "نیازمند تولید کد"}</td>
+                <td>${Number(p.stockQuantity || 0).toLocaleString("fa-IR")}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    ` : "<p>کالایی پیدا نشد.</p>";
+  }
+
+  list.addEventListener("change", event => {
+    const checkbox = event.target.closest("[data-label-select]");
+    if (!checkbox) return;
+
+    if (checkbox.checked) selected.add(checkbox.dataset.labelSelect);
+    else selected.delete(checkbox.dataset.labelSelect);
+
+    status.textContent = "تعداد کالاهای انتخاب‌شده: " +
+      selected.size.toLocaleString("fa-IR");
+  });
+
+  async function loadLibrary(url) {
+    const existing = document.querySelector(`script[data-radin-lib="${url}"]`);
+    if (existing && existing.dataset.loaded === "yes") return;
+
+    if (existing) {
+      await new Promise((resolve, reject) => {
+        existing.addEventListener("load", resolve, { once: true });
+        existing.addEventListener("error", reject, { once: true });
+      });
+      return;
+    }
+
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = url;
+      script.async = true;
+      script.dataset.radinLib = url;
+      script.onload = () => {
+        script.dataset.loaded = "yes";
+        resolve();
+      };
+      script.onerror = () => reject(new Error("بارگذاری کتابخانه طراحی ناموفق بود."));
+      document.head.appendChild(script);
+    });
+  }
+
+  async function renderLabels() {
+    if (!selected.size) {
+      alert("حداقل یک کالا انتخاب کن.");
+      return;
+    }
+
+    status.textContent = "در حال آماده‌سازی بارکد و QR...";
+
+    try {
+      await loadLibrary(
+        "https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"
+      );
+      await loadLibrary(
+        "https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"
+      );
+
+      if (typeof JsBarcode !== "function" || typeof QRCode !== "function") {
+        throw new Error("کتابخانه بارکد یا QR در دسترس نیست.");
+      }
+
+      const chosen = products.filter(p => selected.has(p.variantId));
+      const size = root.querySelector("#labelSize").value;
+      const priceMode = root.querySelector("#labelPrice").value;
+      const [width, height] = size.split("x");
+
+      sheet.style.setProperty("--label-w", width + "mm");
+      sheet.style.setProperty("--label-h", height + "mm");
+
+      sheet.innerHTML = chosen.map((p, index) => `
+        <article class="radin-print-label" data-label-index="${index}">
+          <header>
+            <strong>رادین</strong>
+            <span>انتخاب هوشمندانه، خرید مطمئن</span>
+          </header>
+          <div class="radin-label-product">${safe(p.productName)}</div>
+          <div class="radin-label-variant">${safe(p.variantName)}</div>
+          <div class="radin-label-code" dir="ltr">${safe(p.radinCode)}</div>
+          <svg class="radin-barcode"></svg>
+          <div class="radin-label-qr-row">
+            <div class="radin-qr"></div>
+            <div class="radin-label-details">
+              ${priceMode === "yes"
+                ? `<strong>${Number(p.retailPrice || 0).toLocaleString("fa-IR")} ریال</strong>`
+                : ""}
+              <small>موجودی: ${Number(p.stockQuantity || 0).toLocaleString("fa-IR")}</small>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      chosen.forEach((p, index) => {
+        const label = sheet.querySelector(`[data-label-index="${index}"]`);
+        const barcode = label.querySelector(".radin-barcode");
+        const qr = label.querySelector(".radin-qr");
+
+        JsBarcode(barcode, p.radinBarcode, {
+          format: "CODE128",
+          lineColor: "#111111",
+          width: 1.5,
+          height: 34,
+          displayValue: true,
+          fontSize: 10,
+          margin: 2
+        });
+
+        const qrUrl = p.qrUrl ||
+          ("https://radin-store.onrender.com/public/radin/" + p.qrToken);
+
+        new QRCode(qr, {
+          text: qrUrl,
+          width: 64,
+          height: 64,
+          colorDark: "#111111",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      });
+
+      status.textContent = chosen.length.toLocaleString("fa-IR") +
+        " لیبل آماده شد. پیش‌نمایش را بررسی کن.";
+    } catch (error) {
+      status.textContent = error.message || "ساخت لیبل ناموفق بود.";
+      alert(status.textContent);
+    }
+  }
+
+  root.querySelector("#labelGenerateMissing").addEventListener("click", async () => {
+    if (!selected.size) return alert("ابتدا کالاها را انتخاب کن.");
+
+    const missing = products.filter(p =>
+      selected.has(p.variantId) &&
+      (!p.radinCode || !p.radinBarcode || !p.qrToken)
+    );
+
+    if (!missing.length) {
+      return alert("تمام کالاهای انتخاب‌شده کد اختصاصی دارند.");
+    }
+
+    if (!confirm("برای " + missing.length +
+      " تنوع کالا شناسه، بارکد و QR تولید شود؟")) return;
+
+    let done = 0;
+    for (const p of missing) {
+      try {
+        await api(`/admin/variants/${encodeURIComponent(p.variantId)}/radin-codes`, {
+          method: "POST",
+          body: JSON.stringify({})
+        });
+        done++;
+      } catch (error) {
+        alert("تولید کد برای " + p.productName + " ناموفق بود: " +
+          (error.message || "خطا"));
+      }
+    }
+
+    await loadProducts(search.value.trim());
+    status.textContent = done.toLocaleString("fa-IR") +
+      " مورد کدگذاری شد. حالا پیش‌نمایش را بساز.";
+  });
+
+  root.querySelector("#labelPreview").addEventListener("click", renderLabels);
+
+  root.querySelector("#labelSelectAll").addEventListener("click", () => {
+    products.forEach(p => selected.add(p.variantId));
+    list.querySelectorAll("[data-label-select]").forEach(el => el.checked = true);
+    status.textContent = selected.size.toLocaleString("fa-IR") +
+      " کالا انتخاب شد.";
+  });
+
+  root.querySelector("#labelPrint").addEventListener("click", () => {
+    if (!sheet.querySelector(".radin-print-label")) {
+      return alert("ابتدا پیش‌نمایش لیبل‌ها را بساز.");
+    }
+
+    document.body.classList.add("radin-printing");
+    window.print();
+    setTimeout(() => document.body.classList.remove("radin-printing"), 1200);
+  });
+
+  search.addEventListener("input", async event => {
+    try {
+      await loadProducts(event.target.value.trim());
+    } catch (error) {
+      list.textContent = error.message || "جست‌وجو ناموفق بود.";
+    }
+  });
+
+  root.querySelector("#labelRefresh").addEventListener("click", async () => {
+    try {
+      await loadProducts(search.value.trim());
+    } catch (error) {
+      alert(error.message || "به‌روزرسانی ناموفق بود.");
+    }
+  });
+
+  try {
+    await loadProducts();
+  } catch (error) {
+    list.textContent = error.message || "دریافت کالاها ناموفق بود.";
+  }
+}
+
+// ================= END RADIN LABEL DESIGNER =================
+
+
+
+// ================= RADIN SCANNER AND BRAND QR =================
+async function radinScannerPage() {
+  const root = document.getElementById("main");
+  if (!root) return;
+
+  root.innerHTML = `
+    <section class="radin-suppliers">
+      <div class="radin-supplier-head">
+        <div>
+          <h2>اسکنر هوشمند رادین</h2>
+          <p>شناسایی کالا با دوربین یا ورود دستی کد</p>
+        </div>
+      </div>
+      <section class="radin-supplier-card">
+        <h3>اسکن کالا</h3>
+        <div class="radin-scanner-actions">
+          <button class="btn" id="radinStartScan">فعال‌سازی دوربین</button>
+          <button class="btn alt" id="radinStopScan" disabled>توقف دوربین</button>
+        </div>
+        <video id="radinScannerVideo" playsinline muted></video>
+        <p id="radinScannerStatus">دوربین را فعال کن یا کد را دستی وارد کن.</p>
+        <div class="radin-scanner-manual">
+          <input id="radinManualCode" placeholder="شناسه RD، بارکد یا QR">
+          <button class="btn alt" id="radinManualSearch">جست‌وجو</button>
+        </div>
+        <div id="radinScannerResult"></div>
+      </section>
+      <section class="radin-supplier-card">
+        <h3>QR ثابت برند رادین</h3>
+        <div class="radin-brand-qr-wrap">
+          <div id="radinBrandQr"></div>
+          <div><strong>رادین</strong><p>انتخاب هوشمندانه، خرید مطمئن</p></div>
+        </div>
+        <div class="radin-scanner-actions">
+          <button class="btn alt" id="radinBrandQrDownload">ذخیره QR</button>
+          <button class="btn" id="radinBrandQrPrint">چاپ QR</button>
+        </div>
+      </section>
+    </section>`;
+
+  const $ = selector => root.querySelector(selector);
+  const video = $("#radinScannerVideo");
+  const status = $("#radinScannerStatus");
+  const result = $("#radinScannerResult");
+  const start = $("#radinStartScan");
+  const stop = $("#radinStopScan");
+  const manual = $("#radinManualCode");
+  const brandQr = $("#radinBrandQr");
+
+  const safe = value => typeof esc === "function"
+    ? esc(String(value ?? ""))
+    : String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    }[ch]));
+
+  const brandUrl = "https://radin-store.onrender.com/public/radin-brand";
+  let stream = null;
+  let detector = null;
+  let scanning = false;
+  let frame = null;
+  let lastValue = "";
+  let lastTime = 0;
+
+  async function loadQR() {
+    if (typeof QRCode === "function") return;
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js";
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("کتابخانه QR بارگذاری نشد."));
+      document.head.appendChild(script);
+    });
+  }
+
+  function stopCamera() {
+    scanning = false;
+    if (frame) cancelAnimationFrame(frame);
+    frame = null;
+    if (stream) stream.getTracks().forEach(track => track.stop());
+    stream = null;
+    video.srcObject = null;
+    start.disabled = false;
+    stop.disabled = true;
+  }
+
+  async function searchCode(value) {
+    const code = String(value || "").trim();
+    if (!code) return;
+
+    status.textContent = "در حال جست‌وجو...";
+    result.innerHTML = "";
+
+    try {
+      const data = await api("/admin/radin-codes?search=" + encodeURIComponent(code));
+      const items = Array.isArray(data) ? data : (data.items || []);
+
+      const exact = items.find(item =>
+        [item.radinCode, item.radinBarcode, item.factoryBarcode, item.factorySku]
+          .some(v => String(v || "").toLowerCase() === code.toLowerCase())
+      );
+      const matches = exact ? [exact] : items;
+
+      if (!matches.length) {
+        status.textContent = "کالایی با این کد پیدا نشد.";
+        return;
+      }
+
+      result.innerHTML = matches.slice(0, 10).map(item => `
+        <div class="radin-scanner-product">
+          <strong>${safe(item.productName)}</strong>
+          <span>${safe(item.variantName)}</span>
+          <small dir="ltr">${safe(item.radinCode || item.factoryBarcode || item.factorySku || "")}</small>
+          <span>موجودی: ${Number(item.stockQuantity || 0).toLocaleString("fa-IR")}</span>
+          <span>قیمت خرده: ${Number(item.retailPrice || 0).toLocaleString("fa-IR")} ریال</span>
+        </div>`).join("");
+
+      status.textContent = "نتایج جست‌وجو: " + matches.length;
+    } catch (error) {
+      status.textContent = error.message || "جست‌وجو ناموفق بود.";
+    }
+  }
+
+  async function scanLoop() {
+    if (!scanning) return;
+    if (video.readyState >= 2 && detector) {
+      try {
+        const codes = await detector.detect(video);
+        if (codes.length) {
+          const value = codes[0].rawValue;
+          const now = Date.now();
+          if (value && (value !== lastValue || now - lastTime > 2500)) {
+            lastValue = value;
+            lastTime = now;
+            manual.value = value;
+            await searchCode(value);
+          }
+        }
+      } catch (_) {}
+    }
+    if (scanning) frame = requestAnimationFrame(scanLoop);
+  }
+
+  start.addEventListener("click", async () => {
+    if (!navigator.mediaDevices?.getUserMedia || !("BarcodeDetector" in window)) {
+      status.textContent = "اسکن دوربین در این مرورگر پشتیبانی نمی‌شود؛ ورود دستی فعال است.";
+      return;
+    }
+    try {
+      const supported = await BarcodeDetector.getSupportedFormats();
+      const formats = ["qr_code","code_128","ean_13","ean_8","code_39","itf"]
+        .filter(format => supported.includes(format));
+      detector = new BarcodeDetector({formats});
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: {facingMode: {ideal:"environment"}}, audio:false
+      });
+      video.srcObject = stream;
+      await video.play();
+      scanning = true;
+      start.disabled = true;
+      stop.disabled = false;
+      status.textContent = "دوربین فعال است؛ کد را مقابل دوربین بگیر.";
+      scanLoop();
+    } catch (error) {
+      stopCamera();
+      status.textContent = error.message || "دسترسی به دوربین برقرار نشد.";
+    }
+  });
+
+  stop.addEventListener("click", stopCamera);
+  $("#radinManualSearch").addEventListener("click", () => searchCode(manual.value));
+  manual.addEventListener("keydown", event => {
+    if (event.key === "Enter") searchCode(manual.value);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopCamera();
+  });
+
+  try {
+    await loadQR();
+    new QRCode(brandQr, {
+      text: brandUrl, width:220, height:220,
+      correctLevel:QRCode.CorrectLevel.H
+    });
+  } catch (error) {
+    brandQr.textContent = error.message || "ساخت QR ناموفق بود.";
+  }
+
+  function qrImage() {
+    const canvas = brandQr.querySelector("canvas");
+    const img = brandQr.querySelector("img");
+    return canvas?.toDataURL("image/png") || img?.src || "";
+  }
+
+  $("#radinBrandQrDownload").addEventListener("click", () => {
+    const url = qrImage();
+    if (!url) return alert("QR آماده نیست.");
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "radin-brand-qr.png";
+    link.click();
+  });
+
+  $("#radinBrandQrPrint").addEventListener("click", () => {
+    const url = qrImage();
+    if (!url) return alert("QR آماده نیست.");
+    const win = window.open("", "_blank");
+    if (!win) return alert("مرورگر اجازه بازشدن پنجره چاپ را نداد.");
+    win.document.write(`<html lang="fa" dir="rtl"><meta charset="utf-8">
+      <body style="font-family:Tahoma;text-align:center;padding:25px">
+      <h1>رادین</h1><p>انتخاب هوشمندانه، خرید مطمئن</p>
+      <img src="${url}" style="width:65mm;height:65mm">
+      <script>window.onload=()=>window.print();<\/script></body></html>`);
+    win.document.close();
+  });
+}
+// ================= END RADIN SCANNER AND BRAND QR =================
+
+
+async function receivablesPayablesPage() {
+  const main = document.getElementById("main");
+  if (!main) return;
+  const money = value => {
+    try { return BigInt(value || 0).toLocaleString("fa-IR"); }
+    catch { return "—"; }
+  };
+  main.innerHTML = `
+    <section class="panel">
+      <div class="radin-supplier-head">
+        <div><h2>گزارش بدهکاران و بستانکاران</h2>
+        <p class="muted">نمای کلی مطالبات مشتریان و بدهی تأمین‌کنندگان</p></div>
+        <button class="btn alt" id="rpRefresh">به‌روزرسانی</button>
+      </div>
+      <div id="rpMessage" class="muted">در حال دریافت گزارش...</div>
+      <div id="rpContent"></div>
+    </section>`;
+  const message = document.getElementById("rpMessage");
+  const content = document.getElementById("rpContent");
+
+  async function load() {
+    message.textContent = "در حال محاسبه مانده حساب‌ها...";
+    content.innerHTML = "";
+    try {
+      const data = await api("/admin/finance/receivables-payables");
+      const c = data.customers || {};
+      const s = data.suppliers || {};
+      const cards = [
+        ["طلب از مشتریان", c.debt],
+        ["اعتبار و بستانکاری مشتریان", c.overpayment],
+        ["اعتبار خرید مشتریان", c.storeCredit],
+        ["بازپرداخت معوق مشتریان", c.pendingRefunds],
+        ["بدهی قطعی به تأمین‌کنندگان", s.debt],
+        ["چک‌های پرداختی در انتظار", s.pendingCheques],
+        ["مبلغ قابل پرداخت فعلی", s.payableNow],
+        ["بستانکاری نزد تأمین‌کنندگان", s.credit]
+      ];
+      const cardHtml = cards.map(([label, value]) => `
+        <article class="radin-supplier-card">
+          <small>${esc(label)}</small>
+          <h3>${money(value)} <small>واحد ثبت‌شده</small></h3>
+        </article>`).join("");
+      const customerRows = (c.topDebtors || []).map(x => `
+        <tr><td>${esc(x.name || "بدون نام")}</td>
+        <td>${esc(x.mobile || "—")}</td><td>${money(x.totalDebt)}</td></tr>`).join("");
+      const supplierRows = (s.topPayables || []).map(x => `
+        <tr><td>${esc(x.name || "بدون نام")}</td>
+        <td>${money(x.debt)}</td><td>${money(x.pending)}</td>
+        <td>${money(x.available)}</td></tr>`).join("");
+      content.innerHTML = `
+        <div class="radin-supplier-grid">${cardHtml}</div>
+        <p class="muted">تعداد مشتریان: ${money(c.count)} | تعداد تأمین‌کنندگان: ${money(s.count)}</p>
+        <h3>مشتریان دارای بیشترین بدهی</h3>
+        <div class="table-wrap"><table><thead><tr><th>مشتری</th><th>موبایل</th><th>مانده بدهی</th></tr></thead>
+        <tbody>${customerRows || '<tr><td colspan="3">موردی وجود ندارد.</td></tr>'}</tbody></table></div>
+        <h3>تأمین‌کنندگان دارای بیشترین مانده بدهی</h3>
+        <div class="table-wrap"><table><thead><tr><th>تأمین‌کننده</th><th>بدهی قطعی</th><th>چک در انتظار</th><th>قابل پرداخت</th></tr></thead>
+        <tbody>${supplierRows || '<tr><td colspan="4">موردی وجود ندارد.</td></tr>'}</tbody></table></div>
+        <p class="muted">چک‌های در انتظار، پرداخت قطعی محسوب نشده‌اند. مانده مشتریان و تأمین‌کنندگان جداگانه نمایش داده می‌شود.</p>`;
+      message.textContent = "گزارش به‌روز شد.";
+    } catch (error) {
+      message.textContent = error.message || "دریافت گزارش ناموفق بود.";
+    }
+  }
+  document.getElementById("rpRefresh").onclick = load;
+  await load();
+}
+
+
+async function inventoryCountsPage() {
+  const main = document.getElementById("main");
+  let counts = [];
+  let selectedId = "";
+  let search = "";
+
+  const statusText = {
+    DRAFT: "پیش‌نویس",
+    IN_PROGRESS: "در حال شمارش",
+    COMPLETED: "تکمیل‌شده",
+    CANCELLED: "لغوشده"
+  };
+
+  const number = n => Number(n || 0).toLocaleString("fa-IR");
+  const differenceText = n => {
+    const v = Number(n || 0);
+    if (v > 0) return `<strong style="color:#16834a">اضافی: ${number(v)}</strong>`;
+    if (v < 0) return `<strong style="color:#c0392b">کسری: ${number(Math.abs(v))}</strong>`;
+    return '<span class="muted">بدون اختلاف</span>';
+  };
+
+  async function load() {
+    const data = await api("/admin/inventory-counts");
+    counts = data.counts || [];
+    if (!counts.some(x => x.id === selectedId)) {
+      const active = counts.find(x => ["DRAFT", "IN_PROGRESS"].includes(x.status));
+      selectedId = active?.id || counts[0]?.id || "";
+    }
+    render();
+  }
+
+  function render() {
+    const active = counts.find(x => x.id === selectedId);
+    const openCount = counts.some(x => ["DRAFT", "IN_PROGRESS"].includes(x.status));
+
+    main.innerHTML = `
+      <section class="panel">
+        <h2>انبارگردانی رادین</h2>
+        <p class="muted">شمارش واقعی کالاها و مقایسه با موجودی مبنا؛ موجودی اصلی تا تأیید نهایی تغییر نمی‌کند.</p>
+        <form id="inventoryCountCreateForm">
+          <label class="field">توضیحات دوره
+            <input id="inventoryCountNote" maxlength="500" placeholder="مثلاً انبارگردانی پایان ماه">
+          </label>
+          <button class="btn" type="submit" ${openCount ? "disabled" : ""}>شروع دوره جدید</button>
+          ${openCount ? '<small class="muted">برای شروع دوره جدید، دوره باز فعلی را تکمیل یا لغو کنید.</small>' : ""}
+        </form>
+      </section>
+
+      <section class="panel">
+        <h3>دوره‌های انبارگردانی</h3>
+        ${counts.length ? counts.map(c => `
+          <button class="btn alt" type="button" data-select-count="${esc(c.id)}">
+            ${esc(c.countNumber)} — ${statusText[c.status] || esc(c.status)}
+            (${number(c.items?.length || 0)} کالا)
+          </button>
+        `).join(" ") : '<p class="muted">هنوز دوره‌ای ثبت نشده است.</p>'}
+      </section>
+
+      ${active ? (() => {
+        const items = active.items || [];
+        const completed = items.filter(x => x.countedQuantity !== null).length;
+        const total = items.length;
+        const differences = items.filter(x => x.difference !== null && x.difference !== 0).length;
+        const visible = items.filter(x => {
+          const label = `${x.variant?.product?.name || ""} ${x.variant?.title || ""} ${x.variant?.sku || ""} ${x.variant?.barcode || ""}`.toLowerCase();
+          return label.includes(search.toLowerCase());
+        });
+        const editable = ["DRAFT", "IN_PROGRESS"].includes(active.status);
+
+        return `
+          <section class="panel">
+            <h3>${esc(active.countNumber)}</h3>
+            <p>وضعیت: <strong>${statusText[active.status] || esc(active.status)}</strong></p>
+            <div class="radin-summary-grid">
+              <div><small>کل کالاها</small><strong>${number(total)}</strong></div>
+              <div><small>شمارش‌شده</small><strong>${number(completed)}</strong></div>
+              <div><small>باقی‌مانده</small><strong>${number(total-completed)}</strong></div>
+              <div><small>دارای اختلاف</small><strong>${number(differences)}</strong></div>
+            </div>
+            <div style="height:10px;background:#eee;border-radius:10px;overflow:hidden;margin:12px 0">
+              <div style="height:100%;width:${total ? completed/total*100 : 0}%;background:#e58a22"></div>
+            </div>
+            <p class="muted">پیشرفت شمارش: ${number(total ? Math.round(completed/total*100) : 0)}٪</p>
+            <input id="inventoryCountSearch" placeholder="جست‌وجوی نام، کد کالا یا بارکد" value="${esc(search)}">
+            <div style="overflow-x:auto">
+              <table>
+                <thead><tr>
+                  <th>کالا</th><th>موجودی مبنا</th><th>شمارش واقعی</th><th>اختلاف</th><th>ثبت</th>
+                </tr></thead>
+                <tbody>
+                ${visible.map(item => `
+                  <tr>
+                    <td>
+                      <strong>${esc(item.variant?.product?.name || "کالا")}</strong>
+                      <small>${esc(item.variant?.title || "")}</small>
+                      <small>${esc(item.variant?.sku || item.variant?.barcode || "")}</small>
+                    </td>
+                    <td>${number(item.snapshotQuantity)}${item.systemQuantityAtCount !== null && item.systemQuantityAtCount !== undefined ? `<small>مبنا هنگام شمارش: ${number(item.systemQuantityAtCount)}</small>` : ""}</td>
+                    <td>
+                      ${editable
+                        ? `<input type="number" min="0" step="1" id="count-${esc(item.id)}" value="${item.countedQuantity === null ? "" : item.countedQuantity}" placeholder="تعداد واقعی" style="width:100px">
+                          ${item.variant?.serialTrackingEnabled ? `<div style="margin-top:8px"><button class="btn alt" type="button" data-snapshot-devices="${esc(item.id)}">آماده‌سازی فهرست گوشی‌ها</button>${Array.isArray(item.deviceSnapshot) ? `<details style="margin-top:8px"><summary>گوشی‌های پیدا‌شده (${(item.foundDeviceIds || []).length}/${item.deviceSnapshot.length})</summary>${item.deviceSnapshot.map(d => `<label style="display:block;margin:6px 0"><input type="checkbox" data-found-device="${esc(d.id)}" data-count-item="${esc(item.id)}" ${(item.foundDeviceIds || []).includes(d.id) ? "checked" : ""}> ${esc(d.radinUnitCode || "")} | ${esc(d.serialNumber || "")} | ${esc(d.imei1 || "")} | ${esc(d.imei2 || "")}</label>`).join("")}</details>` : ""}</div>` : ""}`
+                        : number(item.countedQuantity)}
+                    </td>
+                    <td>${item.difference === null ? '<span class="muted">ثبت نشده</span>' : differenceText(item.difference)}</td>
+                    <td>${editable
+                      ? `<button class="btn alt" type="button" data-save-item="${esc(item.id)}">ثبت شمارش</button>`
+                      : "—"}</td>
+                  </tr>
+                `).join("")}
+                </tbody>
+              </table>
+            </div>
+            ${editable ? `
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+                <button class="btn" id="inventoryCountFinalize" type="button" ${completed !== total ? "disabled" : ""}>تأیید نهایی و اعمال اختلاف‌ها</button>
+                <button class="btn alt" id="inventoryCountCancel" type="button">لغو دوره</button>
+              </div>
+              <p class="muted">تأیید نهایی فقط برای مدیر فعال است. پس از تأیید، شمارش قابل ویرایش نیست.</p>
+            ` : active.status === "COMPLETED"
+              ? '<p>این دوره تأیید شده است. موجودی اعمال‌شده در سوابق گردش موجودی ثبت شده است.</p>'
+              : '<p>این دوره لغو شده و اثری بر موجودی کالاها ندارد.</p>'}
+          </section>`;
+      })() : ""}
+    `;
+  }
+
+  main.onsubmit = async e => {
+    if (e.target.id !== "inventoryCountCreateForm") return;
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try {
+      const note = document.getElementById("inventoryCountNote").value.trim();
+      await api("/admin/inventory-counts", {
+        method: "POST",
+        body: JSON.stringify({ note })
+      });
+      selectedId = "";
+      search = "";
+      await load();
+    } catch (err) {
+      alert(err.message || "شروع دوره انجام نشد.");
+      btn.disabled = false;
+    }
+  };
+
+  main.oninput = e => {
+    if (e.target.id === "inventoryCountSearch") {
+      search = e.target.value;
+      const pos = e.target.selectionStart;
+      render();
+      const input = document.getElementById("inventoryCountSearch");
+      input?.focus();
+      input?.setSelectionRange(pos, pos);
+    }
+  };
+
+  main.onclick = async e => {
+    const selectButton = e.target.closest("[data-select-count]");
+    const saveButton = e.target.closest("[data-save-item]");
+    const snapshotButton = e.target.closest("[data-snapshot-devices]");
+    try {
+      if (snapshotButton) {
+        snapshotButton.disabled = true;
+        await api(`/admin/inventory-counts/${selectedId}/items/${snapshotButton.dataset.snapshotDevices}/devices-snapshot`, { method: "POST" });
+        await load();
+        return;
+      }
+      if (selectButton) {
+        selectedId = selectButton.dataset.selectCount;
+        search = "";
+        render();
+        return;
+      }
+
+      if (saveButton) {
+        const id = saveButton.dataset.saveItem;
+        const input = document.getElementById(`count-${id}`);
+        if (!input || input.value.trim() === "") {
+          alert("تعداد شمارش‌شده را وارد کن؛ صفر هم قابل ثبت است.");
+          return;
+        }
+        const value = Number(input.value);
+        if (!Number.isSafeInteger(value) || value < 0) {
+          alert("تعداد باید عدد صحیح و غیرمنفی باشد.");
+          return;
+        }
+        saveButton.disabled = true;
+        await api(`/admin/inventory-counts/${selectedId}/items/${id}`, {
+          method: "POST",
+          body: JSON.stringify({
+            countedQuantity: value,
+            foundDeviceIds: [...document.querySelectorAll(`[data-found-device][data-count-item="${id}"]:checked`)].map(x => x.dataset.foundDevice)
+          })
+        });
+        await load();
+        return;
+      }
+
+      if (e.target.id === "inventoryCountFinalize") {
+        if (!window.confirm("آیا شمارش همه کالاها کامل و صحیح است؟ با تأیید، اختلاف‌ها روی موجودی فعلی اعمال می‌شوند.")) return;
+        e.target.disabled = true;
+        await api(`/admin/inventory-counts/${selectedId}/finalize`, {
+          method: "POST",
+          body: JSON.stringify({})
+        });
+        alert("انبارگردانی با موفقیت تأیید شد.");
+        await load();
+        return;
+      }
+
+      if (e.target.id === "inventoryCountCancel") {
+        if (!window.confirm("دوره انبارگردانی لغو شود؟ موجودی کالاها تغییر نخواهد کرد.")) return;
+        e.target.disabled = true;
+        await api(`/admin/inventory-counts/${selectedId}/cancel`, {
+          method: "POST",
+          body: JSON.stringify({})
+        });
+        await load();
+      }
+    } catch (err) {
+      alert(err.message || "عملیات انجام نشد.");
+      await load();
+    }
+  };
+
+  try {
+    await load();
+  } catch (err) {
+    main.innerHTML = `<section class="panel"><h2>خطا در دریافت انبارگردانی</h2><p>${esc(err.message)}</p><button class="btn" onclick="inventoryCountsPage()">تلاش دوباره</button></section>`;
+  }
+}
+
+
+async function inventoryValuePage() {
+  const main = document.getElementById("main");
+  const moneyValue = value =>
+    new Intl.NumberFormat("fa-IR").format(BigInt(value || 0));
+  const qtyValue = value =>
+    Number(value || 0).toLocaleString("fa-IR");
+
+  main.innerHTML = '<section class="panel"><h2>ارزش واقعی موجودی انبار</h2><p>در حال دریافت اطلاعات محموله‌ها...</p></section>';
+
+  try {
+    const result = await api("/admin/inventory-value");
+    const summary = result.summary || {};
+    const rows = result.rows || [];
+
+    main.innerHTML = `
+      <section class="panel">
+        <h2>ارزش موجودی انبار</h2>
+        <p class="muted">محاسبه بر اساس تعداد باقی‌مانده محموله‌های خرید و بهای ثبت‌شده آن‌ها.</p>
+        <div class="radin-summary-grid">
+          <div><small>ارزش با بهای واقعی</small><strong>${moneyValue(summary.exactValue)} تومان</strong></div>
+          <div><small>ارزش تخمینی</small><strong>${moneyValue(summary.estimatedValue)} تومان</strong></div>
+          <div><small>مجموع ارزش معلوم</small><strong>${moneyValue(summary.knownValue)} تومان</strong></div>
+          <div><small>تعداد کالاهای دارای موجودی</small><strong>${qtyValue(summary.productCount)}</strong></div>
+          <div><small>تعداد موجودی با بهای نامشخص</small><strong>${qtyValue(summary.unknownQuantity)}</strong></div>
+          <div><small>مغایرت تعداد محموله و انبار</small><strong>${qtyValue(summary.mismatchCount)}</strong></div>
+        </div>
+        <p class="muted">ارزش تخمینی از قیمت خام محموله یا قیمت خرید ثبت‌شده کالا به دست آمده و ارزش قطعی محسوب نمی‌شود.</p>
+        ${summary.mismatchCount ? '<p style="color:#b45309">هشدار: تعداد باقی‌مانده محموله‌ها با موجودی بعضی کالاها تطابق ندارد. ارزش آن موارد نیازمند بررسی است.</p>' : ''}
+      </section>
+
+      <section class="panel">
+        <h3>جزئیات کالاهای موجود</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr>
+              <th>کالا</th><th>موجودی</th><th>ارزش واقعی</th><th>ارزش تخمینی</th><th>بهای نامشخص</th><th>وضعیت</th>
+            </tr></thead>
+            <tbody>
+              ${rows.map(row => `
+                <tr>
+                  <td><strong>${esc(row.productName)}</strong><small>${esc(row.variantTitle || "")}</small><small>${esc(row.sku || row.barcode || "")}</small></td>
+                  <td>${qtyValue(row.stockQuantity)}</td>
+                  <td>${moneyValue(row.exactValue)}</td>
+                  <td>${moneyValue(row.estimatedValue)}</td>
+                  <td>${qtyValue(row.unknownQuantity)} عدد</td>
+                  <td>${row.mismatch ? '<strong style="color:#b45309">مغایرت محموله</strong>' : row.unknownQuantity ? '<span class="muted">بهای ناقص</span>' : "قابل محاسبه"}</td>
+                </tr>
+                ${row.lots.length ? `
+                  <tr><td colspan="6">
+                    <details>
+                      <summary>جزئیات محموله‌ها</summary>
+                      ${row.lots.map(lot => `<p>${esc(lot.invoiceNumber)} · ${qtyValue(lot.quantity)} عدد · ${moneyValue(lot.cost)} تومان · ${lot.kind === "EXACT" ? "بهای واقعی" : "تخمینی"}</p>`).join("")}
+                    </details>
+                  </td></tr>` : ""}
+              `).join("") || '<tr><td colspan="6">موجودی فعالی برای گزارش وجود ندارد.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn alt" id="inventoryValueRefresh">به‌روزرسانی گزارش</button>
+          <button class="btn" id="inventoryValueExport">خروجی CSV اکسل</button>
+        </div>
+      </section>
+    `;
+
+    document.getElementById("inventoryValueRefresh").onclick = inventoryValuePage;
+
+    document.getElementById("inventoryValueExport").onclick = () => {
+      const headers = [
+        "نام کالا", "برند", "مدل", "کد کالا", "بارکد",
+        "موجودی فعلی", "تعداد محموله ردیابی‌شده",
+        "ارزش واقعی (تومان)", "ارزش تخمینی (تومان)",
+        "تعداد با بهای نامشخص", "وضعیت",
+        "شماره فاکتور", "تعداد محموله", "بهای محموله (تومان)",
+        "نوع بها", "تاریخ فاکتور"
+      ];
+
+      const safe = value => {
+        let text = String(value ?? "");
+        if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+        return '"' + text.replace(/"/g, '""') + '"';
+      };
+
+      const lines = [headers.map(safe).join(",")];
+
+      for (const row of rows) {
+        const status = row.mismatch
+          ? "مغایرت موجودی"
+          : row.unknownQuantity
+            ? "بهای نامشخص"
+            : "قابل محاسبه";
+
+        if (row.lots?.length) {
+          for (const lot of row.lots) {
+            lines.push([
+              row.productName, row.brand, row.variantTitle,
+              row.sku, row.barcode, row.stockQuantity,
+              row.trackedLotQuantity, row.exactValue,
+              row.estimatedValue, row.unknownQuantity, status,
+              lot.invoiceNumber, lot.quantity, lot.cost,
+              lot.kind === "EXACT" ? "واقعی" : "تخمینی",
+              lot.invoiceDate ? new Date(lot.invoiceDate).toLocaleDateString("fa-IR") : ""
+            ].map(safe).join(","));
+          }
+        } else {
+          lines.push([
+            row.productName, row.brand, row.variantTitle,
+            row.sku, row.barcode, row.stockQuantity,
+            row.trackedLotQuantity, row.exactValue,
+            row.estimatedValue, row.unknownQuantity, status,
+            "", "", "", "", ""
+          ].map(safe).join(","));
+        }
+      }
+
+      const csv = "\uFEFF" + lines.join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "radin-inventory-value-" +
+        new Date().toISOString().slice(0, 10) + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    };
+  } catch (err) {
+    main.innerHTML = `<section class="panel"><h2>دریافت گزارش ناموفق بود</h2><p>${esc(err.message || "خطای نامشخص")}</p><button class="btn" onclick="inventoryValuePage()">تلاش دوباره</button></section>`;
+  }
+}
+
+
+async function inventoryMovementPage() {
+  main.innerHTML = `
+    <section class="panel">
+      <h2>گردش سرمایه انبار</h2>
+      <p>خرید، خروج بابت فروش، مرجوعی تأمین‌کننده و بازگشت کالای قابل‌فروش را در بازه انتخابی مقایسه کن.</p>
+      <div class="form-grid">
+        <label>از تاریخ<input id="movementFrom" type="date"></label>
+        <label>تا تاریخ<input id="movementTo" type="date"></label>
+      </div>
+      <button class="btn" id="movementLoad">نمایش گزارش</button>
+      <div id="movementSummary" class="grid"></div>
+      <div id="movementDetails"></div>
+    </section>`;
+
+  const fmt = value => {
+    try { return new Intl.NumberFormat("fa-IR").format(BigInt(value || 0)) + " تومان"; }
+    catch { return "—"; }
+  };
+  const qty = value => new Intl.NumberFormat("fa-IR").format(Number(value || 0));
+  const card = (title, data) => `
+    <div class="card">
+      <strong>${title}</strong>
+      <p>تعداد: ${qty(data.quantity)}</p>
+      <p>بهای دقیق: ${fmt(data.exact)}</p>
+      <p>بهای تخمینی: ${fmt(data.estimated)}</p>
+      <p>تعداد با بهای نامشخص: ${qty(data.unknownQuantity)}</p>
+    </div>`;
+
+  async function load() {
+    const from = document.getElementById("movementFrom").value;
+    const to = document.getElementById("movementTo").value;
+    const query = (from ? "&from=" + encodeURIComponent(from) : "") +
+                  (to ? "&to=" + encodeURIComponent(to) : "");
+    const summary = document.getElementById("movementSummary");
+    const details = document.getElementById("movementDetails");
+    summary.innerHTML = "در حال دریافت گزارش…";
+    details.innerHTML = "";
+    try {
+      const [data, stock] = await Promise.all([
+        api("/admin/inventory-movement?" + query.replace(/^&/, "")),
+        api("/admin/inventory-value")
+      ]);
+      summary.innerHTML =
+        card("خریدهای ثبت‌شده", data.purchases) +
+        card("بهای کالای فروخته‌شده", data.sales) +
+        card("مرجوعی به تأمین‌کننده", data.supplierReturns) +
+        card("مرجوعی قابل‌فروش مشتری", data.customerReturnsRestocked);
+
+      details.innerHTML = `
+        <h3>خالص گردش بهای موجودی در بازه</h3>
+        <div class="card">
+          <p>خالص بهای دقیق: <strong>${fmt(data.net.exact)}</strong></p>
+          <p>خالص بهای تخمینی: <strong>${fmt(data.net.estimated)}</strong></p>
+          <p>خالص مجموع بهای شناخته‌شده: <strong>${fmt(data.net.known)}</strong></p>
+        </div>
+        <h3>ارزش موجودی فعلی انبار</h3>
+        <div class="card">
+          <p>بهای دقیق: <strong>${fmt(stock.exactValue)}</strong></p>
+          <p>بهای تخمینی: <strong>${fmt(stock.estimatedValue)}</strong></p>
+          <p>مجموع بهای شناخته‌شده: <strong>${fmt(stock.knownValue)}</strong></p>
+          <p>تعداد با بهای نامشخص: ${qty(stock.unknownQuantity)}</p>
+          <p>مغایرت محموله و موجودی: ${qty(stock.mismatchCount)}</p>
+        </div>
+        <p class="muted">ارزش موجودی، وضعیت فعلی انبار است؛ خالص گردش، تغییرات ثبت‌شده در بازه انتخابی را نشان می‌دهد.</p>`;
+    } catch (error) {
+      summary.innerHTML = `<p class="error">${esc(error.message || "دریافت گزارش ناموفق بود.")}</p>`;
+    }
+  }
+
+  document.getElementById("movementLoad").onclick = load;
+  await load();
+}
+
+
+async function comboBasketsPage() {
+  const main = document.getElementById("main");
+  let products = [], baskets = [], editingId = null;
+  main.innerHTML = `<section class="panel"><div class="header"><div><h2>مدیریت سبدهای ترکیبی</h2><p class="muted">موجودی از اجزای واقعی محاسبه می‌شود؛ سبد انبار جداگانه ندارد.</p></div><button class="btn alt" id="comboReload">به‌روزرسانی</button></div><div id="comboList">در حال دریافت...</div></section>
+  <section class="panel"><h3 id="comboFormTitle">ساخت سبد ترکیبی</h3><form id="comboForm" class="grid">
+  <label>عنوان سبد<input id="comboTitle" required maxlength="140"></label><label>نشانی تصویر<input id="comboImage" type="url" maxlength="2000"></label>
+  <label>توضیحات<textarea id="comboDescription" maxlength="1200"></textarea></label>
+  <label>وضعیت<select id="comboStatus"><option value="DRAFT">پیش‌نویس</option><option value="ACTIVE">فعال</option><option value="ARCHIVED">بایگانی</option></select></label>
+  <label>نوع تخفیف<select id="comboDiscountType"><option value="PERCENT">درصدی</option><option value="AMOUNT">مبلغ ثابت (تومان)</option></select></label>
+  <label>مقدار تخفیف<input id="comboDiscountValue" inputmode="numeric" value="0" required></label>
+  <label>شروع عرضه<input id="comboStartsAt" type="datetime-local"></label><label>پایان عرضه<input id="comboEndsAt" type="datetime-local"></label>
+  <label>ترتیب نمایش<input id="comboSortOrder" type="number" value="0"></label>
+  <div class="panel" style="grid-column:1/-1"><div class="header"><b>اجزای سبد (حداقل دو قلم متفاوت)</b><button type="button" class="btn alt" id="comboAddItem">افزودن قلم</button></div><div id="comboItems"></div></div>
+  <div><button class="btn" type="submit" id="comboSave">ذخیره سبد</button> <button class="btn alt" type="button" id="comboReset">سبد جدید</button></div><p id="comboMessage" role="status"></p></form></section>`;
+  const itemHost = document.getElementById("comboItems");
+  const productOptions = () => products.flatMap(p => (p.variants || []).filter(v => v.isActive).map(v => ({id:v.id,label:`${p.name} - ${v.title}`}))).map(v=>`<option value="${esc(v.id)}">${esc(v.label)}</option>`).join("");
+  function addItem(row={}) {
+    const div=document.createElement("div");div.className="grid combo-item-row";div.style.cssText="grid-template-columns:minmax(0,1fr) 120px auto;align-items:end;margin:8px 0";
+    div.innerHTML=`<label>کالا و تنوع<select class="combo-variant" required><option value="">انتخاب کالا</option>${productOptions()}</select></label><label>تعداد در هر سبد<input class="combo-qty" type="number" min="1" max="50" value="${Number(row.quantity||1)}" required></label><button type="button" class="btn alt combo-remove">حذف</button>`;
+    div.querySelector(".combo-variant").value=row.variantId||"";div.querySelector(".combo-remove").onclick=()=>div.remove();itemHost.append(div);
+  }
+  function reset() { editingId=null;document.getElementById("comboForm").reset();document.getElementById("comboStatus").value="DRAFT";document.getElementById("comboDiscountValue").value="0";document.getElementById("comboItems").innerHTML="";addItem();addItem();document.getElementById("comboFormTitle").textContent="ساخت سبد ترکیبی";document.getElementById("comboSave").textContent="ذخیره سبد"; }
+  async function load() {
+    [products,baskets]=await Promise.all([api("/admin/products"),api("/admin/combo-baskets")]);
+    if(!Array.isArray(products))products=products.products||[];
+    document.getElementById("comboList").innerHTML=baskets.length?`<div class="table-wrap"><table><thead><tr><th>سبد</th><th>اجزا</th><th>قیمت پایه</th><th>تخفیف</th><th>ظرفیت فعلی</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>${baskets.map(b=>`<tr><td><b>${esc(b.title)}</b><div class="muted">${esc(b.description||"")}</div></td><td>${b.items.map(i=>`${esc(i.productName)} - ${esc(i.variantTitle)} × ${quantity(i.quantity)}`).join("<br>")}</td><td>${money(b.subtotal)}</td><td>${b.discountType==="PERCENT"?quantity(b.discountValue)+"٪":money(b.discountValue)}</td><td>${quantity(b.availableQuantity)}</td><td>${({DRAFT:"پیش‌نویس",ACTIVE:"فعال",ARCHIVED:"بایگانی"})[b.status]||b.status}</td><td><button class="btn alt" data-combo-edit="${esc(b.id)}">ویرایش</button></td></tr>`).join("")}</tbody></table></div>`:"هنوز سبدی ثبت نشده است.";
+    document.querySelectorAll("[data-combo-edit]").forEach(btn=>btn.onclick=()=>edit(baskets.find(x=>x.id===btn.dataset.comboEdit)));
+  }
+  function edit(b) { if(!b)return;editingId=b.id;document.getElementById("comboTitle").value=b.title;document.getElementById("comboImage").value=b.imageUrl||"";document.getElementById("comboDescription").value=b.description||"";document.getElementById("comboStatus").value=b.status;document.getElementById("comboDiscountType").value=b.discountType;document.getElementById("comboDiscountValue").value=b.discountValue;document.getElementById("comboStartsAt").value=b.startsAt?new Date(b.startsAt).toISOString().slice(0,16):"";document.getElementById("comboEndsAt").value=b.endsAt?new Date(b.endsAt).toISOString().slice(0,16):"";document.getElementById("comboSortOrder").value=b.sortOrder||0;itemHost.innerHTML="";b.items.forEach(i=>addItem(i));document.getElementById("comboFormTitle").textContent="ویرایش سبد ترکیبی";document.getElementById("comboSave").textContent="ذخیره تغییرات";main.scrollIntoView({behavior:"smooth"}); }
+  document.getElementById("comboAddItem").onclick=()=>addItem();document.getElementById("comboReset").onclick=reset;document.getElementById("comboReload").onclick=()=>load().catch(e=>alert(e.message));
+  document.getElementById("comboForm").onsubmit=async e=>{e.preventDefault();const rows=[...itemHost.querySelectorAll(".combo-item-row")];const payload={title:document.getElementById("comboTitle").value.trim(),imageUrl:document.getElementById("comboImage").value.trim()||null,description:document.getElementById("comboDescription").value.trim()||null,status:document.getElementById("comboStatus").value,discountType:document.getElementById("comboDiscountType").value,discountValue:document.getElementById("comboDiscountValue").value.trim(),startsAt:document.getElementById("comboStartsAt").value?new Date(document.getElementById("comboStartsAt").value).toISOString():null,endsAt:document.getElementById("comboEndsAt").value?new Date(document.getElementById("comboEndsAt").value).toISOString():null,sortOrder:Number(document.getElementById("comboSortOrder").value||0),items:rows.map(r=>({variantId:r.querySelector(".combo-variant").value,quantity:Number(r.querySelector(".combo-qty").value)}))};try{await api(editingId?`/admin/combo-baskets/${editingId}`:"/admin/combo-baskets",{method:editingId?"PATCH":"POST",body:JSON.stringify(payload)});document.getElementById("comboMessage").textContent="سبد ترکیبی ذخیره شد.";reset();await load();}catch(err){document.getElementById("comboMessage").textContent=err.message;}};
+  reset();await load();
+}
+
+async function posPage() {
+  let products = [];
+  let comboBaskets = [];
+  let cart = [];
+  let busy = false;
+
+  main.innerHTML = `
+    <section class="panel">
+      <h2>صندوق فروش حضوری</h2>
+      <p class="muted">فروش خرده‌فروشی، تسویه کامل و ثبت فاکتور به نام «مشتری حضوری»</p>
+      <input id="posSearch" placeholder="جست‌وجوی نام کالا، برند، کد یا بارکد">
+      <div id="posProducts" class="grid"></div>
+      <div id="posComboSection" hidden><h3>سبدهای ترکیبی فعال</h3><div id="posComboProducts" class="grid"></div></div>
+    </section>
+    <section class="panel">
+      <h3>سبد فروش</h3>
+      <div id="posCart"></div>
+      <label>روش پرداخت</label>
+      <select id="posMethod">
+        <option value="CASH">نقدی</option>
+        <option value="CARD_TO_CARD">کارت‌به‌کارت</option>
+        <option value="BANK_TRANSFER">انتقال بانکی</option>
+        <option value="CHEQUE">چک</option>
+      </select>
+      <div id="posChequeFields" hidden>
+        <input id="posChequeNumber" placeholder="شماره چک">
+        <input id="posBankName" placeholder="نام بانک">
+        <input id="posIssuerName" placeholder="نام صادرکننده (اختیاری)">
+        <label>تاریخ سررسید چک</label>
+        <input id="posChequeDate" type="date">
+      </div>
+      <h3 id="posTotal">جمع کل: ۰</h3>
+      <button class="btn" id="posSubmit">ثبت فروش و صدور فاکتور</button>
+      <p id="posMessage" aria-live="polite"></p>
+    </section>
+    <section class="panel">
+      <h3>بازیابی فاکتور حضوری</h3>
+      <input id="posInvoiceNumber" placeholder="شماره فاکتور">
+      <button class="btn alt" id="posFindInvoice">جست‌وجوی فاکتور</button>
+      <div id="posInvoiceResult"></div>
+    </section>`;
+
+  const moneyText = value => Number(value || 0).toLocaleString("fa-IR") + " تومان";
+  const productBox = document.getElementById("posProducts");
+  const comboBox = document.getElementById("posComboProducts");
+  const cartBox = document.getElementById("posCart");
+  const message = document.getElementById("posMessage");
+
+  let lastInvoice = null;
+  let posPendingRequest = null;
+
+  function printPosInvoice(invoice) {
+    if (!invoice) return;
+    const w = window.open("", "_blank");
+    if (!w) return alert("مرورگر اجازه بازشدن پنجره چاپ را نداد.");
+
+    const safe = v => escapeHtml(String(v ?? "—"));
+    const dateText = v => v ? new Date(v).toLocaleString("fa-IR") : "—";
+    const methods = {CASH:"نقدی",CARD_TO_CARD:"کارت‌به‌کارت",BANK_TRANSFER:"انتقال بانکی",CHEQUE:"چک"};
+    const cheque = (invoice.cheques || [])[0];
+    const payment = (invoice.payments || [])[0];
+    const method = cheque ? "CHEQUE" : (payment?.method || "");
+
+    const rows = (invoice.items || []).map((it,i) => {
+      const units = (it.inventoryUnits || []).map(u => {
+        const ids = [
+          u.radinUnitCode ? "کد رادین: " + u.radinUnitCode : "",
+          u.serialNumber ? "سریال: " + u.serialNumber : "",
+          u.imei1 ? "IMEI 1: " + u.imei1 : "",
+          u.imei2 ? "IMEI 2: " + u.imei2 : ""
+        ].filter(Boolean).map(safe).join(" | ");
+        const dates = [
+          u.warrantyStartAt ? "شروع ضمانت: " + dateText(u.warrantyStartAt) : "",
+          u.warrantyEndAt ? "پایان ضمانت: " + dateText(u.warrantyEndAt) : ""
+        ].filter(Boolean).map(safe).join(" | ");
+        return ids || dates ? `<small>${ids}<br>${dates}</small>` : "";
+      }).filter(Boolean);
+      const warranty = Number(it.warrantyMonths || 0) > 0
+        ? `ضمانت ${Number(it.warrantyMonths).toLocaleString("fa-IR")} ماهه`
+        : "فاقد ضمانت";
+      return `<tr><td>${i+1}</td><td><b>${safe(it.productTitle)}</b>
+              <div class="muted">${safe(it.variantTitle)}${it.comboBasketTitle ? " | سبد ترکیبی: "+safe(it.comboBasketTitle) : ""}</div>
+              <small>${safe(warranty)}${it.warrantyTerms ? " | " + safe(it.warrantyTerms) : ""}</small>
+              ${units.join("<br>")}</td>
+            <td>${Number(it.quantity || 0).toLocaleString("fa-IR")}</td>
+        <td>${moneyText(it.unitPrice)}</td><td>${moneyText(it.lineTotal)}</td></tr>`;
+    }).join("");
+
+    const chequeHtml = cheque ? `<section class="cheque">
+      <b>اطلاعات چک</b><p>شماره: ${safe(cheque.chequeNumber)} | بانک: ${safe(cheque.bankName)}</p>
+      <p>سررسید: ${dateText(cheque.dueDate)} | وضعیت: ${safe(cheque.status)}</p>
+      <p>مبلغ: ${moneyText(cheque.amount)}</p>
+      <small>مبلغ چک پس از وصول قطعی، در حساب فروشگاه منظور می‌شود.</small>
+    </section>` : "";
+
+    w.document.write(`<!doctype html><html lang="fa" dir="rtl"><head>
+      <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>فاکتور ${safe(invoice.orderNumber)} - رادین</title>
+      <style>
+      @page{size:A4;margin:12mm}*{box-sizing:border-box}
+      body{font-family:Tahoma,Arial;color:#29231e;line-height:2;margin:0;padding:20px}
+      .sheet{max-width:780px;margin:auto;border:1px solid #e8d9c8;border-top:5px solid #e87524;padding:24px;border-radius:12px}
+      header{text-align:center;border-bottom:1px solid #eadfd3;padding-bottom:15px}
+      .brand{font-size:30px;font-weight:bold}.muted{color:#887b70;font-size:11px}
+      .slogan{color:#8b7562;font-size:13px}.heading{display:inline-block;margin-top:10px;padding:3px 22px;border:1px solid #e87524;border-radius:25px}
+      .info{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#faf6f0;padding:13px;margin:18px 0;border-radius:9px;font-size:12px}
+      table{width:100%;border-collapse:collapse;font-size:12px}th{background:#302923;color:white}
+      th,td{padding:9px 7px;border:1px solid #e8dfd5;text-align:right;vertical-align:top}
+      .total{margin-top:16px;padding:13px;background:#fff3e8;border:1px solid #f1c49e;border-radius:9px;font-size:18px;font-weight:bold}
+      .cheque,.note{margin-top:15px;padding:13px;border-radius:8px;background:#faf6f0}
+      .cheque{border:1px dashed #d7a477}.note{text-align:center;border-right:4px solid #e87524}
+      .note p{font-size:12px;margin:5px}.note strong{font-size:16px}
+      footer{text-align:center;margin-top:18px;color:#806d5d;font-size:12px}
+      footer b{color:#e87524;font-size:15px}
+      @media print{body{padding:0}.sheet{border-radius:0}}
+      </style></head><body><div class="sheet">
+      <header><div class="brand">رادین</div><div class="slogan">انتخاب هوشمندانه، خرید مطمئن</div>
+      <div class="heading">فاکتور فروش حضوری</div></header>
+      <section class="info">
+      <div>شماره فاکتور: <b>${safe(invoice.orderNumber)}</b></div>
+      <div>تاریخ: ${dateText(invoice.createdAt)}</div>
+      <div>مشتری: ${safe(invoice.customerName || "مشتری حضوری")}</div>
+      <div>نوع فروش: حضوری</div>
+      <div>روش پرداخت: ${safe(methods[method] || "—")}</div>
+      <div>وضعیت پرداخت: ${safe(invoice.paymentStatus)}</div></section>
+      <table><thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="5">اقلامی ثبت نشده است.</td></tr>'}</tbody></table>
+      <div class="total">مبلغ کل فاکتور: ${moneyText(invoice.totalAmount)}</div>
+      ${chequeHtml}
+      <section class="note"><strong>از انتخاب شما سپاسگزاریم 🌿</strong>
+      <p>اعتماد شما، انگیزه ما برای بهتر بودن است.</p>
+      <p><b>یک خرید دیگر، یک قدم نزدیک‌تر به مزایای بیشتر!</b></p>
+      <p>در باشگاه مشتریان رادین، خریدهای شما بی‌تأثیر نمی‌مانند.
+      با ادامه خرید، تخفیف‌های وفاداری برایتان فعال می‌شود.</p>
+      <p>شاید خرید بعدی شما، شروع یک مزیت ویژه باشد!</p></section>
+      <footer><b>رادین؛ انتخاب هوشمندانه، خرید مطمئن</b>
+      <div>ممنون که ما را برای خریدتان انتخاب کردید.</div></footer>
+      </div><script>window.onload=()=>window.print();<\/script></body></html>`);
+    w.document.close();
+  }
+
+
+  function renderProducts(filter = "") {
+    const q = filter.trim().toLowerCase();
+    const rows = products.flatMap(p => p.variants.map(v => ({...v, productName:p.name, brand:p.brand})))
+      .filter(v => !q || [v.productName,v.brand,v.title,v.sku,v.barcode].some(x => String(x || "").toLowerCase().includes(q)));
+
+    productBox.innerHTML = rows.map(v => `
+      <div class="card">
+        <strong>${escapeHtml(v.productName)} ${escapeHtml(v.title)}</strong>
+        <div>${moneyText(v.retailPrice)}</div>
+        <small>موجودی: ${v.stockQuantity}</small>
+        <button class="btn alt" data-pos-add="${escapeHtml(v.id)}">افزودن</button>
+      </div>`).join("") || "<p>کالای موجودی پیدا نشد.</p>";
+  }
+
+  function renderComboProducts() {
+    const rows = comboBaskets.filter(b => b.status === "ACTIVE" && Number(b.availableQuantity) > 0 && Number(b.finalPrice) > 0);
+    comboBox.innerHTML = rows.map(b => `<div class="card"><strong>🎁 ${escapeHtml(b.title)}</strong><div>${escapeHtml(b.items.map(i => `${i.productName} ${i.variantTitle} × ${i.quantity}`).join("، "))}</div><div>قیمت سبد: ${moneyText(b.finalPrice)}</div><small>ظرفیت: ${quantity(b.availableQuantity)}</small><button class="btn alt" data-pos-add-combo="${escapeHtml(b.id)}">افزودن سبد</button></div>`).join("") || "<p class=muted>سبد ترکیبی فعالی موجود نیست.</p>";
+  }
+
+  function renderCart() {
+    let total = 0;
+    cartBox.innerHTML = cart.map(item => {
+      const price = Number(item.retailPrice);
+      const line = price * item.quantity;
+      total += line;
+      return `<div class="row">
+        <span>${item.type === "combo" ? "🎁 سبد ترکیبی: " : ""}${escapeHtml(item.productName || "")}${item.productName ? " - " : ""}${escapeHtml(item.title)}</span>
+        <span>${item.quantity} × ${moneyText(price)}</span>
+        <button data-pos-minus="${escapeHtml(item.id)}">−</button>
+        <button data-pos-plus="${escapeHtml(item.id)}">+</button>
+        <button data-pos-remove="${escapeHtml(item.id)}">حذف</button>
+      </div>`;
+    }).join("") || "<p>سبد خرید خالی است.</p>";
+    document.getElementById("posTotal").textContent = "جمع کل: " + moneyText(total);
+  }
+
+  try {
+    products = await api("/admin/pos/products");
+    comboBaskets = [];
+    renderProducts();
+    renderComboProducts();
+  } catch (e) {
+    message.textContent = e.message || "دریافت کالاها ناموفق بود.";
+  }
+
+  document.getElementById("posSearch").oninput = e => renderProducts(e.target.value);
+
+  comboBox.onclick = e => {
+    const button = e.target.closest("[data-pos-add-combo]");
+    if (!button) return;
+    const b = comboBaskets.find(x => x.id === button.dataset.posAddCombo);
+    if (!b || b.status !== "ACTIVE" || Number(b.availableQuantity) < 1) return;
+    const used = new Set(cart.filter(x => x.type !== "combo").map(x => x.id));
+    for (const row of cart.filter(x => x.type === "combo")) (comboBaskets.find(x => x.id === row.basketId)?.items || []).forEach(i => used.add(i.variantId));
+    if (b.items.some(i => used.has(i.variantId))) { message.textContent = "یکی از کالاهای این سبد قبلاً به‌صورت تکی یا در سبد ترکیبی دیگری انتخاب شده است."; return; }
+    const id = "combo:" + b.id;
+    const old = cart.find(x => x.id === id);
+    if (old) { if (old.quantity < Number(b.availableQuantity)) old.quantity++; }
+    else cart.push({ id, type:"combo", basketId:b.id, title:b.title, retailPrice:Number(b.finalPrice), quantity:1, stockQuantity:Number(b.availableQuantity) });
+    renderCart();
+  };
+
+  productBox.onclick = e => {
+    const button = e.target.closest("[data-pos-add]");
+    if (!button) return;
+    const v = products.flatMap(p => p.variants.map(x => ({...x, productName:p.name})))
+      .find(x => x.id === button.dataset.posAdd);
+    if (!v) return;
+    if (cart.some(x => x.type === "combo" && (comboBaskets.find(b => b.id === x.basketId)?.items || []).some(i => i.variantId === v.id))) { message.textContent = "این کالا در یکی از سبدهای ترکیبی انتخاب شده است؛ ابتدا آن سبد را حذف کن."; return; }
+    const old = cart.find(x => x.id === v.id);
+    if (old) {
+      if (old.quantity >= v.stockQuantity) return;
+      old.quantity++;
+    } else {
+      cart.push({...v, quantity:1});
+    }
+    renderCart();
+  };
+
+  cartBox.onclick = e => {
+    const plus = e.target.closest("[data-pos-plus]");
+    const minus = e.target.closest("[data-pos-minus]");
+    const remove = e.target.closest("[data-pos-remove]");
+    const id = plus?.dataset.posPlus || minus?.dataset.posMinus || remove?.dataset.posRemove;
+    if (!id) return;
+    const item = cart.find(x => x.id === id);
+    if (!item) return;
+    if (plus && item.quantity < item.stockQuantity) item.quantity++;
+    if (minus) item.quantity--;
+    if (remove || item.quantity <= 0) cart = cart.filter(x => x.id !== id);
+    renderCart();
+  };
+
+  const method = document.getElementById("posMethod");
+  const chequeFields = document.getElementById("posChequeFields");
+  method.onchange = () => { chequeFields.hidden = method.value !== "CHEQUE"; };
+
+  document.getElementById("posSubmit").onclick = async () => {
+    if (busy) return;
+    busy = true;
+    message.textContent = "در حال ثبت فروش...";
+    try {
+      let payload = {
+        items: cart.filter(x => x.type !== "combo").map(x => ({variantId:x.id, quantity:x.quantity})),
+        comboBaskets: cart.filter(x => x.type === "combo").map(x => ({basketId:x.basketId, quantity:x.quantity})),
+        method: method.value
+      };
+      if (method.value === "CHEQUE") {
+        payload.chequeNumber = document.getElementById("posChequeNumber").value.trim();
+        payload.bankName = document.getElementById("posBankName").value.trim();
+        payload.issuerName = document.getElementById("posIssuerName").value.trim();
+        payload.chequeDueDate = document.getElementById("posChequeDate").value;
+      }
+      let pending = posPendingRequest;
+      try {
+        const saved = localStorage.getItem("radin-pos-pending-sale");
+        if (saved) pending = JSON.parse(saved);
+      } catch (_) {}
+
+      if (!cart.length) {
+        if (!pending?.payload) {
+          message.textContent = "سبد فروش خالی است.";
+          return;
+        }
+        payload = pending.payload;
+      } else if (pending && JSON.stringify(pending.payload) !== JSON.stringify(payload)) {
+        message.textContent = "یک فروش قبلی هنوز تعیین تکلیف نشده؛ برای تلاش مجدد همان اقلام را انتخاب کن.";
+        return;
+      }
+
+      if (!pending) {
+        const key = globalThis.crypto?.randomUUID?.() ||
+          ("pos-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2));
+        pending = { key, payload };
+      }
+      posPendingRequest = pending;
+      try { localStorage.setItem("radin-pos-pending-sale", JSON.stringify(pending)); } catch (_) {}
+      payload.idempotencyKey = pending.key;
+
+      const result = await api("/admin/pos/sales", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(payload)
+      });
+      posPendingRequest = null;
+      try { localStorage.removeItem("radin-pos-pending-sale"); } catch (_) {}
+      cart = [];
+      renderCart();
+      document.getElementById("posInvoiceNumber").value = result.orderNumber;
+    message.textContent = "فروش ثبت شد؛ در حال آماده‌سازی فاکتور...";
+    try {
+      lastInvoice = await api("/admin/pos/sales/" + encodeURIComponent(result.orderNumber));
+      message.innerHTML = "فاکتور " + escapeHtml(result.orderNumber) +
+        " ثبت شد. مبلغ: " + moneyText(result.totalAmount) +
+        ' <button type="button" class="btn" id="posPrintLast">چاپ فاکتور / ذخیره PDF</button>';
+      document.getElementById("posPrintLast").onclick = () => printPosInvoice(lastInvoice);
+    } catch (_) {
+      message.textContent = "فروش ثبت شد؛ برای چاپ، شماره فاکتور را در بخش بازیابی جست‌وجو کن.";
+    }
+    } catch (e) {
+      message.textContent = e.message || "ثبت فروش انجام نشد.";
+    } finally {
+      busy = false;
+    }
+  };
+
+  document.getElementById("posFindInvoice").onclick = async () => {
+    const number = document.getElementById("posInvoiceNumber").value.trim();
+    if (!number) return;
+    const box = document.getElementById("posInvoiceResult");
+    box.textContent = "در حال جست‌وجو...";
+    try {
+      const invoice = await api("/admin/pos/sales/" + encodeURIComponent(number));
+      lastInvoice = invoice;
+      box.innerHTML = `<h4>فاکتور ${escapeHtml(invoice.orderNumber)}</h4>
+        <p>وضعیت پرداخت: ${escapeHtml(invoice.paymentStatus)}</p>
+        <p>مبلغ کل: ${moneyText(invoice.totalAmount)}</p>
+        ${invoice.items.map(x => `<p>${escapeHtml(x.productTitle)} - ${escapeHtml(x.variantTitle)} | ${x.quantity} عدد | ${moneyText(x.lineTotal)}</p>`).join("")}
+        ${invoice.cheques.map(x => `<p>چک ${escapeHtml(x.chequeNumber)} - ${escapeHtml(x.bankName)} - ${escapeHtml(x.status)}</p>`).join("")}
+        <button type="button" class="btn" id="posPrintFound">چاپ فاکتور / ذخیره PDF</button>`;
+      document.getElementById("posPrintFound").onclick = () => printPosInvoice(lastInvoice);
+    } catch (e) {
+      box.textContent = e.message || "فاکتور پیدا نشد.";
+    }
+  };
+
+  renderCart();
+}
+
+
+// Radin chart of accounts UI
+async function chartOfAccountsPage() {
+  const main = document.getElementById("main");
+  if (!main) return;
+
+  main.innerHTML = `
+    <section class="finance-report-panel">
+      <div class="finance-report-head">
+        <div>
+          <h2>کدینگ حسابداری رادین</h2>
+          <p>مدیریت حساب‌های اصلی و زیرحساب‌های دفتر کل</p>
+        </div>
+        <button type="button" class="btn alt" id="chartReload">به‌روزرسانی</button><button type="button" class="btn alt" id="chartTrialBtn">تراز آزمایشی</button>
+      </div>
+
+      <form id="chartCreateForm" class="finance-report-filters">
+        <label>کد حساب<input id="chartCode" inputmode="numeric" maxlength="12" required placeholder="مثلاً 1011"></label>
+        <label>نام حساب<input id="chartName" maxlength="120" required placeholder="نام حساب"></label>
+        <label>نوع حساب
+          <select id="chartType" required>
+            <option value="ASSET">دارایی</option>
+            <option value="LIABILITY">بدهی</option>
+            <option value="EQUITY">حقوق مالکانه</option>
+            <option value="REVENUE">درآمد</option>
+            <option value="EXPENSE">هزینه</option>
+          </select>
+        </label>
+        <label>ماهیت
+          <select id="chartBalance">
+            <option value="DEBIT">بدهکار</option>
+            <option value="CREDIT">بستانکار</option>
+          </select>
+        </label>
+        <label>حساب والد
+          <select id="chartParent"><option value="">حساب اصلی</option></select>
+        </label>
+        <label>توضیحات<input id="chartDescription" maxlength="500" placeholder="اختیاری"></label>
+        <button class="btn" type="submit">ثبت حساب جدید</button>
+      </form>
+
+      <div class="finance-report-filters">
+        <label>جست‌وجوی حساب
+          <input id="chartSearch" placeholder="کد یا نام حساب">
+        </label>
+        <span id="chartMessage" role="status"></span>
+      </div>
+
+      <div style="overflow-x:auto">
+        <table class="finance-report-table" style="width:100%">
+          <thead><tr>
+            <th>کد</th><th>نام حساب</th><th>نوع</th>
+            <th>ماهیت</th><th>حساب والد</th><th>وضعیت</th>
+            <th>زیرحساب</th><th>گردش سند</th><th>عملیات</th>
+          </tr></thead>
+          <tbody id="chartRows"><tr><td colspan="9">در حال بارگذاری...</td></tr></tbody>
+        </table>
+      </div>
+
+      <section id="chartTrialPanel" hidden style="margin-top:24px">
+        <h3>تراز آزمایشی دفتر کل</h3>
+        <div class="finance-report-filters">
+          <label>از تاریخ<input type="date" id="trialFrom"></label>
+          <label>تا تاریخ<input type="date" id="trialTo"></label>
+          <button type="button" class="btn" id="trialRefresh">تهیه گزارش</button>
+        </div>
+        <p id="trialStatus" role="status"></p>
+        <div style="overflow-x:auto">
+          <table class="finance-report-table" style="width:100%">
+            <thead><tr>
+              <th>کد</th><th>حساب</th>
+              <th>افتتاحیه بدهکار</th><th>افتتاحیه بستانکار</th>
+              <th>گردش بدهکار</th><th>گردش بستانکار</th>
+              <th>پایان دوره بدهکار</th><th>پایان دوره بستانکار</th>
+            </tr></thead>
+            <tbody id="trialRows"></tbody>
+            <tfoot id="trialTotals"></tfoot>
+          </table>
+        </div>
+      </section>
+      <p class="muted">حساب‌های دارای سابقه سند حذف نمی‌شوند؛ تغییر کد و ساختار حساب‌های سیستمی نیز از این صفحه مجاز نیست.</p>
+    </section>
+  `;
+
+  const $c = id => document.getElementById(id);
+  const typeNames = {
+    ASSET:"دارایی", LIABILITY:"بدهی", EQUITY:"حقوق مالکانه",
+    REVENUE:"درآمد", EXPENSE:"هزینه"
+  };
+  let allAccounts = [];
+
+  async function loadAccounts(query = "") {
+    const data = await api("/admin/finance/chart-of-accounts" +
+      (query ? "?q=" + encodeURIComponent(query) : ""));
+    allAccounts = data.accounts || [];
+
+    $c("chartParent").innerHTML =
+      '<option value="">حساب اصلی</option>' +
+      allAccounts.filter(a => a.isActive).map(a =>
+        `<option value="${esc(a.id)}">${esc(a.code)} - ${esc(a.name)}</option>`
+      ).join("");
+
+    $c("chartRows").innerHTML = allAccounts.length ? allAccounts.map(a => `
+      <tr>
+        <td>${esc(a.code)}</td>
+        <td>${esc(a.name)}${a.isSystem ? ' <small>سیستمی</small>' : ''}</td>
+        <td>${typeNames[a.type] || esc(a.type)}</td>
+        <td>${a.normalBalance === "DEBIT" ? "بدهکار" : "بستانکار"}</td>
+        <td>${a.parent ? esc(a.parent.code + " - " + a.parent.name) : "—"}</td>
+        <td>${a.isActive ? "فعال" : "غیرفعال"}</td>
+        <td>${quantity(a._count?.children || 0)}</td>
+        <td>${quantity(a._count?.journalLines || 0)}</td>
+        <td><button type="button" class="btn alt chartEdit" data-id="${esc(a.id)}">ویرایش نام</button></td>
+      </tr>
+    `).join("") : '<tr><td colspan="9">حسابی پیدا نشد.</td></tr>';
+
+    document.querySelectorAll(".chartEdit").forEach(btn => {
+      btn.onclick = async () => {
+        const account = allAccounts.find(a => a.id === btn.dataset.id);
+        if (!account) return;
+        const name = prompt("نام جدید حساب:", account.name);
+        if (name === null) return;
+        const description = prompt("توضیحات حساب:", account.description || "");
+        if (description === null) return;
+        try {
+          await api("/admin/finance/chart-of-accounts/" + encodeURIComponent(account.id), {
+            method:"PATCH",
+            body:JSON.stringify({name,description})
+          });
+          $c("chartMessage").textContent = "حساب ویرایش شد.";
+          await loadAccounts($c("chartSearch").value.trim());
+        } catch(e) {
+          $c("chartMessage").textContent = e.message;
+        }
+      };
+    });
+  }
+
+  $c("chartCreateForm").onsubmit = async e => {
+    e.preventDefault();
+    const body = {
+      code:$c("chartCode").value.trim(),
+      name:$c("chartName").value.trim(),
+      type:$c("chartType").value,
+      normalBalance:$c("chartBalance").value,
+      parentId:$c("chartParent").value || null,
+      description:$c("chartDescription").value.trim() || null
+    };
+    try {
+      await api("/admin/finance/chart-of-accounts", {
+        method:"POST", body:JSON.stringify(body)
+      });
+      $c("chartMessage").textContent = "حساب جدید ثبت شد.";
+      e.target.reset();
+      await loadAccounts($c("chartSearch").value.trim());
+    } catch(err) {
+  async function loadTrialBalance() {
+    const panel = $c("chartTrialPanel");
+    panel.hidden = false;
+    $c("trialStatus").textContent = "در حال تهیه گزارش...";
+    const params = new URLSearchParams();
+    if ($c("trialFrom").value) params.set("from", $c("trialFrom").value);
+    if ($c("trialTo").value) params.set("to", $c("trialTo").value);
+
+    try {
+      const data = await api("/admin/finance/trial-balance" +
+        (params.toString() ? "?" + params.toString() : ""));
+      const rows = data.rows || [];
+      $c("trialRows").innerHTML = rows.map(r => `
+        <tr>
+          <td>${esc(r.code)}</td><td>${esc(r.name)}</td>
+          <td>${money(r.openingDebitBalance)}</td>
+          <td>${money(r.openingCreditBalance)}</td>
+          <td>${money(r.debit)}</td><td>${money(r.credit)}</td>
+          <td>${money(r.debitBalance)}</td>
+          <td>${money(r.creditBalance)}</td>
+        </tr>
+      `).join("") || '<tr><td colspan="8">حسابی برای گزارش وجود ندارد.</td></tr>';
+
+      const t = data.totals;
+      $c("trialTotals").innerHTML = `<tr>
+        <th colspan="2">جمع کل</th>
+        <th>${money(t.openingDebitBalance)}</th>
+        <th>${money(t.openingCreditBalance)}</th>
+        <th>${money(t.debit)}</th><th>${money(t.credit)}</th>
+        <th>${money(t.debitBalance)}</th>
+        <th>${money(t.creditBalance)}</th>
+      </tr>`;
+      $c("trialStatus").textContent = t.balanced
+        ? "جمع بدهکار و بستانکار برابر است."
+        : "هشدار: جمع بدهکار و بستانکار برابر نیست؛ اسناد دفتر کل باید بررسی شوند.";
+    } catch (e) {
+      $c("trialStatus").textContent = e.message || "تهیه گزارش ناموفق بود.";
+    }
+  }
+
+        $c("trialStatus").textContent = e.message || "تهیه گزارش ناموفق بود.";
+    }
+  }
+
+  $c("chartTrialBtn").onclick = loadTrialBalance;
+  $c("trialRefresh").onclick = loadTrialBalance;
+
+  $c("chartReload").onclick = () => loadAccounts($c("chartSearch").value.trim())
+    .catch(e => $c("chartMessage").textContent = e.message);
+  $c("chartSearch").oninput = () => loadAccounts($c("chartSearch").value.trim())
+    .catch(e => $c("chartMessage").textContent = e.message);
+
+  await loadAccounts();
+}
+
+
+// Radin official financial statements
+async function financialStatementsPage() {
+  const main = document.getElementById("main");
+  if (!main) return;
+
+  main.innerHTML = `
+    <section class="finance-report-panel">
+      <div class="finance-report-head">
+        <div>
+          <h2>صورت‌های مالی رادین</h2>
+          <p>گزارش رسمی بر پایه اسناد ثبت‌شده دفتر کل دوطرفه</p>
+        </div>
+        <button class="btn alt" id="statementsRefresh">به‌روزرسانی</button>
+      </div>
+      <div class="finance-report-filters">
+        <label>از تاریخ سود و زیان
+          <input type="date" id="statementsFrom">
+        </label>
+        <label>تا تاریخ / تاریخ ترازنامه
+          <input type="date" id="statementsTo">
+        </label>
+        <button class="btn" id="statementsRun">نمایش صورت‌های مالی</button>
+      </div>
+      <div id="statementsMessage" class="muted">برای دریافت گزارش، تاریخ را انتخاب کنید یا نمایش گزارش را بزنید.</div>
+      <section class="panel">
+        <h3>صورت سود و زیان</h3>
+        <div class="finance-report-summary" id="statementsProfitSummary"></div>
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <thead><tr><th>کد حساب</th><th>عنوان حساب</th><th>نوع</th><th>مبلغ دوره (ریال)</th></tr></thead>
+            <tbody id="statementsProfitRows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel">
+        <h3>ترازنامه</h3>
+        <div class="finance-report-summary" id="statementsBalanceSummary"></div>
+        <div id="statementsBalanceStatus"></div>
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <thead><tr><th>کد حساب</th><th>عنوان حساب</th><th>نوع</th><th>مانده تا تاریخ گزارش (ریال)</th></tr></thead>
+            <tbody id="statementsBalanceRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>`;
+
+  const el = id => document.getElementById(id);
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+  const money = value => new Intl.NumberFormat("fa-IR").format(BigInt(value || 0)) + " ریال";
+  const typeNames = {
+    ASSET:"دارایی", LIABILITY:"بدهی", EQUITY:"حقوق مالکانه",
+    REVENUE:"درآمد", EXPENSE:"هزینه"
+  };
+
+  async function load() {
+    const from = el("statementsFrom").value;
+    const to = el("statementsTo").value;
+    if (from && to && from > to) {
+      el("statementsMessage").textContent = "تاریخ شروع نباید بعد از تاریخ پایان باشد.";
+      return;
+    }
+    el("statementsMessage").textContent = "در حال دریافت اطلاعات دفتر کل...";
+    el("statementsRun").disabled = true;
+    try {
+      const params = new URLSearchParams();
+      if (from) params.set("from", from);
+      if (to) params.set("to", to);
+      const data = await api("/admin/finance/statements" + (params.size ? "?" + params.toString() : ""));
+      const pl = data.profitLoss;
+      const bs = data.balanceSheet;
+
+      el("statementsProfitSummary").innerHTML = `
+        <div class="panel"><small>کل درآمد خالص</small><h3>${money(pl.revenue)}</h3></div>
+        <div class="panel"><small>کل هزینه‌ها</small><h3>${money(pl.expenses)}</h3></div>
+        <div class="panel"><small>سود / زیان خالص دوره</small><h3>${money(pl.netProfit)}</h3></div>`;
+      el("statementsProfitRows").innerHTML = pl.rows.length
+        ? pl.rows.map(r => `<tr><td>${safe(r.code)}</td><td>${safe(r.name)}</td><td>${typeNames[r.type] || safe(r.type)}</td><td>${money(r.amount)}</td></tr>`).join("")
+        : '<tr><td colspan="4">در این بازه سند درآمد یا هزینه‌ای ثبت نشده است.</td></tr>';
+
+      el("statementsBalanceSummary").innerHTML = `
+        <div class="panel"><small>جمع دارایی‌ها</small><h3>${money(bs.assets)}</h3></div>
+        <div class="panel"><small>جمع بدهی‌ها</small><h3>${money(bs.liabilities)}</h3></div>
+        <div class="panel"><small>حقوق مالکانه با سود انباشته</small><h3>${money(bs.totalEquity)}</h3></div>
+        <div class="panel"><small>بدهی و حقوق مالکانه</small><h3>${money(bs.liabilitiesAndEquity)}</h3></div>`;
+      el("statementsBalanceRows").innerHTML = bs.rows.length
+        ? bs.rows.map(r => `<tr><td>${safe(r.code)}</td><td>${safe(r.name)}</td><td>${typeNames[r.type] || safe(r.type)}</td><td>${money(r.balance)}</td></tr>`).join("")
+        : '<tr><td colspan="4">مانده‌ای برای نمایش وجود ندارد.</td></tr>';
+
+      el("statementsBalanceStatus").innerHTML = bs.balanced
+        ? '<p style="color:green">تراز حسابداری برقرار است.</p>'
+        : `<p style="color:#b45309">اختلاف تراز: ${money(bs.difference)}؛ اسناد و مانده‌های افتتاحیه باید بررسی شوند.</p>`;
+      el("statementsMessage").textContent =
+        `گزارش دریافت شد. سود و زیان: ${from || "ابتدای سوابق"} تا ${to || "آخرین سند"}؛ ترازنامه تا ${to || "آخرین سند ثبت‌شده"}.`;
+    } catch (error) {
+      el("statementsMessage").textContent = "دریافت صورت‌های مالی ناموفق بود: " + (error.message || "خطای نامشخص");
+    } finally {
+      el("statementsRun").disabled = false;
+    }
+  }
+
+  el("statementsRun").onclick = load;
+  el("statementsRefresh").onclick = load;
+  await load();
+}
+
+
+async function clubContentPage() {
+  const main = document.getElementById("main");
+  let editingId = null;
+  const types = {
+    NEWS:"خبر فناوری", ARTICLE:"مقاله", GUIDE:"راهنمای خرید",
+    TIP:"نکته کاربردی", GADGET:"معرفی گجت", OFFER:"پیشنهاد ویژه"
+  };
+  const statuses = {
+    DRAFT:"پیش‌نویس", SCHEDULED:"زمان‌بندی‌شده",
+    PUBLISHED:"منتشرشده", ARCHIVED:"آرشیو"
+  };
+  const dateValue = value => value ? new Date(value).toISOString().slice(0,16) : "";
+  main.innerHTML = `
+    <section class="panel">
+      <h2>مدیریت محتوای باشگاه رادین</h2>
+      <p class="muted">مطالب را ثبت کن، پیش‌نمایش بگیر و پس از تأیید منتشر یا زمان‌بندی کن.</p>
+      <form id="clubContentForm">
+        <label>عنوان مطلب</label><input id="ccTitle" required minlength="3" maxlength="160">
+        <label>نوع محتوا</label>
+        <select id="ccType">
+          ${Object.entries(types).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}
+        </select>
+        <label>خلاصه کوتاه</label><textarea id="ccSummary" rows="2" maxlength="500"></textarea>
+        <label>متن مطلب</label><textarea id="ccBody" rows="7" required minlength="10" maxlength="12000"></textarea>
+        <label>آدرس تصویر (اختیاری)</label><input id="ccImage" type="url" placeholder="https://...">
+        <label>نام منبع</label><input id="ccSourceName" maxlength="120">
+        <label>لینک منبع</label><input id="ccSourceUrl" type="url" placeholder="https://...">
+        <label>مخاطب</label>
+        <select id="ccAudience"><option value="ALL">همه مشتریان</option><option value="RETAIL">خرده‌فروشی</option><option value="WHOLESALE">عمده‌فروشی</option></select>
+        <label>وضعیت</label>
+        <select id="ccStatus"><option value="DRAFT">پیش‌نویس</option><option value="PUBLISHED">انتشار پس از ذخیره</option><option value="SCHEDULED">زمان‌بندی</option></select>
+        <label>زمان انتشار (برای زمان‌بندی)</label><input id="ccSchedule" type="datetime-local">
+        <label>تاریخ پایان نمایش (اختیاری)</label><input id="ccExpires" type="datetime-local">
+        <label><input id="ccFeatured" type="checkbox"> نمایش به‌عنوان مطلب ویژه</label>
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn" type="submit" id="ccSave">ذخیره محتوا</button>
+          <button class="btn alt" type="button" id="ccCancel" hidden>لغو ویرایش</button>
+          <button class="btn alt" type="button" id="ccReload">به‌روزرسانی فهرست</button>
+        </div>
+        <p id="ccMessage" class="muted"></p>
+      </form>
+    </section>
+    <section class="panel">
+      <h3>فهرست مطالب</h3><div id="ccList">در حال دریافت...</div>
+    </section>`;
+  const el = id => document.getElementById(id);
+  const fields = ["title","type","summary","body","imageUrl","sourceName","sourceUrl","audience","status","scheduledAt","expiresAt","featured"];
+  const readForm = () => ({
+    title:el("ccTitle").value.trim(), type:el("ccType").value,
+    summary:el("ccSummary").value.trim() || null,
+    body:el("ccBody").value.trim(), imageUrl:el("ccImage").value.trim() || null,
+    sourceName:el("ccSourceName").value.trim() || null,
+    sourceUrl:el("ccSourceUrl").value.trim() || null,
+    audience:el("ccAudience").value, status:el("ccStatus").value,
+    scheduledAt:el("ccSchedule").value ? new Date(el("ccSchedule").value).toISOString() : null,
+    expiresAt:el("ccExpires").value ? new Date(el("ccExpires").value).toISOString() : null,
+    featured:el("ccFeatured").checked
+  });
+  const reset = () => {
+    editingId = null; el("clubContentForm").reset();
+    el("ccCancel").hidden = true; el("ccSave").textContent = "ذخیره محتوا";
+  };
+  const load = async () => {
+    try {
+      const result = await api("/admin/club/content");
+      el("ccList").innerHTML = result.items.length ? result.items.map(item => `
+        <article class="panel" style="margin:10px 0">
+          <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <strong>${esc(item.title)}</strong><span class="muted">${statuses[item.status] || item.status}</span>
+          </div>
+          <p class="muted">${types[item.type] || item.type} · ${item.featured ? "ویژه" : "عادی"} · ${item.audience === "ALL" ? "همه مشتریان" : item.audience === "RETAIL" ? "خرده‌فروشی" : "عمده‌فروشی"}</p>
+          <p>${esc(item.summary || "")}</p>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <button class="btn alt" data-edit="${item.id}">ویرایش</button>
+            ${item.status !== "ARCHIVED" ? `<button class="btn alt" data-archive="${item.id}">انتقال به آرشیو</button>` : ""}
+          </div>
+        </article>`).join("") : '<p class="muted">هنوز محتوایی ثبت نشده است.</p>';
+      result.items.forEach(item => {
+        const edit = el("ccList").querySelector(`[data-edit="${item.id}"]`);
+        edit?.addEventListener("click", () => {
+          editingId = item.id;
+          el("ccTitle").value = item.title;
+          el("ccType").value = item.type;
+          el("ccSummary").value = item.summary || "";
+          el("ccBody").value = item.body;
+          el("ccImage").value = item.imageUrl || "";
+          el("ccSourceName").value = item.sourceName || "";
+          el("ccSourceUrl").value = item.sourceUrl || "";
+          el("ccAudience").value = item.audience;
+          el("ccStatus").value = item.status === "ARCHIVED" ? "DRAFT" : item.status;
+          el("ccSchedule").value = dateValue(item.scheduledAt);
+          el("ccExpires").value = dateValue(item.expiresAt);
+          el("ccFeatured").checked = item.featured;
+          el("ccCancel").hidden = false;
+          el("ccSave").textContent = "ذخیره ویرایش";
+          main.scrollIntoView({behavior:"smooth"});
+        });
+        el("ccList").querySelector(`[data-archive="${item.id}"]`)?.addEventListener("click", async () => {
+          try {
+            const data = {...item, status:"ARCHIVED", scheduledAt:null, expiresAt:item.expiresAt ? new Date(item.expiresAt).toISOString() : null};
+            data.title=item.title; data.body=item.body; data.type=item.type;
+            data.audience=item.audience; data.featured=item.featured;
+            await api(`/admin/club/content/${item.id}`, {method:"PATCH",body:JSON.stringify({...data,status:"ARCHIVED"})});
+            await load();
+          } catch(e) { alert(e.message); }
+        });
+      });
+    } catch (e) { el("ccList").textContent = e.message; }
+  };
+  el("clubContentForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const message = el("ccMessage");
+    try {
+      const data = readForm();
+      if (data.status === "SCHEDULED" && !data.scheduledAt) throw new Error("زمان انتشار را مشخص کن.");
+      const path = editingId ? `/admin/club/content/${editingId}` : "/admin/club/content";
+      await api(path, {method:editingId ? "PATCH" : "POST", body:JSON.stringify(data)});
+      message.textContent = "محتوا با موفقیت ذخیره شد.";
+      reset(); await load();
+    } catch(e) { message.textContent = e.message || "ذخیره محتوا انجام نشد."; }
+  });
+  el("ccCancel").onclick = reset;
+  el("ccReload").onclick = load;
+  await load();
+}
+
+
+
+async function clubPointsPage() {
+  const main = document.getElementById("main");
+  main.innerHTML = `
+    <section class="panel">
+      <h2>مدیریت امتیازها و هدایای باشگاه</h2>
+      <p class="muted">امتیاز فعالیت و هدایا مستقل از اعتبار خرید و معرفی دوستان هستند.</p>
+      <button class="btn alt" id="cpRefresh">به‌روزرسانی</button>
+      <p id="cpMessage" class="muted"></p>
+    </section>
+    <section class="panel">
+      <h3>تعریف فعالیت و امتیاز</h3>
+      <form id="cpRuleForm">
+        <label>شناسه انگلیسی و یکتا</label><input id="cpKey" required maxlength="60" placeholder="DAILY_QUIZ">
+        <label>عنوان فعالیت</label><input id="cpTitle" required maxlength="120">
+        <label>توضیحات</label><textarea id="cpDesc" maxlength="500"></textarea>
+        <label>امتیاز</label><input id="cpPoints" type="number" min="0" max="1000000" value="0" required>
+        <label>حداکثر دفعات روزانه (اختیاری)</label><input id="cpDaily" type="number" min="1">
+        <label>حداکثر دفعات هر عضو (اختیاری)</label><input id="cpMax" type="number" min="1">
+        <label><input id="cpEnabled" type="checkbox"> فعال باشد</label>
+        <label><input id="cpApproval" type="checkbox" checked> نیازمند تأیید مدیریت باشد</label>
+        <button class="btn" type="submit">ثبت قانون</button>
+      </form>
+      <div id="cpRules"></div>
+    </section>
+    <section class="panel">
+      <h3>تعریف هدیه</h3>
+      <form id="cpRewardForm">
+        <label>نام هدیه</label><input id="cpRewardTitle" required maxlength="120">
+        <label>توضیحات</label><textarea id="cpRewardDesc" maxlength="1000"></textarea>
+        <label>لینک تصویر</label><input id="cpRewardImage" type="url">
+        <label>امتیاز لازم</label><input id="cpRewardPoints" type="number" min="1" required>
+        <label>موجودی</label><input id="cpRewardStock" type="number" min="0" value="0" required>
+        <label>بهای تمام‌شده هر هدیه (تومان، فقط مدیریت)</label><input id="cpRewardCost" type="number" min="0" value="0">
+        <label>حداکثر دریافت هر عضو (اختیاری)</label><input id="cpRewardMax" type="number" min="1">
+        <label>شروع ارائه (اختیاری)</label><input id="cpRewardFrom" type="datetime-local">
+        <label>پایان ارائه (اختیاری)</label><input id="cpRewardUntil" type="datetime-local">
+        <label><input id="cpRewardActive" type="checkbox"> فعال و قابل نمایش باشد</label>
+        <button class="btn" type="submit">ثبت هدیه</button>
+      </form>
+      <div id="cpRewards"></div>
+    </section>
+    <section class="panel">
+      <h3>ثبت امتیاز برای عضو</h3>
+      <form id="cpGrantForm">
+        <label>شناسه مشتری</label><input id="cpCustomer" required>
+        <label>قانون فعالیت</label><select id="cpGrantRule" required></select>
+        <label>توضیح</label><input id="cpGrantDesc" maxlength="300">
+        <button class="btn" type="submit">ثبت امتیاز</button>
+      </form>
+    </section>
+    <section class="panel"><h3>درخواست‌های هدیه</h3><div id="cpRequests"></div></section>
+    <section class="panel"><h3>سوابق امتیاز</h3><div id="cpEntries"></div></section>
+  `;
+
+  const el = id => document.getElementById(id);
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const msg = v => { el("cpMessage").textContent = v; };
+  const num = v => Number(v || 0).toLocaleString("fa-IR");
+  const money = v => { try { return BigInt(v || 0).toLocaleString("fa-IR"); } catch { return num(v); } };
+  const localDateInput = value => value ? (() => {
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? "" : new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+  })() : "";
+  const dateLabel = value => value ? new Date(value).toLocaleString("fa-IR") : "بدون محدودیت";
+  const names = {
+    REQUESTED:"در انتظار بررسی", APPROVED:"تأییدشده",
+    PREPARING:"در حال آماده‌سازی", SHIPPED:"ارسال‌شده",
+    DELIVERED:"تحویل‌شده", REJECTED:"ردشده", CANCELLED:"لغوشده",
+    PENDING:"در انتظار تأیید", POSTED:"قطعی", VOIDED:"باطل‌شده"
+  };
+  let data;
+
+  async function load() {
+    msg("در حال دریافت...");
+    data = await api("/admin/club/points");
+    el("cpRules").innerHTML = "<h4>قوانین ثبت‌شده</h4>" +
+      (data.rules || []).map(r => `
+        <div class="panel">
+          <b>${esc(r.title)}</b>
+          <p>${esc(r.key)} | ${num(r.points)} امتیاز | ${r.enabled ? "فعال" : "غیرفعال"}</p>
+          <button class="btn alt" data-rule-toggle="${esc(r.id)}">${r.enabled ? "غیرفعال‌کردن" : "فعال‌کردن"}</button>
+          <button class="btn alt" data-rule-points="${esc(r.id)}">تغییر امتیاز</button>
+        </div>`).join("") || "<p>قانونی ثبت نشده است.</p>";
+
+    el("cpRewards").innerHTML = "<h4>هدایا</h4>" +
+      (data.rewards || []).map(r => `
+        <div class="panel">
+          <b>${esc(r.title)}</b>
+          <p>${num(r.pointsCost)} امتیاز | موجودی ${num(r.stockQuantity)} | بهای هدیه ${money(r.costAmount)} تومان | ${r.isActive ? "فعال" : "غیرفعال"}</p>
+          <small>شروع: ${esc(dateLabel(r.availableFrom))} | پایان: ${esc(dateLabel(r.availableUntil))} | سقف هر عضو: ${r.maxPerCustomer == null ? "بدون سقف" : num(r.maxPerCustomer)}</small>
+          <button class="btn alt" data-reward-edit="${esc(r.id)}">ویرایش کامل هدیه</button>
+        </div>`).join("") || "<p>هدیه‌ای ثبت نشده است.</p>";
+
+    el("cpGrantRule").innerHTML = '<option value="">انتخاب قانون</option>' +
+      (data.rules || []).filter(r => r.enabled).map(r =>
+        `<option value="${esc(r.id)}">${esc(r.title)} (${num(r.points)})</option>`
+      ).join("");
+
+    const transitions = {
+      REQUESTED:[["APPROVED","تأیید"],["REJECTED","رد"]],
+      APPROVED:[["PREPARING","آماده‌سازی"],["REJECTED","رد"]],
+      PREPARING:[["SHIPPED","ثبت ارسال"],["REJECTED","رد"]],
+      SHIPPED:[["DELIVERED","ثبت تحویل"]]
+    };
+    el("cpRequests").innerHTML = (data.requests || []).map(r => `
+      <div class="panel">
+        <b>${esc(r.requestNumber)} — ${esc(r.reward?.title)}</b>
+        <p>عضو: ${esc(r.customer?.fullName)} | ${esc(r.customer?.mobile)}</p>
+        <p>امتیاز رزروشده: ${num(r.pointsReserved)} | ${names[r.status] || esc(r.status)} | ${dateLabel(r.createdAt)}</p>
+        ${r.deliveryNote ? `<small>یادداشت: ${esc(r.deliveryNote)}</small>` : ""}
+        ${(transitions[r.status] || []).map(([st,label]) =>
+          `<button class="btn alt" data-request="${esc(r.id)}" data-next="${st}">${label}</button>`
+        ).join(" ")}
+      </div>`).join("") || "<p>درخواستی وجود ندارد.</p>";
+
+    el("cpEntries").innerHTML = (data.entries || []).map(e => `
+      <div class="panel">
+        <b>${esc(e.customer?.fullName)} — ${esc(e.customer?.mobile)}</b>
+        <p>${esc(e.description)} | ${num(e.amount)} امتیاز | ${names[e.status] || esc(e.status)}</p>
+        ${e.status === "PENDING" && e.type === "CREDIT" ?
+          `<button class="btn alt" data-approve="${esc(e.id)}">تأیید امتیاز</button>` : ""}
+      </div>`).join("") || "<p>سابقه‌ای وجود ندارد.</p>";
+    msg("اطلاعات به‌روزرسانی شد.");
+  }
+
+  el("cpRefresh").onclick = () => load().catch(e => msg(e.message));
+
+  el("cpRuleForm").onsubmit = async ev => {
+    ev.preventDefault();
+    try {
+      await api("/admin/club/point-rules", {method:"POST", body:JSON.stringify({
+        key:el("cpKey").value.trim(), title:el("cpTitle").value.trim(),
+        description:el("cpDesc").value.trim() || null,
+        points:Number(el("cpPoints").value),
+        dailyLimit:el("cpDaily").value ? Number(el("cpDaily").value) : null,
+        maxPerCustomer:el("cpMax").value ? Number(el("cpMax").value) : null,
+        enabled:el("cpEnabled").checked, requiresApproval:el("cpApproval").checked
+      })});
+      ev.target.reset(); el("cpApproval").checked = true; await load();
+    } catch(e) { msg(e.message); }
+  };
+
+  el("cpRewardForm").onsubmit = async ev => {
+    ev.preventDefault();
+    try {
+      await api("/admin/club/rewards", {method:"POST", body:JSON.stringify({
+        title:el("cpRewardTitle").value.trim(),
+        description:el("cpRewardDesc").value.trim() || null,
+        imageUrl:el("cpRewardImage").value.trim() || null,
+        pointsCost:Number(el("cpRewardPoints").value),
+        stockQuantity:Number(el("cpRewardStock").value),
+        costAmount:String(el("cpRewardCost").value || 0),
+        maxPerCustomer:el("cpRewardMax").value ? Number(el("cpRewardMax").value) : null,
+        availableFrom:el("cpRewardFrom").value ? new Date(el("cpRewardFrom").value).toISOString() : null,
+        availableUntil:el("cpRewardUntil").value ? new Date(el("cpRewardUntil").value).toISOString() : null,
+        isActive:el("cpRewardActive").checked
+      })});
+      ev.target.reset(); el("cpRewardStock").value = 0;
+      el("cpRewardCost").value = 0; await load();
+    } catch(e) { msg(e.message); }
+  };
+
+  el("cpGrantForm").onsubmit = async ev => {
+    ev.preventDefault();
+    try {
+      await api("/admin/club/points/grant", {method:"POST", body:JSON.stringify({
+        customerId:el("cpCustomer").value.trim(),
+        ruleId:el("cpGrantRule").value,
+        description:el("cpGrantDesc").value.trim() || null
+      })});
+      el("cpGrantDesc").value = ""; await load();
+    } catch(e) { msg(e.message); }
+  };
+
+  el("cpRules").onclick = async ev => {
+    const toggle = ev.target.closest("[data-rule-toggle]");
+    const edit = ev.target.closest("[data-rule-points]");
+    try {
+      if (toggle) {
+        const r = data.rules.find(x => x.id === toggle.dataset.ruleToggle);
+        await api("/admin/club/point-rules/" + encodeURIComponent(r.id),
+          {method:"PATCH", body:JSON.stringify({enabled:!r.enabled})});
+      } else if (edit) {
+        const r = data.rules.find(x => x.id === edit.dataset.rulePoints);
+        const v = prompt("امتیاز جدید", String(r.points));
+        if (v === null) return;
+        const points = Number(v);
+        if (!Number.isSafeInteger(points) || points < 0) throw new Error("مقدار امتیاز معتبر نیست.");
+        await api("/admin/club/point-rules/" + encodeURIComponent(r.id),
+          {method:"PATCH", body:JSON.stringify({points})});
+      } else return;
+      await load();
+    } catch(e) { msg(e.message); }
+  };
+
+  el("cpRewards").onclick = async ev => {
+    const b = ev.target.closest("[data-reward-edit]");
+    if (!b) return;
+    const r = data.rewards.find(x => x.id === b.dataset.rewardEdit);
+    const title = prompt("نام هدیه", r.title);
+    if (title === null) return;
+    const description = prompt("توضیحات هدیه", r.description || "");
+    if (description === null) return;
+    const imageUrl = prompt("لینک تصویر (برای حذف خالی بگذارید)", r.imageUrl || "");
+    if (imageUrl === null) return;
+    const points = prompt("امتیاز لازم", String(r.pointsCost));
+    if (points === null) return;
+    const stock = prompt("موجودی فعلی (درخواست‌های رزروشده را کم نکنید)", String(r.stockQuantity));
+    if (stock === null) return;
+    const cost = prompt("بهای تمام‌شده هر هدیه به تومان", String(r.costAmount || 0));
+    if (cost === null) return;
+    const max = prompt("حداکثر دریافت هر عضو؛ خالی یعنی بدون سقف", r.maxPerCustomer == null ? "" : String(r.maxPerCustomer));
+    if (max === null) return;
+    const from = prompt("شروع ارائه به قالب YYYY-MM-DDTHH:mm؛ خالی یعنی بدون محدودیت", localDateInput(r.availableFrom));
+    if (from === null) return;
+    const until = prompt("پایان ارائه به قالب YYYY-MM-DDTHH:mm؛ خالی یعنی بدون محدودیت", localDateInput(r.availableUntil));
+    if (until === null) return;
+    const active = confirm("هدیه فعال و قابل نمایش باشد؟");
+    try {
+      const payload = {
+        title:title.trim(), description:description.trim() || null,
+        imageUrl:imageUrl.trim() || null, pointsCost:Number(points),
+        stockQuantity:Number(stock), costAmount:String(cost),
+        maxPerCustomer:max.trim() ? Number(max) : null,
+        availableFrom:from.trim() ? new Date(from).toISOString() : null,
+        availableUntil:until.trim() ? new Date(until).toISOString() : null,
+        isActive:active
+      };
+      if (!payload.title || !Number.isSafeInteger(payload.pointsCost) || payload.pointsCost <= 0 ||
+          !Number.isSafeInteger(payload.stockQuantity) || payload.stockQuantity < 0 ||
+          !/^\d+$/.test(payload.costAmount) ||
+          (payload.maxPerCustomer !== null && (!Number.isSafeInteger(payload.maxPerCustomer) || payload.maxPerCustomer <= 0)) ||
+          (payload.availableFrom && Number.isNaN(Date.parse(payload.availableFrom))) ||
+          (payload.availableUntil && Number.isNaN(Date.parse(payload.availableUntil))) ||
+          (payload.availableFrom && payload.availableUntil && Date.parse(payload.availableUntil) <= Date.parse(payload.availableFrom))) {
+        throw new Error("اطلاعات هدیه یا بازه زمانی معتبر نیست.");
+      }
+      await api("/admin/club/rewards/" + encodeURIComponent(r.id), {
+        method:"PATCH", body:JSON.stringify(payload)
+      });
+      await load();
+    } catch(e) { msg(e.message); }
+  };
+
+  el("cpRequests").onclick = async ev => {
+    const b = ev.target.closest("[data-request]");
+    if (!b) return;
+    const note = prompt("توضیح ارسال یا تحویل (اختیاری)", "") || null;
+    try {
+      await api("/admin/club/reward-requests/" + encodeURIComponent(b.dataset.request), {
+        method:"PATCH", body:JSON.stringify({status:b.dataset.next, deliveryNote:note})
+      });
+      await load();
+    } catch(e) { msg(e.message); }
+  };
+
+  el("cpEntries").onclick = async ev => {
+    const b = ev.target.closest("[data-approve]");
+    if (!b) return;
+    try {
+      await api("/admin/club/points/" + encodeURIComponent(b.dataset.approve) + "/approve",
+        {method:"PATCH", body:JSON.stringify({})});
+      await load();
+    } catch(e) { msg(e.message); }
+  };
+
+  await load();
+}
+
+
+async function clubPollsPage() {
+  const main=document.getElementById("main");
+  let editingId=null;
+  const statuses={DRAFT:"پیش‌نویس",PUBLISHED:"منتشرشده",CLOSED:"بسته‌شده",ARCHIVED:"آرشیو"};
+  const dateValue=v=>v?new Date(v).toISOString().slice(0,16):"";
+  main.innerHTML=`
+  <section class="panel">
+    <h2>مدیریت نظرسنجی‌های باشگاه</h2>
+    <p class="muted">نظرسنجی‌ها برای همه بازدیدکنندگان قابل مشاهده‌اند؛ ثبت رأی نیازمند ورود به حساب است.</p>
+    <form id="pollForm">
+      <label>عنوان نظرسنجی</label><input id="pollTitle" required minlength="3" maxlength="160">
+      <label>توضیحات</label><textarea id="pollDesc" rows="2" maxlength="1000"></textarea>
+      <label>گزینه‌ها (هر گزینه در یک خط؛ حداقل ۲ و حداکثر ۸ گزینه)</label>
+      <textarea id="pollOptions" rows="5" required placeholder="گزینه اول&#10;گزینه دوم"></textarea>
+      <label>زمان شروع (اختیاری)</label><input id="pollStart" type="datetime-local">
+      <label>زمان پایان (اختیاری)</label><input id="pollEnd" type="datetime-local">
+      <label>وضعیت هنگام ذخیره</label>
+      <select id="pollStatus"><option value="DRAFT">پیش‌نویس</option><option value="PUBLISHED">انتشار</option></select>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn" id="pollSave" type="submit">ذخیره نظرسنجی</button>
+        <button class="btn alt" id="pollCancel" type="button" hidden>لغو ویرایش</button>
+        <button class="btn alt" id="pollRefresh" type="button">به‌روزرسانی فهرست</button>
+      </div>
+      <p id="pollMessage" class="muted"></p>
+    </form>
+  </section>
+  <section class="panel"><h3>فهرست نظرسنجی‌ها و نتایج</h3><div id="pollList">در حال دریافت...</div></section>`;
+  const el=id=>document.getElementById(id);
+  const reset=()=>{
+    editingId=null;el("pollForm").reset();el("pollCancel").hidden=true;
+    el("pollSave").textContent="ذخیره نظرسنجی";
+    el("pollStatus").disabled=false;
+  };
+  const load=async()=>{
+    try{
+      const data=await api("/admin/club/polls");
+      el("pollList").innerHTML=data.items.length?data.items.map(p=>{
+        const total=p.votes.length;
+        const counts=(Array.isArray(p.options)?p.options:[]).map((label,index)=>{
+          const n=p.votes.filter(v=>v.optionIndex===index).length;
+          return `<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${esc(label)}</span><strong>${n} رأی · ${total?Math.round(n*100/total):0}%</strong></div><div style="height:8px;background:var(--line,#ddd);border-radius:8px;overflow:hidden"><div style="height:100%;width:${total?n*100/total:0}%;background:var(--accent,#e87524)"></div></div></div>`;
+        }).join("");
+        return `<article class="panel" style="margin:12px 0">
+          <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>${esc(p.title)}</strong><span class="muted">${statuses[p.status]||p.status}</span></div>
+          <p class="muted">${esc(p.description||"")} · مجموع ${total} رأی</p>
+          ${counts}
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
+            ${["DRAFT","PUBLISHED"].includes(p.status)?`<button class="btn alt" data-poll-edit="${p.id}">ویرایش</button>`:""}
+            ${p.status==="DRAFT"?`<button class="btn" data-poll-publish="${p.id}">انتشار</button>`:""}
+            ${p.status==="PUBLISHED"?`<button class="btn alt" data-poll-close="${p.id}">بستن نظرسنجی</button>`:""}
+            ${p.status!=="ARCHIVED"?`<button class="btn alt" data-poll-archive="${p.id}">آرشیو</button>`:""}
+          </div></article>`;
+      }).join(""):'<p class="muted">هنوز نظرسنجی ثبت نشده است.</p>';
+      data.items.forEach(p=>{
+        el("pollList").querySelector(`[data-poll-edit="${p.id}"]`)?.addEventListener("click",()=>{
+          editingId=p.id;el("pollTitle").value=p.title;el("pollDesc").value=p.description||"";
+          el("pollOptions").value=p.options.join("\n");el("pollStart").value=dateValue(p.startsAt);
+          el("pollEnd").value=dateValue(p.endsAt);el("pollStatus").value=p.status;
+          el("pollStatus").disabled=true;el("pollCancel").hidden=false;
+          el("pollSave").textContent="ذخیره ویرایش";
+          main.scrollIntoView({behavior:"smooth"});
+        });
+        for(const [attr,status] of [["publish","PUBLISHED"],["close","CLOSED"],["archive","ARCHIVED"]]){
+          el("pollList").querySelector(`[data-poll-${attr}="${p.id}"]`)?.addEventListener("click",async()=>{
+            if(!confirm("وضعیت این نظرسنجی تغییر کند؟"))return;
+            try{await api(`/admin/club/polls/${p.id}`,{method:"PATCH",body:JSON.stringify({status})});await load();}
+            catch(e){alert(e.message);}
+          });
+        }
+      });
+    }catch(e){el("pollList").textContent=e.message||"دریافت نظرسنجی‌ها ناموفق بود.";}
+  };
+  el("pollForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    try{
+      const options=el("pollOptions").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+      if(options.length<2||options.length>8)throw new Error("باید بین ۲ تا ۸ گزینه وارد کنی.");
+      const data={
+        title:el("pollTitle").value.trim(),description:el("pollDesc").value.trim()||null,
+        options,status:el("pollStatus").value,
+        startsAt:el("pollStart").value?new Date(el("pollStart").value).toISOString():null,
+        endsAt:el("pollEnd").value?new Date(el("pollEnd").value).toISOString():null
+      };
+      const path=editingId?`/admin/club/polls/${editingId}`:"/admin/club/polls";
+      await api(path,{method:editingId?"PATCH":"POST",body:JSON.stringify(data)});
+      el("pollMessage").textContent="نظرسنجی ذخیره شد.";
+      reset();await load();
+    }catch(e){el("pollMessage").textContent=e.message||"ذخیره انجام نشد.";}
+  });
+  el("pollCancel").onclick=reset;
+  el("pollRefresh").onclick=load;
+  await load();
+}
+
+
+async function clubContestsPage() {
+  const main = document.getElementById("main");
+  const statuses = {DRAFT:"پیش‌نویس",PUBLISHED:"در حال برگزاری",CLOSED:"پایان‌یافته",ARCHIVED:"آرشیو"};
+  main.innerHTML = `
+    <section class="panel">
+      <h2>مدیریت مسابقات باشگاه رادین</h2>
+      <p class="muted">مسابقه را بساز، پاسخ صحیح را تعیین کن و زمان شروع و پایان را تنظیم کن. انتشار و پایان زمان‌دار خودکار انجام می‌شود.</p>
+      <form id="contestForm">
+        <label>عنوان مسابقه</label><input id="ctTitle" required minlength="3" maxlength="160">
+        <label>توضیحات</label><textarea id="ctDescription" rows="2" maxlength="2000"></textarea>
+        <label>سؤال مسابقه</label><textarea id="ctQuestion" required minlength="5" maxlength="3000"></textarea>
+        <label>گزینه‌ها (هر گزینه در یک خط)</label><textarea id="ctOptions" required rows="4" placeholder="گزینه اول&#10;گزینه دوم"></textarea>
+        <label>شماره گزینه صحیح</label><input id="ctCorrect" type="number" min="1" max="8" value="1" required>
+        <p class="muted">شماره گزینه از ۱ شروع می‌شود.</p>
+        <label>زمان شروع</label><input id="ctStart" type="datetime-local">
+        <label>زمان پایان</label><input id="ctEnd" type="datetime-local">
+        <label>وضعیت</label><select id="ctStatus"><option value="DRAFT">پیش‌نویس</option><option value="PUBLISHED">انتشار فوری</option></select>
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn" type="submit">ثبت مسابقه</button>
+          <button class="btn alt" type="button" id="ctReload">به‌روزرسانی</button>
+        </div>
+        <p id="ctMessage" class="muted"></p>
+      </form>
+    </section>
+    <section class="panel"><h3>فهرست و نتایج مسابقات</h3><div id="ctList">در حال دریافت...</div></section>`;
+  const el = id => document.getElementById(id);
+  const dateValue = value => value ? new Date(value).toLocaleString("fa-IR") : "تعیین نشده";
+
+  const load = async () => {
+    try {
+      const result = await api("/admin/club/contests");
+      el("ctList").innerHTML = result.items.length ? result.items.map(item => `
+        <article class="panel" style="margin:10px 0">
+          <strong>${esc(item.title)}</strong>
+          <p>${esc(item.question)}</p>
+          <p class="muted">${statuses[item.status] || item.status} · شروع: ${dateValue(item.startsAt)} · پایان: ${dateValue(item.endsAt)}</p>
+          <p>شرکت‌کنندگان: ${item.stats.total} · پاسخ صحیح: ${item.stats.correct} · پاسخ نادرست: ${item.stats.incorrect} · درصد موفقیت: ${item.stats.accuracy}٪</p>
+          <div>${(item.options || []).map((option,i) => `<p>${i+1}. ${esc(option)} ${i===item.correctOptionIndex ? "✓ پاسخ صحیح" : ""}</p>`).join("")}</div>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            ${item.status==="DRAFT" ? `<button class="btn alt" data-publish="${item.id}">انتشار فوری</button>` : ""}
+            ${item.status!=="ARCHIVED" ? `<button class="btn alt" data-archive="${item.id}">آرشیو</button>` : ""}
+          </div>
+        </article>`).join("") : '<p class="muted">هنوز مسابقه‌ای ثبت نشده است.</p>';
+
+      result.items.forEach(item => {
+        el("ctList").querySelector(`[data-publish="${item.id}"]`)?.addEventListener("click", async () => {
+          try { await api(`/admin/club/contests/${item.id}`, {method:"PATCH",body:JSON.stringify({status:"PUBLISHED"})}); await load(); }
+          catch(e) { alert(e.message); }
+        });
+        el("ctList").querySelector(`[data-archive="${item.id}"]`)?.addEventListener("click", async () => {
+          try { await api(`/admin/club/contests/${item.id}`, {method:"PATCH",body:JSON.stringify({status:"ARCHIVED"})}); await load(); }
+          catch(e) { alert(e.message); }
+        });
+      });
+    } catch(e) { el("ctList").textContent = e.message; }
+  };
+
+  el("contestForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const options = el("ctOptions").value.split("\n").map(x=>x.trim()).filter(Boolean);
+    const correctOptionIndex = Number(el("ctCorrect").value)-1;
+    const payload = {
+      title:el("ctTitle").value.trim(),
+      description:el("ctDescription").value.trim() || null,
+      question:el("ctQuestion").value.trim(),
+      options, correctOptionIndex,
+      status:el("ctStatus").value,
+      startsAt:el("ctStart").value ? new Date(el("ctStart").value).toISOString() : null,
+      endsAt:el("ctEnd").value ? new Date(el("ctEnd").value).toISOString() : null
+    };
+    try {
+      const result = await api("/admin/club/contests",{method:"POST",body:JSON.stringify(payload)});
+      el("ctMessage").textContent = result.message || "مسابقه ثبت شد.";
+      el("contestForm").reset();
+      await load();
+    } catch(e) { el("ctMessage").textContent = e.message; }
+  });
+  el("ctReload").onclick = load;
+  await load();
+}
+
+
+async function clubFeedbackPage() {
+  const main=document.getElementById("main");
+  const labels={SUGGESTION:"پیشنهاد",COMPLAINT:"شکایت",IDEA:"ایده",QUESTION:"سؤال",OTHER:"سایر"};
+  const statuses={NEW:"جدید",IN_REVIEW:"در حال بررسی",ANSWERED:"پاسخ داده‌شده",CLOSED:"بسته‌شده"};
+  main.innerHTML=`<section class="panel"><h2>رادین گوش می‌دهد</h2><p class="muted">پیام‌های کاربران، پاسخ مدیریت و اجازه انتشار عمومی</p><button class="btn alt" id="cfReload">به‌روزرسانی پیام‌ها</button><div id="cfList">در حال دریافت...</div></section>`;
+  const el=id=>document.getElementById(id);
+  async function load(){
+    try{
+      const result=await api("/admin/club/feedback");
+      el("cfList").innerHTML=result.items.length?result.items.map(x=>`
+        <article class="panel" style="margin:12px 0">
+          <strong>${esc(x.title)}</strong>
+          <p>${labels[x.category]||x.category} · ${statuses[x.status]||x.status}</p>
+          <p>فرستنده: ${esc(x.customer?.fullName||"")} · ${esc(x.customer?.mobile||"")}</p>
+          <p style="white-space:pre-wrap">${esc(x.body)}</p>
+          <p>درخواست انتشار عمومی: ${x.wantsPublic?"بله":"خیر"} · تأیید مدیریت: ${x.publicApproved?"بله":"خیر"}</p>
+          <label>پاسخ مدیریت</label><textarea id="cfr-${x.id}" rows="3">${esc(x.adminReply||"")}</textarea>
+          <label>وضعیت</label><select id="cfs-${x.id}">
+            ${Object.entries(statuses).map(([k,v])=>`<option value="${k}" ${x.status===k?"selected":""}>${v}</option>`).join("")}
+          </select>
+          <label><input type="checkbox" id="cfp-${x.id}" ${x.publicApproved?"checked":""} ${!x.wantsPublic?"disabled":""}> اجازه انتشار عمومی (فقط با درخواست کاربر)</label>
+          <button class="btn" data-save="${x.id}">ذخیره پاسخ و وضعیت</button>
+        </article>`).join(""):"<p>پیامی ثبت نشده است.</p>";
+      result.items.forEach(x=>{
+        el("cfList").querySelector(`[data-save="${x.id}"]`)?.addEventListener("click",async()=>{
+          try{
+            await api(`/admin/club/feedback/${x.id}`,{method:"PATCH",body:JSON.stringify({
+              adminReply:el(`cfr-${x.id}`).value,
+              status:el(`cfs-${x.id}`).value,
+              publicApproved:el(`cfp-${x.id}`).checked
+            })});
+            await load();
+          }catch(e){alert(e.message);}
+        });
+      });
+    }catch(e){el("cfList").textContent=e.message;}
+  }
+  el("cfReload").onclick=load;
+  await load();
+}
+
+
+async function productReviewsPage() {
+  const host = document.getElementById("app");
+  if (!host) return;
+  host.innerHTML = `
+    <section class="panel">
+      <h2>مدیریت نظرات محصولات</h2>
+      <p class="muted">نظرها فقط پس از تأیید مدیریت در صفحه محصول نمایش داده می‌شوند.</p>
+      <div class="toolbar">
+        <select id="prStatus">
+          <option value="">همه نظرها</option>
+          <option value="PENDING">در انتظار بررسی</option>
+          <option value="APPROVED">تأییدشده</option>
+          <option value="REJECTED">ردشده</option>
+        </select>
+        <button class="btn" id="prReload">بروزرسانی</button>
+      </div>
+      <div id="prList">در حال دریافت...</div>
+    </section>`;
+  const list = host.querySelector("#prList");
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+  async function load() {
+    list.textContent = "در حال دریافت...";
+    try {
+      const d = await api("/admin/product-reviews" +
+        (host.querySelector("#prStatus").value ? "?status=" + encodeURIComponent(host.querySelector("#prStatus").value) : ""));
+      list.innerHTML = d.items.length ? d.items.map(x => `
+        <article class="card" style="margin:12px 0;padding:14px">
+          <strong>${esc(x.product?.name || x.orderItem?.productTitle)}</strong>
+          <span> | ${esc(x.orderItem?.variantTitle || "")}</span>
+          <p>مشتری: ${esc(x.customer?.fullName || "—")} | ${esc(x.customer?.mobile || "")}</p>
+          <p>فاکتور: ${esc(x.orderItem?.order?.orderNumber || "—")} | امتیاز: ${"★".repeat(x.rating)}${"☆".repeat(5-x.rating)}</p>
+          <h4>${esc(x.title)}</h4><p style="white-space:pre-wrap">${esc(x.body)}</p>
+          <textarea data-reply="${esc(x.id)}" rows="2" placeholder="پاسخ اختیاری مدیریت">${esc(x.adminReply || "")}</textarea>
+          <div class="toolbar">
+            <button class="btn" data-review="${esc(x.id)}" data-status="APPROVED">تأیید و انتشار</button>
+            <button class="btn alt" data-review="${esc(x.id)}" data-status="REJECTED">رد نظر</button>
+            <button class="btn alt" data-review="${esc(x.id)}" data-status="PENDING">بازگشت به انتظار</button>
+          </div>
+        </article>`).join("") : "<p>نظری در این فهرست وجود ندارد.</p>";
+    } catch (e) { list.textContent = e.message; }
+  }
+  host.querySelector("#prReload").onclick = load;
+  host.querySelector("#prStatus").onchange = load;
+  list.addEventListener("click", async e => {
+    const b = e.target.closest("[data-review]");
+    if (!b) return;
+    b.disabled = true;
+    try {
+      await api("/admin/product-reviews/" + encodeURIComponent(b.dataset.review), {
+        method: "PATCH",
+        body: JSON.stringify({
+          status: b.dataset.status,
+          adminReply: list.querySelector(`[data-reply="${CSS.escape(b.dataset.review)}"]`)?.value || ""
+        })
+      });
+      await load();
+    } catch (err) { alert(err.message); b.disabled = false; }
+  });
+  await load();
+}
+
+
+async function clubAutomationPage() {
+  const main = document.getElementById("main");
+  main.innerHTML = `<section class="panel">
+    <h2>مدیریت هوشمند باشگاه</h2>
+    <p>زمان‌بندی انتشار محتوای ثبت‌شده، نظرسنجی‌ها و مسابقه‌ها</p>
+    <div id="clubAutomationForm">در حال دریافت تنظیمات...</div>
+    <h3>گزارش آخرین اجراها</h3>
+    <div id="clubAutomationRuns"></div>
+  </section>`;
+
+  const load = async () => {
+    const data = await api("/admin/club/automation");
+    const x = data.settings;
+    el("clubAutomationForm").innerHTML = `
+      <form id="clubAutomationSettingsForm">
+        <label><input type="checkbox" name="enabled" ${x.enabled ? "checked" : ""}> فعال‌بودن موتور خودکار</label><br>
+        <label><input type="checkbox" name="contentEnabled" ${x.contentEnabled ? "checked" : ""}> انتشار و آرشیو محتوا</label><br>
+        <label><input type="checkbox" name="pollsEnabled" ${x.pollsEnabled ? "checked" : ""}> زمان‌بندی نظرسنجی‌ها</label><br>
+        <label><input type="checkbox" name="contestsEnabled" ${x.contestsEnabled ? "checked" : ""}> زمان‌بندی مسابقه‌ها</label><br>
+        <label>فاصله بررسی زمان‌بندی (دقیقه)
+          <input type="number" name="intervalMinutes" min="1" max="60" value="${x.intervalMinutes}">
+        </label>
+        <p>آخرین بررسی: ${x.lastRunAt ? new Date(x.lastRunAt).toLocaleString("fa-IR") : "هنوز ثبت نشده"}</p>
+        <button class="btn" type="submit">ذخیره تنظیمات</button>
+      </form>`;
+    el("clubAutomationSettingsForm").onsubmit = async e => {
+      e.preventDefault();
+      const f = e.currentTarget;
+      const body = {
+        enabled: f.enabled.checked,
+        contentEnabled: f.contentEnabled.checked,
+        pollsEnabled: f.pollsEnabled.checked,
+        contestsEnabled: f.contestsEnabled.checked,
+        intervalMinutes: Number(f.intervalMinutes.value)
+      };
+      try {
+        await api("/admin/club/automation", { method: "PATCH", body: JSON.stringify(body) });
+        alert("تنظیمات ذخیره شد.");
+        await load();
+      } catch (error) { alert(error.message); }
+    };
+
+    el("clubAutomationRuns").innerHTML = data.runs.length ? data.runs.map(r => `
+      <article class="card" style="margin:8px 0;padding:12px">
+        <strong>${r.status === "SUCCESS" ? "موفق" : r.status === "FAILED" ? "ناموفق" : "در حال اجرا"}</strong>
+        <span>${new Date(r.startedAt).toLocaleString("fa-IR")}</span>
+        ${r.error ? `<p>${esc(r.error)}</p>` : ""}
+        ${r.result ? `<pre>${esc(JSON.stringify(r.result, null, 2))}</pre>` : ""}
+      </article>`).join("") : "هنوز گزارشی ثبت نشده است.";
+  };
+  try { await load(); } catch (error) { main.innerHTML = `<p>${esc(error.message)}</p>`; }
+}
+
+
+async function clubNewsPage() {
+  const root = document.getElementById("main");
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[ch]);
+
+  const statusNames = {
+    NEEDS_TRANSLATION: "نیازمند ترجمه",
+    TRANSLATED: "ترجمه‌شده",
+    PENDING_APPROVAL: "آماده تأیید",
+    PUBLISHED: "منتشرشده",
+    REJECTED: "ردشده",
+    ARCHIVED: "بایگانی‌شده"
+  };
+
+  root.innerHTML = `
+    <section class="panel">
+      <h2>مدیریت خبرهای فناوری باشگاه رادین</h2>
+      <p class="muted">خبرها به‌صورت خودکار دریافت می‌شوند. ترجمه و انتشار عمومی فقط پس از بررسی و تأیید مدیریت انجام می‌شود.</p>
+      <div class="panel" style="margin:12px 0">
+        <b>دریافت خودکار خبرها</b>
+        <span id="clubNewsAutomationState" class="muted">در حال بررسی...</span>
+        <button class="btn alt" id="clubNewsAutomationToggle">...</button>
+      </div>
+      <div id="clubNewsSummary" class="grid"></div>
+      <h3>منابع خبری</h3>
+      <div id="clubNewsSources" class="grid"></div>
+      <div class="row" style="align-items:center;justify-content:space-between;gap:12px">
+        <h3>صف خبرهای دریافتی</h3>
+        <button class="btn" id="clubNewsRefresh">به‌روزرسانی</button>
+      </div>
+      <div id="clubNewsItems"></div>
+    </section>`;
+
+  const summary = document.getElementById("clubNewsSummary");
+  const sourcesBox = document.getElementById("clubNewsSources");
+  const itemsBox = document.getElementById("clubNewsItems");
+
+  async function load() {
+    summary.innerHTML = "در حال دریافت اطلاعات...";
+    const [data, automation] = await Promise.all([
+      api("/admin/club/news"),
+      api("/admin/club/automation")
+    ]);
+
+    const newsEnabled = automation.settings.newsEnabled !== false;
+    document.getElementById("clubNewsAutomationState").textContent =
+      newsEnabled ? "فعال؛ بررسی منابع در بازه شش‌ساعته" : "غیرفعال";
+    document.getElementById("clubNewsAutomationToggle").textContent =
+      newsEnabled ? "غیرفعال کردن دریافت خودکار" : "فعال کردن دریافت خودکار";
+
+    const counts = Object.fromEntries(
+      (data.counts || []).map(x => [x.status, x._count?._all || 0])
+    );
+
+    summary.innerHTML = `
+      <div class="panel"><b>${counts.NEEDS_TRANSLATION || 0}</b><p>نیازمند ترجمه</p></div>
+      <div class="panel"><b>${counts.PENDING_APPROVAL || 0}</b><p>آماده تأیید</p></div>
+      <div class="panel"><b>${counts.PUBLISHED || 0}</b><p>منتشرشده</p></div>
+      <div class="panel"><b>${data.items.length}</b><p>آخرین خبرها</p></div>`;
+
+    sourcesBox.innerHTML = (data.sources || []).map(source => `
+      <div class="panel" style="margin:5px 0">
+        <b>${esc(source.name)}</b>
+        <p class="muted">${esc(source.url)}</p>
+        <p>${source.enabled ? "فعال" : "غیرفعال"} ·
+        ${source.lastSuccessAt ? "آخرین دریافت موفق: " + esc(new Date(source.lastSuccessAt).toLocaleString("fa-IR")) : "هنوز دریافت موفق نداشته"}
+        </p>
+        ${source.lastError ? `<p style="color:#b45309">خطا: ${esc(source.lastError)}</p>` : ""}
+        <button class="btn alt" data-source-toggle="${esc(source.id)}" data-enabled="${source.enabled}">
+          ${source.enabled ? "غیرفعال کردن منبع" : "فعال کردن منبع"}
+        </button>
+      </div>`).join("") || "<p>منبعی ثبت نشده است.</p>";
+
+    itemsBox.innerHTML = (data.items || []).map(item => `
+      <article class="panel" style="margin:12px 0">
+        <div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <b>${esc(item.source?.name || "منبع خبری")}</b>
+          <span class="muted">${esc(statusNames[item.status] || item.status)}</span>
+        </div>
+        <h3>${esc(item.title)}</h3>
+        <p>${esc(item.excerpt)}</p>
+        <p><a href="${esc(item.externalUrl)}" target="_blank" rel="noopener noreferrer">مشاهده خبر اصلی</a></p>
+        ${item.imageUrl ? `<img src="${esc(item.imageUrl)}" alt="" style="max-width:180px;border-radius:10px">` : ""}
+        <label>عنوان فارسی</label>
+        <input id="newsTitle-${esc(item.id)}" value="${esc(item.translatedTitle || "")}" maxlength="250" placeholder="عنوان فارسی خبر">
+        <label>خلاصه فارسی</label>
+        <textarea id="newsSummary-${esc(item.id)}" rows="3" maxlength="1200" placeholder="خلاصه روان و دقیق فارسی">${esc(item.translatedSummary || "")}</textarea>
+        <label>متن فارسی خبر</label>
+        <textarea id="newsBody-${esc(item.id)}" rows="6" maxlength="12000" placeholder="متن فارسی بازنویسی‌شده و قابل انتشار">${esc(item.translatedBody || "")}</textarea>
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
+          ${["NEEDS_TRANSLATION","TRANSLATED","PENDING_APPROVAL"].includes(item.status) ? `
+            <button class="btn" data-news-save="${esc(item.id)}">ذخیره ترجمه فارسی</button>
+            <button class="btn alt" data-news-reject="${esc(item.id)}">رد خبر</button>` : ""}
+          ${item.status === "PENDING_APPROVAL" ? `
+            <button class="btn" data-news-publish="${esc(item.id)}">تأیید و انتشار عمومی</button>` : ""}
+        </div>
+      </article>`).join("") || "<p>هنوز خبری دریافت نشده است.</p>";
+  }
+
+  document.getElementById("clubNewsAutomationToggle").onclick = async () => {
+    try {
+      const current = await api("/admin/club/automation");
+      await api("/admin/club/automation", {
+        method: "PATCH",
+        body: JSON.stringify({
+          newsEnabled: current.settings.newsEnabled === false
+        })
+      });
+      await load();
+    } catch (e) {
+      alert(e.message);
+    }
+  };
+
+  document.getElementById("clubNewsRefresh").onclick = () => load().catch(e => alert(e.message));
+
+  sourcesBox.onclick = async event => {
+    const button = event.target.closest("[data-source-toggle]");
+    if (!button) return;
+    try {
+      await api(`/admin/club/news/sources/${button.dataset.sourceToggle}`, {
+        method: "PATCH",
+        body: JSON.stringify({ enabled: button.dataset.enabled !== "true" })
+      });
+      await load();
+    } catch (e) {
+      alert(e.message);
+    }
+  };
+
+  itemsBox.onclick = async event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const id = button.dataset.newsSave || button.dataset.newsPublish || button.dataset.newsReject;
+    if (!id) return;
+
+    try {
+      if (button.dataset.newsSave) {
+        const translatedTitle = document.getElementById(`newsTitle-${id}`).value.trim();
+        const translatedSummary = document.getElementById(`newsSummary-${id}`).value.trim();
+        const translatedBody = document.getElementById(`newsBody-${id}`).value.trim();
+
+        await api(`/admin/club/news/items/${id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ translatedTitle, translatedSummary, translatedBody })
+        });
+        alert("ترجمه فارسی ذخیره شد و برای تأیید آماده است.");
+      } else if (button.dataset.newsPublish) {
+        if (!confirm("آیا ترجمه فارسی بررسی شده و برای انتشار عمومی تأیید می‌شود؟")) return;
+        await api(`/admin/club/news/items/${id}/publish`, { method: "POST" });
+        alert("خبر فارسی منتشر شد.");
+      } else if (button.dataset.newsReject) {
+        if (!confirm("این خبر رد شود؟")) return;
+        await api(`/admin/club/news/items/${id}/reject`, { method: "PATCH" });
+        alert("خبر رد شد.");
+      }
+      await load();
+    } catch (e) {
+      alert(e.message);
+    }
+  };
+
+  try {
+    await load();
+  } catch (e) {
+    itemsBox.innerHTML = `<p>دریافت اطلاعات ناموفق بود: ${esc(e.message)}</p>`;
+  }
+}
+
+
+async function clubReferralSettingsPage() {
+  const root = document.getElementById("main");
+  root.innerHTML = `<section class="panel">
+    <h2>اعتبار حاصل از معرفی دوستان</h2>
+    <p class="muted">اعتبار معرف بر اساس سود واقعی سفارش‌های تکمیل‌شده محاسبه می‌شود. مرجوعی‌ها نیز در محاسبه اصلاح می‌شوند.</p>
+    <div id="referralSettingsStatus" class="muted">در حال دریافت تنظیمات...</div>
+    <form id="referralSettingsForm" class="form-grid">
+      <label>وضعیت طرح
+        <select id="referralEnabled"><option value="true">فعال</option><option value="false">غیرفعال</option></select>
+      </label>
+      <label>درصد از سود واقعی
+        <input id="referralRate" type="number" min="0" max="100" step="0.1" required>
+      </label>
+      <label>مدت اعتبار دعوت (ماه)
+        <input id="referralMonths" type="number" min="1" max="60" step="1" required>
+      </label>
+      <button class="btn" type="submit">ذخیره تنظیمات</button>
+    </form>
+    <p class="muted">مقدار آغازین: ۵٪ سود واقعی تا ۱۲ ماه از اولین خرید تکمیل‌شده. نرخ هر سفارش قبلی ثابت می‌ماند و تغییر تنظیمات روی محاسبات بعدی اثر می‌گذارد.</p>
+  </section>`;
+
+  const status = document.getElementById("referralSettingsStatus");
+  try {
+    const data = await api("/admin/club/referral-settings");
+    document.getElementById("referralEnabled").value = String(data.enabled);
+    document.getElementById("referralRate").value = (Number(data.rateBps) / 100).toString();
+    document.getElementById("referralMonths").value = data.validityMonths;
+    status.textContent = "تنظیمات فعلی دریافت شد.";
+  } catch (error) {
+    status.textContent = error.message || "دریافت تنظیمات ناموفق بود.";
+  }
+
+  document.getElementById("referralSettingsForm").onsubmit = async event => {
+    event.preventDefault();
+    const rate = Number(document.getElementById("referralRate").value);
+    const months = Number(document.getElementById("referralMonths").value);
+    if (!Number.isFinite(rate) || rate < 0 || rate > 100 ||
+        !Number.isInteger(months) || months < 1 || months > 60) {
+      alert("نرخ یا مدت طرح معتبر نیست.");
+      return;
+    }
+    try {
+      const result = await api("/admin/club/referral-settings", {
+        method: "PATCH",
+        body: JSON.stringify({
+          enabled: document.getElementById("referralEnabled").value === "true",
+          rateBps: Math.round(rate * 100),
+          validityMonths: months
+        })
+      });
+      status.textContent = result.message || "تنظیمات ذخیره شد.";
+    } catch (error) { alert(error.message); }
+  };
+}

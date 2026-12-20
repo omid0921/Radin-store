@@ -31,6 +31,12 @@
     $('accountAccountOverlay')?.classList.add('hidden');
   };
 
+  window.RadinCustomerAuth = {
+    getToken: () => localStorage.getItem('radin-customer-token'),
+    openAccount,
+    closeAccount
+  };
+
   async function requestOtp() {
     const mobile = $('accountMobile').value.trim();
     if (!mobile) return message('شماره موبایل را وارد کن.', true);
@@ -81,6 +87,9 @@
       localStorage.setItem('radin-customer-token', data.token);
       $('accountLogin').classList.add('hidden');
       await loadProfile();
+      if (localStorage.getItem('radin-customer-token')) {
+        window.dispatchEvent(new Event('radin:customer-authenticated'));
+      }
       message('ورود با موفقیت انجام شد.');
     } catch (error) {
       message(error.message, true);
@@ -98,8 +107,10 @@
       $('accountLogin').classList.add('hidden');
       $('accountProfile').classList.remove('hidden');
       $('accountWelcome').textContent = `سلام ${data.customer.fullName} عزیز`;
+      loadWholesaleApplications();
     } catch (error) {
       localStorage.removeItem('radin-customer-token');
+      window.dispatchEvent(new Event('radin:customer-logged-out'));
       $('accountProfile').classList.add('hidden');
       $('accountLogin').classList.remove('hidden');
       if (error.message) message(error.message, true);
@@ -121,23 +132,82 @@
         return;
       }
 
+      const statusLabels = {
+        PENDING_REVIEW: 'در انتظار بررسی',
+        CONFIRMED: 'تأییدشده',
+        PREPARING: 'در حال آماده‌سازی',
+        SHIPPED: 'ارسال‌شده',
+        DELIVERED: 'تحویل‌شده',
+        CANCELLED: 'لغوشده',
+        EXPIRED: 'منقضی‌شده'
+      };
+      const paymentLabels = {
+        UNPAID: 'پرداخت‌نشده',
+        PAID: 'پرداخت‌شده',
+        REFUNDED: 'بازپرداخت‌شده'
+      };
+      const methodLabels = { STANDARD: 'عادی', CHEQUE: 'چکی' };
+
       data.orders.forEach(order => {
         const card = document.createElement('article');
         card.className = 'account-order-card';
 
         const heading = document.createElement('strong');
         heading.textContent = `سفارش ${order.orderNumber}`;
+        const date = document.createElement('p');
+        date.textContent = `تاریخ: ${order.createdAt ? new Date(order.createdAt).toLocaleString('fa-IR') : 'ثبت نشده'}`;
         const status = document.createElement('p');
-        status.textContent = `وضعیت: ${order.status} | پرداخت: ${order.paymentStatus}`;
+        status.textContent = `وضعیت: ${statusLabels[order.status] || order.status} | پرداخت: ${paymentLabels[order.paymentStatus] || order.paymentStatus} | روش: ${methodLabels[order.paymentMethod] || 'نامشخص'}`;
         const total = document.createElement('p');
         total.textContent = `مبلغ: ${Number(order.totalAmount).toLocaleString('fa-IR')} تومان`;
 
-        card.append(heading, status, total);
+        card.append(heading, date, status, total);
+
+        const delivery = document.createElement('p');
+        const deliveryDetails = [
+          order.addressTitle ? `نشانی: ${order.addressTitle}` : '',
+          order.recipientName ? `گیرنده: ${order.recipientName}` : '',
+          order.recipientMobile ? `موبایل گیرنده: ${order.recipientMobile}` : '',
+          order.province,
+          order.city,
+          order.address,
+          order.plaque ? `پلاک: ${order.plaque}` : '',
+          order.unit ? `واحد: ${order.unit}` : '',
+          order.postalCode ? `کد پستی: ${order.postalCode}` : ''
+        ].filter(Boolean);
+        delivery.textContent = deliveryDetails.length
+          ? `اطلاعات تحویل: ${deliveryDetails.join(' | ')}`
+          : 'اطلاعات نشانی برای این سفارش ثبت نشده است.';
+        card.append(delivery);
+
+        if (order.notes) {
+          const notes = document.createElement('p');
+          notes.textContent = `توضیحات سفارش: ${order.notes}`;
+          card.append(notes);
+        }
 
         order.items.forEach(item => {
           const line = document.createElement('p');
           line.textContent = `${item.productTitle} - تعداد ${item.quantity}`;
           card.append(line);
+
+          if (item.warrantyEnabled) {
+            const warrantyLine = document.createElement('p');
+            const start = item.warrantyStartAt
+              ? new Date(item.warrantyStartAt).toLocaleDateString('fa-IR')
+              : 'پس از تحویل فعال می‌شود';
+            const end = item.warrantyEndAt
+              ? new Date(item.warrantyEndAt).toLocaleDateString('fa-IR')
+              : '';
+
+            warrantyLine.textContent =
+              `ضمانت: ${item.warrantyMonths || 'مدت نامشخص'} ماه | شروع: ${start}${end ? ' | پایان: '+end : ''}${item.warrantyTerms ? ' | '+item.warrantyTerms : ''}`;
+            card.append(warrantyLine);
+          } else {
+            const warrantyLine = document.createElement('p');
+            warrantyLine.textContent = 'فاقد ضمانت';
+            card.append(warrantyLine);
+          }
         });
 
         list.append(card);
@@ -272,6 +342,7 @@
       if (!response.ok) throw new Error(data.message || "حذف نشانی انجام نشد.");
 
       await loadAddresses();
+      window.dispatchEvent(new Event('radin:customer-addresses-updated'));
       message("نشانی با موفقیت حذف شد.");
     } catch (error) {
       message(error.message, true);
@@ -310,6 +381,7 @@
       if (!response.ok) throw new Error(data.message || "ذخیره نشانی انجام نشد.");
 
       await loadAddresses();
+      window.dispatchEvent(new Event('radin:customer-addresses-updated'));
       message(editId ? "نشانی با موفقیت ویرایش شد." : "نشانی با موفقیت ذخیره شد.");
     } catch (error) {
       message(error.message, true);
@@ -318,11 +390,197 @@
     }
   }
 
+
+  const wholesaleStatusLabels = {
+    PENDING: "در انتظار بررسی مدیریت",
+    APPROVED: "درخواست همکاری تأیید شده",
+    REJECTED: "درخواست همکاری تأیید نشده"
+  };
+
+  const wholesaleTypeLabels = {
+    CASH: "همکاری عمده نقدی",
+    CREDIT: "درخواست بررسی همکاری اعتباری"
+  };
+
+  async function loadWholesaleApplications() {
+    const list = $("accountWholesaleList");
+    if (!list) return;
+
+    list.textContent = "در حال دریافت درخواست‌های همکاری…";
+    try {
+      const response = await api("/wholesale-applications");
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "دریافت درخواست‌ها انجام نشد.");
+
+      list.replaceChildren();
+
+      const applications = data.applications || [];
+      const toolbar = document.createElement("div");
+      toolbar.className = "address-toolbar";
+
+      const title = document.createElement("strong");
+      title.textContent = `درخواست‌های ثبت‌شده: ${applications.length}`;
+
+      const addButton = document.createElement("button");
+      addButton.type = "button";
+      addButton.className = "primary";
+      addButton.textContent = "+ درخواست همکاری";
+      addButton.addEventListener("click", openWholesaleForm);
+
+      toolbar.append(title, addButton);
+      list.append(toolbar);
+
+      if (!applications.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "هنوز درخواست همکاری ثبت نکرده‌ای.";
+        list.append(empty);
+      }
+
+      applications.forEach(application => {
+        const card = document.createElement("article");
+        card.className = "account-order-card address-card";
+
+        const heading = document.createElement("strong");
+        heading.textContent = wholesaleTypeLabels[application.type] || "درخواست همکاری";
+
+        const business = document.createElement("p");
+        business.textContent = `نام کسب‌وکار: ${application.businessName}`;
+
+        const city = document.createElement("p");
+        city.textContent = `شهر: ${application.city}`;
+
+        const status = document.createElement("p");
+        status.textContent = `وضعیت: ${wholesaleStatusLabels[application.status] || "نامشخص"}`;
+
+        const date = document.createElement("p");
+        date.textContent = `تاریخ ثبت: ${application.createdAt ? new Date(application.createdAt).toLocaleString("fa-IR") : "نامشخص"}`;
+
+        card.append(heading, business, city, status, date);
+
+        if (application.status !== "PENDING") {
+          const reviewed = document.createElement("p");
+          reviewed.textContent = `تاریخ بررسی: ${application.reviewedAt ? new Date(application.reviewedAt).toLocaleString("fa-IR") : "ثبت نشده"}`;
+          card.append(reviewed);
+        }
+
+        if (application.type === "CREDIT") {
+          const note = document.createElement("p");
+          note.className = "wholesale-credit-note";
+          note.textContent = "توجه: ثبت یا تأیید درخواست همکاری به‌تنهایی به معنی فعال‌شدن اعتبار یا خرید چکی نیست.";
+          card.append(note);
+        }
+
+        list.append(card);
+      });
+    } catch (error) {
+      list.textContent = error.message || "دریافت درخواست‌ها انجام نشد.";
+    }
+  }
+
+  function openWholesaleForm() {
+    const list = $("accountWholesaleList");
+    if (!list) return;
+
+    list.querySelector("#wholesaleApplicationForm")?.remove();
+
+    const form = document.createElement("form");
+    form.id = "wholesaleApplicationForm";
+    form.className = "address-form wholesale-form";
+
+    form.innerHTML = `
+      <h3>درخواست همکاری با رادین</h3>
+      <p class="wholesale-form-intro">برای آغاز همکاری، اطلاعات کسب‌وکار خود را وارد کن. درخواستت توسط مدیریت بررسی می‌شود.</p>
+
+      <label>نوع همکاری
+        <select name="type" required>
+          <option value="CASH">همکاری عمده نقدی</option>
+          <option value="CREDIT">درخواست بررسی همکاری اعتباری</option>
+        </select>
+      </label>
+
+      <p class="wholesale-credit-note" id="wholesaleTypeHint">در همکاری نقدی، خرید طبق شرایط فروش عمده و پرداخت نقدی انجام می‌شود.</p>
+
+      <label>نام فروشگاه یا کسب‌وکار
+        <input name="businessName" required minlength="2" maxlength="160" placeholder="نام فروشگاه یا مجموعه">
+      </label>
+
+      <label>شهر
+        <input name="city" required minlength="2" maxlength="100" placeholder="نام شهر">
+      </label>
+
+      <label>نشانی کسب‌وکار (اختیاری)
+        <input name="address" maxlength="1000" placeholder="نشانی فروشگاه یا محل فعالیت">
+      </label>
+
+      <p class="wholesale-credit-note">درخواست اعتباری صرفاً برای بررسی است. فعال‌سازی خرید چکی منوط به تکمیل اعتبارسنجی و احراز شرایط مربوط خواهد بود.</p>
+
+      <button class="primary full" type="submit">ثبت درخواست همکاری</button>
+      <button class="address-cancel-button full" type="button">انصراف</button>
+    `;
+
+    const typeSelect = form.elements.namedItem("type");
+    const hint = form.querySelector("#wholesaleTypeHint");
+
+    typeSelect.addEventListener("change", () => {
+      hint.textContent = typeSelect.value === "CREDIT"
+        ? "این گزینه برای بررسی شرایط همکاری اعتباری است؛ ثبت درخواست به معنی تأیید اعتبار یا فعال‌شدن خرید چکی نیست."
+        : "در همکاری نقدی، خرید طبق شرایط فروش عمده و پرداخت نقدی انجام می‌شود.";
+    });
+
+    form.addEventListener("submit", submitWholesaleApplication);
+    form.querySelector(".address-cancel-button").addEventListener("click", () => {
+      form.remove();
+    });
+
+    list.append(form);
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function submitWholesaleApplication(event) {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+    const body = Object.fromEntries(new FormData(form).entries());
+
+    body.address = body.address.trim() || null;
+
+    button.disabled = true;
+    button.textContent = "در حال ثبت درخواست…";
+
+    try {
+      const base = (window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/$/, "");
+      const token = localStorage.getItem("radin-customer-token");
+
+      if (!token) throw new Error("برای ثبت درخواست ابتدا وارد حساب خود شو.");
+
+      const response = await fetch(`${base}/public/wholesale-applications`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(body)
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "ثبت درخواست انجام نشد.");
+
+      message(data.message || "درخواست همکاری ثبت شد.");
+      await loadWholesaleApplications();
+    } catch (error) {
+      message(error.message || "ثبت درخواست انجام نشد.", true);
+      button.disabled = false;
+      button.textContent = "ثبت درخواست همکاری";
+    }
+  }
+
   async function logout() {
     try {
       await api('/logout', { method: 'POST' });
     } catch {}
     localStorage.removeItem('radin-customer-token');
+    window.dispatchEvent(new Event('radin:customer-logged-out'));
     $('accountProfile').classList.add('hidden');
     $('accountLogin').classList.remove('hidden');
     $('accountOtp').value = '';
@@ -340,6 +598,7 @@
   $('verifyOtp').addEventListener('click', verifyOtp);
   $('accountOrders').addEventListener('click', loadOrders);
   $('accountAddresses').addEventListener('click', loadAddresses);
+  $("accountWholesale").addEventListener("click", openWholesaleForm);
   $('accountLogout').addEventListener('click', logout);
 
   window.addEventListener('keydown', event => {
