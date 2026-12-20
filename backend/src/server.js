@@ -6831,7 +6831,7 @@ app.post("/admin/finance/expenses/:id/post", requireAuth, allowRoles("OWNER"), a
 }));
 
 
-app.post("/admin/finance/expenses/:id/void", requireAuth, requireRole("OWNER"), async (req, res) => {
+app.post("/admin/finance/expenses/:id/void", requireAuth, allowRoles("OWNER"), async (req, res) => {
   try {
     const result = await prisma.$transaction(async tx => {
       const expense = await tx.expenseRecord.findUnique({
@@ -7114,7 +7114,7 @@ app.post("/admin/finance/incomes/:id/post", requireAuth, allowRoles("OWNER"), as
   res.json({ income: { ...income, totalAmount: income.totalAmount.toString() } });
 }));
 
-app.post("/admin/finance/incomes/:id/void", requireAuth, requireRole("OWNER"), async (req, res) => {
+app.post("/admin/finance/incomes/:id/void", requireAuth, allowRoles("OWNER"), async (req, res) => {
   try {
     await prisma.$transaction(async tx => {
       const income = await tx.incomeRecord.findUnique({ where: { id: req.params.id }, include: { receipts: { select: { id: true } } } });
