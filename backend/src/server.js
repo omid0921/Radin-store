@@ -611,7 +611,7 @@ app.get("/public/products", asyncRoute(async (_req, res) => {
       variants: {
         where: { isActive: true },
         select: {
-          id: true, title: true, sku: true, retailPrice: true, wholesalePrice: true,
+          id: true, title: true, sku: true, retailPrice: true,
           stockQuantity: true, warrantyEnabled: true, warrantyMonths: true, warrantyTerms: true
         }
       }
@@ -623,7 +623,7 @@ app.get("/public/products", asyncRoute(async (_req, res) => {
     imageUrl: p.imageUrl, images: p.images, category: p.category,
     variants: p.variants.map(v => {
       const displayPrice = resolveUnitPrice(
-        calculateVariantPrices(v, settings),
+        calculateVariantPrices({ ...v, wholesalePrice: v.retailPrice }, settings),
         "RETAIL",
         1,
         null
