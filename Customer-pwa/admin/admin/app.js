@@ -2524,6 +2524,18 @@ async function pricingSettingsPage(){
       <section class="panel radin-settings-card">
         <div class="radin-settings-heading">
           <span class="radin-settings-number">03</span>
+          <div><h3>ماشین‌حساب زنده پلکانی</h3><p class="muted">پیش‌نمایش قیمت نقدی و چکی برای تعدادهای مختلف</p></div>
+        </div>
+        <label class="field">قیمت پایه همکاری نقدی برای آزمایش (تومان)
+          <input name="previewWholesaleBase" type="number" min="0" step="1" value="1000000">
+        </label>
+        <div class="radin-settings-hint">درصدهای همین فرم روی مبلغ آزمایشی محاسبه می‌شوند؛ این پیش‌نمایش چیزی را ذخیره نمی‌کند یا قیمت واقعی کالاها را تغییر نمی‌دهد.</div>
+        <div id="tierPreviewOutput" aria-live="polite"></div>
+      </section>
+
+      <section class="panel radin-settings-card">
+        <div class="radin-settings-heading">
+          <span class="radin-settings-number">04</span>
           <div><h3>تخفیف خرده‌فروشی</h3><p class="muted">کاملاً مستقل از تخفیف همکاران</p></div>
         </div>
         <label class="radin-settings-toggle"><input name="retailEnabled" type="checkbox"> فعال‌سازی تخفیف خرده‌فروشی</label>
@@ -2539,7 +2551,7 @@ async function pricingSettingsPage(){
 
       <section class="panel radin-settings-card">
         <div class="radin-settings-heading">
-          <span class="radin-settings-number">04</span>
+          <span class="radin-settings-number">05</span>
           <div><h3>تخفیف عمده‌فروشی</h3><p class="muted">مستقل از تخفیف مشتریان عادی</p></div>
         </div>
         <label class="radin-settings-toggle"><input name="wholesaleEnabled" type="checkbox"> فعال‌سازی تخفیف عمده‌فروشی</label>
@@ -2589,6 +2601,7 @@ async function pricingSettingsPage(){
     }catch(error){
       message.textContent="دریافت تنظیمات انجام نشد: "+error.message;
     }
+    renderPricingPreview();
   }
 
   function percentToBps(name){
@@ -2602,6 +2615,65 @@ async function pricingSettingsPage(){
     if(!/^\d{1,18}$/.test(value))throw Error("مبلغ تخفیف باید عدد صحیح و معتبر باشد.");
     return value;
   }
+
+  function roundPreviewRatio(numerator,denominator){
+    return (numerator+denominator/2n)/denominator;
+  }
+
+  function formatPreviewMoney(value){
+    return new Intl.NumberFormat("fa-IR").format(value)+" تومان";
+  }
+
+  function renderPricingPreview(){
+    const host=document.getElementById("tierPreviewOutput");
+    if(!host)return;
+    try{
+      const raw=String(form.elements.previewWholesaleBase.value||"").trim();
+      if(!/^\\d{1,18}$/.test(raw)){
+        host.innerHTML='<p class="muted">یک قیمت پایه صحیح و غیرمنفی وارد کنید.</p>';
+        return;
+      }
+      let base=BigInt(raw);
+      if(form.elements.wholesaleEnabled.checked){
+        if(form.elements.wholesaleType.value==="PERCENT"){
+          const bps=BigInt(percentToBps("wholesaleValue"));
+          base=roundPreviewRatio(base*(10000n-bps),10000n);
+        }else{
+          const discount=BigInt(amountValue("wholesaleValue"));
+          base=base>discount?base-discount:0n;
+        }
+      }
+      const tiers=[
+        base,
+        roundPreviewRatio(base*(10000n-BigInt(percentToBps("tier1"))),10000n),
+        roundPreviewRatio(base*(10000n-BigInt(percentToBps("tier2"))),10000n),
+        roundPreviewRatio(base*(10000n-BigInt(percentToBps("tier3"))),10000n)
+      ];
+      const monthly=BigInt(percentToBps("monthlyRate"));
+      const cheque=(cash,months)=>roundPreviewRatio(
+        cash*(10000n+monthly)**BigInt(months),
+        10000n**BigInt(months)
+      );
+      const rows=[
+        ["نقدی",tiers],
+        ["چک یک‌ماهه",tiers.map(value=>cheque(value,1))],
+        ["چک دوماهه",tiers.map(value=>cheque(value,2))],
+        ["چک سه‌ماهه",tiers.map(value=>cheque(value,3))]
+      ];
+      const headers=["قیمت پایه","۱ تا ۹ عدد","۱۰ تا ۹۹ عدد","۱۰۰ عدد به بالا"];
+      host.innerHTML='<div style="overflow-x:auto;border:1px solid #eee7df;border-radius:12px"><table style="width:100%;min-width:560px;border-collapse:collapse;font-size:12px"><thead><tr><th style="padding:10px;background:#fff5ec;text-align:right">نوع فروش</th>'+headers.map(x=>'<th style="padding:10px;background:#fff5ec;text-align:center">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr><th style="padding:10px;text-align:right;border-top:1px solid #eee">'+row[0]+'</th>'+row[1].map(value=>'<td style="padding:10px 8px;text-align:center;white-space:nowrap;border-top:1px solid #eee">'+formatPreviewMoney(value)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+    }catch(error){
+      host.innerHTML='<p class="message">پیش‌نمایش قابل محاسبه نیست: '+esc(error.message)+'</p>';
+    }
+  }
+
+  ["previewWholesaleBase","monthlyRate","tier1","tier2","tier3","wholesaleEnabled","wholesaleType","wholesaleValue"].forEach(name=>{
+    const field=form.elements[name];
+    if(field){
+      field.addEventListener("input",renderPricingPreview);
+      field.addEventListener("change",renderPricingPreview);
+    }
+  });
 
   form.onsubmit=async event=>{
     event.preventDefault();
