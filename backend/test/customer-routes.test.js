@@ -99,4 +99,7 @@ test("customer catalogue distinguishes cash and verified credit wholesale permis
   assert.match(catalogue, /WHOLESALE_CASH/);
   assert.match(catalogue, /WHOLESALE_CHEQUE/);
   assert.match(catalogue, /pricingOptions/);
+  assert.match(catalogue, /if \(permissions\.cashWholesale\)/);
+  assert.match(catalogue, /if \(permissions\.creditWholesale\)/);
+  assert.match(catalogue, /if \(!permissions\.cashWholesale && !permissions\.creditWholesale\)/);
 });
