@@ -6,6 +6,29 @@ function setMessage(text, show=true){ $('#message').textContent=text; $('#messag
 function updateCartBadge(){ $('#cartCount').textContent=moneyCount(state.cart.reduce((n,x)=>n+(x.type==='custom'?(x.items||[]).reduce((a,i)=>a+i.quantity,0):x.qty),0)); }
 function moneyCount(n){return new Intl.NumberFormat('fa-IR').format(n)}
 function saveCart(){localStorage.setItem('radin-cart',JSON.stringify(state.cart));updateCartBadge();renderCart();renderStoreCreditPreview();}
+async function fetchApiGet(url,options={}){
+ let lastError;
+ for(let attempt=0;attempt<4;attempt++){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),25000);
+  try{
+   const response=await fetch(url,{...options,signal:controller.signal,cache:"no-store"});
+   if(response.status===502||response.status===503||response.status===504){
+    if(attempt<3){lastError=new Error("سرور در حال آماده‌سازی است.");}
+    else return response;
+   }else return response;
+  }catch(error){
+   lastError=error;
+   if(attempt===3){
+    if(error.name==="AbortError")throw new Error("پاسخ سرور هنوز آماده نیست؛ چند لحظه صبر کنید و دوباره تلاش کنید.");
+    throw error;
+   }
+  }finally{clearTimeout(timeout);}
+  await new Promise(resolve=>setTimeout(resolve,[2000,4000,8000][attempt]));
+ }
+ throw lastError||new Error("ارتباط با سرور برقرار نشد.");
+}
+
 async function loadData(){
  const cacheKey='radin-public-catalog-v1';
 
@@ -53,11 +76,11 @@ async function loadData(){
   const headers=token?{Authorization:'Bearer '+token}:{};
 
   const [categoryResponse,publicResponse,comboResponse,customerResponse,customBasketResponse]=await Promise.all([
-   fetch(apiBase+'/public/categories'),
-   fetch(apiBase+'/public/products'),
-   fetch(apiBase+'/public/combo-baskets').catch(()=>null),
-   token?fetch(apiBase+'/customer/products',{headers}).catch(()=>null):Promise.resolve(null),
-   fetch(apiBase+'/public/custom-basket-settings').catch(()=>null)
+   fetchApiGet(apiBase+'/public/categories'),
+   fetchApiGet(apiBase+'/public/products'),
+   fetchApiGet(apiBase+'/public/combo-baskets').catch(()=>null),
+   token?fetchApiGet(apiBase+'/customer/products',{headers}).catch(()=>null):Promise.resolve(null),
+   fetchApiGet(apiBase+'/public/custom-basket-settings').catch(()=>null)
   ]);
   state.customBasketSettings=customBasketResponse?.ok?await customBasketResponse.json():{enabled:false};
 
@@ -67,7 +90,7 @@ async function loadData(){
   const publicComboBaskets=comboResponse?.ok?await comboResponse.json():[];
   let comboBaskets=publicComboBaskets;
   if(token){
-   const customerComboResponse=await fetch(apiBase+'/customer/combo-baskets',{headers}).catch(()=>null);
+   const customerComboResponse=await fetchApiGet(apiBase+'/customer/combo-baskets',{headers}).catch(()=>null);
    if(customerComboResponse?.ok){const customerCombos=await customerComboResponse.json();if(Array.isArray(customerCombos.baskets)){comboBaskets=customerCombos.baskets;}}
   }
   if(!Array.isArray(categories)||!Array.isArray(publicProducts)||!Array.isArray(comboBaskets))throw new Error('ساختار ویترین معتبر نیست');
@@ -304,7 +327,7 @@ async function reloadCustomerComboBaskets(){
   paymentMethod:state.selectedPaymentMethod,
   chequeMonths:String(state.chequeMonths)
  });
- const response=await fetch(apiBase+'/customer/combo-baskets?'+query.toString(),{
+ const response=await fetchApiGet(apiBase+'/customer/combo-baskets?'+query.toString(),{
   headers:{Authorization:'Bearer '+token}
  });
  const data=await response.json().catch(()=>({}));
@@ -363,8 +386,8 @@ async function loadCustomerStoreCredit(){
  if(!token){state.storeCreditBalance=0n;state.referralCreditBalance=0n;renderStoreCreditPreview();return;}
  const headers={Authorization:`Bearer ${token}`};
  const [storeResult,referralResult]=await Promise.allSettled([
-  fetch(apiBase+'/customer/store-credit',{headers}).then(async r=>{const x=await r.json().catch(()=>({}));if(!r.ok)throw new Error(x.message||'اعتبار خرید دریافت نشد.');return x;}),
-  fetch(apiBase+'/customer/club/referrals/credits/me',{headers}).then(async r=>{const x=await r.json().catch(()=>({}));if(!r.ok)throw new Error(x.message||'اعتبار معرفی دریافت نشد.');return x;})
+  fetchApiGet(apiBase+'/customer/store-credit',{headers}).then(async r=>{const x=await r.json().catch(()=>({}));if(!r.ok)throw new Error(x.message||'اعتبار خرید دریافت نشد.');return x;}),
+  fetchApiGet(apiBase+'/customer/club/referrals/credits/me',{headers}).then(async r=>{const x=await r.json().catch(()=>({}));if(!r.ok)throw new Error(x.message||'اعتبار معرفی دریافت نشد.');return x;})
  ]);
  if(storeResult.status==='fulfilled')state.storeCreditBalance=BigInt(storeResult.value.availableCredit||0);
  if(referralResult.status==='fulfilled')state.referralCreditBalance=BigInt(referralResult.value.available??referralResult.value.balance??0);
@@ -419,7 +442,7 @@ async function loadCheckoutAddresses(){
   select.disabled=true;
   select.innerHTML='<option value="">در حال دریافت نشانی‌ها…</option>';
   try{
-    const response=await fetch(apiBase+'/customer/addresses',{headers:{Authorization:`Bearer ${token}`}});
+    const response=await fetchApiGet(apiBase+'/customer/addresses',{headers:{Authorization:`Bearer ${token}`}});
     const result=await response.json().catch(()=>({}));
     if(!response.ok) throw new Error(result.message||'دریافت نشانی‌ها انجام نشد.');
     state.checkoutAddresses=Array.isArray(result.addresses)?result.addresses:[];
