@@ -53,3 +53,18 @@ test("combo component pricing resolves the tier from total selected quantity", a
   assert.match(body, /resolveUnitPrice\(calculateVariantPrices\(variant, settings\), type, quantity,/);
   assert.doesNotMatch(body, /resolveUnitPrice\(calculateVariantPrices\(variant, settings\), type, item\.quantity,/);
 });
+
+
+test("customer combo basket endpoint validates and applies the selected cheque term", async () => {
+  const server = await readFile(
+    new URL("../src/server.js", import.meta.url),
+    "utf8"
+  );
+  const start = server.indexOf('app.get("/customer/combo-baskets"');
+  const end = server.indexOf('app.get("/admin/combo-baskets"', start);
+  assert.ok(start >= 0 && end > start);
+  const route = server.slice(start, end);
+  assert.match(route, /req\.query\.paymentMethod === "CHEQUE"/);
+  assert.match(route, /\[1, 2, 3\]\.includes\(chequeMonths\)/);
+  assert.match(route, /serializeCustomerComboBasket\(b, pricingType, settings, chequeMonths\)/);
+});
