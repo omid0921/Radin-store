@@ -38,3 +38,17 @@ test("قیمت اجزای سبد برای مرجوعی با تعداد هر قل
   assert.equal(result.components.reduce((s,x)=>s+x.lineTotal,0n),result.total);
   for (const x of result.components) assert.equal(x.lineTotal,x.unitPrice*BigInt(x.quantity));
 });
+
+
+test("combo component pricing resolves the tier from total selected quantity", async () => {
+  const server = await readFile(
+    new URL("../src/server.js", import.meta.url),
+    "utf8"
+  );
+  const start = server.indexOf("function buildComboLinePricing(");
+  const end = server.indexOf('app.get("/public/combo-baskets"', start);
+  assert.ok(start >= 0 && end > start);
+  const body = server.slice(start, end);
+  assert.match(body, /resolveUnitPrice\(calculateVariantPrices\(variant, settings\), type, quantity,/);
+  assert.doesNotMatch(body, /resolveUnitPrice\(calculateVariantPrices\(variant, settings\), type, item\.quantity,/);
+});
