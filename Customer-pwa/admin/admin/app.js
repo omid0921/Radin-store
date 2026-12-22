@@ -2629,7 +2629,7 @@ async function pricingSettingsPage(){
     if(!host)return;
     try{
       const raw=String(form.elements.previewWholesaleBase.value||"").trim();
-      if(!/^\\d{1,18}$/.test(raw)){
+      if(!/^\d{1,18}$/.test(raw)){
         host.innerHTML='<p class="muted">یک قیمت پایه صحیح و غیرمنفی وارد کنید.</p>';
         return;
       }
