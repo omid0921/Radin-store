@@ -297,6 +297,24 @@ function configureWholesalePayment(permissions = {}, defaultPricingType = 'RETAI
  term?.classList.toggle('hidden',state.selectedPaymentMethod!=='CHEQUE');
  state.pricingType=state.selectedPaymentMethod==='CHEQUE'?'WHOLESALE_CHEQUE':'WHOLESALE_CASH';
 }
+async function reloadCustomerComboBaskets(){
+ const token=window.RadinCustomerAuth?.getToken();
+ if(!token)return;
+ const query=new URLSearchParams({
+  paymentMethod:state.selectedPaymentMethod,
+  chequeMonths:String(state.chequeMonths)
+ });
+ const response=await fetch(apiBase+'/customer/combo-baskets?'+query.toString(),{
+  headers:{Authorization:'Bearer '+token}
+ });
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.message||'به‌روزرسانی قیمت سبدهای آماده انجام نشد.');
+ if(Array.isArray(data.baskets)){
+  state.comboBaskets=data.baskets;
+  renderComboBaskets();
+  renderCart();
+ }
+}
 function addToCart(id){const p=state.products.flatMap(x=>x.variants.map(v=>({...v,productName:x.name}))).find(v=>v.id===id);if(!p)return;const inCustom=state.cart.some(x=>x.type==='custom'&&(x.items||[]).some(i=>i.variantId===id));if(inCustom){setMessage('این کالا قبلاً داخل سبد انتخابی قرار دارد؛ برای جلوگیری از ثبت تکراری، آن را جداگانه اضافه نکن.');return;}const inCombo=state.cart.some(x=>(x.type==='combo'||String(x.id).startsWith('combo:'))&&state.comboBaskets.find(b=>b.id===(x.basketId||String(x.id).slice(6)))?.items.some(i=>i.variantId===id));if(inCombo){setMessage('این کالا در یکی از سبدهای ترکیبی انتخاب شده است؛ برای جلوگیری از محاسبه تکراری، آن را جداگانه اضافه نکن.');return;}const stock=Number(p.stockQuantity)||0;if(stock<1)return;const row=state.cart.find(x=>x.id===id);if(row){if(row.qty>=stock)return;row.qty++;}else state.cart.push({id:p.id,title:p.productName+' - '+p.title,price:Number(p.displayPrice ?? p.retailPrice),qty:1});saveCart();}
 function addComboToCart(id){const b=state.comboBaskets.find(x=>x.id===id);if(!b||Number(b.availableQuantity)<1)return;const used=new Set(state.cart.filter(x=>x.type==='custom').flatMap(x=>(x.items||[]).map(i=>i.variantId)));state.cart.filter(x=>x.type!=='combo'&&x.type!=='custom'&&!String(x.id).startsWith('combo:')).forEach(x=>used.add(x.id));for(const row of state.cart.filter(x=>x.type==='combo'||String(x.id).startsWith('combo:'))){const old=state.comboBaskets.find(y=>y.id===(row.basketId||String(row.id).slice(6)));(old?.items||[]).forEach(i=>used.add(i.variantId));}if(b.items.some(i=>used.has(i.variantId))){setMessage('یکی از کالاهای این سبد قبلاً به‌صورت تکی یا در سبد ترکیبی دیگری انتخاب شده است.');return;}const key='combo:'+id;const row=state.cart.find(x=>x.id===key);if(row){if(row.qty>=Number(b.availableQuantity))return;row.qty++;}else state.cart.push({id:key,type:'combo',basketId:id,title:'سبد ترکیبی: '+b.title,qty:1});saveCart();}
 
@@ -520,10 +538,12 @@ $('#wholesalePaymentMethod')?.addEventListener('change',event=>{
  state.pricingType=state.selectedPaymentMethod==='CHEQUE'?'WHOLESALE_CHEQUE':'WHOLESALE_CASH';
  $('#chequeTermControl')?.classList.toggle('hidden',state.selectedPaymentMethod!=='CHEQUE');
  renderProducts();renderCart();updateShippingBenefit();renderStoreCreditPreview();
+ reloadCustomerComboBaskets().catch(error=>setMessage(error.message));
 });
 $('#chequeMonths')?.addEventListener('change',event=>{
  state.chequeMonths=Number(event.target.value)||1;
  renderProducts();renderCart();updateShippingBenefit();renderStoreCreditPreview();
+ if(state.selectedPaymentMethod==='CHEQUE')reloadCustomerComboBaskets().catch(error=>setMessage(error.message));
 });
 $('#useStoreCredit')?.addEventListener('change',renderStoreCreditPreview);
 $('#useReferralCredit')?.addEventListener('change',renderStoreCreditPreview);
