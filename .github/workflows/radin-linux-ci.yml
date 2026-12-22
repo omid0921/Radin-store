@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "prisma7-*"
+      - "fix/*"
   pull_request:
     branches:
       - main

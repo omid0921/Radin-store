@@ -292,6 +292,10 @@ async function productPage(){
         <label class="field">توضیحات
           <textarea name="description" maxlength="4000"></textarea>
         </label>
+        <label class="field">تصاویر محصول (حداکثر ۵ عکس، هرکدام تا ۵ مگابایت)
+          <input name="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+        </label>
+        <p class="muted">عکس‌ها پس از ثبت محصول در مخزن تصاویر رادین ذخیره و به همان محصول متصل می‌شوند.</p>
         <h3>قیمت و موجودی</h3>
         <label class="field">عنوان تنوع *
           <input name="variantTitle" required value="معمولی" maxlength="120">
@@ -406,12 +410,23 @@ async function saveProduct(e){
  const v=new FormData(f);
  const btn=document.getElementById("saveProduct");
  const msg=document.getElementById("formMessage");
+ const warrantyDetails=document.getElementById("newProductWarrantyDetails");
 
  const nums=["retailPrice","wholesalePrice","purchasePrice","stockQuantity","minimumStock"]
  .map(k=>Number(v.get(k)||0));
 
  if(nums.some(n=>!Number.isSafeInteger(n)||n<0)){
   msg.textContent="قیمت و موجودی باید عدد صحیح و غیرمنفی باشند.";
+  return;
+ }
+
+ const imageFiles=Array.from(f.querySelector('input[name="productImages"]')?.files||[]);
+ if(imageFiles.length>5){
+  msg.textContent="حداکثر ۵ عکس برای هر محصول مجاز است.";
+  return;
+ }
+ if(imageFiles.some(file=>file.size>5*1024*1024)){
+  msg.textContent="حجم هر عکس نباید بیشتر از ۵ مگابایت باشد.";
   return;
  }
 
@@ -444,13 +459,37 @@ async function saveProduct(e){
 
  btn.disabled=true;
  btn.textContent="در حال ثبت...";
- msg.textContent="در حال ارسال اطلاعات به سرور...";
+ msg.textContent="در حال ثبت محصول...";
 
  try{
   const d=await api("/admin/products",{
    method:"POST",
    body:JSON.stringify(payload)
   });
+  let imageMessage="";
+  if(imageFiles.length){
+   msg.textContent="محصول ثبت شد؛ در حال بارگذاری و اتصال تصاویر...";
+   try{
+    const imageForm=new FormData();
+    imageFiles.forEach(file=>imageForm.append("images",file));
+    const imageResponse=await fetch(API+"/admin/uploads/product-images",{
+     method:"POST",
+     headers:{Authorization:"Bearer "+token},
+     body:imageForm
+    });
+    const imageResult=await imageResponse.json().catch(()=>({}));
+    if(!imageResponse.ok)throw Error(imageResult.message||"بارگذاری عکس انجام نشد.");
+    const urls=(imageResult.images||[]).map(image=>image.url).filter(Boolean);
+    if(!urls.length)throw Error("سرور نشانی عکس بارگذاری‌شده را برنگرداند.");
+    await api("/admin/products/"+encodeURIComponent(d.id),{
+     method:"PATCH",
+     body:JSON.stringify({imageUrl:urls[0],images:urls.slice(1)})
+    });
+    imageMessage=" تصاویر نیز بارگذاری و به محصول متصل شدند.";
+   }catch(imageError){
+    imageMessage=" محصول ثبت شد، اما بارگذاری یا اتصال عکس کامل نشد: "+imageError.message+"؛ از بخش «مدیریت تصاویر» دوباره تلاش کن.";
+   }
+  }
   f.reset();
   document.getElementById("productCategory").value="";
   f.elements.wholesalePrice.value=0;
@@ -462,7 +501,7 @@ async function saveProduct(e){
   f.elements.warrantyMonths.value="12";
   f.elements.warrantyTerms.value="";
   warrantyDetails.hidden = true;
-  msg.textContent="محصول «"+d.name+"» با موفقیت ثبت شد.";
+  msg.textContent="محصول «"+d.name+"» با موفقیت ثبت شد."+imageMessage;
   await loadProducts();
  }catch(err){
   msg.textContent="ثبت محصول انجام نشد: "+err.message;
@@ -2514,17 +2553,7 @@ async function pricingSettingsPage(){
         </div>
       </section>
 
-      <section class="panel radin-settings-card">
-        <div class="radin-settings-heading">
-          <span class="radin-settings-number">05</span>
-          <div><h3>سبد انتخابی مشتری</h3><p class="muted">تخفیف از سود واقعی کالا محاسبه می‌شود، نه از قیمت فروش.</p></div>
-        </div>
-        <label class="radin-settings-toggle"><input name="customBasketEnabled" type="checkbox"> فعال‌سازی سبد انتخابی مشتری</label>
-        <label class="field">سهم مشتری از سود واقعی هر کالا (درصد)
-          <input name="customBasketProfitShare" type="number" min="0" max="100" step="0.01" value="17.5" required>
-        </label>
-        <div class="radin-settings-hint">مشتری باید حداقل ۵ مدل متفاوت انتخاب کند؛ از هر مدل حداکثر ۱۰ عدد. تعداد مدل‌های متفاوت محدود نیست.</div>
-      </section>
+      
 
       <section class="panel radin-settings-actions">
         <button class="btn" id="savePricingSettings" type="submit">ذخیره تنظیمات</button>
@@ -2556,8 +2585,6 @@ async function pricingSettingsPage(){
       form.elements.wholesaleEnabled.checked=Boolean(data.wholesaleDiscountEnabled);
       setValue("wholesaleType",data.wholesaleDiscountType||"PERCENT");
       setValue("wholesaleValue",data.wholesaleDiscountValue??0);
-      form.elements.customBasketEnabled.checked=data.customBasketEnabled!==false;
-      setValue("customBasketProfitShare",Number(data.customBasketProfitShareBps??1750)/100);
       message.textContent="تنظیمات با موفقیت دریافت شد.";
     }catch(error){
       message.textContent="دریافت تنظیمات انجام نشد: "+error.message;
@@ -2591,9 +2618,7 @@ async function pricingSettingsPage(){
         retailDiscountValue:amountValue("retailValue"),
         wholesaleDiscountEnabled:form.elements.wholesaleEnabled.checked,
         wholesaleDiscountType:form.elements.wholesaleType.value,
-        wholesaleDiscountValue:amountValue("wholesaleValue"),
-        customBasketEnabled:form.elements.customBasketEnabled.checked,
-        customBasketProfitShareBps:percentToBps("customBasketProfitShare")
+        wholesaleDiscountValue:amountValue("wholesaleValue")
       };
       const result=await api("/admin/pricing-settings",{
         method:"PATCH",
