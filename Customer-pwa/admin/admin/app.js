@@ -57,11 +57,11 @@ async function login(){
 async function api(path,options={}){
  const method=String(options.method||"GET").toUpperCase();
  const retryable=method==="GET";
- const maxAttempts=retryable?3:1;
+ const maxAttempts=retryable?4:1;
  let lastError;
  for(let attempt=0;attempt<maxAttempts;attempt++){
   const controller=retryable?new AbortController():null;
-  const timeout=controller?setTimeout(()=>controller.abort(),12000):null;
+  const timeout=controller?setTimeout(()=>controller.abort(),25000):null;
   try{
    const r=await fetch(API+path,{
     ...options,
@@ -85,14 +85,14 @@ async function api(path,options={}){
    lastError=error;
    const retryableFailure=retryable&&(!error.status||[502,503,504].includes(error.status));
    if(!retryableFailure||attempt===maxAttempts-1){
-    if(error.name==="AbortError")throw new Error("پاسخ سرور بیش از ۱۲ ثانیه طول کشید. اتصال را بررسی و دوباره تلاش کنید.");
+    if(error.name==="AbortError")throw new Error("سرور هنوز در حال راه‌اندازی است یا پاسخ آن بیش از ۲۵ ثانیه طول کشیده؛ دوباره تلاش کنید.");
     if(!error.status)throw new Error("ارتباط با سرور برقرار نشد. اینترنت یا وضعیت سرور را بررسی کنید.");
     throw error;
    }
   }finally{
    if(timeout)clearTimeout(timeout);
   }
-  await new Promise(resolve=>setTimeout(resolve,attempt===0?700:1500));
+  await new Promise(resolve=>setTimeout(resolve,[2000,4000,8000][attempt]||8000));
  }
  throw lastError||new Error("دریافت اطلاعات ناموفق بود.");
 }
