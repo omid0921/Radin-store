@@ -419,6 +419,16 @@ async function saveProduct(e){
   return;
  }
 
+ const imageFiles=Array.from(f.querySelector('input[name="productImages"]')?.files||[]);
+ if(imageFiles.length>5){
+  msg.textContent="حداکثر ۵ عکس برای هر محصول مجاز است.";
+  return;
+ }
+ if(imageFiles.some(file=>file.size>5*1024*1024)){
+  msg.textContent="حجم هر عکس نباید بیشتر از ۵ مگابایت باشد.";
+  return;
+ }
+
  const warrantyEnabled = v.get("warrantyEnabled") === "true";
  const warrantyMonths = warrantyEnabled ? Number(v.get("warrantyMonths")) : null;
  if (warrantyEnabled && (!Number.isInteger(warrantyMonths) || warrantyMonths < 1 || warrantyMonths > 120)) {
@@ -448,13 +458,37 @@ async function saveProduct(e){
 
  btn.disabled=true;
  btn.textContent="در حال ثبت...";
- msg.textContent="در حال ارسال اطلاعات به سرور...";
+ msg.textContent="در حال ثبت محصول...";
 
  try{
   const d=await api("/admin/products",{
    method:"POST",
    body:JSON.stringify(payload)
   });
+  let imageMessage="";
+  if(imageFiles.length){
+   msg.textContent="محصول ثبت شد؛ در حال بارگذاری و اتصال تصاویر...";
+   try{
+    const imageForm=new FormData();
+    imageFiles.forEach(file=>imageForm.append("images",file));
+    const imageResponse=await fetch(API+"/admin/uploads/product-images",{
+     method:"POST",
+     headers:{Authorization:"Bearer "+token},
+     body:imageForm
+    });
+    const imageResult=await imageResponse.json().catch(()=>({}));
+    if(!imageResponse.ok)throw Error(imageResult.message||"بارگذاری عکس انجام نشد.");
+    const urls=(imageResult.images||[]).map(image=>image.url).filter(Boolean);
+    if(!urls.length)throw Error("سرور نشانی عکس بارگذاری‌شده را برنگرداند.");
+    await api("/admin/products/"+encodeURIComponent(d.id),{
+     method:"PATCH",
+     body:JSON.stringify({imageUrl:urls[0],images:urls.slice(1)})
+    });
+    imageMessage=" تصاویر نیز بارگذاری و به محصول متصل شدند.";
+   }catch(imageError){
+    imageMessage=" محصول ثبت شد، اما بارگذاری یا اتصال عکس کامل نشد: "+imageError.message+"؛ از بخش «مدیریت تصاویر» دوباره تلاش کن.";
+   }
+  }
   f.reset();
   document.getElementById("productCategory").value="";
   f.elements.wholesalePrice.value=0;
