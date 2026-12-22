@@ -602,24 +602,41 @@ app.get("/auth/me", requireAuth, (req, res) => {
 
 // Public catalogue intentionally never returns wholesale or purchase prices.
 app.use("/customer", customerRouter);
-app.get("/public/products", asyncRoute(async (req, res) => {
+app.get("/public/products", asyncRoute(async (_req, res) => {
+  const settings = await getPricingSettings(prisma);
   const products = await prisma.product.findMany({
     where: { isActive: true, variants: { some: { isActive: true } } },
     include: {
       category: { select: { id: true, name: true, parentId: true } },
       variants: {
         where: { isActive: true },
-        select: { id: true, title: true, sku: true, retailPrice: true, stockQuantity: true, warrantyEnabled: true, warrantyMonths: true, warrantyTerms: true }
+        select: {
+          id: true, title: true, sku: true, retailPrice: true, wholesalePrice: true,
+          stockQuantity: true, warrantyEnabled: true, warrantyMonths: true, warrantyTerms: true
+        }
       }
     },
     orderBy: { createdAt: "desc" }
   });
   res.json(products.map(p => ({
     id: p.id, name: p.name, brand: p.brand, description: p.description,
-      imageUrl: p.imageUrl,
-      images: p.images,
-    category: p.category,
-    variants: p.variants.map(v => ({ ...v, retailPrice: v.retailPrice.toString() }))
+    imageUrl: p.imageUrl, images: p.images, category: p.category,
+    variants: p.variants.map(v => {
+      const displayPrice = resolveUnitPrice(
+        calculateVariantPrices(v, settings),
+        "RETAIL",
+        1,
+        null
+      ).toString();
+      return {
+        id: v.id, title: v.title, sku: v.sku,
+        retailPrice: displayPrice, displayPrice,
+        stockQuantity: v.stockQuantity,
+        warrantyEnabled: v.warrantyEnabled,
+        warrantyMonths: v.warrantyMonths,
+        warrantyTerms: v.warrantyTerms
+      };
+    })
   })));
 }));
 
