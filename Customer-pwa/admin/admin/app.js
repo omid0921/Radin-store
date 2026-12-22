@@ -292,6 +292,10 @@ async function productPage(){
         <label class="field">توضیحات
           <textarea name="description" maxlength="4000"></textarea>
         </label>
+        <label class="field">تصاویر محصول (حداکثر ۵ عکس، هرکدام تا ۵ مگابایت)
+          <input name="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+        </label>
+        <p class="muted">عکس‌ها پس از ثبت محصول در مخزن تصاویر رادین ذخیره و به همان محصول متصل می‌شوند.</p>
         <h3>قیمت و موجودی</h3>
         <label class="field">عنوان تنوع *
           <input name="variantTitle" required value="معمولی" maxlength="120">
@@ -462,7 +466,7 @@ async function saveProduct(e){
   f.elements.warrantyMonths.value="12";
   f.elements.warrantyTerms.value="";
   warrantyDetails.hidden = true;
-  msg.textContent="محصول «"+d.name+"» با موفقیت ثبت شد.";
+  msg.textContent="محصول «"+d.name+"» با موفقیت ثبت شد."+imageMessage;
   await loadProducts();
  }catch(err){
   msg.textContent="ثبت محصول انجام نشد: "+err.message;
@@ -2514,17 +2518,7 @@ async function pricingSettingsPage(){
         </div>
       </section>
 
-      <section class="panel radin-settings-card">
-        <div class="radin-settings-heading">
-          <span class="radin-settings-number">05</span>
-          <div><h3>سبد انتخابی مشتری</h3><p class="muted">تخفیف از سود واقعی کالا محاسبه می‌شود، نه از قیمت فروش.</p></div>
-        </div>
-        <label class="radin-settings-toggle"><input name="customBasketEnabled" type="checkbox"> فعال‌سازی سبد انتخابی مشتری</label>
-        <label class="field">سهم مشتری از سود واقعی هر کالا (درصد)
-          <input name="customBasketProfitShare" type="number" min="0" max="100" step="0.01" value="17.5" required>
-        </label>
-        <div class="radin-settings-hint">مشتری باید حداقل ۵ مدل متفاوت انتخاب کند؛ از هر مدل حداکثر ۱۰ عدد. تعداد مدل‌های متفاوت محدود نیست.</div>
-      </section>
+      
 
       <section class="panel radin-settings-actions">
         <button class="btn" id="savePricingSettings" type="submit">ذخیره تنظیمات</button>
@@ -2556,8 +2550,6 @@ async function pricingSettingsPage(){
       form.elements.wholesaleEnabled.checked=Boolean(data.wholesaleDiscountEnabled);
       setValue("wholesaleType",data.wholesaleDiscountType||"PERCENT");
       setValue("wholesaleValue",data.wholesaleDiscountValue??0);
-      form.elements.customBasketEnabled.checked=data.customBasketEnabled!==false;
-      setValue("customBasketProfitShare",Number(data.customBasketProfitShareBps??1750)/100);
       message.textContent="تنظیمات با موفقیت دریافت شد.";
     }catch(error){
       message.textContent="دریافت تنظیمات انجام نشد: "+error.message;
@@ -2591,9 +2583,7 @@ async function pricingSettingsPage(){
         retailDiscountValue:amountValue("retailValue"),
         wholesaleDiscountEnabled:form.elements.wholesaleEnabled.checked,
         wholesaleDiscountType:form.elements.wholesaleType.value,
-        wholesaleDiscountValue:amountValue("wholesaleValue"),
-        customBasketEnabled:form.elements.customBasketEnabled.checked,
-        customBasketProfitShareBps:percentToBps("customBasketProfitShare")
+        wholesaleDiscountValue:amountValue("wholesaleValue")
       };
       const result=await api("/admin/pricing-settings",{
         method:"PATCH",
