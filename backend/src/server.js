@@ -735,7 +735,7 @@ function buildComboLinePricing(entries, variantsById, settings, pricingType, che
     const parts = entry.basket.items.map(item => {
       const variant = variantsById.get(item.variantId); const quantity = item.quantity * entry.quantity;
       const type = pricingType === "RETAIL_CREDIT" ? "RETAIL" : pricingType;
-      const raw = resolveUnitPrice(calculateVariantPrices(variant, settings), type, item.quantity, pricingType === "WHOLESALE_CHEQUE" ? chequeMonths : null);
+      const raw = resolveUnitPrice(calculateVariantPrices(variant, settings), type, quantity, pricingType === "WHOLESALE_CHEQUE" ? chequeMonths : null);
       const unitPrice = applyLoyaltyDiscount(raw, loyaltyBps);
       return { id: item.variantId, quantity, unitPrice };
     });
