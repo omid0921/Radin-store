@@ -410,6 +410,7 @@ async function saveProduct(e){
  const v=new FormData(f);
  const btn=document.getElementById("saveProduct");
  const msg=document.getElementById("formMessage");
+ const warrantyDetails=document.getElementById("newProductWarrantyDetails");
 
  const nums=["retailPrice","wholesalePrice","purchasePrice","stockQuantity","minimumStock"]
  .map(k=>Number(v.get(k)||0));
