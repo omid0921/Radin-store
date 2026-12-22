@@ -55,17 +55,46 @@ async function login(){
 }
 
 async function api(path,options={}){
- const r=await fetch(API+path,{
-  ...options,
-  headers:{
-   "Content-Type":"application/json",
-   Authorization:"Bearer "+token,
-   ...options.headers
+ const method=String(options.method||"GET").toUpperCase();
+ const retryable=method==="GET";
+ const maxAttempts=retryable?3:1;
+ let lastError;
+ for(let attempt=0;attempt<maxAttempts;attempt++){
+  const controller=retryable?new AbortController():null;
+  const timeout=controller?setTimeout(()=>controller.abort(),12000):null;
+  try{
+   const r=await fetch(API+path,{
+    ...options,
+    ...(controller?{signal:controller.signal}:{}),
+    headers:{
+     "Content-Type":"application/json",
+     Authorization:"Bearer "+token,
+     ...options.headers
+    }
+   });
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok){
+    const error=new Error(d.message||(r.status===401?"نشست شما منقضی شده است؛ دوباره وارد شوید.":"خطا در دریافت اطلاعات"));
+    error.status=r.status;
+    if(!(retryable&&[502,503,504].includes(r.status)&&attempt<maxAttempts-1))throw error;
+    lastError=error;
+   }else{
+    return d;
+   }
+  }catch(error){
+   lastError=error;
+   const retryableFailure=retryable&&(!error.status||[502,503,504].includes(error.status));
+   if(!retryableFailure||attempt===maxAttempts-1){
+    if(error.name==="AbortError")throw new Error("پاسخ سرور بیش از ۱۲ ثانیه طول کشید. اتصال را بررسی و دوباره تلاش کنید.");
+    if(!error.status)throw new Error("ارتباط با سرور برقرار نشد. اینترنت یا وضعیت سرور را بررسی کنید.");
+    throw error;
+   }
+  }finally{
+   if(timeout)clearTimeout(timeout);
   }
- });
- const d=await r.json().catch(()=>({}));
- if(!r.ok)throw Error(d.message||"خطا در دریافت اطلاعات");
- return d;
+  await new Promise(resolve=>setTimeout(resolve,attempt===0?700:1500));
+ }
+ throw lastError||new Error("دریافت اطلاعات ناموفق بود.");
 }
 
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
