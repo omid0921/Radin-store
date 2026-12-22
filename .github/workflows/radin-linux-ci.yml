@@ -3,6 +3,7 @@ name: Radin Linux Compatibility Check
 on:
   push:
     branches:
+      - main
       - "prisma7-*"
   pull_request:
     branches:
