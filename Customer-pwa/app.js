@@ -611,8 +611,10 @@ $('#checkoutForm').addEventListener('submit', async e => {
     if(notesField) notesField.value=otherPending.notes||'';
     if(otherPending.paymentMethod){
      state.selectedPaymentMethod=otherPending.paymentMethod;
+     state.pricingType=otherPending.paymentMethod==='CHEQUE'?'WHOLESALE_CHEQUE':'WHOLESALE_CASH';
      const paymentSelect=$('#wholesalePaymentMethod');
      if(paymentSelect)paymentSelect.value=otherPending.paymentMethod;
+     $('#chequeTermControl')?.classList.toggle('hidden',otherPending.paymentMethod!=='CHEQUE');
     }
     if(otherPending.chequeMonths){
      state.chequeMonths=Number(otherPending.chequeMonths);
