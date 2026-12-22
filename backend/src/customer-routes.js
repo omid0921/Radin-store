@@ -13,6 +13,8 @@ import { normalizeIranMobile } from "./mobile.js";
 import { generateOtp, hashOtp, verifyOtp } from "./customer-otp.js";
 import { sendSms } from "./sms-gateway.js";
 import { getClientIp } from "./client-ip.js";
+import { calculateVariantPrices, resolveUnitPrice } from "./pricing-engine.js";
+import { getPricingSettings } from "./pricing-service.js";
 import {
   createCustomerSession,
   requireCustomerAuth,
@@ -597,18 +599,39 @@ router.get("/orders", requireCustomerAuth, async (req, res, next) => {
   }
 });
 
-// Authenticated catalogue: exposes only the price applicable to this customer.
+// Authenticated catalogue: return only pricing options permitted for this customer.
 router.get("/products", requireCustomerAuth, async (req, res, next) => {
   try {
-    const approvedWholesale = await prisma.wholesaleApplication.findFirst({
-      where: {
-        customerId: req.customer.id,
-        status: "APPROVED"
-      },
-      select: { id: true }
-    });
+    const [cashWholesale, creditWholesale, settings] = await Promise.all([
+      prisma.wholesaleApplication.findFirst({
+        where: {
+          customerId: req.customer.id,
+          type: "CASH",
+          status: "APPROVED"
+        },
+        select: { id: true }
+      }),
+      prisma.wholesaleApplication.findFirst({
+        where: {
+          customerId: req.customer.id,
+          type: "CREDIT",
+          status: "APPROVED",
+          creditCheckStatus: "VERIFIED"
+        },
+        select: { id: true }
+      }),
+      getPricingSettings(prisma)
+    ]);
 
-    const isWholesaleCustomer = Boolean(approvedWholesale);
+    const permissions = {
+      cashWholesale: Boolean(cashWholesale),
+      creditWholesale: Boolean(creditWholesale)
+    };
+    const pricingType = permissions.cashWholesale
+      ? "WHOLESALE_CASH"
+      : permissions.creditWholesale
+        ? "WHOLESALE_CHEQUE"
+        : "RETAIL";
 
     const products = await prisma.product.findMany({
       where: {
@@ -643,22 +666,50 @@ router.get("/products", requireCustomerAuth, async (req, res, next) => {
       images: product.images,
       category: product.category,
       variants: product.variants.map(variant => {
-        const price = isWholesaleCustomer
-          ? variant.wholesalePrice
-          : variant.retailPrice;
+        const prices = calculateVariantPrices(variant, settings);
+        const wholesaleCash = Object.fromEntries(
+          ["tier1", "tier2", "tier3"].map(tier => [
+            tier,
+            String(prices.wholesaleCash[tier])
+          ])
+        );
+        const wholesaleCheque = Object.fromEntries(
+          [1, 2, 3].map(months => [
+            months,
+            Object.fromEntries(
+              ["tier1", "tier2", "tier3"].map(tier => [
+                tier,
+                String(prices.wholesaleCheque[months][tier])
+              ])
+            )
+          ])
+        );
+
+        let displayPrice = prices.retail;
+        if (pricingType === "WHOLESALE_CASH") {
+          displayPrice = resolveUnitPrice(prices, "WHOLESALE_CASH", 1);
+        } else if (pricingType === "WHOLESALE_CHEQUE") {
+          displayPrice = resolveUnitPrice(prices, "WHOLESALE_CHEQUE", 1, 1);
+        }
 
         return {
           id: variant.id,
           title: variant.title,
           sku: variant.sku,
           stockQuantity: variant.stockQuantity,
-          displayPrice: String(price)
+          displayPrice: String(displayPrice),
+          pricingOptions: {
+            retail: String(prices.retail),
+            wholesaleCash,
+            wholesaleCheque
+          }
         };
       })
     }));
 
     return res.json({
-      pricingType: isWholesaleCustomer ? "WHOLESALE" : "RETAIL",
+      pricingType,
+      permissions,
       products: formatted
     });
   } catch (error) {
