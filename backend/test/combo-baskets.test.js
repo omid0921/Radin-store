@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { calculateComboAvailability, calculateComboPrice, distributeComboTotal, validateComboWindow } from "../src/combo-baskets.js";
 
 test("ظرفیت سبد از محدودترین جزء و موجودی رزروشده محاسبه می‌شود", () => {
@@ -37,4 +38,33 @@ test("قیمت اجزای سبد برای مرجوعی با تعداد هر قل
   });
   assert.equal(result.components.reduce((s,x)=>s+x.lineTotal,0n),result.total);
   for (const x of result.components) assert.equal(x.lineTotal,x.unitPrice*BigInt(x.quantity));
+});
+
+
+test("combo component pricing resolves the tier from total selected quantity", async () => {
+  const server = await readFile(
+    new URL("../src/server.js", import.meta.url),
+    "utf8"
+  );
+  const start = server.indexOf("function buildComboLinePricing(");
+  const end = server.indexOf('app.get("/public/combo-baskets"', start);
+  assert.ok(start >= 0 && end > start);
+  const body = server.slice(start, end);
+  assert.match(body, /resolveUnitPrice\(calculateVariantPrices\(variant, settings\), type, quantity,/);
+  assert.doesNotMatch(body, /resolveUnitPrice\(calculateVariantPrices\(variant, settings\), type, item\.quantity,/);
+});
+
+
+test("customer combo basket endpoint validates and applies the selected cheque term", async () => {
+  const server = await readFile(
+    new URL("../src/server.js", import.meta.url),
+    "utf8"
+  );
+  const start = server.indexOf('app.get("/customer/combo-baskets"');
+  const end = server.indexOf('app.get("/admin/combo-baskets"', start);
+  assert.ok(start >= 0 && end > start);
+  const route = server.slice(start, end);
+  assert.match(route, /req\.query\.paymentMethod === "CHEQUE"/);
+  assert.match(route, /\[1, 2, 3\]\.includes\(chequeMonths\)/);
+  assert.match(route, /serializeCustomerComboBasket\(b, pricingType, settings, chequeMonths\)/);
 });

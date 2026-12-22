@@ -2505,20 +2505,20 @@ async function pricingSettingsPage(){
       <section class="panel radin-settings-card">
         <div class="radin-settings-heading">
           <span class="radin-settings-number">02</span>
-          <div><h3>تخفیف پله‌ای عمده نقدی</h3><p class="muted">برای خریدهای حجمی؛ هر پله مستقل تنظیم می‌شود</p></div>
+          <div><h3>تخفیف پلکانی عمده؛ نقدی و چکی</h3><p class="muted">درصد هر پله برای هر دو روش یکسان است؛ در خرید چکی، افزایش مرکب ماهانه پس از تخفیف محاسبه می‌شود.</p></div>
         </div>
         <div class="grid">
           <label class="field">تعداد ۱ تا ۹ عدد (درصد)
-            <input name="tier1" type="number" min="0" max="100" step="0.01" value="0" required>
+            <input name="tier1" type="number" min="0" max="100" step="0.01" value="4" required>
           </label>
           <label class="field">تعداد ۱۰ تا ۹۹ عدد (درصد)
-            <input name="tier2" type="number" min="0" max="100" step="0.01" value="0" required>
+            <input name="tier2" type="number" min="0" max="100" step="0.01" value="7" required>
           </label>
           <label class="field">تعداد ۱۰۰ عدد به بالا (درصد)
-            <input name="tier3" type="number" min="0" max="100" step="0.01" value="0" required>
+            <input name="tier3" type="number" min="0" max="100" step="0.01" value="10" required>
           </label>
         </div>
-        <div class="radin-settings-hint">درصدهای فعلی صفر هستند و تا زمان تعیین شما تغییر نمی‌کنند.</div>
+        <div class="radin-settings-hint">مقادیر آغازین مورد تأیید: ۴٪ برای ۱ تا ۹ عدد، ۷٪ برای ۱۰ تا ۹۹ عدد و ۱۰٪ برای ۱۰۰ عدد به بالا.</div>
       </section>
 
       <section class="panel radin-settings-card">

@@ -108,6 +108,24 @@
 <p id="checkoutAddressDetails" class="checkout-address-details">برای انتخاب نشانی وارد حساب کاربری شو.</p>
 <button id="manageCheckoutAddresses" class="address-manage-button" type="button">مدیریت و افزودن نشانی‌ها</button>
 </div>
+<div id="wholesalePaymentOptions" class="wholesale-payment-options hidden">
+  <div id="wholesalePaymentMethodField">
+    <label for="wholesalePaymentMethod">نوع خرید عمده</label>
+    <select id="wholesalePaymentMethod">
+      <option value="STANDARD">عمده نقدی</option>
+      <option value="CHEQUE">عمده چکی</option>
+    </select>
+  </div>
+  <div id="chequeTermControl" class="hidden">
+    <label for="chequeMonths">مدت چک</label>
+    <select id="chequeMonths">
+      <option value="1">یک ماهه</option>
+      <option value="2">دو ماهه</option>
+      <option value="3">سه ماهه</option>
+    </select>
+    <p class="notice">قیمت چکی بر اساس تخفیف پلکانی تعداد و افزایش مرکب ماهانه ۴٪ محاسبه می‌شود.</p>
+  </div>
+</div>
 <label>توضیحات سفارش (اختیاری)<textarea name="notes" maxlength="1000" rows="2" placeholder="توضیح تکمیلی برای فروشگاه"></textarea></label>
 <label class="store-credit-option"><input id="useStoreCredit" type="checkbox"> استفاده از اعتبار خرید موجود در حسابم</label>
 <div id="storeCreditPreview" class="store-credit-preview" aria-live="polite">برای مشاهده اعتبار خرید وارد حساب کاربری شو.</div>

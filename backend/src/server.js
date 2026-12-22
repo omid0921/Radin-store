@@ -602,24 +602,41 @@ app.get("/auth/me", requireAuth, (req, res) => {
 
 // Public catalogue intentionally never returns wholesale or purchase prices.
 app.use("/customer", customerRouter);
-app.get("/public/products", asyncRoute(async (req, res) => {
+app.get("/public/products", asyncRoute(async (_req, res) => {
+  const settings = await getPricingSettings(prisma);
   const products = await prisma.product.findMany({
     where: { isActive: true, variants: { some: { isActive: true } } },
     include: {
       category: { select: { id: true, name: true, parentId: true } },
       variants: {
         where: { isActive: true },
-        select: { id: true, title: true, sku: true, retailPrice: true, stockQuantity: true, warrantyEnabled: true, warrantyMonths: true, warrantyTerms: true }
+        select: {
+          id: true, title: true, sku: true, retailPrice: true,
+          stockQuantity: true, warrantyEnabled: true, warrantyMonths: true, warrantyTerms: true
+        }
       }
     },
     orderBy: { createdAt: "desc" }
   });
   res.json(products.map(p => ({
     id: p.id, name: p.name, brand: p.brand, description: p.description,
-      imageUrl: p.imageUrl,
-      images: p.images,
-    category: p.category,
-    variants: p.variants.map(v => ({ ...v, retailPrice: v.retailPrice.toString() }))
+    imageUrl: p.imageUrl, images: p.images, category: p.category,
+    variants: p.variants.map(v => {
+      const displayPrice = resolveUnitPrice(
+        calculateVariantPrices(v, settings),
+        "RETAIL",
+        1,
+        null
+      ).toString();
+      return {
+        id: v.id, title: v.title, sku: v.sku,
+        retailPrice: displayPrice, displayPrice,
+        stockQuantity: v.stockQuantity,
+        warrantyEnabled: v.warrantyEnabled,
+        warrantyMonths: v.warrantyMonths,
+        warrantyTerms: v.warrantyTerms
+      };
+    })
   })));
 }));
 
@@ -652,7 +669,7 @@ function comboBasketInputSchema() {
   });
 }
 
-function serializeComboBasket(basket, pricingType = "RETAIL", settings = null) {
+function serializeComboBasket(basket, pricingType = "RETAIL", settings = null, chequeMonths = 1) {
   const components = (basket.items || []).map(item => {
     const v = item.variant;
     return {
@@ -660,7 +677,12 @@ function serializeComboBasket(basket, pricingType = "RETAIL", settings = null) {
       productName: v.product.name, variantTitle: v.title, imageUrl: v.product.imageUrl,
       stockQuantity: v.stockQuantity, reservedQuantity: v.reservedQuantity,
       retailUnitPrice: String(settings ? resolveUnitPrice(calculateVariantPrices(v, settings), "RETAIL", item.quantity, null) : (v.retailPrice || 0)),
-      wholesaleUnitPrice: String(settings ? resolveUnitPrice(calculateVariantPrices(v, settings), "WHOLESALE_CASH", item.quantity, null) : (v.wholesalePrice || 0))
+      wholesaleUnitPrice: String(settings ? resolveUnitPrice(
+        calculateVariantPrices(v, settings),
+        pricingType === "WHOLESALE_CHEQUE" ? "WHOLESALE_CHEQUE" : "WHOLESALE_CASH",
+        item.quantity,
+        pricingType === "WHOLESALE_CHEQUE" ? chequeMonths : null
+      ) : (v.wholesalePrice || 0))
     };
   });
   const retailSubtotal = components.reduce((sum, item) => sum + BigInt(item.retailUnitPrice) * BigInt(item.quantity), 0n);
@@ -685,8 +707,8 @@ function serializeComboBasket(basket, pricingType = "RETAIL", settings = null) {
   };
 }
 
-function serializeCustomerComboBasket(basket, pricingType = "RETAIL", settings = null) {
-  const data = serializeComboBasket(basket, pricingType, settings);
+function serializeCustomerComboBasket(basket, pricingType = "RETAIL", settings = null, chequeMonths = 1) {
+  const data = serializeComboBasket(basket, pricingType, settings, chequeMonths);
   const wholesale = pricingType === "WHOLESALE_CASH" || pricingType === "WHOLESALE_CHEQUE";
   return {
     id: data.id, title: data.title, description: data.description, imageUrl: data.imageUrl,
@@ -735,7 +757,7 @@ function buildComboLinePricing(entries, variantsById, settings, pricingType, che
     const parts = entry.basket.items.map(item => {
       const variant = variantsById.get(item.variantId); const quantity = item.quantity * entry.quantity;
       const type = pricingType === "RETAIL_CREDIT" ? "RETAIL" : pricingType;
-      const raw = resolveUnitPrice(calculateVariantPrices(variant, settings), type, item.quantity, pricingType === "WHOLESALE_CHEQUE" ? chequeMonths : null);
+      const raw = resolveUnitPrice(calculateVariantPrices(variant, settings), type, quantity, pricingType === "WHOLESALE_CHEQUE" ? chequeMonths : null);
       const unitPrice = applyLoyaltyDiscount(raw, loyaltyBps);
       return { id: item.variantId, quantity, unitPrice };
     });
@@ -766,7 +788,17 @@ app.get("/customer/combo-baskets", requireCustomerAuth, asyncRoute(async (req, r
     prisma.wholesaleApplication.findFirst({ where: { customerId: req.customer.id, type: "CASH", status: "APPROVED" }, select: { id: true } }),
     prisma.wholesaleApplication.findFirst({ where: { customerId: req.customer.id, type: "CREDIT", status: "APPROVED", creditCheckStatus: "VERIFIED" }, select: { id: true } })
   ]);
-  const pricingType = cash ? "WHOLESALE_CASH" : cheque ? "WHOLESALE_CHEQUE" : "RETAIL";
+  const requestedMethod = req.query.paymentMethod === "CHEQUE" ? "CHEQUE" : "STANDARD";
+  const chequeMonths = Number(req.query.chequeMonths || 1);
+  if (requestedMethod === "CHEQUE" && ![1, 2, 3].includes(chequeMonths)) {
+    return res.status(400).json({ message: "مدت چک باید یک، دو یا سه ماه باشد." });
+  }
+  if (requestedMethod === "CHEQUE" && !cheque) {
+    return res.status(403).json({ message: "مجوز خرید عمده چکی و اعتبارسنجی موفق برای حساب شما ثبت نشده است." });
+  }
+  const pricingType = requestedMethod === "CHEQUE" || (!cash && cheque)
+    ? "WHOLESALE_CHEQUE"
+    : cash ? "WHOLESALE_CASH" : "RETAIL";
   const settings = await getPricingSettings(prisma);
   const now = new Date();
   const baskets = await prisma.comboBasket.findMany({
@@ -774,7 +806,7 @@ app.get("/customer/combo-baskets", requireCustomerAuth, asyncRoute(async (req, r
     include: comboBasketInclude, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }]
   });
   const visible = baskets.filter(b => b.items.every(i => i.variant.isActive && i.variant.product.isActive));
-  res.json({ pricingType, baskets: visible.map(b => serializeCustomerComboBasket(b, pricingType, settings)).filter(b => b.availableQuantity > 0 && BigInt(b.finalPrice) > 0n) });
+  res.json({ pricingType, chequeMonths: pricingType === "WHOLESALE_CHEQUE" ? chequeMonths : null, baskets: visible.map(b => serializeCustomerComboBasket(b, pricingType, settings, chequeMonths)).filter(b => b.availableQuantity > 0 && BigInt(b.finalPrice) > 0n) });
 }));
 
 app.get("/admin/combo-baskets", requireAuth, allowRoles("OWNER"), asyncRoute(async (_req, res) => {

@@ -7,9 +7,9 @@ import {
 
 export const DEFAULT_SETTINGS = Object.freeze({
   monthlyChequeRateBps: 400,
-  cashTier1DiscountBps: 0,
-  cashTier2DiscountBps: 0,
-  cashTier3DiscountBps: 0,
+  cashTier1DiscountBps: 400,
+  cashTier2DiscountBps: 700,
+  cashTier3DiscountBps: 1000,
   retailDiscountEnabled: false,
   retailDiscountType: "PERCENT",
   retailDiscountValue: 0n,
@@ -25,7 +25,7 @@ export async function getPricingSettings(db) {
     where: { id: "global" }
   });
 
-  return settings || DEFAULT_SETTINGS;
+  return { ...DEFAULT_SETTINGS, ...(settings || {}) };
 }
 
 export function buildCalculatedPriceFields(variant, settings) {

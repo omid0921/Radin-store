@@ -85,3 +85,33 @@ test("requestLimiter cleanup runs at most once per minute", () => {
   assert.match(routes, /nextRequestLimiterCleanupAt = now \+ 60 \* 1000/);
   assert.match(routes, /bucket\.resetAt <= now/);
 });
+
+
+test("customer catalogue distinguishes cash and verified credit wholesale permissions", () => {
+  const start = routes.indexOf('router.get("/products"');
+  const end = routes.indexOf('router.get("/club/loyalty"', start);
+  const catalogue = routes.slice(start, end);
+
+  assert.notEqual(start, -1);
+  assert.match(catalogue, /type:\s*"CASH"/);
+  assert.match(catalogue, /type:\s*"CREDIT"/);
+  assert.match(catalogue, /creditCheckStatus:\s*"VERIFIED"/);
+  assert.match(catalogue, /WHOLESALE_CASH/);
+  assert.match(catalogue, /WHOLESALE_CHEQUE/);
+  assert.match(catalogue, /pricingOptions/);
+  assert.match(catalogue, /if \(permissions\.cashWholesale\)/);
+  assert.match(catalogue, /if \(permissions\.creditWholesale\)/);
+  assert.match(catalogue, /if \(!permissions\.cashWholesale && !permissions\.creditWholesale\)/);
+});
+
+
+test("public catalogue applies configured retail discounts without exposing wholesale prices", () => {
+  const start = server.indexOf('app.get("/public/products"');
+  const end = server.indexOf("function comboBasketInputSchema", start);
+  assert.ok(start >= 0 && end > start);
+  const catalogue = server.slice(start, end);
+  assert.match(catalogue, /calculateVariantPrices\(v, settings\)/);
+  assert.match(catalogue, /"RETAIL"/);
+  assert.match(catalogue, /displayPrice/);
+  assert.doesNotMatch(catalogue, /wholesalePrice:\s*v\.wholesalePrice/);
+});
