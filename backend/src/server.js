@@ -44,6 +44,8 @@ import {
   serializeCalculatedPriceFields
 } from "./pricing-service.js";
 const app = express();
+// Serialize Prisma BigInt values consistently in every JSON response.
+app.set("json replacer", (_key, value) => typeof value === "bigint" ? value.toString() : value);
 app.use(helmet());
 app.use(cors({ origin: process.env.CORS_ORIGIN?.split(",") || false }));
 app.use(express.json({ limit: "1mb" }));
@@ -4046,7 +4048,7 @@ app.get("/admin/cheques/follow-up",
     const activeStatuses = ["REGISTERED", "PRESENTED"];
 
     const include = {
-      customer: { select: { id: true, name: true, mobile: true } },
+      customer: { select: { id: true, fullName: true, mobile: true } },
       order: { select: { id: true, orderNumber: true } }
     };
 
@@ -4163,7 +4165,7 @@ app.get("/admin/cheques/due-alerts",
         dueDate: { lt: end }
       },
       include: {
-        customer: { select: { id: true, name: true, mobile: true } },
+        customer: { select: { id: true, fullName: true, mobile: true } },
         order: { select: { id: true, orderNumber: true } }
       },
       orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }]
@@ -4232,7 +4234,7 @@ app.get("/admin/cheques/follow-ups/tasks",
       include: {
         cheque: {
           include: {
-            customer: { select: { id: true, name: true, mobile: true } },
+            customer: { select: { id: true, fullName: true, mobile: true } },
             order: { select: { id: true, orderNumber: true } }
           }
         },
@@ -4383,7 +4385,7 @@ app.get("/admin/customers", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MA
       where,
       select: {
         id: true,
-        name: true,
+        fullName: true,
         mobile: true,
         createdAt: true
       },
@@ -4412,7 +4414,7 @@ app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELL
 
     const customer = await prisma.customer.findUnique({
       where: { id: customerId },
-      select: { id: true, name: true, mobile: true }
+      select: { id: true, fullName: true, mobile: true }
     });
 
     if (!customer) {
@@ -7692,7 +7694,7 @@ app.get("/admin/finance/receivables-payables", requireAuth, allowRoles("OWNER", 
     customers, orders, payments, returns, credits,
     suppliers, invoices, supplierPayments, supplierReturns
   ] = await Promise.all([
-    prisma.customer.findMany({ select: { id: true, name: true, mobile: true } }),
+    prisma.customer.findMany({ select: { id: true, fullName: true, mobile: true } }),
     prisma.order.findMany({
       where: { status: "DELIVERED" },
       select: { id: true, customerId: true, status: true, totalAmount: true }
