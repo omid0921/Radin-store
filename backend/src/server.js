@@ -553,7 +553,11 @@ const orderSchema = z.object({
   }
 });
 
-app.get("/health", (_req, res) => res.json({ ok: true, service: "radin-store-api", version: "0.8.0" }));
+app.get("/health", asyncRoute(async (_req, res) => {
+  // Readiness check: verify both the API process and its Neon database connection.
+  await prisma.$queryRaw`SELECT 1`;
+  res.json({ ok: true, service: "radin-store-api", database: "connected", version: "0.8.0" });
+}));
 
 app.post("/auth/bootstrap-owner", bootstrapLimiter, asyncRoute(async (req, res) => {
   const body = z.object({
