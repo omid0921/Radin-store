@@ -623,7 +623,7 @@ app.get("/public/products", asyncRoute(async (_req, res) => {
     imageUrl: p.imageUrl, images: p.images, category: p.category,
     variants: p.variants.map(v => {
       const displayPrice = resolveUnitPrice(
-        calculateVariantPrices({ ...v, wholesalePrice: v.retailPrice }, settings),
+        calculateVariantPrices(v, settings),
         "RETAIL",
         1,
         null
