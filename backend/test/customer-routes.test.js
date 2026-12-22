@@ -103,3 +103,15 @@ test("customer catalogue distinguishes cash and verified credit wholesale permis
   assert.match(catalogue, /if \(permissions\.creditWholesale\)/);
   assert.match(catalogue, /if \(!permissions\.cashWholesale && !permissions\.creditWholesale\)/);
 });
+
+
+test("public catalogue applies configured retail discounts without exposing wholesale prices", () => {
+  const start = server.indexOf('app.get("/public/products"');
+  const end = server.indexOf("function comboBasketInputSchema", start);
+  assert.ok(start >= 0 && end > start);
+  const catalogue = server.slice(start, end);
+  assert.match(catalogue, /calculateVariantPrices\(v, settings\)/);
+  assert.match(catalogue, /"RETAIL"/);
+  assert.match(catalogue, /displayPrice/);
+  assert.doesNotMatch(catalogue, /wholesalePrice:\s*v\.wholesalePrice/);
+});
