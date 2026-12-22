@@ -667,23 +667,31 @@ router.get("/products", requireCustomerAuth, async (req, res, next) => {
       category: product.category,
       variants: product.variants.map(variant => {
         const prices = calculateVariantPrices(variant, settings);
-        const wholesaleCash = Object.fromEntries(
-          ["tier1", "tier2", "tier3"].map(tier => [
-            tier,
-            String(prices.wholesaleCash[tier])
-          ])
-        );
-        const wholesaleCheque = Object.fromEntries(
-          [1, 2, 3].map(months => [
-            months,
-            Object.fromEntries(
-              ["tier1", "tier2", "tier3"].map(tier => [
-                tier,
-                String(prices.wholesaleCheque[months][tier])
-              ])
-            )
-          ])
-        );
+        const pricingOptions = {};
+        if (permissions.cashWholesale) {
+          pricingOptions.wholesaleCash = Object.fromEntries(
+            ["tier1", "tier2", "tier3"].map(tier => [
+              tier,
+              String(prices.wholesaleCash[tier])
+            ])
+          );
+        }
+        if (permissions.creditWholesale) {
+          pricingOptions.wholesaleCheque = Object.fromEntries(
+            [1, 2, 3].map(months => [
+              months,
+              Object.fromEntries(
+                ["tier1", "tier2", "tier3"].map(tier => [
+                  tier,
+                  String(prices.wholesaleCheque[months][tier])
+                ])
+              )
+            ])
+          );
+        }
+        if (!permissions.cashWholesale && !permissions.creditWholesale) {
+          pricingOptions.retail = String(prices.retail);
+        }
 
         let displayPrice = prices.retail;
         if (pricingType === "WHOLESALE_CASH") {
@@ -698,11 +706,7 @@ router.get("/products", requireCustomerAuth, async (req, res, next) => {
           sku: variant.sku,
           stockQuantity: variant.stockQuantity,
           displayPrice: String(displayPrice),
-          pricingOptions: {
-            retail: String(prices.retail),
-            wholesaleCash,
-            wholesaleCheque
-          }
+          pricingOptions
         };
       })
     }));
