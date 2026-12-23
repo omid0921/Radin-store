@@ -271,6 +271,22 @@ function flatCategories(){
 
 
 
+function initRadinImageStudio(){
+ const el=id=>document.getElementById(id),canvas=el("studioCanvas"),ctx=canvas?.getContext("2d");
+ if(!canvas||!ctx)return;
+ let source=null,rotation=0;
+ const draw=()=>{const bg=el("studioBackground").value;ctx.clearRect(0,0,canvas.width,canvas.height);if(bg!=="transparent"){ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);}if(!source)return;const angle=rotation*Math.PI/180,zoom=Number(el("studioZoom").value)/100,w=source.width,h=source.height,sw=rotation%180?h:w,sh=rotation%180?w:h,scale=Math.min(canvas.width/sw,canvas.height/sh)*0.82*zoom;ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(angle);ctx.filter="brightness("+el("studioBrightness").value+"%) contrast("+el("studioContrast").value+"%)";ctx.drawImage(source,-w*scale/2,-h*scale/2,w*scale,h*scale);ctx.restore();ctx.filter="none";};
+ el("studioFile").onchange=event=>{const file=event.target.files?.[0];if(!file)return;if(file.size>15*1024*1024){el("studioStatus").textContent="حجم عکس انتخابی بیش از ۱۵ مگابایت است.";return;}const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{source=img;rotation=0;el("studioStatus").textContent="عکس آماده ویرایش است.";draw();URL.revokeObjectURL(url);};img.onerror=()=>{el("studioStatus").textContent="خواندن عکس ممکن نشد.";URL.revokeObjectURL(url);};img.src=url;};
+ ["studioBrightness","studioContrast","studioZoom","studioBackground"].forEach(id=>el(id).addEventListener("input",draw));
+ el("studioRotate").onclick=()=>{rotation=(rotation+90)%360;draw();};
+ el("studioReset").onclick=()=>{rotation=0;el("studioBrightness").value=100;el("studioContrast").value=100;el("studioZoom").value=100;el("studioBackground").value="#ffffff";draw();};
+ el("studioDownload").onclick=()=>{if(!source){el("studioStatus").textContent="ابتدا عکس انتخاب کن.";return;}canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="radin-product.webp";a.click();URL.revokeObjectURL(url);},"image/webp",0.9);};
+ const query=()=>el("studioSearchQuery").value.trim(),search=base=>{if(!query()){el("studioStatus").textContent="نام یا مدل محصول را برای جست‌وجو بنویس.";return;}window.open(base+encodeURIComponent(query()),"_blank","noopener,noreferrer");};
+ el("studioGoogleSearch").onclick=()=>search("https://www.google.com/search?tbm=isch&q=");
+ el("studioPexelsSearch").onclick=()=>search("https://www.pexels.com/search/");
+ el("studioUnsplashSearch").onclick=()=>search("https://unsplash.com/s/photos/");
+ el("studioUpload").onclick=async()=>{const message=el("studioUploadMessage"),productId=el("studioProductId").value.trim();if(!source){message.textContent="ابتدا تصویر را انتخاب و ویرایش کن.";return;}if(!productId){message.textContent="شناسه محصول را وارد کن.";return;}const target=el("studioTarget").value;try{message.textContent="در حال آماده‌سازی خروجی...";const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.9));if(!blob)throw Error("ساخت تصویر خروجی ناموفق بود.");if(blob.size>5*1024*1024)throw Error("حجم خروجی بیش از ۵ مگابایت است؛ بزرگ‌نمایی یا کیفیت را کاهش بده.");const [url]=await uploadProductImageFiles([new File([blob],"radin-product.webp",{type:"image/webp"})]);if(target==="main")await api("/admin/products/"+encodeURIComponent(productId),{method:"PATCH",body:JSON.stringify({imageUrl:url})});else{const data=await api("/admin/products"),rows=Array.isArray(data)?data:(data.products||[]),product=rows.find(p=>p.id===productId);if(!product)throw Error("محصول با این شناسه پیدا نشد.");const images=[...(product.images||[]),url];if(images.length>4)throw Error("گالری این محصول پر است.");await api("/admin/products/"+encodeURIComponent(productId),{method:"PATCH",body:JSON.stringify({images})});}message.textContent=target==="main"?"خروجی به‌عنوان عکس اصلی ذخیره شد.":"خروجی به گالری محصول افزوده شد.";}catch(error){message.textContent="ذخیره خروجی انجام نشد: "+error.message;}};
+}
 async function productPage(){
   const main=document.getElementById("main");
 
@@ -281,7 +297,7 @@ async function productPage(){
           <h2>مدیریت محصولات</h2>
           <div class="muted">ثبت، جست‌وجو و مدیریت کالاهای فروشگاه رادین</div>
         </div>
-        <button class="btn" id="openProductForm" type="button">افزودن محصول جدید</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" id="openImageStudio" type="button">استودیوی تصویر رادین</button><button class="btn" id="openProductForm" type="button">افزودن محصول جدید</button></div>
       </div>
       <div class="products-toolbar">
         <label class="field">جست‌وجوی محصول
@@ -298,6 +314,33 @@ async function productPage(){
       </div>
     </section>
 
+    <section class="panel" id="imageStudioPanel" hidden>
+      <div class="header"><h2>استودیوی تصویر رادین</h2><button class="btn alt" id="closeImageStudio" type="button">بستن استودیو</button></div>
+      <p class="muted">جست‌وجوی عکس محصول، آماده‌سازی تصویر و ساخت خروجی مناسب فروشگاه. عکس جست‌وجوشده را از نظر مدل، رنگ و اصالت با کالای واقعی تطبیق بده.</p>
+      <div class="grid">
+        <label class="field">نام و مدل دقیق محصول برای جست‌وجو<input id="studioSearchQuery" placeholder="مثلاً Samsung 25W USB-C charger EP-TA800"></label>
+        <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
+          <button type="button" class="btn" id="studioGoogleSearch">جست‌وجوی عکس در وب</button>
+          <button type="button" class="btn alt" id="studioPexelsSearch">جست‌وجو در Pexels</button>
+          <button type="button" class="btn alt" id="studioUnsplashSearch">جست‌وجو در Unsplash</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:16px">
+        <div><label class="field">انتخاب عکس برای ویرایش از گوشی<input id="studioFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <canvas id="studioCanvas" width="1200" height="1200" style="width:100%;max-height:420px;object-fit:contain;background:#f3f3f3;border:1px solid #ddd;border-radius:12px"></canvas>
+          <div class="muted" id="studioStatus">هنوز تصویری انتخاب نشده است.</div></div>
+        <div><label class="field">روشنایی<input id="studioBrightness" type="range" min="50" max="160" value="100"></label>
+          <label class="field">کنتراست<input id="studioContrast" type="range" min="50" max="160" value="100"></label>
+          <label class="field">بزرگ‌نمایی<input id="studioZoom" type="range" min="60" max="140" value="100"></label>
+          <label class="field">پس‌زمینه خروجی<select id="studioBackground"><option value="#ffffff">سفید فروشگاهی</option><option value="#f4f0e8">کرم روشن رادین</option><option value="#eeeeee">خاکستری روشن</option><option value="transparent">شفاف</option></select></label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn alt" id="studioRotate">چرخش ۹۰ درجه</button><button type="button" class="btn alt" id="studioReset">بازنشانی</button><button type="button" class="btn" id="studioDownload">ذخیره خروجی WebP</button></div>
+          <hr><label class="field">اتصال خروجی به محصول<select id="studioTarget"><option value="main">عکس اصلی</option><option value="gallery">عکس گالری</option></select></label>
+          <label class="field">انتخاب محصول برای ذخیره تصویر<select id="studioProductId"><option value="">ابتدا محصول را انتخاب کن</option></select></label>
+          <button type="button" class="btn" id="studioUpload">بارگذاری خروجی در محصول</button><div class="message" id="studioUploadMessage"></div>
+        </div>
+      </div>
+      <div class="muted">ابزارهای تکمیلی: <a href="https://www.remove.bg/upload" target="_blank" rel="noopener noreferrer">حذف پس‌زمینه در remove.bg</a> · <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ساخت تصویر با هوش مصنوعی</a>. این سرویس‌ها اختیاری‌اند و در حال حاضر به‌صورت مستقل باز می‌شوند؛ آپلود دستی و ویرایش محلی بدون آن‌ها فعال می‌ماند. عکس واقعی محصول را از تصویر تبلیغاتی تولیدشده جدا نگه دار.</div>
+    </section>
     <section class="panel" id="newProductPanel" hidden>
       <div class="header">
         <h2>ثبت محصول جدید</h2>
@@ -321,10 +364,11 @@ async function productPage(){
         <label class="field">توضیحات
           <textarea name="description" maxlength="4000"></textarea>
         </label>
-        <label class="field">تصاویر محصول (حداکثر ۵ عکس، هرکدام تا ۵ مگابایت)
-          <input name="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-        </label>
-        <p class="muted">عکس‌ها پس از ثبت محصول در مخزن تصاویر رادین ذخیره و به همان محصول متصل می‌شوند.</p>
+        <div class="grid">
+          <label class="field">عکس اصلی محصول (فقط یک عکس)<input name="productMainImage" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <label class="field">گالری تصاویر تکمیلی (حداکثر ۴ عکس)<input name="productGalleryImages" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+        </div>
+        <p class="muted">عکس اصلی مستقل است؛ چهار عکس دیگر فقط در گالری قرار می‌گیرند. هر عکس حداکثر ۵ مگابایت و مجموع هر بارگذاری حداکثر ۱۵ مگابایت است.</p>
         <h3>قیمت و موجودی</h3>
         <label class="field">عنوان تنوع *
           <input name="variantTitle" required value="معمولی" maxlength="120">
@@ -397,6 +441,10 @@ async function productPage(){
   `;
 
   const formPanel=document.getElementById("newProductPanel");
+  const studioPanel=document.getElementById("imageStudioPanel");
+  document.getElementById("openImageStudio").onclick=()=>{studioPanel.hidden=false;studioPanel.scrollIntoView({behavior:"smooth",block:"start"});};
+  document.getElementById("closeImageStudio").onclick=()=>{studioPanel.hidden=true;};
+  initRadinImageStudio();
   document.getElementById("openProductForm").onclick=()=>{
     formPanel.hidden=false;
     formPanel.scrollIntoView({behavior:"smooth",block:"start"});
@@ -433,6 +481,17 @@ function fillProductCategorySelect(){
  ).join("");
 }
 
+async function uploadProductImageFiles(files){
+ const form=new FormData();
+ files.forEach(file=>form.append("images",file));
+ const response=await fetch(API+"/admin/uploads/product-images",{method:"POST",headers:{Authorization:"Bearer "+token},body:form});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(result.message||"بارگذاری عکس انجام نشد.");
+ const urls=(result.images||[]).map(image=>image.url).filter(Boolean);
+ if(urls.length!==files.length)throw Error("تعداد عکس‌های ذخیره‌شده با تعداد انتخابی برابر نیست.");
+ return urls;
+}
+
 async function saveProduct(e){
  e.preventDefault();
  const f=e.currentTarget;
@@ -449,19 +508,12 @@ async function saveProduct(e){
   return;
  }
 
- const imageFiles=Array.from(f.querySelector('input[name="productImages"]')?.files||[]);
- if(imageFiles.length>5){
-  msg.textContent="حداکثر ۵ عکس برای هر محصول مجاز است.";
-  return;
- }
- if(imageFiles.some(file=>file.size>5*1024*1024)){
-  msg.textContent="حجم هر عکس نباید بیشتر از ۵ مگابایت باشد.";
-  return;
- }
- if(imageFiles.reduce((sum,file)=>sum+file.size,0)>15*1024*1024){
-  msg.textContent="حجم مجموع عکس‌ها نباید بیشتر از ۱۵ مگابایت باشد؛ عکس‌ها را در چند نوبت بارگذاری کن.";
-  return;
- }
+ const mainImageFile=f.querySelector('input[name="productMainImage"]')?.files?.[0]||null;
+ const galleryImageFiles=Array.from(f.querySelector('input[name="productGalleryImages"]')?.files||[]);
+ const imageFiles=[...(mainImageFile?[mainImageFile]:[]),...galleryImageFiles];
+ if(galleryImageFiles.length>4){msg.textContent="حداکثر ۴ عکس برای گالری مجاز است.";return;}
+ if(imageFiles.some(file=>file.size>5*1024*1024)){msg.textContent="حجم هر عکس نباید بیشتر از ۵ مگابایت باشد.";return;}
+ if(imageFiles.reduce((sum,file)=>sum+file.size,0)>15*1024*1024){msg.textContent="حجم مجموع عکس‌ها نباید بیشتر از ۱۵ مگابایت باشد.";return;}
 
  const warrantyEnabled = v.get("warrantyEnabled") === "true";
  const warrantyMonths = warrantyEnabled ? Number(v.get("warrantyMonths")) : null;
@@ -501,26 +553,19 @@ async function saveProduct(e){
   });
   let imageMessage="";
   if(imageFiles.length){
-   msg.textContent="محصول ثبت شد؛ در حال بارگذاری و اتصال تصاویر...";
+   msg.textContent="محصول ثبت شد؛ در حال بارگذاری تصاویر جداگانه...";
    try{
-    const imageForm=new FormData();
-    imageFiles.forEach(file=>imageForm.append("images",file));
-    const imageResponse=await fetch(API+"/admin/uploads/product-images",{
-     method:"POST",
-     headers:{Authorization:"Bearer "+token},
-     body:imageForm
-    });
-    const imageResult=await imageResponse.json().catch(()=>({}));
-    if(!imageResponse.ok)throw Error(imageResult.message||"بارگذاری عکس انجام نشد.");
-    const urls=(imageResult.images||[]).map(image=>image.url).filter(Boolean);
-    if(!urls.length)throw Error("سرور نشانی عکس بارگذاری‌شده را برنگرداند.");
-    await api("/admin/products/"+encodeURIComponent(d.id),{
-     method:"PATCH",
-     body:JSON.stringify({imageUrl:urls[0],images:urls.slice(1)})
-    });
-    imageMessage=" تصاویر نیز بارگذاری و به محصول متصل شدند.";
+    if(mainImageFile){
+     const mainUrls=await uploadProductImageFiles([mainImageFile]);
+     await api("/admin/products/"+encodeURIComponent(d.id),{method:"PATCH",body:JSON.stringify({imageUrl:mainUrls[0]})});
+    }
+    if(galleryImageFiles.length){
+     const galleryUrls=await uploadProductImageFiles(galleryImageFiles);
+     await api("/admin/products/"+encodeURIComponent(d.id),{method:"PATCH",body:JSON.stringify({images:galleryUrls})});
+    }
+    imageMessage=" عکس اصلی و گالری به‌صورت جداگانه ذخیره شدند.";
    }catch(imageError){
-    imageMessage=" محصول ثبت شد، اما بارگذاری یا اتصال عکس کامل نشد: "+imageError.message+"؛ از بخش «مدیریت تصاویر» دوباره تلاش کن.";
+    imageMessage=" محصول ثبت شد، اما بخشی از تصاویر کامل نشد: "+imageError.message+"؛ از مدیریت تصاویر دوباره تلاش کن.";
    }
   }
   f.reset();
@@ -604,6 +649,8 @@ async function loadProducts(){
  try{
   const d=await api("/admin/products");
   const a=Array.isArray(d)?d:(d.products||[]);
+  const studioProductSelect=document.getElementById("studioProductId");
+  if(studioProductSelect){const selected=studioProductSelect.value;studioProductSelect.innerHTML='<option value="">انتخاب محصول</option>'+a.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");if(a.some(p=>p.id===selected))studioProductSelect.value=selected;}
   if(!a.length){host.textContent="هنوز محصولی ثبت نشده است.";return}
   const searchInput=document.getElementById("productSearch");
     const stockFilter=document.getElementById("productStockFilter");
@@ -782,34 +829,25 @@ ${(p.variants||[]).map(v=>`
 </div>
 </section>
 
-<div class="image-editor">
-          <div class="product-image-list">
-            ${p.imageUrl ? `
-              <div class="product-image-entry">
-                <strong>تصویر اصلی</strong>
-                <img data-product-image data-url="${esc(p.imageUrl)}" src="${esc(p.imageUrl)}" alt="${esc(p.name)}" style="width:130px;height:120px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:8px 0" loading="lazy">
-                <button type="button" class="btn" data-delete-image="${esc(p.id)}" data-image-url="${esc(p.imageUrl)}">حذف تصویر اصلی</button>
-              </div>
-            ` : '<div class="muted">تصویر اصلی ثبت نشده است.</div>'}
-            ${(p.images||[]).map((url,index)=>`
-              <div class="product-image-entry">
-                <strong>تصویر جانبی ${index+1}</strong>
-                <img data-product-image data-url="${esc(url)}" src="${esc(url)}" alt="${esc(p.name)}" style="width:110px;height:100px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:8px 0" loading="lazy">
-                <button type="button" class="btn" data-set-main-image="${esc(p.id)}" data-image-url="${esc(url)}">انتخاب به‌عنوان عکس اصلی</button>
-                <button type="button" class="btn" data-delete-image="${esc(p.id)}" data-image-url="${esc(url)}">حذف عکس</button>
-              </div>
-            `).join("")}
-          </div>
-          <label class="field">انتخاب عکس از گالری گوشی (حداکثر ۵ عکس)
-            <input type="file" accept="image/jpeg,image/png,image/webp" multiple data-image-files>
-          </label>
-          <button type="button" class="btn" data-upload-images="${esc(p.id)}">بارگذاری عکس‌های انتخاب‌شده</button>
-          <label class="field">آدرس تصویر محصول
-            <input type="url" data-image-url value="${esc(p.imageUrl||"")}" placeholder="https://...">
-          </label>
-          <button type="button" class="btn" data-save-image="${esc(p.id)}">ذخیره تصویر</button>
-          <span class="message" data-image-message></span>
-        </div>
+<div class="image-editor" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">
+ <section class="product-image-entry">
+  <h3>عکس اصلی محصول</h3>
+  ${p.imageUrl ? `<img data-product-image data-url="${esc(p.imageUrl)}" src="${esc(p.imageUrl)}" alt="${esc(p.name)}" style="width:100%;max-width:220px;height:180px;object-fit:contain;background:#fff;border-radius:10px;display:block;margin:8px 0" loading="lazy"><button type="button" class="btn alt" data-delete-image="${esc(p.id)}" data-image-url="${esc(p.imageUrl)}">حذف عکس اصلی</button>` : '<p class="muted">عکس اصلی هنوز ثبت نشده است.</p>'}
+  <label class="field">انتخاب یا جایگزینی عکس اصلی<input type="file" accept="image/jpeg,image/png,image/webp" data-main-image-file></label>
+  <button type="button" class="btn" data-upload-main-image="${esc(p.id)}">ذخیره عکس اصلی</button>
+  <label class="field">یا نشانی اینترنتی عکس اصلی<input type="url" data-main-image-url value="${esc(p.imageUrl||"")}" placeholder="https://..."></label>
+  <button type="button" class="btn alt" data-save-main-image-url="${esc(p.id)}">ذخیره نشانی عکس اصلی</button>
+ </section>
+ <section class="product-image-entry">
+  <h3>گالری تصاویر تکمیلی (${(p.images||[]).length}/۴)</h3>
+  <div class="product-image-list">
+   ${(p.images||[]).map((url,index)=>`<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0"><strong>عکس گالری ${index+1}</strong><img data-product-image data-url="${esc(url)}" src="${esc(url)}" alt="${esc(p.name)}" style="width:100%;max-width:180px;height:130px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:8px 0" loading="lazy"><button type="button" class="btn alt" data-move-gallery="${esc(p.id)}" data-gallery-index="${index}" data-direction="up" ${index===0?"disabled":""}>↑ جابه‌جایی به بالا</button><button type="button" class="btn alt" data-move-gallery="${esc(p.id)}" data-gallery-index="${index}" data-direction="down" ${index===(p.images||[]).length-1?"disabled":""}>↓ جابه‌جایی به پایین</button><button type="button" class="btn alt" data-move-gallery="${esc(p.id)}" data-gallery-index="${index}" data-direction="up" ${index===0?"disabled":""}>↑ جابه‌جایی به بالا</button><button type="button" class="btn alt" data-move-gallery="${esc(p.id)}" data-gallery-index="${index}" data-direction="down" ${index===(p.images||[]).length-1?"disabled":""}>↓ جابه‌جایی به پایین</button><button type="button" class="btn alt" data-set-main-image="${esc(p.id)}" data-image-url="${esc(url)}">انتقال به عکس اصلی</button><button type="button" class="btn alt" data-delete-image="${esc(p.id)}" data-image-url="${esc(url)}">حذف از گالری</button></div>`).join("")}
+  </div>
+  <label class="field">افزودن عکس به گالری (حداکثر ۴ عکس)<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-gallery-image-files></label>
+  <button type="button" class="btn" data-upload-gallery-images="${esc(p.id)}">افزودن به گالری</button>
+ </section>
+ <span class="message" data-image-message style="grid-column:1/-1"></span>
+</div>
     <p class="muted">برای ساخت زیر‌دسته، والد موردنظر را انتخاب کنید. هر دسته‌ای می‌تواند زیر‌دسته داشته باشد و تعداد سطوح محدود نیست.</p>
      <label class="field">دسته‌بندی محصول
 <select data-product-category>
@@ -947,8 +985,9 @@ if(mainButton){
  const item=mainButton.closest(".item");
  const message=item.querySelector("[data-image-message]");
  const selectedUrl=mainButton.dataset.imageUrl;
- const allImages=Array.from(item.querySelectorAll("[data-product-image]")).map(img=>img.dataset.url).filter(Boolean);
- const images=[...new Set(allImages.filter(url=>url!==selectedUrl))];
+ const currentMain=item.querySelector("[data-main-image-url]")?.value||"";
+ const allImages=Array.from(item.querySelectorAll("[data-product-image]")).map(img=>img.dataset.url).filter(url=>url&&url!==currentMain);
+ const images=[...new Set(allImages.filter(url=>url!==selectedUrl))].slice(0,4);
  mainButton.disabled=true;
  message.textContent="در حال تغییر تصویر اصلی...";
  try{
@@ -962,6 +1001,21 @@ if(mainButton){
   message.textContent="تغییر انجام نشد: "+error.message;
   mainButton.disabled=false;
  }
+ return;
+}
+const moveGalleryButton=event.target.closest("[data-move-gallery]");
+if(moveGalleryButton){
+ const message=moveGalleryButton.closest(".item").querySelector("[data-image-message]");
+ moveGalleryButton.disabled=true;
+ try{
+  const data=await api("/admin/products"),rows=Array.isArray(data)?data:(data.products||[]),product=rows.find(p=>p.id===moveGalleryButton.dataset.moveGallery);
+  if(!product)throw Error("محصول پیدا نشد.");
+  const images=[...(product.images||[])],index=Number(moveGalleryButton.dataset.galleryIndex),next=index+(moveGalleryButton.dataset.direction==="up"?-1:1);
+  if(next<0||next>=images.length)throw Error("جایگاه انتخابی معتبر نیست.");
+  [images[index],images[next]]=[images[next],images[index]];
+  await api("/admin/products/"+encodeURIComponent(product.id),{method:"PATCH",body:JSON.stringify({images})});
+  message.textContent="ترتیب عکس‌های گالری ذخیره شد.";await loadProducts();
+ }catch(error){message.textContent="تغییر ترتیب انجام نشد: "+error.message;moveGalleryButton.disabled=false;}
  return;
 }
 const deleteButton=event.target.closest("[data-delete-image]");
@@ -985,42 +1039,38 @@ if(deleteButton){
  }
  return;
 }
-const uploadButton=event.target.closest("[data-upload-images]");
-if(uploadButton){
- const item=uploadButton.closest(".item");
- const picker=item.querySelector("[data-image-files]");
- const message=item.querySelector("[data-image-message]");
- const oldImages=Array.from(item.querySelectorAll("[data-product-image]")).map(img=>img.dataset.url);
- const files=Array.from(picker.files||[]);
- if(!files.length){message.textContent="ابتدا عکس انتخاب کن.";return;}
- if(oldImages.length+files.length>5){message.textContent="حداکثر ۵ عکس برای هر محصول مجاز است.";return;}
+const uploadMainButton=event.target.closest("[data-upload-main-image]");
+if(uploadMainButton){
+ const item=uploadMainButton.closest(".item"),message=item.querySelector("[data-image-message]"),file=item.querySelector("[data-main-image-file]")?.files?.[0];
+ if(!file){message.textContent="یک عکس برای تصویر اصلی انتخاب کن.";return;}
+ if(file.size>5*1024*1024){message.textContent="حجم عکس نباید بیشتر از ۵ مگابایت باشد.";return;}
+ uploadMainButton.disabled=true;message.textContent="در حال ذخیره عکس اصلی...";
+ try{const [url]=await uploadProductImageFiles([file]);await api("/admin/products/"+encodeURIComponent(uploadMainButton.dataset.uploadMainImage),{method:"PATCH",body:JSON.stringify({imageUrl:url})});message.textContent="عکس اصلی با موفقیت ذخیره شد.";await loadProducts();}
+ catch(error){message.textContent="ذخیره عکس اصلی انجام نشد: "+error.message;}
+ finally{uploadMainButton.disabled=false;}
+ return;
+}
+const uploadGalleryButton=event.target.closest("[data-upload-gallery-images]");
+if(uploadGalleryButton){
+ const item=uploadGalleryButton.closest(".item"),message=item.querySelector("[data-image-message]"),picker=item.querySelector("[data-gallery-image-files]");
+ const files=Array.from(picker?.files||[]),galleryCount=item.querySelectorAll("[data-set-main-image]").length;
+ if(!files.length){message.textContent="ابتدا عکس‌های گالری را انتخاب کن.";return;}
+ if(galleryCount+files.length>4){message.textContent="گالری هر محصول حداکثر ۴ عکس دارد.";return;}
  if(files.some(file=>file.size>5*1024*1024)){message.textContent="حجم هر عکس نباید بیشتر از ۵ مگابایت باشد.";return;}
- if(files.reduce((sum,file)=>sum+file.size,0)>15*1024*1024){message.textContent="حجم مجموع عکس‌ها نباید بیشتر از ۱۵ مگابایت باشد.";return;}
- uploadButton.disabled=true;
- message.textContent="در حال بارگذاری عکس‌ها...";
- try{
-  const form=new FormData();
-  files.forEach(file=>form.append("images",file));
-  const response=await fetch(API+"/admin/uploads/product-images",{
-   method:"POST",
-   headers:{Authorization:"Bearer "+token},
-   body:form
-  });
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw Error(result.message||"بارگذاری عکس انجام نشد.");
-  const uploadedImages=(result.images||[]).map(image=>image.url).filter(Boolean);
-  const images=[...new Set(oldImages.concat(uploadedImages))];
-  const imageUrl=oldImages[0]||uploadedImages[0]||null;
-  const sideImages=images.filter(url=>url!==imageUrl);
-  await api("/admin/products/"+encodeURIComponent(uploadButton.dataset.uploadImages),{
-   method:"PATCH",
-   body:JSON.stringify({imageUrl,images:sideImages})
-  });
-  message.textContent="عکس‌ها با موفقیت بارگذاری و ذخیره شدند.";
-  await loadProducts();
- }catch(error){
-  message.textContent="خطا: "+error.message;
- }finally{uploadButton.disabled=false;}
+ if(files.reduce((sum,file)=>sum+file.size,0)>15*1024*1024){message.textContent="حجم مجموع این بارگذاری نباید بیشتر از ۱۵ مگابایت باشد.";return;}
+ uploadGalleryButton.disabled=true;message.textContent="در حال افزودن عکس‌ها به گالری...";
+ try{const urls=await uploadProductImageFiles(files);const productData=await api("/admin/products");const rows=Array.isArray(productData)?productData:(productData.products||[]);const product=rows.find(p=>p.id===uploadGalleryButton.dataset.uploadGalleryImages);if(!product)throw Error("محصول پیدا نشد.");const images=[...(product.images||[]),...urls];if(images.length>4)throw Error("گالری هر محصول حداکثر ۴ عکس دارد.");await api("/admin/products/"+encodeURIComponent(product.id),{method:"PATCH",body:JSON.stringify({images})});message.textContent="عکس‌ها به گالری اضافه شدند.";await loadProducts();}
+ catch(error){message.textContent="افزودن به گالری انجام نشد: "+error.message;}
+ finally{uploadGalleryButton.disabled=false;}
+ return;
+}
+const saveMainUrlButton=event.target.closest("[data-save-main-image-url]");
+if(saveMainUrlButton){
+ const item=saveMainUrlButton.closest(".item"),message=item.querySelector("[data-image-message]"),url=item.querySelector("[data-main-image-url]").value.trim();
+ saveMainUrlButton.disabled=true;
+ try{await api("/admin/products/"+encodeURIComponent(saveMainUrlButton.dataset.saveMainImageUrl),{method:"PATCH",body:JSON.stringify({imageUrl:url||null})});message.textContent="نشانی عکس اصلی ذخیره شد.";await loadProducts();}
+ catch(error){message.textContent="ذخیره نشانی انجام نشد: "+error.message;}
+ finally{saveMainUrlButton.disabled=false;}
  return;
 }
 const button=event.target.closest("[data-save-image]");
