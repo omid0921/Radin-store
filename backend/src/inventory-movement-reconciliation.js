@@ -13,8 +13,24 @@ export function calculateInventoryMovementReconciliation(variants = [], movement
     throw new Error("اطلاعات تطبیق گردش انبار معتبر نیست.");
   }
 
+  const orderedRows = movementRows
+    .map((row, index) => ({ row, index }))
+    .sort((a, b) => {
+      const aTime = a.row.createdAt == null ? null : new Date(a.row.createdAt).getTime();
+      const bTime = b.row.createdAt == null ? null : new Date(b.row.createdAt).getTime();
+      if (aTime !== null && bTime !== null && Number.isFinite(aTime) && Number.isFinite(bTime) && aTime !== bTime) {
+        return aTime - bTime;
+      }
+      if (aTime !== null && bTime === null) return -1;
+      if (aTime === null && bTime !== null) return 1;
+      const aId = String(a.row.id || "");
+      const bId = String(b.row.id || "");
+      return aId && bId && aId !== bId ? aId.localeCompare(bId) : a.index - b.index;
+    })
+    .map(entry => entry.row);
+
   const movements = new Map();
-  for (const [index, row] of movementRows.entries()) {
+  for (const row of orderedRows) {
     const variantId = String(row.variantId || "");
     if (!variantId) throw new Error("شناسه تنوع کالا در گردش انبار ثبت نشده است.");
     const quantity = safeQuantity(row.quantity, "گردش");
