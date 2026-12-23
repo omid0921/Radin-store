@@ -1,64 +1,227 @@
 (() => {
   "use strict";
-  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const base=String(window.RADIN_CONFIG?.API_BASE_URL||"").replace(/\/+$/,"");
-  const token=()=>window.RadinCustomerAuth?.getToken?.();
-  async function api(path,options={}){
-    const headers={"Content-Type":"application/json"};
-    if(token())headers.Authorization="Bearer "+token();
-    const r=await fetch(base+path,{...options,headers});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(d.message||"ارتباط با سرور برقرار نشد.");
-    return d;
+
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[char]));
+  const base = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/+$/, "");
+  const token = () => window.RadinCustomerAuth?.getToken?.();
+
+  async function api(path, options = {}) {
+    const headers = { "Content-Type":"application/json" };
+    if (token()) headers.Authorization = "Bearer " + token();
+    const response = await fetch(base + path, { ...options, headers });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || "ارتباط با سرور برقرار نشد.");
+    return data;
   }
-  function open(){
+
+  function open() {
     document.getElementById("radinFeedbackModal")?.remove();
-    const m=document.createElement("div");
-    m.id="radinFeedbackModal";
-    m.style.cssText="position:fixed;inset:0;z-index:10030;background:#0009;display:grid;place-items:center;padding:15px";
-    m.innerHTML=`<section role="dialog" aria-modal="true" style="background:white;color:#222;border-radius:18px;padding:20px;width:min(620px,100%);max-height:88vh;overflow:auto">
-      <div style="display:flex;justify-content:space-between"><h3>رادین گوش می‌دهد 💬</h3><button data-close>✕</button></div>
-      <p>پیشنهاد، انتقاد، شکایت یا ایده‌ات را با ما در میان بگذار. پیام خصوصی فقط برای مدیریت قابل مشاهده است.</p>
-      <form id="rfForm">
-        <label>موضوع</label><select id="rfCategory"><option value="SUGGESTION">پیشنهاد</option><option value="IDEA">ایده جدید</option><option value="COMPLAINT">شکایت</option><option value="QUESTION">سؤال</option><option value="OTHER">سایر</option></select>
-        <label>عنوان</label><input id="rfTitle" required minlength="3" maxlength="160">
-        <label>متن پیام</label><textarea id="rfBody" required minlength="10" maxlength="5000" rows="5"></textarea>
-        <label><input id="rfPublic" type="checkbox"> اجازه می‌دهم پس از بررسی مدیریت، پیام و پاسخ آن در باشگاه نمایش داده شود.</label>
-        <button class="btn" type="submit">ارسال پیام</button><p id="rfMessage" aria-live="polite"></p>
-      </form>
-      <hr><h4>پیام‌های عمومی پاسخ‌داده‌شده</h4><div id="rfPublicList">در حال دریافت...</div>
-      <hr><h4>پیام‌های من</h4><button class="btn alt" id="rfMineLoad" type="button">نمایش پیگیری پیام‌های من</button><div id="rfMine"></div>
-    </section>`;
-    m.addEventListener("click",e=>{if(e.target===m||e.target.closest("[data-close]"))m.remove();});
-    document.body.appendChild(m);
-    const el=id=>m.querySelector("#"+id);
-    api("/customer/club/feedback/public").then(d=>{
-      el("rfPublicList").innerHTML=d.items.length?d.items.map(x=>`<article style="border-bottom:1px solid #eee;padding:10px 0"><strong>${esc(x.title)}</strong><p style="white-space:pre-wrap">${esc(x.body)}</p><b>پاسخ رادین:</b><p style="white-space:pre-wrap">${esc(x.adminReply||"")}</p></article>`).join(""):"هنوز پیام عمومی منتشر نشده است.";
-    }).catch(e=>el("rfPublicList").textContent=e.message);
-    el("rfForm").addEventListener("submit",async e=>{
-      e.preventDefault();
-      if(!token()){el("rfMessage").textContent="برای ارسال پیام ابتدا وارد حساب کاربری شو.";return;}
-      try{
-        const d=await api("/customer/club/feedback",{method:"POST",body:JSON.stringify({
-          category:el("rfCategory").value,title:el("rfTitle").value.trim(),
-          body:el("rfBody").value.trim(),wantsPublic:el("rfPublic").checked
-        })});
-        el("rfMessage").textContent=d.message;
-        el("rfForm").reset();
-      }catch(err){el("rfMessage").textContent=err.message;}
+    const modal = document.createElement("div");
+    modal.id = "radinFeedbackModal";
+    modal.style.cssText = "position:fixed;inset:0;z-index:10030;background:#17120dcc;display:grid;place-items:center;padding:12px";
+    modal.innerHTML = `
+      <section role="dialog" aria-modal="true" aria-labelledby="radinFeedbackTitle"
+        style="background:#fffaf3;color:#29231d;border:1px solid #ead8bd;border-radius:20px;padding:18px;width:min(720px,100%);max-height:92vh;overflow:auto;box-shadow:0 18px 55px #0004">
+        <header style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <div><small style="color:#a76b32;font-weight:800">RADIN · CUSTOMER VOICE</small><h2 id="radinFeedbackTitle" style="margin:5px 0">صدای تو برای رادین مهم است 💬</h2></div>
+          <button type="button" data-close aria-label="بستن" style="border:0;border-radius:10px;padding:9px 12px">✕</button>
+        </header>
+        <p style="line-height:1.9;color:#6d6256">هر سؤال، ایده، پیشنهاد، انتقاد یا مشکلی داری با ما در میان بگذار. می‌توانی اول با دستیار هوشمند گفت‌وگو کنی یا مستقیم پیامت را ثبت کنی.</p>
+
+        <section style="border:1px solid #ead8bd;border-radius:16px;padding:14px;background:linear-gradient(145deg,#fff,#fff6e9)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <h3 style="margin:0">🤖 دستیار هوشمند رادین</h3>
+            <button type="button" id="rfNewChat" style="border:1px solid #e6d3b8;background:#fff;border-radius:10px;padding:7px 10px">گفت‌وگوی تازه</button>
+          </div>
+          <p style="font-size:12px;color:#786b5d;line-height:1.8">سؤالت را بنویس یا با میکروفون بگو. دستیار راهنمایی‌ات می‌کند و اگر لازم باشد، گفت‌وگو را برای پیگیری همکاران رادین آماده می‌سازد.</p>
+          <div id="rfChatLog" aria-live="polite" style="display:grid;gap:9px;max-height:290px;overflow:auto;padding:8px;background:#fff;border-radius:12px">
+            <div data-chat-message="assistant" style="background:#fff2df;padding:11px 13px;border-radius:13px;line-height:1.9">سلام! من دستیار هوشمند رادین هستم. درباره انتخاب گوشی و لوازم جانبی، ویژگی محصولات یا هر سؤال و پیشنهادی که داری بپرس. اگر موضوعت نیاز به بررسی فروشگاه داشته باشد، کمکت می‌کنم برای پیگیری ثبتش کنی. 🧡</div>
+          </div>
+          <div style="display:flex;gap:7px;margin-top:10px">
+            <input id="rfChatInput" type="text" maxlength="2000" placeholder="پیامت را اینجا بنویس..." aria-label="پیام برای دستیار هوشمند" style="flex:1;min-width:0;border:1px solid #e4d7c7;border-radius:11px;padding:12px;background:white">
+            <button type="button" id="rfMic" aria-label="ورودی صوتی" title="گفتن پیام با صدا" style="border:0;border-radius:11px;padding:0 13px;background:#f2e3cf">🎙️</button>
+            <button type="button" id="rfChatSend" style="border:0;border-radius:11px;padding:0 15px;background:#d9792b;color:white;font-weight:800">ارسال</button>
+          </div>
+          <p id="rfChatStatus" role="status" aria-live="polite" style="font-size:12px;color:#796b5b"></p>
+          <button type="button" id="rfUseConversation" style="width:100%;border:1px solid #d9a36c;border-radius:11px;padding:11px;background:#fff4e6;color:#8b4d1e;font-weight:800">ثبت این گفت‌وگو برای پیگیری رادین</button>
+          <small style="display:block;margin-top:8px;color:#887b6c;line-height:1.8">حریم خصوصی: متن گفت‌وگوی هوشمند تا زمانی که خودت گزینه ثبت برای پیگیری را نزنی، در پرونده پیام‌های فروشگاه ذخیره نمی‌شود.</small>
+        </section>
+
+        <hr style="border:0;border-top:1px solid #eadfce;margin:18px 0">
+        <h3 style="margin:0 0 8px">📣 ثبت پیشنهاد، انتقاد، شکایت یا سؤال</h3>
+        <p style="font-size:12px;color:#786b5d">پیام خصوصی فقط برای مدیریت رادین قابل مشاهده است. انتشار عمومی تنها با اجازه تو و تأیید مدیریت انجام می‌شود.</p>
+        <form id="rfForm">
+          <label for="rfCategory">موضوع پیام</label>
+          <select id="rfCategory" style="width:100%;padding:10px;border:1px solid #e4d7c7;border-radius:10px">
+            <option value="SUGGESTION">پیشنهاد</option><option value="IDEA">ایده جدید</option>
+            <option value="COMPLAINT">انتقاد یا شکایت</option><option value="QUESTION">سؤال و درخواست راهنمایی</option><option value="OTHER">سایر موضوعات</option>
+          </select>
+          <label for="rfTitle">عنوان</label><input id="rfTitle" required minlength="3" maxlength="160" style="width:100%;padding:10px;border:1px solid #e4d7c7;border-radius:10px">
+          <label for="rfBody">متن پیام</label><textarea id="rfBody" required minlength="10" maxlength="5000" rows="5" style="width:100%;padding:10px;border:1px solid #e4d7c7;border-radius:10px"></textarea>
+          <label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input id="rfPublic" type="checkbox"> اجازه می‌دهم پس از بررسی مدیریت، پیام و پاسخ آن در باشگاه نمایش داده شود.</label>
+          <button class="btn" type="submit">ارسال پیام برای رادین</button><p id="rfMessage" aria-live="polite"></p>
+        </form>
+        <hr style="border:0;border-top:1px solid #eadfce;margin:18px 0">
+        <h4>پیام‌های عمومی پاسخ‌داده‌شده</h4><div id="rfPublicList">در حال دریافت...</div>
+        <hr style="border:0;border-top:1px solid #eadfce;margin:18px 0">
+        <h4>پیگیری پیام‌های من</h4><button class="btn alt" id="rfMineLoad" type="button">نمایش پیام‌ها و پاسخ‌های رادین</button><div id="rfMine"></div>
+      </section>`;
+    modal.addEventListener("click", event => {
+      if (event.target === modal || event.target.closest("[data-close]")) modal.remove();
     });
-    el("rfMineLoad").onclick=async()=>{
-      if(!token()){el("rfMine").textContent="برای پیگیری پیام‌ها وارد حساب کاربری شو.";return;}
-      try{
-        const d=await api("/customer/club/feedback/mine");
-        const labels={NEW:"جدید",IN_REVIEW:"در حال بررسی",ANSWERED:"پاسخ داده‌شده",CLOSED:"بسته‌شده"};
-        el("rfMine").innerHTML=d.items.length?d.items.map(x=>`<article style="padding:10px 0;border-bottom:1px solid #eee"><strong>${esc(x.title)}</strong><p>وضعیت: ${labels[x.status]||x.status}</p>${x.adminReply?`<p><b>پاسخ رادین:</b> ${esc(x.adminReply)}</p>`:""}</article>`).join(""):"هنوز پیامی ارسال نکرده‌ای.";
-      }catch(err){el("rfMine").textContent=err.message;}
-    };
+    document.body.appendChild(modal);
+
+    const el = id => modal.querySelector("#" + id);
+    const history = [];
+    const log = el("rfChatLog");
+
+    function addMessage(role, text) {
+      const bubble = document.createElement("div");
+      bubble.dataset.chatMessage = role;
+      bubble.style.cssText = role === "user"
+        ? "justify-self:end;max-width:92%;background:#f2e7d8;padding:11px 13px;border-radius:13px;line-height:1.9;white-space:pre-wrap"
+        : "justify-self:start;max-width:96%;background:#fff2df;padding:11px 13px;border-radius:13px;line-height:1.9;white-space:pre-wrap";
+      bubble.textContent = text;
+      log.appendChild(bubble);
+      if (role === "assistant" && window.speechSynthesis && window.SpeechSynthesisUtterance) {
+        const speak = document.createElement("button");
+        speak.type = "button";
+        speak.textContent = "🔊 شنیدن پاسخ";
+        speak.style.cssText = "justify-self:start;border:1px solid #ead8bd;background:#fff;border-radius:9px;padding:6px 10px;color:#865020;font-size:12px";
+        speak.addEventListener("click", () => {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = "fa-IR";
+          utterance.rate = 0.95;
+          window.speechSynthesis.speak(utterance);
+        });
+        log.appendChild(speak);
+      }
+      log.scrollTop = log.scrollHeight;
+    }
+
+    async function sendChat() {
+      const message = el("rfChatInput").value.trim();
+      if (message.length < 2) return;
+      if (!base) { el("rfChatStatus").textContent = "نشانی سرویس رادین تنظیم نشده است."; return; }
+      el("rfChatInput").value = "";
+      addMessage("user", message);
+      history.push({role:"user",content:message});
+      el("rfChatSend").disabled = true;
+      el("rfChatStatus").textContent = "دستیار در حال فکر کردن است...";
+      try {
+        const data = await api("/customer/club/assistant", {
+          method:"POST",
+          body:JSON.stringify({message,history:history.slice(0,-1).slice(-8)})
+        });
+        history.push({role:"assistant",content:data.answer});
+        addMessage("assistant", data.answer);
+        el("rfChatStatus").textContent = "پاسخ آماده است.";
+      } catch (error) {
+        history.pop();
+        el("rfChatStatus").textContent = error.message;
+        addMessage("assistant", "فعلاً نتوانستم پاسخ بگیرم. می‌توانی پیامت را در فرم پایین ثبت کنی تا رادین بررسی کند.");
+      } finally {
+        el("rfChatSend").disabled = false;
+        el("rfChatInput").focus();
+      }
+    }
+
+    el("rfChatSend").addEventListener("click", sendChat);
+    el("rfChatInput").addEventListener("keydown", event => {
+      if (event.key === "Enter") { event.preventDefault(); sendChat(); }
+    });
+    el("rfNewChat").addEventListener("click", () => {
+      history.length = 0;
+      log.innerHTML = "";
+      addMessage("assistant", "گفت‌وگوی تازه شروع شد. چطور می‌توانم راهنمایی‌ات کنم؟");
+      el("rfChatStatus").textContent = "";
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      el("rfMic").addEventListener("click", () => {
+        const recognition = new SpeechRecognition();
+        recognition.lang = "fa-IR";
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        el("rfChatStatus").textContent = "در حال شنیدن صدای تو...";
+        recognition.onresult = event => {
+          el("rfChatInput").value = event.results?.[0]?.[0]?.transcript || "";
+          el("rfChatStatus").textContent = "متن تشخیص داده شد؛ می‌توانی آن را ویرایش و ارسال کنی.";
+        };
+        recognition.onerror = () => { el("rfChatStatus").textContent = "تشخیص صدا در این مرورگر در دسترس نیست؛ پیام را تایپ کن."; };
+        recognition.start();
+      });
+    } else {
+      el("rfMic").disabled = true;
+      el("rfMic").title = "ورودی صوتی در این مرورگر پشتیبانی نمی‌شود";
+    }
+
+    el("rfUseConversation").addEventListener("click", () => {
+      if (!history.length) {
+        el("rfChatStatus").textContent = "ابتدا گفت‌وگویی انجام بده.";
+        return;
+      }
+      const transcript = history.map(item => (item.role === "user" ? "مشتری: " : "دستیار رادین: ") + item.content).join("\n\n");
+      el("rfCategory").value = /شکایت|ناراضی|خراب|مشکل|اعتراض/i.test(transcript) ? "COMPLAINT" : "QUESTION";
+      el("rfTitle").value = "درخواست پیگیری گفت‌وگو با دستیار هوشمند رادین";
+      el("rfBody").value = transcript.slice(0, 4900);
+      el("rfMessage").textContent = "گفت‌وگو به فرم پیگیری منتقل شد. پس از ورود به حساب، پیام را ارسال کن.";
+      el("rfBody").scrollIntoView({behavior:"smooth",block:"center"});
+    });
+
+    api("/customer/club/feedback/public").then(data => {
+      el("rfPublicList").innerHTML = data.items.length
+        ? data.items.map(item => `<article style="border-bottom:1px solid #eee;padding:10px 0"><strong>${esc(item.title)}</strong><p style="white-space:pre-wrap">${esc(item.body)}</p><b>پاسخ رادین:</b><p style="white-space:pre-wrap">${esc(item.adminReply || "")}</p></article>`).join("")
+        : "هنوز پیام عمومی منتشر نشده است.";
+    }).catch(error => { el("rfPublicList").textContent = error.message; });
+
+    el("rfForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!token()) {
+        el("rfMessage").textContent = "برای ارسال و پیگیری پیام ابتدا وارد حساب کاربری شو.";
+        return;
+      }
+      try {
+        const data = await api("/customer/club/feedback", {
+          method:"POST",
+          body:JSON.stringify({
+            category:el("rfCategory").value,
+            title:el("rfTitle").value.trim(),
+            body:el("rfBody").value.trim(),
+            wantsPublic:el("rfPublic").checked
+          })
+        });
+        el("rfMessage").textContent = data.message + " از بخش پیگیری پیام‌های من می‌توانی پاسخ رادین را ببینی.";
+        el("rfForm").reset();
+      } catch (error) {
+        el("rfMessage").textContent = error.message;
+      }
+    });
+
+    el("rfMineLoad").addEventListener("click", async () => {
+      if (!token()) { el("rfMine").textContent = "برای پیگیری پیام‌ها وارد حساب کاربری شو."; return; }
+      try {
+        const data = await api("/customer/club/feedback/mine");
+        const labels = {NEW:"جدید",IN_REVIEW:"در حال بررسی",ANSWERED:"پاسخ داده‌شده",CLOSED:"بسته‌شده"};
+        el("rfMine").innerHTML = data.items.length
+          ? data.items.map(item => `<article style="padding:10px 0;border-bottom:1px solid #eee"><strong>${esc(item.title)}</strong><p>وضعیت: ${labels[item.status] || esc(item.status)}</p><p style="white-space:pre-wrap">${esc(item.body)}</p>${item.adminReply ? `<p><b>پاسخ رادین:</b> ${esc(item.adminReply)}</p>` : ""}</article>`).join("")
+          : "هنوز پیامی ارسال نکرده‌ای.";
+      } catch (error) { el("rfMine").textContent = error.message; }
+    });
   }
-  document.addEventListener("click",e=>{
-    const b=e.target.closest("button");
-    if(!b||!b.textContent.includes("پیشنهاد به رادین"))return;
-    e.preventDefault();e.stopImmediatePropagation();open();
-  },true);
+
+  document.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (!button.textContent.includes("پیشنهاد به رادین") &&
+        !button.textContent.includes("صدای مشتری") &&
+        !button.textContent.includes("دستیار هوشمند")) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    open();
+  }, true);
 })();
