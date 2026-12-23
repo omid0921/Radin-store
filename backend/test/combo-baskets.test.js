@@ -68,3 +68,23 @@ test("customer combo basket endpoint validates and applies the selected cheque t
   assert.match(route, /\[1, 2, 3\]\.includes\(chequeMonths\)/);
   assert.match(route, /serializeCustomerComboBasket\(b, pricingType, settings, chequeMonths\)/);
 });
+
+
+test("combo basket folders have persistent hierarchy, API validation, and migration seed", async () => {
+  const [schema, server, migration, admin] = await Promise.all([
+    readFile(new URL("../prisma/schema.prisma", import.meta.url), "utf8"),
+    readFile(new URL("../src/server.js", import.meta.url), "utf8"),
+    readFile(new URL("../prisma/migrations/20261223010000_combo_basket_folders/migration.sql", import.meta.url), "utf8"),
+    readFile(new URL("../../Customer-pwa/admin/admin/app.js", import.meta.url), "utf8")
+  ]);
+  assert.match(schema, /model ComboBasketFolder/);
+  assert.match(schema, /folderId\s+String\?/);
+  assert.match(server, /app\.get\("\/public\/combo-basket-folders"/);
+  assert.match(server, /app\.get\("\/admin\/combo-basket-folders"/);
+  assert.match(server, /folderId: data\.folderId \|\| null/);
+  assert.match(server, /پوشه انتخاب‌شده معتبر یا فعال نیست/);
+  assert.match(admin, /comboFolderId/);
+  assert.match(migration, /CREATE TABLE "ComboBasketFolder"/);
+  assert.match(migration, /ON DELETE SET NULL/);
+  assert.equal((migration.match(/\('folder-/g) || []).length, 36);
+});
