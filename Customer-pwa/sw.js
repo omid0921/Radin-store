@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v50-four-purposeful-slides';
+const CACHE = 'radin-customer-v51-restore-premium-banner-art';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
