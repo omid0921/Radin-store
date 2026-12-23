@@ -5,6 +5,7 @@ import { calculateComboAvailability, calculateComboLineAllocations, calculateCom
 import { loyaltyBenefits, applyLoyaltyDiscount } from "./loyalty.js";
 import "dotenv/config";
 import { getClientIp } from "./client-ip.js";
+import { isTrustedPagesProxyRequest } from "./pages-proxy-auth.js";
 import multer from "multer";
 import { inspectProductImage, isValidProductImage } from "./product-image-validation.js";
 import { randomUUID } from "node:crypto";
@@ -51,6 +52,18 @@ app.set("json replacer", (_key, value) => typeof value === "bigint" ? value.toSt
 app.use(helmet());
 app.use(cors({ origin: process.env.CORS_ORIGIN?.split(",") || false }));
 app.use(express.json({ limit: "1mb" }));
+
+// Browser-facing API traffic must pass through the authenticated Cloudflare Pages proxy.
+// The lightweight health endpoint remains public for the Render/GitHub readiness check.
+const pagesProxySecret = process.env.RADIN_PAGES_PROXY_SECRET?.trim();
+app.use((req, res, next) => {
+  if (req.path === "/health") return next();
+  if (process.env.NODE_ENV !== "production" && !pagesProxySecret) return next();
+  if (!isTrustedPagesProxyRequest(req.headers, pagesProxySecret)) {
+    return res.status(403).json({ message: "درخواست باید از مسیر امن رادین عبور کند." });
+  }
+  next();
+});
 
 const asyncRoute = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 async function notifyAdminAboutPartnership(application) {

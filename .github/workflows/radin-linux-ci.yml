@@ -43,6 +43,29 @@ jobs:
         env:
           DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci
 
+      - name: Report full and production npm dependency vulnerabilities
+        run: |
+          npm audit --json > /tmp/radin-npm-audit.json || true
+          npm audit --omit=dev --json > /tmp/radin-npm-audit-production.json || true
+          node --input-type=module <<'JS'
+          import fs from "node:fs";
+          for (const [label, path] of [
+            ["all", "/tmp/radin-npm-audit.json"],
+            ["production-only", "/tmp/radin-npm-audit-production.json"]
+          ]) {
+            const report = JSON.parse(fs.readFileSync(path, "utf8"));
+            const packages = Object.entries(report.vulnerabilities || {}).map(([name, item]) => ({
+              name,
+              severity: item.severity,
+              direct: item.isDirect,
+              range: item.range,
+              via: item.via,
+              fixAvailable: item.fixAvailable
+            }));
+            console.log(JSON.stringify({ scope: label, counts: report.metadata?.vulnerabilities, packages }, null, 2));
+          }
+          JS
+
       - name: Generate Prisma Client
         run: npx prisma generate
         env:
@@ -86,12 +109,13 @@ jobs:
           }
           JS
 
-      - name: Check JavaScript syntax
+      - name: Check JavaScript syntax and PWA assets
         run: |
           npm run check
-          node --check src/product-image-validation.js
-          node --check ../Customer-pwa/live-monitor.js
-          node --check ../Customer-pwa/club-feedback.js
+          find ../Customer-pwa ../admin src test -type f -name '*.js' ! -path '*/functions/*' -print0 | xargs -0 -r -n1 node --check
+          node --input-type=module --check < '../Customer-pwa/functions/api/[[path]].js'
+          node --input-type=module --check < '../functions/api/[[path]].js'
+          node -e "JSON.parse(require('node:fs').readFileSync('../Customer-pwa/_routes.json', 'utf8'))"
 
       - name: Run backend tests
         run: npm test
