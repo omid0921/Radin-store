@@ -1379,6 +1379,8 @@ model CustomerReturnItem {
   reason          String?
   inspectionNote  String?
   disposition     CustomerReturnDisposition?
+  restockedCostSnapshot BigInt?
+  restockedCostEstimated Boolean @default(false)
 
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
