@@ -23,7 +23,7 @@
     if (!value) return "";
     try {
       const url = new URL(String(value), window.location.origin);
-      return ["https:", "http:"].includes(url.protocol) ? url.href : "";
+      return url.protocol === "https:" || url.origin === window.location.origin ? url.href : "";
     } catch {
       return "";
     }
@@ -106,6 +106,7 @@
     track.style.transform = "translateX(-" + (current * 100) + "%)";
     [...track.children].forEach((slide, i) => {
       slide.setAttribute("aria-hidden", String(i !== current));
+      slide.inert = i !== current;
     });
     [...dotsBox.children].forEach((dot, i) => {
       dot.classList.toggle("is-active", i === current);
