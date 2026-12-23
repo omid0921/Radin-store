@@ -11567,6 +11567,7 @@ app.patch(
       }
 
       let restockCost = 0n;
+      const restockedInCurrentReturn = new Map();
       for (const item of current.items) {
         const orderItem = await tx.orderItem.findUnique({
           where: { id: item.orderItemId },
@@ -11588,7 +11589,9 @@ app.patch(
             },
             _sum: { quantity: true }
           });
-          const previousQuantity = Number(previousRestocks._sum.quantity || 0);
+          const previousQuantity =
+            Number(previousRestocks._sum.quantity || 0) +
+            (restockedInCurrentReturn.get(orderItem.id) || 0);
           const cumulativeQuantity = previousQuantity + Number(item.quantity);
           if (!Number.isSafeInteger(previousQuantity) || previousQuantity < 0 ||
               cumulativeQuantity > orderItem.quantity) {
@@ -11621,6 +11624,10 @@ app.patch(
               restockedCostEstimated: estimated
             }
           });
+          restockedInCurrentReturn.set(
+            orderItem.id,
+            (restockedInCurrentReturn.get(orderItem.id) || 0) + Number(item.quantity)
+          );
         }
 
         if (item.disposition !== "RESTOCK") {
