@@ -1509,9 +1509,15 @@ app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(a
     },
     orderBy: { updatedAt: "desc" }
     }),
-    prisma.stockMovement.groupBy({
-      by: ["variantId", "type"],
-      _sum: { quantity: true }
+    prisma.stockMovement.findMany({
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: {
+        id: true,
+        variantId: true,
+        type: true,
+        quantity: true,
+        createdAt: true
+      }
     })
   ]);
 
