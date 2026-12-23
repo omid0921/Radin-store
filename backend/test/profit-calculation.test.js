@@ -259,3 +259,24 @@ test("تخصیص مرجوعی بیش از تعداد فروخته‌شده را 
     totalCost: "100", originalQuantity: 3, previousReturnedQuantity: 2, returnQuantity: 2
   }), /تعداد تجمعی/);
 });
+
+test("مرجوعی فروش دوره قبل می‌تواند از فروش دوره جاری بیشتر باشد", async () => {
+  const { calculatePeriodProfit } = await import("../src/profit-calculation.js");
+  const r = calculatePeriodProfit({
+    orderItems: [],
+    completedReturns: [{
+      decision: "REFUND",
+      refundAmount: "50",
+      items: [{
+        quantity: 1,
+        disposition: "RESTOCK",
+        restockedCostSnapshot: "20",
+        restockedCostEstimated: false
+      }]
+    }]
+  });
+  assert.equal(r.netSales, -50n);
+  assert.equal(r.costOfGoodsSold, -20n);
+  assert.equal(r.grossProfit, -30n);
+  assert.equal(r.costCoverage, "COMPLETE");
+});
