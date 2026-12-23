@@ -343,6 +343,26 @@ async function expireUnpaidOrders() {
 
 /* PRODUCT_IMAGE_UPLOAD_ROUTE */
 
+let activeProductImageUploads = 0;
+
+function limitConcurrentProductImageUploads(req, res, next) {
+  if (activeProductImageUploads >= 1) {
+    return res.status(429).json({
+      message: "در حال حاضر یک درخواست بارگذاری تصویر در حال انجام است؛ پس از پایان آن دوباره تلاش کنید."
+    });
+  }
+  activeProductImageUploads += 1;
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    activeProductImageUploads = Math.max(0, activeProductImageUploads - 1);
+  };
+  res.once("finish", release);
+  res.once("close", release);
+  next();
+}
+
 const productImageUploadLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 6,
@@ -368,6 +388,7 @@ app.post(
   "/admin/uploads/product-images",
   requireAuth,
   allowRoles("OWNER", "WAREHOUSE"),
+  limitConcurrentProductImageUploads,
   productImageUploadLimiter,
   productImageUpload.array("images", 5),
   asyncRoute(async (req, res) => {
@@ -386,14 +407,14 @@ app.post(
       );
     }
 
-    const imageChecks = await Promise.all(
-      req.files.map((file) => inspectProductImage(file))
-    );
-    if (imageChecks.some((valid) => !valid)) {
-      throw Object.assign(
-        new Error("یکی از تصاویر خراب، نامعتبر یا بیش از حد مجاز است."),
-        { status: 400 }
-      );
+    for (const file of req.files) {
+      const valid = await inspectProductImage(file);
+      if (!valid) {
+        throw Object.assign(
+          new Error("یکی از تصاویر خراب، نامعتبر یا بیش از حد مجاز است."),
+          { status: 400 }
+        );
+      }
     }
 
     const uploaded = [];
