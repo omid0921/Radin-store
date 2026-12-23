@@ -18,6 +18,7 @@ import { ensureChartOfAccounts } from "./chart-of-accounts.js";
 import { ensureCashAccountChartAccount } from "./cash-account-ledger.js";
 import { reverseCashJournal } from "./cash-account-ledger.js";
 import { calculateServiceFinancials, validateServicePaymentAmount } from "./service-payments.js";
+import { calculateInventoryMovementReconciliation } from "./inventory-movement-reconciliation.js";
 import { addCalendarMonthsClamped } from "./service-warranty-dates.js";
 import {
   assertServiceCaseCanClose,
@@ -1482,7 +1483,8 @@ app.get("/admin/inventory-movement", requireAuth, allowRoles("OWNER"), asyncRout
 }));
 
 app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const variants = await prisma.productVariant.findMany({
+  const [variants, movementGroups] = await Promise.all([
+    prisma.productVariant.findMany({
     where: { stockQuantity: { gt: 0 } },
     include: {
       product: { select: { name: true, brand: true } },
@@ -1506,7 +1508,20 @@ app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(a
       }
     },
     orderBy: { updatedAt: "desc" }
-  });
+    }),
+    prisma.stockMovement.groupBy({
+      by: ["variantId", "type"],
+      _sum: { quantity: true }
+    })
+  ]);
+
+  const movementReconciliation = calculateInventoryMovementReconciliation(
+    variants.map(variant => ({ variantId: variant.id, stockQuantity: variant.stockQuantity })),
+    movementGroups
+  );
+  const movementByVariant = new Map(
+    movementReconciliation.rows.map(row => [row.variantId, row])
+  );
 
   let exactValue = 0n;
   let estimatedValue = 0n;
@@ -1518,6 +1533,7 @@ app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(a
 
   for (const variant of variants) {
     const stock = Number(variant.stockQuantity);
+    const movementStatus = movementByVariant.get(variant.id);
     let lotQuantity = 0;
     let exact = 0n;
     let estimated = 0n;
@@ -1606,6 +1622,8 @@ app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(a
       sku: variant.sku,
       barcode: variant.barcode,
       stockQuantity: stock,
+      movementNetQuantity: movementStatus?.movementNetQuantity ?? 0,
+      unreconciledQuantity: movementStatus?.unreconciledQuantity ?? stock,
       trackedLotQuantity: lotQuantity,
       exactValue: exact.toString(),
       estimatedValue: estimated.toString(),
@@ -1624,6 +1642,8 @@ app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(a
       estimatedQuantity,
       unknownQuantity,
       mismatchCount,
+      movementUnreconciledQuantity: movementReconciliation.summary.unreconciledQuantity,
+      movementExcessQuantity: movementReconciliation.summary.excessQuantity,
       productCount: rows.length
     },
     rows
