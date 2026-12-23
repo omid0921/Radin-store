@@ -19,6 +19,7 @@ import { ensureCashAccountChartAccount } from "./cash-account-ledger.js";
 import { reverseCashJournal } from "./cash-account-ledger.js";
 import { calculateServiceFinancials, validateServicePaymentAmount } from "./service-payments.js";
 import { calculateInventoryMovementReconciliation } from "./inventory-movement-reconciliation.js";
+import { calculateReturnedCostSnapshot } from "./profit-calculation.js";
 import { addCalendarMonthsClamped } from "./service-warranty-dates.js";
 import {
   assertServiceCaseCanClose,
@@ -11604,13 +11605,12 @@ app.patch(
           }
 
           if (sourceCost !== null) {
-            const costBefore = previousQuantity >= orderItem.quantity
-              ? sourceCost
-              : sourceCost * BigInt(previousQuantity) / BigInt(orderItem.quantity);
-            const costAfter = cumulativeQuantity >= orderItem.quantity
-              ? sourceCost
-              : sourceCost * BigInt(cumulativeQuantity) / BigInt(orderItem.quantity);
-            restockedCostSnapshot = costAfter - costBefore;
+            restockedCostSnapshot = calculateReturnedCostSnapshot({
+              totalCost: sourceCost,
+              originalQuantity: orderItem.quantity,
+              previousReturnedQuantity: previousQuantity,
+              returnQuantity: Number(item.quantity)
+            });
             restockCost += restockedCostSnapshot;
           }
 
