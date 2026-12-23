@@ -125,14 +125,10 @@ jobs:
         env:
           DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci
 
-      - name: Verify runtime after removing development dependencies
-        run: |
-          npm prune --omit=dev
-          node --input-type=module <<'JS'
-          import { prisma } from "./src/db.js";
-          await prisma.$disconnect();
-          console.log("Production runtime initializes without Prisma CLI development dependencies.");
-          JS
+      - name: Smoke-test Render production build script
+        run: bash render-build.sh
+        env:
+          DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci
 
   migration-fresh-db:
     runs-on: ubuntu-latest
