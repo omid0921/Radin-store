@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v47-category-product-rows';
+const CACHE = 'radin-customer-v48-cloudflare-api-proxy';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
