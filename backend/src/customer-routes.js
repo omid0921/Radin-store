@@ -1713,7 +1713,7 @@ router.get("/club/reviews/latest", async (req, res, next) => {
         adminReply: x.adminReply,
         createdAt: x.createdAt,
         product: x.product,
-        .split(/\s+/)
+        customerName: String(x.customer?.fullName || "عضو رادین").trim().split(/\s+/)[0]
       }))
     });
   } catch (error) { next(error); }
