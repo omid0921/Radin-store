@@ -1,5 +1,5 @@
 
-const API = "https://radin-store.onrender.com";
+const API = (window.RADIN_CONFIG?.API_BASE_URL || "/api").replace(/\/+$/, "");
 let token = "";
 let categories = [];
 const app = document.getElementById("app");
