@@ -1454,7 +1454,7 @@ router.post("/club/assistant/transcribe", receiveVoice, async (req, res, next) =
       return res.status(400).json({ message: "صدایی دریافت نشد؛ دوباره ضبط کن." });
     }
 
-    const gateway = String(process.env.NEON_AI_GATEWAY_BASE_URL || "").trim().replace(/\\/+$/, "");
+    const gateway = String(process.env.NEON_AI_GATEWAY_BASE_URL || "").trim().replace(/\/+$/, "");
     const token = String(process.env.NEON_AI_GATEWAY_TOKEN || "").trim();
     if (!gateway || !token) {
       return res.status(503).json({ message: "سرویس صوتی رادین هنوز تنظیم نشده است." });
