@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v36-live-monitor';
+const CACHE = 'radin-customer-v37-live-monitor';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [

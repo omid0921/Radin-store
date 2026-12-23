@@ -180,13 +180,19 @@
         getJson("/customer/club/content")
       ]);
       const productSlides = (Array.isArray(productsData) ? productsData : [])
-        .map(productSlide).filter(Boolean);
+        .map(productSlide).filter(Boolean).slice(0, 4);
       const basketSlides = (Array.isArray(basketsData) ? basketsData : [])
         .filter(basket => Number(basket.availableQuantity) > 0 && Number(basket.finalPrice) > 0)
-        .map(basketSlide);
+        .map(basketSlide).slice(0, 4);
       const contentSlides = (Array.isArray(contentData?.items) ? contentData.items : [])
-        .map(contentSlide);
-      render([...productSlides, ...basketSlides, ...contentSlides]);
+        .map(contentSlide).slice(0, 4);
+      const balancedSlides = [];
+      for (let index = 0; index < 4; index++) {
+        if (productSlides[index]) balancedSlides.push(productSlides[index]);
+        if (basketSlides[index]) balancedSlides.push(basketSlides[index]);
+        if (contentSlides[index]) balancedSlides.push(contentSlides[index]);
+      }
+      render(balancedSlides);
     } finally {
       loading = false;
     }
