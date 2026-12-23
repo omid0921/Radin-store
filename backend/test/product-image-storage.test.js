@@ -63,3 +63,28 @@ test("fails closed when storage credentials are missing", () => {
     env: { ...env, AWS_SECRET_ACCESS_KEY: "" }
   }));
 });
+
+test("recognizes only product images from the configured public bucket", async () => {
+  const { getProductImageObjectKeyFromPublicUrl } = await import("../src/product-image-storage.js");
+  assert.equal(
+    getProductImageObjectKeyFromPublicUrl(
+      "https://storage.example.test/radin-product-images/" + key,
+      env
+    ),
+    key
+  );
+  assert.equal(
+    getProductImageObjectKeyFromPublicUrl(
+      "https://attacker.example.test/radin-product-images/" + key,
+      env
+    ),
+    null
+  );
+  assert.equal(
+    getProductImageObjectKeyFromPublicUrl(
+      "https://storage.example.test/radin-product-images/../private.webp",
+      env
+    ),
+    null
+  );
+});
