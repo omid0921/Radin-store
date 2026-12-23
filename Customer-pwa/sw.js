@@ -1,10 +1,11 @@
-const CACHE = 'radin-customer-v48-cloudflare-api-proxy';
+const CACHE = 'radin-customer-v49-responsive-storefront';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
   './',
   './index.html',
   './styles.css',
+  './storefront-redesign.css',
   './config.js',
   './app.js',
   './account.js',
