@@ -37,7 +37,7 @@ test("انبارگردانی به‌عنوان موجودی مبنا اعمال 
   const result = calculateInventoryMovementReconciliation(
     [{ variantId: "a", stockQuantity: 13 }],
     [
-      { variantId: "a", type: "IN", quantity: 20 },
+      { variantId: "a", type: "IN", quantity: 20, createdAt: "2026-01-01T00:00:00Z" },
       { variantId: "a", type: "ADJUSTMENT", quantity: 10, createdAt: "2026-01-02T00:00:00Z" },
       { variantId: "a", type: "OUT", quantity: 2, createdAt: "2026-01-03T00:00:00Z" },
       { variantId: "a", type: "IN", quantity: 5, createdAt: "2026-01-04T00:00:00Z" }

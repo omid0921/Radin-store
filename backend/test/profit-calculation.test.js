@@ -138,6 +138,8 @@ test("مرجوعی ماه جاری از فروش ماه قبل، درآمد و �
       items: [{
         quantity: 1,
         disposition: "RESTOCK",
+        restockedCostSnapshot: "40",
+        restockedCostEstimated: false,
         orderItem: {
           id: "old-sale",
           quantity: 1,
@@ -186,4 +188,95 @@ test("بهای نامشخص کالای مرجوعی، سود قطعی دوره �
   });
   assert.equal(r.grossProfit, null);
   assert.equal(r.costCoverage, "INCOMPLETE");
+});
+
+test("بهای کل دقیق محموله بر بهای واحد گرد‌شده اولویت دارد", async () => {
+  const { calculatePeriodProfit } = await import("../src/profit-calculation.js");
+  const r = calculatePeriodProfit({
+    orderItems: [{
+      id: "lot-sale", quantity: 3, lineTotal: "150",
+      unitCostSnapshot: "33", totalCostSnapshot: "100"
+    }]
+  });
+  assert.equal(r.soldCost, 100n);
+  assert.equal(r.grossProfit, 50n);
+  assert.equal(r.costCoverage, "COMPLETE");
+});
+
+test("snapshot بهای مرجوعی، باقیمانده تقسیم را بدون خطا حفظ می‌کند", async () => {
+  const { calculatePeriodProfit } = await import("../src/profit-calculation.js");
+  const r = calculatePeriodProfit({
+    orderItems: [{ id: "sale", quantity: 1, lineTotal: "100", unitCostSnapshot: "33", totalCostSnapshot: "100" }],
+    completedReturns: [
+      { decision: "REFUND", refundAmount: "33", items: [{
+        quantity: 1, disposition: "RESTOCK",
+        restockedCostSnapshot: "33", restockedCostEstimated: false
+      }] },
+      { decision: "REFUND", refundAmount: "67", items: [{
+        quantity: 2, disposition: "RESTOCK",
+        restockedCostSnapshot: "67", restockedCostEstimated: false
+      }] }
+    ]
+  });
+  assert.equal(r.recoveredCost, 100n);
+  assert.equal(r.costOfGoodsSold, 0n);
+  assert.equal(r.grossProfit, 0n);
+  assert.equal(r.costCoverage, "COMPLETE");
+});
+
+test("بهای مرجوعی تخمینی سود قطعی دوره را نامشخص می‌کند", async () => {
+  const { calculatePeriodProfit } = await import("../src/profit-calculation.js");
+  const r = calculatePeriodProfit({
+    orderItems: [{ id: "sale", quantity: 1, lineTotal: "100", unitCostSnapshot: "30", totalCostSnapshot: "30" }],
+    completedReturns: [{ decision: "REFUND", refundAmount: "50", items: [{
+      quantity: 1, disposition: "RESTOCK",
+      restockedCostSnapshot: "30", restockedCostEstimated: true
+    }] }]
+  });
+  assert.equal(r.grossProfit, null);
+  assert.equal(r.estimatedReturnedCostQuantity, 1);
+  assert.equal(r.costCoverage, "INCOMPLETE");
+});
+
+test("تخصیص تجمعی مرجوعی، باقی‌مانده تقسیم را در آخرین واحد حفظ می‌کند", async () => {
+  const { calculateReturnedCostSnapshot } = await import("../src/profit-calculation.js");
+  const first = calculateReturnedCostSnapshot({
+    totalCost: "100", originalQuantity: 3, previousReturnedQuantity: 0, returnQuantity: 1
+  });
+  const second = calculateReturnedCostSnapshot({
+    totalCost: "100", originalQuantity: 3, previousReturnedQuantity: 1, returnQuantity: 1
+  });
+  const third = calculateReturnedCostSnapshot({
+    totalCost: "100", originalQuantity: 3, previousReturnedQuantity: 2, returnQuantity: 1
+  });
+  assert.equal(first + second + third, 100n);
+  assert.deepEqual([first, second, third], [33n, 33n, 34n]);
+});
+
+test("تخصیص مرجوعی بیش از تعداد فروخته‌شده را رد می‌کند", async () => {
+  const { calculateReturnedCostSnapshot } = await import("../src/profit-calculation.js");
+  assert.throws(() => calculateReturnedCostSnapshot({
+    totalCost: "100", originalQuantity: 3, previousReturnedQuantity: 2, returnQuantity: 2
+  }), /تعداد تجمعی/);
+});
+
+test("مرجوعی فروش دوره قبل می‌تواند از فروش دوره جاری بیشتر باشد", async () => {
+  const { calculatePeriodProfit } = await import("../src/profit-calculation.js");
+  const r = calculatePeriodProfit({
+    orderItems: [],
+    completedReturns: [{
+      decision: "REFUND",
+      refundAmount: "50",
+      items: [{
+        quantity: 1,
+        disposition: "RESTOCK",
+        restockedCostSnapshot: "20",
+        restockedCostEstimated: false
+      }]
+    }]
+  });
+  assert.equal(r.netSales, -50n);
+  assert.equal(r.costOfGoodsSold, -20n);
+  assert.equal(r.grossProfit, -30n);
+  assert.equal(r.costCoverage, "COMPLETE");
 });
