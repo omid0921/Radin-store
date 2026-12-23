@@ -1426,7 +1426,8 @@ const voiceUpload = multer({
       "audio/webm", "audio/mp4", "audio/ogg", "audio/wav",
       "audio/mpeg", "audio/mp3", "audio/aac", "audio/opus"
     ]);
-    if (!allowed.has(String(file.mimetype || "").toLowerCase())) {
+    const mimeType = String(file.mimetype || "").toLowerCase().split(";")[0].trim();
+    if (!allowed.has(mimeType)) {
       return callback(new Error("فرمت فایل صوتی پشتیبانی نمی‌شود."));
     }
     callback(null, true);
@@ -1476,7 +1477,7 @@ router.post("/club/assistant/transcribe", receiveVoice, async (req, res, next) =
             parts: [
               {
                 inlineData: {
-                  mimeType: req.file.mimetype,
+                  mimeType: String(req.file.mimetype || "audio/webm").split(";")[0].trim(),
                   data: req.file.buffer.toString("base64")
                 }
               },
