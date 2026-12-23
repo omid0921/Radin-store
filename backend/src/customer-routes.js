@@ -4,6 +4,7 @@ import { summarizePollVotes, validatePollOptions } from "./club-polls.js";
 import { getDailyClubQuiz } from "./club-quiz.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { Router } from "express";
+import multer from "multer";
 import { loyaltyBenefits } from "./loyalty.js";
 import { summarizeClubPoints, canRequestClubReward } from "./club-points.js";
 import { isClubRewardAvailable } from "./club-reward-availability.js";
@@ -1408,6 +1409,99 @@ router.post("/club/assistant", async (req, res, next) => {
         return res.status(503).json({ message: "پاسخ مناسبی دریافت نشد؛ لطفاً دوباره تلاش کن." });
       }
       return res.json({ answer });
+    } finally {
+      clearTimeout(timeout);
+    }
+  } catch (error) {
+    next(error);
+  }
+});
+
+
+const voiceUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, callback) => {
+    const allowed = new Set([
+      "audio/webm", "audio/mp4", "audio/ogg", "audio/wav",
+      "audio/mpeg", "audio/mp3", "audio/aac", "audio/opus"
+    ]);
+    if (!allowed.has(String(file.mimetype || "").toLowerCase())) {
+      return callback(new Error("فرمت فایل صوتی پشتیبانی نمی‌شود."));
+    }
+    callback(null, true);
+  }
+});
+
+function receiveVoice(req, res, next) {
+  voiceUpload.single("audio")(req, res, error => {
+    if (!error) return next();
+    if (error.code === "LIMIT_FILE_SIZE") {
+      return res.status(413).json({ message: "صدای ضبط‌شده طولانی یا حجیم است؛ لطفاً کوتاه‌تر ضبط کن." });
+    }
+    return res.status(400).json({ message: error.message || "دریافت فایل صوتی ناموفق بود." });
+  });
+}
+
+router.post("/club/assistant/transcribe", receiveVoice, async (req, res, next) => {
+  try {
+    const ip = getClientIp(req);
+    if (!limitRequest(`club-audio:${ip}`, 8, 15 * 60 * 1000)) {
+      return res.status(429).json({ message: "تعداد پیام‌های صوتی زیاد است؛ کمی بعد دوباره تلاش کن." });
+    }
+
+    if (!req.file?.buffer?.length) {
+      return res.status(400).json({ message: "صدایی دریافت نشد؛ دوباره ضبط کن." });
+    }
+
+    const gateway = String(process.env.NEON_AI_GATEWAY_BASE_URL || "").trim().replace(/\\/+$/, "");
+    const token = String(process.env.NEON_AI_GATEWAY_TOKEN || "").trim();
+    if (!gateway || !token) {
+      return res.status(503).json({ message: "سرویس صوتی رادین هنوز تنظیم نشده است." });
+    }
+
+    const model = String(process.env.RADIN_AUDIO_TRANSCRIPTION_MODEL || "gemini-3-8-flash").trim();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+    try {
+      const response = await fetch(`${gateway}/gemini/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          contents: [{
+            role: "user",
+            parts: [
+              {
+                inlineData: {
+                  mimeType: req.file.mimetype,
+                  data: req.file.buffer.toString("base64")
+                }
+              },
+              {
+                text: "گفتار داخل فایل صوتی را دقیق و کامل به زبان فارسی پیاده‌سازی کن. فقط متن گفته‌شده را برگردان؛ توضیح، خلاصه، ترجمه یا حدس اضافه نکن. نام برند رادین و نام کالاهای دیجیتال را تا حد امکان درست بنویس. اگر گفتار قابل تشخیص نیست، رشته خالی برگردان."
+              }
+            ]
+          }],
+          generationConfig: { temperature: 0.1, maxOutputTokens: 700 }
+        }),
+        signal: controller.signal
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        console.error("Radin voice transcription gateway failed:", response.status);
+        return res.status(503).json({ message: "فعلاً تبدیل صدا به متن انجام نشد؛ دوباره تلاش کن یا پیامت را تایپ کن." });
+      }
+      const transcript = (result.candidates?.[0]?.content?.parts || [])
+        .map(part => typeof part.text === "string" ? part.text : "")
+        .join("")
+        .trim();
+      if (!transcript) {
+        return res.status(422).json({ message: "صدای واضحی تشخیص داده نشد؛ نزدیک‌تر به میکروفون صحبت کن و دوباره امتحان کن." });
+      }
+      return res.json({ transcript: transcript.slice(0, 2000) });
     } finally {
       clearTimeout(timeout);
     }
