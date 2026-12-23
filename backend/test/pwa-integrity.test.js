@@ -14,30 +14,33 @@ function assertLocalFile(base, relativePath, label) {
   assert.ok(existsSync(target), `${label} does not exist: ${relativePath}`);
 }
 
+function assertHtmlReferences(base, html, label) {
+  for (const match of html.matchAll(/<(?:script|link)[^>]+(?:src|href)=["']([^"']+)["']/gi)) {
+    const value = match[1];
+    if (value.startsWith("http://") || value.startsWith("https://") ||
+        value.startsWith("//") || value.startsWith("#") || value.startsWith("data:")) continue;
+    assertLocalFile(base, value, label);
+  }
+}
+
 test("customer PWA HTML references existing local assets", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
-  for (const match of html.matchAll(/<(?:script|link)\\b[^>]*?\\b(?:src|href)=["']([^"']+)["']/gi)) {
-    const value = match[1];
-    if (/^(?:https?:|\\/\\/|#|data:)/i.test(value)) continue;
-    assertLocalFile(pwaRoot, value, "PWA asset");
-  }
+  assertHtmlReferences(pwaRoot, html, "PWA asset");
 });
 
 test("admin PWA entry references existing local assets", () => {
   const adminRoot = resolve(pwaRoot, "admin");
   const html = readFileSync(resolve(adminRoot, "index.html"), "utf8");
-  for (const match of html.matchAll(/<(?:script|link)\\b[^>]*?\\b(?:src|href)=["']([^"']+)["']/gi)) {
-    const value = match[1];
-    if (/^(?:https?:|\\/\\/|#|data:)/i.test(value)) continue;
-    assertLocalFile(adminRoot, value, "Admin asset");
-  }
+  assertHtmlReferences(adminRoot, html, "Admin asset");
 });
 
 test("service-worker core files all exist", () => {
   const source = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  const match = source.match(/const CORE = \\[([\\s\\S]*?)\\n\\];/);
-  assert.ok(match, "Service worker CORE list was not found");
-  const paths = [...match[1].matchAll(/["']([^"']+)["']/g)].map(item => item[1]);
+  const start = source.indexOf("const CORE = [");
+  const end = source.indexOf("\n];", start);
+  assert.ok(start >= 0 && end > start, "Service worker CORE list was not found");
+  const coreSource = source.slice(start, end);
+  const paths = [...coreSource.matchAll(/["']([^"']+)["']/g)].map(item => item[1]);
   assert.ok(paths.length > 0, "Service worker CORE list is empty");
   for (const path of paths) assertLocalFile(pwaRoot, path, "Service worker core asset");
 });
