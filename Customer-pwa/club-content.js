@@ -112,7 +112,7 @@ function addNavigation() {
 }
 
 async function openContentSection(item) {
-  const base = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\\/+$/, "");
+  const base = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/+$/, "");
   const keywords = {
     "club-news": /خبر|news|rss|رویداد/i,
     "club-guides": /راهنما|guide|آموزش/i,
