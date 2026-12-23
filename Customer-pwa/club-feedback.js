@@ -151,7 +151,7 @@
         el("rfChatStatus").textContent = "ابتدا گفت‌وگویی انجام بده.";
         return;
       }
-      const transcript = history.map(item => (item.role === "user" ? "مشتری: " : "دستیار رادین: ") + item.content).join("\\n\\n");
+      const transcript = history.map(item => (item.role === "user" ? "مشتری: " : "دستیار رادین: ") + item.content).join("\n\n");
       el("rfCategory").value = /شکایت|ناراضی|خراب|مشکل|اعتراض/i.test(transcript) ? "COMPLAINT" : "QUESTION";
       el("rfTitle").value = "درخواست پیگیری گفت‌وگو با دستیار هوشمند رادین";
       el("rfBody").value = transcript.slice(0, 4900);
