@@ -14,25 +14,7 @@
   let timer = null;
   let startX = 0;
   let paused = false;
-
-  function updateCarouselHeight() {
-    const index = current;
-    const image = slides[index].querySelector('img');
-
-    if (!image) return;
-
-    const applyHeight = () => {
-      if (current !== index || !image.naturalWidth) return;
-      const height = carousel.clientWidth * image.naturalHeight / image.naturalWidth;
-      carousel.style.height = height + 'px';
-    };
-
-    if (image.complete && image.naturalWidth) {
-      applyHeight();
-    } else {
-      image.addEventListener('load', applyHeight, { once: true });
-    }
-  }
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function showSlide(index) {
     current = (index + slides.length) % slides.length;
@@ -41,9 +23,12 @@
     slides.forEach((slide, i) => {
       slide.classList.toggle('is-active', i === current);
       slide.setAttribute('aria-hidden', String(i !== current));
+      if (i === current) {
+        slide.removeAttribute('tabindex');
+      } else {
+        slide.setAttribute('tabindex', '-1');
+      }
     });
-
-    updateCarouselHeight();
 
     dots.forEach((dot, i) => {
       dot.classList.toggle('is-active', i === current);
@@ -56,14 +41,14 @@
   }
 
   function stopAuto() {
-    clearInterval(timer);
+    if (timer) window.clearInterval(timer);
     timer = null;
   }
 
   function startAuto() {
     stopAuto();
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    timer = setInterval(() => showSlide(current + 1), 6000);
+    if (paused || reducedMotion.matches || document.hidden) return;
+    timer = window.setInterval(() => showSlide(current + 1), 6500);
   }
 
   document.getElementById('radinSlidePrev')?.addEventListener('click', () => {
@@ -93,9 +78,16 @@
     startAuto();
   });
 
-  carousel.addEventListener('focusin', stopAuto);
+  carousel.addEventListener('focusin', () => {
+    paused = true;
+    stopAuto();
+  });
+
   carousel.addEventListener('focusout', () => {
-    if (!carousel.contains(document.activeElement)) startAuto();
+    if (!carousel.contains(document.activeElement)) {
+      paused = false;
+      startAuto();
+    }
   });
 
   carousel.addEventListener('touchstart', event => {
@@ -109,7 +101,9 @@
     startAuto();
   }, { passive: true });
 
-  window.addEventListener("resize", updateCarouselHeight);
+  document.addEventListener('visibilitychange', startAuto);
+  reducedMotion.addEventListener?.('change', startAuto);
+
   showSlide(0);
   startAuto();
 })();
