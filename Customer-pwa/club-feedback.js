@@ -85,6 +85,20 @@
         : "justify-self:start;max-width:96%;background:#fff2df;padding:11px 13px;border-radius:13px;line-height:1.9;white-space:pre-wrap";
       bubble.textContent = text;
       log.appendChild(bubble);
+      if (role === "assistant" && window.speechSynthesis && window.SpeechSynthesisUtterance) {
+        const speak = document.createElement("button");
+        speak.type = "button";
+        speak.textContent = "🔊 شنیدن پاسخ";
+        speak.style.cssText = "justify-self:start;border:1px solid #ead8bd;background:#fff;border-radius:9px;padding:6px 10px;color:#865020;font-size:12px";
+        speak.addEventListener("click", () => {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = "fa-IR";
+          utterance.rate = 0.95;
+          window.speechSynthesis.speak(utterance);
+        });
+        log.appendChild(speak);
+      }
       log.scrollTop = log.scrollHeight;
     }
 
