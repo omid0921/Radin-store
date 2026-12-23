@@ -458,6 +458,10 @@ async function saveProduct(e){
   msg.textContent="حجم هر عکس نباید بیشتر از ۵ مگابایت باشد.";
   return;
  }
+ if(imageFiles.reduce((sum,file)=>sum+file.size,0)>15*1024*1024){
+  msg.textContent="حجم مجموع عکس‌ها نباید بیشتر از ۱۵ مگابایت باشد؛ عکس‌ها را در چند نوبت بارگذاری کن.";
+  return;
+ }
 
  const warrantyEnabled = v.get("warrantyEnabled") === "true";
  const warrantyMonths = warrantyEnabled ? Number(v.get("warrantyMonths")) : null;
@@ -990,6 +994,8 @@ if(uploadButton){
  const files=Array.from(picker.files||[]);
  if(!files.length){message.textContent="ابتدا عکس انتخاب کن.";return;}
  if(oldImages.length+files.length>5){message.textContent="حداکثر ۵ عکس برای هر محصول مجاز است.";return;}
+ if(files.some(file=>file.size>5*1024*1024)){message.textContent="حجم هر عکس نباید بیشتر از ۵ مگابایت باشد.";return;}
+ if(files.reduce((sum,file)=>sum+file.size,0)>15*1024*1024){message.textContent="حجم مجموع عکس‌ها نباید بیشتر از ۱۵ مگابایت باشد.";return;}
  uploadButton.disabled=true;
  message.textContent="در حال بارگذاری عکس‌ها...";
  try{
