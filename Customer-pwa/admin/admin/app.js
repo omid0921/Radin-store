@@ -335,7 +335,7 @@ async function productPage(){
           <label class="field">پس‌زمینه خروجی<select id="studioBackground"><option value="#ffffff">سفید فروشگاهی</option><option value="#f4f0e8">کرم روشن رادین</option><option value="#eeeeee">خاکستری روشن</option><option value="transparent">شفاف</option></select></label>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn alt" id="studioRotate">چرخش ۹۰ درجه</button><button type="button" class="btn alt" id="studioReset">بازنشانی</button><button type="button" class="btn" id="studioDownload">ذخیره خروجی WebP</button></div>
           <hr><label class="field">اتصال خروجی به محصول<select id="studioTarget"><option value="main">عکس اصلی</option><option value="gallery">عکس گالری</option></select></label>
-          <label class="field">شناسه محصول<input id="studioProductId" placeholder="شناسه محصول را وارد کن"></label>
+          <label class="field">انتخاب محصول برای ذخیره تصویر<select id="studioProductId"><option value="">ابتدا محصول را انتخاب کن</option></select></label>
           <button type="button" class="btn" id="studioUpload">بارگذاری خروجی در محصول</button><div class="message" id="studioUploadMessage"></div>
         </div>
       </div>
@@ -649,6 +649,8 @@ async function loadProducts(){
  try{
   const d=await api("/admin/products");
   const a=Array.isArray(d)?d:(d.products||[]);
+  const studioProductSelect=document.getElementById("studioProductId");
+  if(studioProductSelect){const selected=studioProductSelect.value;studioProductSelect.innerHTML='<option value="">انتخاب محصول</option>'+a.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");if(a.some(p=>p.id===selected))studioProductSelect.value=selected;}
   if(!a.length){host.textContent="هنوز محصولی ثبت نشده است.";return}
   const searchInput=document.getElementById("productSearch");
     const stockFilter=document.getElementById("productStockFilter");
