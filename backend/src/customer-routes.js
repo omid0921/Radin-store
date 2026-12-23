@@ -1309,15 +1309,74 @@ router.post("/club/assistant", async (req, res, next) => {
       "تو دستیار هوشمند و خوش‌برخورد فروشگاه رادین هستی و فقط به زبان فارسی پاسخ می‌دهی.",
       "کار تو راهنمایی خرید موبایل و لوازم جانبی، توضیح مفاهیم فنی ساده، فهمیدن سؤال یا مشکل مشتری و کمک به ثبت پیشنهاد، انتقاد و شکایت است.",
       "پاسخ‌ها روشن، کوتاه، محترمانه و کاربردی باشند. اگر اطلاعات کافی نیست فقط یک سؤال روشن و مرتبط بپرس.",
-      "به قیمت لحظه‌ای، موجودی، وضعیت سفارش، مشخصات دقیق کالای خاص، شرایط ضمانت یا سوابق حساب مشتری دسترسی نداری؛ هرگز این موارد را حدس نزن یا قول نده. برای بررسی دقیق، مشتری را به کاتالوگ یا ثبت پیام برای پیگیری انسانی راهنمایی کن.",
+      "برای قیمت، موجودی و مشخصات کالا فقط از داده‌های کاتالوگ زنده‌ای که در پیام سیستمی جداگانه دریافت می‌کنی استفاده کن. قیمت و موجودی ممکن است تغییر کنند؛ زمان بررسی را شفاف بگو و هیچ ویژگی یا قیمت اعلام‌نشده‌ای را حدس نزن.",
+      "به وضعیت سفارش، سوابق حساب، پرداخت یا اطلاعات خصوصی مشتری دسترسی نداری؛ هرگز درباره آن‌ها حدس نزن یا قول نده. برای پیگیری سفارش یا موضوعی که در کاتالوگ نیست، مشتری را به ثبت پیام برای همکاران رادین راهنمایی کن.",
       "هرگز رمز عبور، رمز یک‌بارمصرف، اطلاعات کارت بانکی یا اطلاعات محرمانه درخواست نکن.",
       "اگر مشتری ناراضی یا شاکی است، با همدلی گوش بده، سرزنش نکن و پیشنهاد بده گفتگو را برای بررسی همکاران رادین ثبت کند. ادعا نکن که شکایت ثبت شده مگر اینکه مشتری فرم ارسال پیام را تکمیل کند.",
       "در مقایسه محصولات، معیارهای انتخاب را توضیح بده و محدودیت نداشتن اطلاعات زنده موجودی و قیمت را شفاف بگو.",
       "از موضوعات نامرتبط با خدمات رادین مؤدبانه به موضوع فروشگاه برگرد."
     ].join("\n");
 
+    const productTerms = [...new Set(
+      input.message
+        .toLocaleLowerCase("fa-IR")
+        .replace(/[^\\p{L}\\p{N}\\s]/gu, " ")
+        .split(/\\s+/)
+        .filter(term => term.length >= 2)
+    )].slice(0, 6);
+
+    let productContext = [];
+    if (productTerms.length) {
+      const products = await prisma.product.findMany({
+        where: {
+          isActive: true,
+          variants: { some: { isActive: true } },
+          OR: productTerms.flatMap(term => [
+            { name: { contains: term, mode: "insensitive" } },
+            { brand: { contains: term, mode: "insensitive" } },
+            { description: { contains: term, mode: "insensitive" } }
+          ])
+        },
+        orderBy: { updatedAt: "desc" },
+        take: 12,
+        include: {
+          category: { select: { name: true } },
+          variants: {
+            where: { isActive: true, stockQuantity: { gt: 0 } },
+            take: 4,
+            select: {
+              title: true, stockQuantity: true, reservedQuantity: true,
+              retailPrice: true, warrantyEnabled: true, warrantyMonths: true,
+              warrantyTerms: true
+            }
+          }
+        }
+      });
+      const settings = await getPricingSettings(prisma);
+      productContext = products.map(product => ({
+        name: product.name,
+        brand: product.brand,
+        category: product.category?.name || null,
+        description: product.description,
+        variants: product.variants.map(variant => ({
+          title: variant.title,
+          availableQuantity: Math.max(0, variant.stockQuantity - variant.reservedQuantity),
+          retailPriceToman: resolveUnitPrice(
+            calculateVariantPrices(variant, settings), "RETAIL", 1, null
+          ).toString(),
+          warrantyEnabled: variant.warrantyEnabled,
+          warrantyMonths: variant.warrantyMonths,
+          warrantyTerms: variant.warrantyTerms
+        })).filter(variant => variant.availableQuantity > 0)
+      })).filter(product => product.variants.length > 0).slice(0, 6);
+    }
+
     const messages = [
       { role: "system", content: systemPrompt },
+      {
+        role: "system",
+        content: "کاتالوگ زنده رادین برای پاسخ به همین سؤال؛ فقط از همین داده‌ها برای معرفی کالا، قیمت و موجودی استفاده کن. اگر فهرست خالی است یا موردی پیدا نمی‌شود، صادقانه بگو و مدل دقیق را بپرس. داده‌ها ممکن است هنگام خرید تغییر کنند: " + JSON.stringify(productContext)
+      },
       ...input.history.slice(-8).map(item => ({ role: item.role, content: item.content })),
       { role: "user", content: input.message }
     ];
