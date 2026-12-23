@@ -1300,10 +1300,9 @@ router.post("/club/assistant", async (req, res, next) => {
       }).strict()).max(8).optional().default([])
     }).strict().parse(req.body || {});
 
-    const gateway = String(process.env.NEON_AI_GATEWAY_BASE_URL || "").trim().replace(/\/+$/, "");
-    const token = String(process.env.NEON_AI_GATEWAY_TOKEN || "").trim();
-    if (!gateway || !token) {
-      return res.status(503).json({ message: "دستیار هوشمند رادین فعلاً در دسترس نیست؛ می‌توانی پیامت را از بخش صدای مشتری برای فروشگاه بفرستی." });
+    const token = String(process.env.GROQ_API_KEY || "").trim();
+    if (!token) {
+      return res.status(503).json({ message: "دستیار هوشمند رادین هنوز به سرویس جدید متصل نشده است؛ می‌توانی پیامت را از بخش صدای مشتری برای فروشگاه بفرستی." });
     }
 
     const systemPrompt = [
@@ -1385,23 +1384,27 @@ router.post("/club/assistant", async (req, res, next) => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);
     try {
-      const response = await fetch(`${gateway}/v1/chat/completions`, {
+      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          model: process.env.RADIN_AI_MODEL || "gpt-5-mini",
+          model: process.env.RADIN_AI_MODEL || "openai/gpt-oss-20b",
           messages,
-          temperature: 0.35,
-          max_tokens: 550
+          max_completion_tokens: 700,
+          reasoning_effort: "low",
+          reasoning_format: "hidden"
         }),
         signal: controller.signal
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        console.error("Radin club AI gateway request failed:", response.status);
+        console.error("Radin Groq chat request failed:", response.status);
+        if (response.status === 429) {
+          return res.status(429).json({ message: "ظرفیت رایگان دستیار فعلاً پر شده است؛ کمی بعد دوباره تلاش کن." });
+        }
         return res.status(503).json({ message: "دستیار هوشمند موقتاً پاسخ‌گو نیست؛ لطفاً کمی بعد دوباره تلاش کن یا پیامت را برای رادین ثبت کن." });
       }
       const answer = String(result.choices?.[0]?.message?.content || "").trim();
@@ -1458,50 +1461,52 @@ router.post("/club/assistant/transcribe", limitVoiceRequest, receiveVoice, async
       return res.status(400).json({ message: "صدایی دریافت نشد؛ دوباره ضبط کن." });
     }
 
-    const gateway = String(process.env.NEON_AI_GATEWAY_BASE_URL || "").trim().replace(/\/+$/, "");
-    const token = String(process.env.NEON_AI_GATEWAY_TOKEN || "").trim();
-    if (!gateway || !token) {
-      return res.status(503).json({ message: "سرویس صوتی رادین هنوز تنظیم نشده است." });
+    const token = String(process.env.GROQ_API_KEY || "").trim();
+    if (!token) {
+      return res.status(503).json({ message: "سرویس صوتی رادین هنوز به سرویس جدید متصل نشده است." });
     }
 
-    const model = String(process.env.RADIN_AUDIO_TRANSCRIPTION_MODEL || "gemini-3-8-flash").trim();
+    const model = String(process.env.RADIN_AUDIO_TRANSCRIPTION_MODEL || "whisper-large-v3-turbo").trim();
+    const mimeType = String(req.file.mimetype || "audio/webm").split(";")[0].trim();
+    const extensionByMime = {
+      "audio/webm": "webm",
+      "audio/mp4": "mp4",
+      "audio/ogg": "ogg",
+      "audio/wav": "wav",
+      "audio/mpeg": "mp3",
+      "audio/mp3": "mp3"
+    };
+    const extension = extensionByMime[mimeType];
+    if (!extension) {
+      return res.status(400).json({ message: "فرمت صدای ضبط‌شده برای تبدیل پشتیبانی نمی‌شود؛ دوباره ضبط کن." });
+    }
+
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
     try {
-      const response = await fetch(`${gateway}/gemini/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      const form = new FormData();
+      form.append("file", new Blob([req.file.buffer], { type: mimeType }), `radin-voice.${extension}`);
+      form.append("model", model);
+      form.append("language", "fa");
+      form.append("prompt", "گفتار فارسی مشتری فروشگاه رادین درباره موبایل و لوازم جانبی دیجیتال؛ نام برندها و اصطلاحات فنی را درست بنویس.");
+      form.append("response_format", "json");
+      form.append("temperature", "0");
+
+      const response = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
         method: "POST",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          contents: [{
-            role: "user",
-            parts: [
-              {
-                inlineData: {
-                  mimeType: String(req.file.mimetype || "audio/webm").split(";")[0].trim(),
-                  data: req.file.buffer.toString("base64")
-                }
-              },
-              {
-                text: "گفتار داخل فایل صوتی را دقیق و کامل به زبان فارسی پیاده‌سازی کن. فقط متن گفته‌شده را برگردان؛ توضیح، خلاصه، ترجمه یا حدس اضافه نکن. نام برند رادین و نام کالاهای دیجیتال را تا حد امکان درست بنویس. اگر گفتار قابل تشخیص نیست، رشته خالی برگردان."
-              }
-            ]
-          }],
-          generationConfig: { temperature: 0.1, maxOutputTokens: 700 }
-        }),
+        headers: { "Authorization": `Bearer ${token}` },
+        body: form,
         signal: controller.signal
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        console.error("Radin voice transcription gateway failed:", response.status);
+        console.error("Radin Groq voice transcription failed:", response.status);
+        if (response.status === 429) {
+          return res.status(429).json({ message: "ظرفیت رایگان تبدیل صدا فعلاً پر شده است؛ کمی بعد دوباره تلاش کن یا پیامت را تایپ کن." });
+        }
         return res.status(503).json({ message: "فعلاً تبدیل صدا به متن انجام نشد؛ دوباره تلاش کن یا پیامت را تایپ کن." });
       }
-      const transcript = (result.candidates?.[0]?.content?.parts || [])
-        .map(part => typeof part.text === "string" ? part.text : "")
-        .join("")
-        .trim();
+      const transcript = String(result.text || "").trim();
       if (!transcript) {
         return res.status(422).json({ message: "صدای واضحی تشخیص داده نشد؛ نزدیک‌تر به میکروفون صحبت کن و دوباره امتحان کن." });
       }
