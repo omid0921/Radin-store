@@ -48,7 +48,7 @@ function modal(title, body, extra = "") {
 
 function addNavigation() {
   if (document.getElementById("radinClubQuickNav")) return;
-  const anchor = document.querySelector(".club-magazine-wrap");
+  const anchor = document.querySelector(".club-section-title") || document.querySelector(".club-magazine-wrap");
   if (!anchor) return;
   const nav = document.createElement("section");
   nav.id = "radinClubQuickNav";
