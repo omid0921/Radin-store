@@ -2450,3 +2450,45 @@ body.club-active main>section:not(#clubPage){display:none!important}
 .custom-basket-footer .add:disabled{opacity:.5;cursor:not-allowed}
 .custom-cart-row{border-color:#edc99f}
 @media(max-width:600px){.custom-basket-row{align-items:flex-start;flex-direction:column}.custom-basket-row .qty{width:100%;justify-content:flex-end}.custom-basket-footer{align-items:stretch;flex-direction:column}.custom-basket-footer .add{width:100%}.variant-actions{flex-direction:column}}
+
+/* RADIN LIVE STORE + CLUB MONITOR */
+.radin-live-monitor{margin:18px 0 30px;padding:18px;border:1px solid #ead9c3;border-radius:22px;background:linear-gradient(145deg,#fffefa,#fff5e9);box-shadow:0 12px 30px rgba(80,54,27,.07)}
+.radin-monitor-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:13px}
+.radin-monitor-heading h2{margin:4px 0;color:#342b22;font-size:19px;font-weight:900}
+.radin-monitor-heading p{margin:3px 0 0;color:#857666;font-size:12px}
+.radin-monitor-controls{display:flex;align-items:center;gap:8px}
+.radin-monitor-controls button{width:36px;height:36px;border:1px solid #e6cba8;border-radius:50%;background:#fff;color:#b96a2b;font-size:22px;cursor:pointer}
+.radin-monitor-controls span{color:#8b7b68;font-size:11px;white-space:nowrap}
+.radin-monitor-viewport{overflow:hidden;direction:ltr;border-radius:17px}
+.radin-monitor-track{display:flex;width:100%;transition:transform .55s cubic-bezier(.22,.75,.25,1);will-change:transform}
+.radin-monitor-slide{flex:0 0 100%;min-width:100%;padding:2px;direction:rtl}
+.radin-monitor-card{display:grid;grid-template-columns:minmax(115px,26%) minmax(0,1fr);align-items:center;gap:18px;min-height:170px;padding:13px;border:1px solid #f0e2d0;border-radius:16px;background:rgba(255,255,255,.86)}
+.radin-monitor-image{display:grid;place-items:center;min-width:0;height:142px;overflow:hidden;border-radius:13px;background:#fffaf4}
+.radin-monitor-image img{display:block;width:100%;height:100%;object-fit:contain}
+.radin-monitor-placeholder{display:grid;place-items:center;width:100%;height:100%;color:#d77b36;font-size:48px;font-weight:900;background:linear-gradient(145deg,#fff4e7,#fffdf9)}
+.radin-monitor-copy{min-width:0}
+.radin-monitor-kicker{color:#c16a2a;font-size:11px;font-weight:900}
+.radin-monitor-copy h3{margin:5px 0;color:#332a21;font-size:17px;line-height:1.8}
+.radin-monitor-copy p{margin:0;color:#7e7162;font-size:12px;line-height:1.9}
+.radin-monitor-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:10px}
+.radin-monitor-meta strong{color:#a9571d;font-size:14px}
+.radin-monitor-note{color:#8a7a68;font-size:11px}
+.radin-monitor-action{display:inline-flex;align-items:center;justify-content:center;padding:8px 13px;border:1px solid #edc49f;border-radius:10px;background:#fff6ec;color:#a9551c;font:inherit;font-size:12px;font-weight:800;text-decoration:none;cursor:pointer}
+.radin-monitor-dots{display:flex;justify-content:center;gap:7px;margin-top:12px}
+.radin-monitor-dots button{width:8px;height:8px;padding:0;border:0;border-radius:20px;background:#dfd1c0;transition:width .2s,background .2s}
+.radin-monitor-dots button.is-active{width:23px;background:#d87932}
+@media(max-width:600px){
+ .radin-live-monitor{padding:13px;margin:14px 0 23px}
+ .radin-monitor-heading{align-items:flex-start}
+ .radin-monitor-heading h2{font-size:16px}
+ .radin-monitor-controls{gap:5px}
+ .radin-monitor-controls button{width:31px;height:31px}
+ .radin-monitor-controls span{display:none}
+ .radin-monitor-card{grid-template-columns:94px minmax(0,1fr);gap:11px;min-height:145px;padding:9px}
+ .radin-monitor-image{height:116px}
+ .radin-monitor-copy h3{font-size:14px}
+ .radin-monitor-copy p{font-size:11px}
+ .radin-monitor-meta{align-items:flex-start;flex-direction:column;gap:7px}
+ .radin-monitor-action{padding:7px 10px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.radin-monitor-track,.radin-monitor-dots button{transition:none}}
