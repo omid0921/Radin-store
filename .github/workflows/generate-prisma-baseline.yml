@@ -43,7 +43,7 @@ jobs:
           MIGRATION_DIR=prisma/migrations/20261124000000_init
           mkdir -p "$MIGRATION_DIR"
           git show "${BASELINE_COMMIT}:backend/prisma/schema.prisma" > /tmp/radin-baseline.prisma
-          npx prisma migrate diff --from-empty --to-schema-datamodel /tmp/radin-baseline.prisma --script > "$MIGRATION_DIR/migration.sql"
+          npx prisma migrate diff --from-empty --to-schema /tmp/radin-baseline.prisma --script > "$MIGRATION_DIR/migration.sql"
           test -s "$MIGRATION_DIR/migration.sql"
           echo "Generated baseline SQL lines: $(wc -l < "$MIGRATION_DIR/migration.sql")"
           git config user.name "github-actions[bot]"
