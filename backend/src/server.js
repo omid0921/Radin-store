@@ -11614,7 +11614,7 @@ app.patch(
               previousReturnedQuantity: previousQuantity,
               returnQuantity: Number(item.quantity)
             });
-            restockCost += restockedCostSnapshot;
+            if (!estimated) restockCost += restockedCostSnapshot;
           }
 
           await tx.customerReturnItem.update({
