@@ -8,7 +8,7 @@ import { getClientIp } from "./client-ip.js";
 import { isTrustedPagesProxyRequest } from "./pages-proxy-auth.js";
 import multer from "multer";
 import { inspectProductImage } from "./product-image-validation.js";
-import { optimizeProductImage, uploadProductImageObject, deleteProductImageObject, getProductImagePublicUrl } from "./product-image-storage.js";
+import { optimizeProductImage, uploadProductImageObject, deleteProductImageObject, getProductImagePublicUrl, getProductImageObjectKeyFromPublicUrl } from "./product-image-storage.js";
 import { randomUUID } from "node:crypto";
 import { createSecureQrToken } from "./radin-identity.js";
 import { recordCashLedgerOnce } from "./cash-ledger.js";
@@ -1058,6 +1058,32 @@ app.post("/admin/products", requireAuth, allowRoles("OWNER", "WAREHOUSE"), async
       images,
       message: "عکس از این محصول جدا شد؛ چون محصول دیگری هم از آن استفاده می‌کند، فایل اصلی محفوظ ماند."
     });
+  }
+
+  const neonStorageKey = getProductImageObjectKeyFromPublicUrl(url);
+  if (neonStorageKey) {
+    try {
+      await deleteProductImageObject(neonStorageKey);
+      return res.json({
+        ok: true,
+        fileDeleted: true,
+        imageUrl,
+        images,
+        message: "عکس با موفقیت از محصول و فضای ذخیره‌سازی رادین حذف شد."
+      });
+    } catch (error) {
+      console.error(
+        "Radin product image object cleanup failed:",
+        error?.status || error?.name || "StorageError"
+      );
+      return res.json({
+        ok: true,
+        fileDeleted: false,
+        imageUrl,
+        images,
+        message: "عکس از محصول جدا شد، اما حذف فایل از فضای ذخیره‌سازی انجام نشد."
+      });
+    }
   }
 
   const match = /^https:\/\/radin-store\.pages\.dev\/assets\/products\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(jpg|png|webp)$/i.exec(url);
