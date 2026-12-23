@@ -8697,6 +8697,22 @@ async function comboBasketsPage() {
   <label>ترتیب نمایش<input id="comboSortOrder" type="number" value="0"></label>
   <div class="panel" style="grid-column:1/-1"><div class="header"><b>اجزای سبد (حداقل دو قلم متفاوت)</b><button type="button" class="btn alt" id="comboAddItem">افزودن قلم</button></div><div id="comboItems"></div></div>
   <div><button class="btn" type="submit" id="comboSave">ذخیره سبد</button> <button class="btn alt" type="button" id="comboReset">سبد جدید</button></div><p id="comboMessage" role="status"></p></form></section>`;
+
+  const basketFolders = [
+    {key:"mobile",name:"موبایل و محافظت",icon:"📱",subs:["قاب و کاور","محافظ صفحه و لنز","شارژ و انرژی","کابل و تبدیل","نگهدارنده موبایل"]},
+    {key:"laptop",name:"جانبی لپ‌تاپ",icon:"💻",subs:["کیف و کاور","پایه و خنک‌کننده","ماوس و کیبورد","هاب و تبدیل","شارژر و کابل"]},
+    {key:"console",name:"جانبی کنسول بازی",icon:"🎮",subs:["دسته و کنترلر","هدست و صدا","شارژر و پایه","کابل و اتصال","محافظ و کیف"]},
+    {key:"pc",name:"کامپیوتر و گیمینگ",icon:"🖥️",subs:["ماوس و کیبورد","هدست گیمینگ","اسپیکر","کابل و مبدل","لوازم میز گیمینگ"]},
+    {key:"audio",name:"صوتی و سرگرمی",icon:"🎧",subs:["هندزفری و ایرباد","هدفون و هدست","اسپیکر بلوتوثی","ساعت هوشمند","لوازم جانبی صوتی"]},
+    {key:"wholesale",name:"پک همکاران و مغازه‌داران",icon:"📦",subs:["پک اقتصادی","پک پرفروش","پک مکمل فروش","پک تنوع ویترین","پک شارژ مجدد موجودی"]}
+  ];
+  const folderPanel = document.createElement("section");
+  folderPanel.className = "panel";
+  folderPanel.innerHTML = "<h3>پوشه‌بندی سبدهای ترکیبی رادین</h3><p class=\"muted\">همه پوشه‌ها و زیرپوشه‌ها از ابتدا نمایش داده می‌شوند؛ حتی پوشه‌های خالی.</p><div class=\"grid\" style=\"grid-template-columns:repeat(auto-fit,minmax(220px,1fr))\">" +
+    basketFolders.map(function(folder){return "<article class=\"item\" style=\"padding:14px;min-width:0\"><div style=\"font-size:26px\">" + folder.icon + "</div><strong>" + esc(folder.name) + "</strong><div class=\"muted\" style=\"font-size:12px;margin:7px 0\">زیرپوشه‌ها</div><div style=\"display:flex;flex-wrap:wrap;gap:6px\">" + folder.subs.map(function(sub){return "<span style=\"border:1px solid #e8dfd3;border-radius:20px;padding:4px 8px;font-size:12px\">" + esc(sub) + "</span>";}).join("") + "</div><p class=\"muted\" style=\"font-size:12px;margin:8px 0 0\">آماده تکمیل و دسته‌بندی</p></article>";}).join("") +
+    "</div><p class=\"muted\" style=\"font-size:12px\">این مرحله فقط ساختار نمایشی را اضافه می‌کند؛ اتصال دائمی سبدها به پوشه‌ها نیازمند فیلد دیتابیسی و مهاجرت آزمایش‌شده است. موجودی آزمایشی به انبار واقعی اضافه نشده است.</p>";
+  main.insertBefore(folderPanel, main.firstElementChild);
+
   const itemHost = document.getElementById("comboItems");
   const productOptions = () => products.flatMap(p => (p.variants || []).filter(v => v.isActive).map(v => ({id:v.id,label:`${p.name} - ${v.title}`}))).map(v=>`<option value="${esc(v.id)}">${esc(v.label)}</option>`).join("");
   function addItem(row={}) {
@@ -8708,7 +8724,7 @@ async function comboBasketsPage() {
   async function load() {
     [products,baskets]=await Promise.all([api("/admin/products"),api("/admin/combo-baskets")]);
     if(!Array.isArray(products))products=products.products||[];
-    document.getElementById("comboList").innerHTML=baskets.length?`<div class="table-wrap"><table><thead><tr><th>سبد</th><th>اجزا</th><th>قیمت پایه</th><th>تخفیف</th><th>ظرفیت فعلی</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>${baskets.map(b=>`<tr><td><b>${esc(b.title)}</b><div class="muted">${esc(b.description||"")}</div></td><td>${b.items.map(i=>`${esc(i.productName)} - ${esc(i.variantTitle)} × ${quantity(i.quantity)}`).join("<br>")}</td><td>${money(b.subtotal)}</td><td>${b.discountType==="PERCENT"?quantity(b.discountValue)+"٪":money(b.discountValue)}</td><td>${quantity(b.availableQuantity)}</td><td>${({DRAFT:"پیش‌نویس",ACTIVE:"فعال",ARCHIVED:"بایگانی"})[b.status]||b.status}</td><td><button class="btn alt" data-combo-edit="${esc(b.id)}">ویرایش</button></td></tr>`).join("")}</tbody></table></div>`:"هنوز سبدی ثبت نشده است.";
+    document.getElementById("comboList").innerHTML=baskets.length?`<div class="table-wrap"><table><thead><tr><th>سبد</th><th>اجزا</th><th>قیمت پایه</th><th>تخفیف</th><th>ظرفیت فعلی</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>${baskets.map(b=>`<tr><td><b>${esc(b.title)}</b><div class="muted">${esc(b.description||"")}</div></td><td>${b.items.map(i=>`<div style="padding:5px 0;border-bottom:1px solid #eee"><b>${esc(i.productName)} - ${esc(i.variantTitle)}</b><div class="muted">تعداد در هر سبد: ${quantity(i.quantity)} · موجودی کل: ${quantity(i.stockQuantity)} · رزروشده: ${quantity(i.reservedQuantity)} · قابل استفاده: ${quantity(Math.max(0,Number(i.stockQuantity||0)-Number(i.reservedQuantity||0)))}</div></div>`).join("")}</td><td>${money(b.subtotal)}</td><td>${b.discountType==="PERCENT"?quantity(b.discountValue)+"٪":money(b.discountValue)}</td><td>${quantity(b.availableQuantity)}</td><td>${({DRAFT:"پیش‌نویس",ACTIVE:"فعال",ARCHIVED:"بایگانی"})[b.status]||b.status}</td><td><button class="btn alt" data-combo-edit="${esc(b.id)}">ویرایش</button></td></tr>`).join("")}</tbody></table></div>`:"هنوز سبدی ثبت نشده است.";
     document.querySelectorAll("[data-combo-edit]").forEach(btn=>btn.onclick=()=>edit(baskets.find(x=>x.id===btn.dataset.comboEdit)));
   }
   function edit(b) { if(!b)return;editingId=b.id;document.getElementById("comboTitle").value=b.title;document.getElementById("comboImage").value=b.imageUrl||"";document.getElementById("comboDescription").value=b.description||"";document.getElementById("comboStatus").value=b.status;document.getElementById("comboDiscountType").value=b.discountType;document.getElementById("comboDiscountValue").value=b.discountValue;document.getElementById("comboStartsAt").value=b.startsAt?new Date(b.startsAt).toISOString().slice(0,16):"";document.getElementById("comboEndsAt").value=b.endsAt?new Date(b.endsAt).toISOString().slice(0,16):"";document.getElementById("comboSortOrder").value=b.sortOrder||0;itemHost.innerHTML="";b.items.forEach(i=>addItem(i));document.getElementById("comboFormTitle").textContent="ویرایش سبد آماده";document.getElementById("comboSave").textContent="ذخیره تغییرات";main.scrollIntoView({behavior:"smooth"}); }
