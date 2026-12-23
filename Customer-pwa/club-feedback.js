@@ -88,11 +88,13 @@
     let voiceChunks = [];
     let voiceTimer = null;
     let voiceStarting = false;
+    let discardVoiceOnStop = false;
 
     function cleanupVoiceCapture() {
       if (voiceTimer) window.clearTimeout(voiceTimer);
       voiceTimer = null;
       if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        discardVoiceOnStop = true;
         try { mediaRecorder.stop(); } catch (_) {}
       }
       mediaStream?.getTracks?.().forEach(track => track.stop());
@@ -203,6 +205,7 @@
         ];
         const mimeType = supportedTypes.find(type => window.MediaRecorder.isTypeSupported(type));
         mediaRecorder = new window.MediaRecorder(mediaStream, mimeType ? { mimeType } : undefined);
+        discardVoiceOnStop = false;
         voiceChunks = [];
         mediaRecorder.ondataavailable = event => {
           if (event.data?.size) voiceChunks.push(event.data);
@@ -213,6 +216,12 @@
           el("rfChatStatus").textContent = "ضبط صدا با خطا روبه‌رو شد؛ دوباره تلاش کن.";
         };
         mediaRecorder.onstop = async () => {
+          if (discardVoiceOnStop) {
+            discardVoiceOnStop = false;
+            mediaRecorder = null;
+            voiceChunks = [];
+            return;
+          }
           if (voiceTimer) window.clearTimeout(voiceTimer);
           voiceTimer = null;
           mediaStream?.getTracks?.().forEach(track => track.stop());
