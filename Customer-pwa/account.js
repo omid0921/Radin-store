@@ -408,14 +408,14 @@
 
 
   const wholesaleStatusLabels = {
-    PENDING: "در انتظار بررسی مدیریت",
-    APPROVED: "درخواست همکاری تأیید شده",
-    REJECTED: "درخواست همکاری تأیید نشده"
+    PENDING: "درخواستت در حال بررسیه",
+    APPROVED: "درخواست همکاری‌ات تأیید شده",
+    REJECTED: "این بار درخواستت تأیید نشد؛ برای اطلاع از جزئیات با رادین در تماس باش"
   };
 
   const wholesaleTypeLabels = {
-    CASH: "همکاری عمده نقدی",
-    CREDIT: "درخواست بررسی همکاری اعتباری"
+    CASH: "خرید عمده نقدی",
+    CREDIT: "درخواست خرید اعتباری"
   };
 
   async function loadWholesaleApplications() {
@@ -506,10 +506,10 @@
 
     form.innerHTML = `
       <div class="wholesale-form-welcome">
-        <span>🤝 به جمع همکاران رادین خوش آمدی</span>
-        <h3>برای شروع همکاری، چند مشخصات کوتاه از کسب‌وکارت ثبت کن</h3>
-        <p class="wholesale-form-intro">نام فروشگاه یا کسب‌وکار، شهر و نشانی محل فعالیتت رو وارد کن. درخواستت مستقیم برای مدیریت رادین ارسال می‌شه و برای بررسی شرایط و هماهنگی ادامه همکاری باهات تماس می‌گیریم.</p>
-        <small>راه ارتباطی ما شماره موبایلیه که باهاش وارد حساب کاربری شدی.</small>
+        <span>🧡 خوش اومدی؛ شروع همکاری از همین‌جاست</span>
+        <h3>چندتا اطلاعات کوتاه بده تا باهات آشنا بشیم</h3>
+        <p class="wholesale-form-intro">اسم فروشگاه یا کسب‌وکارت، شهر و نشانی رو برامون بنویس. درخواستت به مدیریت رادین می‌رسه و برای صحبت درباره شرایط همکاری و هماهنگی قدم بعدی باهات تماس می‌گیریم.</p>
+        <small>شماره تماست همون شماره‌ایه که باهاش وارد حساب رادین شدی؛ پس مطمئن شو در دسترسته.</small>
       </div>
 
       <label>نوع همکاری
@@ -521,7 +521,7 @@
 
       <p class="wholesale-credit-note" id="wholesaleTypeHint"></p>
 
-      <label>نام فروشگاه یا کسب‌وکار
+      <label>اسم فروشگاه یا کسب‌وکارت
         <input name="businessName" required minlength="2" maxlength="160" placeholder="نام فروشگاه یا مجموعه">
       </label>
 
@@ -529,11 +529,11 @@
         <input name="city" required minlength="2" maxlength="100" placeholder="نام شهر">
       </label>
 
-      <label>نشانی کسب‌وکار (اختیاری)
+      <label>نشانی فروشگاه یا محل فعالیت (اختیاری)
         <input name="address" maxlength="1000" placeholder="نشانی فروشگاه یا محل فعالیت">
       </label>
 
-      <p class="wholesale-credit-note">پس از ثبت، وضعیت درخواست را از همین بخش در حساب کاربری پیگیری کن. ثبت درخواست به معنی تأیید خودکار همکاری نیست.</p>
+      <p class="wholesale-credit-note">بعد از ثبت، درخواستت رو همین‌جا در حساب کاربری دنبال کن. همکاران رادین برای ادامه هماهنگی باهات تماس می‌گیرن؛ ثبت درخواست به‌تنهایی به معنی تأیید نهایی نیست.</p>
 
       <button class="primary full" type="submit">ثبت درخواست همکاری</button>
       <button class="address-cancel-button full" type="button">انصراف</button>
