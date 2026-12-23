@@ -242,14 +242,38 @@ function scoreProductSearch(product, query){
   return score + matched * 2;
 }
 function renderProducts(){
-  const q=normalizeSearchText($('#search').value);
+ const q=normalizeSearchText($('#search').value);
  const cat=state.categoryViewId;
  const branch=getCategoryBranchIds(cat);
-  const list=state.products.filter(p=>Array.isArray(p.variants)&&p.variants.some(v=>Number(v.stockQuantity)>0)).filter(p=>!cat||branch.has(p.category?.id)).map(p=>({...p,_searchScore:scoreProductSearch(p,q)})).filter(p=>!q||p._searchScore>0).sort((a,b)=>b._searchScore-a._searchScore);
- $('#products').innerHTML=list.map(p=>{
+ const list=state.products
+  .filter(p=>Array.isArray(p.variants)&&p.variants.some(v=>Number(v.stockQuantity)>0))
+  .filter(p=>!cat||branch.has(p.category?.id))
+  .map(p=>({...p,_searchScore:scoreProductSearch(p,q)}))
+  .filter(p=>!q||p._searchScore>0);
+
+ const renderProductCard=p=>{
   const images=[...new Set([p.imageUrl,...(Array.isArray(p.images)?p.images:[])].filter(Boolean))].slice(0,5);
   const imageHtml=images.length?'<button type="button" class="product-gallery-open" data-gallery-product="'+escapeHtml(p.id)+'" aria-label="مشاهده تصاویر '+escapeHtml(p.name)+'"><img class="product-image" src="'+escapeHtml(images[0])+'" alt="'+escapeHtml(p.name)+'" loading="lazy">'+(images.length>1?'<span class="gallery-image-count">'+images.length+' تصویر</span>':'')+'</button>':'';
   return '<article class="product">'+imageHtml+'<div class="muted">'+escapeHtml(p.category?.name||'محصول')+'</div><h3><button type="button" class="product-title-open" data-detail-product="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</button></h3>'+(p.brand?'<div class="brand-name">برند: '+escapeHtml(p.brand)+'</div>':'')+(p.description?'<div class="muted">'+escapeHtml(p.description)+'</div>':'')+p.variants.filter(v=>Number(v.stockQuantity)>0).map(v=>'<div class="variant"><div><div>'+escapeHtml(v.title)+'</div><div class="price">'+money(getVariantDisplayPrice(v,1))+'</div><div class="stock">'+(v.stockQuantity>0?'موجود':'ناموجود')+'</div></div><div class="variant-actions"><button class="add" data-add="'+escapeHtml(v.id)+'" '+(v.stockQuantity<1?'disabled':'')+'>افزودن</button>'+(state.customBasketSettings.enabled?'<button type="button" class="custom-select-button" data-custom-select="'+escapeHtml(v.id)+'">'+(state.customBasketSelections.some(x=>x.variantId===v.id)?'حذف از انتخاب':'انتخاب سبدی')+'</button>':'')+'</div></div>').join('')+'</article>';
+ };
+
+ const categoryOrder=new Map(state.categories.map((item,index)=>[item.id,index]));
+ const groups=new Map();
+ list.forEach(product=>{
+  const key=product.category?.id||'__uncategorized__';
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(product);
+ });
+ const orderedGroups=[...groups.entries()].sort((a,b)=>{
+  if(a[0]==='__uncategorized__')return 1;
+  if(b[0]==='__uncategorized__')return -1;
+  return (categoryOrder.get(a[0])??Number.MAX_SAFE_INTEGER)-(categoryOrder.get(b[0])??Number.MAX_SAFE_INTEGER);
+ });
+ $('#products').innerHTML=orderedGroups.map(([categoryId,products])=>{
+  products.sort((a,b)=>b._searchScore-a._searchScore);
+  const category=categoryId==='__uncategorized__'?null:getCategory(categoryId);
+  const title=category?.name||'سایر محصولات';
+  return '<section class="product-category-row" aria-label="محصولات '+escapeHtml(title)+'"><div class="product-category-heading"><h3>'+escapeHtml(title)+'</h3><span>'+moneyCount(products.length)+' کالا</span></div><div class="product-category-track">'+products.map(renderProductCard).join('')+'</div></section>';
  }).join('');
  if(!list.length)setMessage('محصولی با این جست‌وجو پیدا نشد.');else setMessage('',false);
 }

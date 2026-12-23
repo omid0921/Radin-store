@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v46-visible-assistant-entry';
+const CACHE = 'radin-customer-v47-category-product-rows';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
