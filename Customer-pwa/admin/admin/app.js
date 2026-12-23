@@ -780,34 +780,25 @@ ${(p.variants||[]).map(v=>`
 </div>
 </section>
 
-<div class="image-editor">
-          <div class="product-image-list">
-            ${p.imageUrl ? `
-              <div class="product-image-entry">
-                <strong>تصویر اصلی</strong>
-                <img data-product-image data-url="${esc(p.imageUrl)}" src="${esc(p.imageUrl)}" alt="${esc(p.name)}" style="width:130px;height:120px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:8px 0" loading="lazy">
-                <button type="button" class="btn" data-delete-image="${esc(p.id)}" data-image-url="${esc(p.imageUrl)}">حذف تصویر اصلی</button>
-              </div>
-            ` : '<div class="muted">تصویر اصلی ثبت نشده است.</div>'}
-            ${(p.images||[]).map((url,index)=>`
-              <div class="product-image-entry">
-                <strong>تصویر جانبی ${index+1}</strong>
-                <img data-product-image data-url="${esc(url)}" src="${esc(url)}" alt="${esc(p.name)}" style="width:110px;height:100px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:8px 0" loading="lazy">
-                <button type="button" class="btn" data-set-main-image="${esc(p.id)}" data-image-url="${esc(url)}">انتخاب به‌عنوان عکس اصلی</button>
-                <button type="button" class="btn" data-delete-image="${esc(p.id)}" data-image-url="${esc(url)}">حذف عکس</button>
-              </div>
-            `).join("")}
-          </div>
-          <label class="field">انتخاب عکس از گالری گوشی (حداکثر ۵ عکس)
-            <input type="file" accept="image/jpeg,image/png,image/webp" multiple data-image-files>
-          </label>
-          <button type="button" class="btn" data-upload-images="${esc(p.id)}">بارگذاری عکس‌های انتخاب‌شده</button>
-          <label class="field">آدرس تصویر محصول
-            <input type="url" data-image-url value="${esc(p.imageUrl||"")}" placeholder="https://...">
-          </label>
-          <button type="button" class="btn" data-save-image="${esc(p.id)}">ذخیره تصویر</button>
-          <span class="message" data-image-message></span>
-        </div>
+<div class="image-editor" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">
+ <section class="product-image-entry">
+  <h3>عکس اصلی محصول</h3>
+  ${p.imageUrl ? `<img data-product-image data-url="${esc(p.imageUrl)}" src="${esc(p.imageUrl)}" alt="${esc(p.name)}" style="width:100%;max-width:220px;height:180px;object-fit:contain;background:#fff;border-radius:10px;display:block;margin:8px 0" loading="lazy"><button type="button" class="btn alt" data-delete-image="${esc(p.id)}" data-image-url="${esc(p.imageUrl)}">حذف عکس اصلی</button>` : '<p class="muted">عکس اصلی هنوز ثبت نشده است.</p>'}
+  <label class="field">انتخاب یا جایگزینی عکس اصلی<input type="file" accept="image/jpeg,image/png,image/webp" data-main-image-file></label>
+  <button type="button" class="btn" data-upload-main-image="${esc(p.id)}">ذخیره عکس اصلی</button>
+  <label class="field">یا نشانی اینترنتی عکس اصلی<input type="url" data-main-image-url value="${esc(p.imageUrl||"")}" placeholder="https://..."></label>
+  <button type="button" class="btn alt" data-save-main-image-url="${esc(p.id)}">ذخیره نشانی عکس اصلی</button>
+ </section>
+ <section class="product-image-entry">
+  <h3>گالری تصاویر تکمیلی (${(p.images||[]).length}/۴)</h3>
+  <div class="product-image-list">
+   ${(p.images||[]).map((url,index)=>`<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0"><strong>عکس گالری ${index+1}</strong><img data-product-image data-url="${esc(url)}" src="${esc(url)}" alt="${esc(p.name)}" style="width:100%;max-width:180px;height:130px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:8px 0" loading="lazy"><button type="button" class="btn alt" data-set-main-image="${esc(p.id)}" data-image-url="${esc(url)}">انتقال به عکس اصلی</button><button type="button" class="btn alt" data-delete-image="${esc(p.id)}" data-image-url="${esc(url)}">حذف از گالری</button></div>`).join("")}
+  </div>
+  <label class="field">افزودن عکس به گالری (حداکثر ۴ عکس)<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-gallery-image-files></label>
+  <button type="button" class="btn" data-upload-gallery-images="${esc(p.id)}">افزودن به گالری</button>
+ </section>
+ <span class="message" data-image-message style="grid-column:1/-1"></span>
+</div>
     <p class="muted">برای ساخت زیر‌دسته، والد موردنظر را انتخاب کنید. هر دسته‌ای می‌تواند زیر‌دسته داشته باشد و تعداد سطوح محدود نیست.</p>
      <label class="field">دسته‌بندی محصول
 <select data-product-category>
