@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v38-contact';
+const CACHE = 'radin-customer-v39-club-page';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
