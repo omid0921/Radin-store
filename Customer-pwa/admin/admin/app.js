@@ -839,7 +839,7 @@ ${(p.variants||[]).map(v=>`
  <section class="product-image-entry">
   <h3>گالری تصاویر تکمیلی (${(p.images||[]).length}/۴)</h3>
   <div class="product-image-list">
-   ${(p.images||[]).map((url,index)=>`<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0"><strong>عکس گالری ${index+1}</strong><img data-product-image data-url="${esc(url)}" src="${esc(url)}" alt="${esc(p.name)}" style="width:100%;max-width:180px;height:130px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:8px 0" loading="lazy"><button type="button" class="btn alt" data-set-main-image="${esc(p.id)}" data-image-url="${esc(url)}">انتقال به عکس اصلی</button><button type="button" class="btn alt" data-delete-image="${esc(p.id)}" data-image-url="${esc(url)}">حذف از گالری</button></div>`).join("")}
+   ${(p.images||[]).map((url,index)=>`<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0"><strong>عکس گالری ${index+1}</strong><img data-product-image data-url="${esc(url)}" src="${esc(url)}" alt="${esc(p.name)}" style="width:100%;max-width:180px;height:130px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:8px 0" loading="lazy"><button type="button" class="btn alt" data-move-gallery="${esc(p.id)}" data-gallery-index="${index}" data-direction="up" ${index===0?"disabled":""}>↑ جابه‌جایی به بالا</button><button type="button" class="btn alt" data-move-gallery="${esc(p.id)}" data-gallery-index="${index}" data-direction="down" ${index===(p.images||[]).length-1?"disabled":""}>↓ جابه‌جایی به پایین</button><button type="button" class="btn alt" data-set-main-image="${esc(p.id)}" data-image-url="${esc(url)}">انتقال به عکس اصلی</button><button type="button" class="btn alt" data-delete-image="${esc(p.id)}" data-image-url="${esc(url)}">حذف از گالری</button></div>`).join("")}
   </div>
   <label class="field">افزودن عکس به گالری (حداکثر ۴ عکس)<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-gallery-image-files></label>
   <button type="button" class="btn" data-upload-gallery-images="${esc(p.id)}">افزودن به گالری</button>
@@ -983,8 +983,9 @@ if(mainButton){
  const item=mainButton.closest(".item");
  const message=item.querySelector("[data-image-message]");
  const selectedUrl=mainButton.dataset.imageUrl;
- const allImages=Array.from(item.querySelectorAll("[data-product-image]")).map(img=>img.dataset.url).filter(Boolean);
- const images=[...new Set(allImages.filter(url=>url!==selectedUrl))];
+ const currentMain=item.querySelector("[data-main-image-url]")?.value||"";
+ const allImages=Array.from(item.querySelectorAll("[data-product-image]")).map(img=>img.dataset.url).filter(url=>url&&url!==currentMain);
+ const images=[...new Set(allImages.filter(url=>url!==selectedUrl))].slice(0,4);
  mainButton.disabled=true;
  message.textContent="در حال تغییر تصویر اصلی...";
  try{
@@ -998,6 +999,21 @@ if(mainButton){
   message.textContent="تغییر انجام نشد: "+error.message;
   mainButton.disabled=false;
  }
+ return;
+}
+const moveGalleryButton=event.target.closest("[data-move-gallery]");
+if(moveGalleryButton){
+ const message=moveGalleryButton.closest(".item").querySelector("[data-image-message]");
+ moveGalleryButton.disabled=true;
+ try{
+  const data=await api("/admin/products"),rows=Array.isArray(data)?data:(data.products||[]),product=rows.find(p=>p.id===moveGalleryButton.dataset.moveGallery);
+  if(!product)throw Error("محصول پیدا نشد.");
+  const images=[...(product.images||[])],index=Number(moveGalleryButton.dataset.galleryIndex),next=index+(moveGalleryButton.dataset.direction==="up"?-1:1);
+  if(next<0||next>=images.length)throw Error("جایگاه انتخابی معتبر نیست.");
+  [images[index],images[next]]=[images[next],images[index]];
+  await api("/admin/products/"+encodeURIComponent(product.id),{method:"PATCH",body:JSON.stringify({images})});
+  message.textContent="ترتیب عکس‌های گالری ذخیره شد.";await loadProducts();
+ }catch(error){message.textContent="تغییر ترتیب انجام نشد: "+error.message;moveGalleryButton.disabled=false;}
  return;
 }
 const deleteButton=event.target.closest("[data-delete-image]");
