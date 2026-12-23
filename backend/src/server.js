@@ -1386,6 +1386,7 @@ app.get("/admin/inventory-movement", requireAuth, allowRoles("OWNER"), asyncRout
         items: {
           select: {
             quantity: true, disposition: true,
+            restockedCostSnapshot: true, restockedCostEstimated: true,
             orderItem: { select: { quantity: true, totalCostSnapshot: true, unitCostSnapshot: true } }
           }
         }
@@ -1440,12 +1441,14 @@ app.get("/admin/inventory-movement", requireAuth, allowRoles("OWNER"), asyncRout
   for (const row of customerReturns) for (const item of row.items) {
     if (item.disposition !== "RESTOCK") continue;
     const source = item.orderItem;
-    let cost = null;
-    let kind = "EXACT";
-    if (source?.totalCostSnapshot !== null && source?.totalCostSnapshot !== undefined &&
-        Number(source.quantity) > 0) {
+    let cost = item.restockedCostSnapshot ?? null;
+    let kind = item.restockedCostEstimated ? "ESTIMATED" : "EXACT";
+    if (cost === null && source?.totalCostSnapshot !== null &&
+        source?.totalCostSnapshot !== undefined && Number(source.quantity) > 0) {
       cost = (BigInt(source.totalCostSnapshot) * BigInt(item.quantity)) / BigInt(source.quantity);
-    } else if (source?.unitCostSnapshot !== null && source?.unitCostSnapshot !== undefined) {
+      kind = "ESTIMATED";
+    } else if (cost === null && source?.unitCostSnapshot !== null &&
+        source?.unitCostSnapshot !== undefined) {
       cost = BigInt(source.unitCostSnapshot) * BigInt(item.quantity);
       kind = "ESTIMATED";
     }
@@ -11572,13 +11575,50 @@ app.patch(
         if (!orderItem) {
           throw Object.assign(new Error("ردیف فروش اصلی پیدا نشد."), { status: 409 });
         }
+        let restockedCostSnapshot = null;
         if (item.disposition === "RESTOCK") {
-          if (orderItem.unitCostSnapshot != null) {
-            restockCost += BigInt(orderItem.unitCostSnapshot) * BigInt(item.quantity);
-          } else if (orderItem.totalCostSnapshot != null && orderItem.quantity > 0) {
-            restockCost += BigInt(orderItem.totalCostSnapshot) *
-              BigInt(item.quantity) / BigInt(orderItem.quantity);
+          const previousRestocks = await tx.customerReturnItem.aggregate({
+            where: {
+              orderItemId: orderItem.id,
+              disposition: "RESTOCK",
+              customerReturn: { status: "COMPLETED", id: { not: current.id } }
+            },
+            _sum: { quantity: true }
+          });
+          const previousQuantity = Number(previousRestocks._sum.quantity || 0);
+          const cumulativeQuantity = previousQuantity + Number(item.quantity);
+          if (!Number.isSafeInteger(previousQuantity) || previousQuantity < 0 ||
+              cumulativeQuantity > orderItem.quantity) {
+            throw Object.assign(new Error("تعداد مرجوعی سالم از تعداد فروش اصلی بیشتر شده است."), { status: 409 });
           }
+
+          let sourceCost = null;
+          let estimated = false;
+          if (orderItem.totalCostSnapshot != null) {
+            sourceCost = BigInt(orderItem.totalCostSnapshot);
+          } else if (orderItem.unitCostSnapshot != null) {
+            sourceCost = BigInt(orderItem.unitCostSnapshot) * BigInt(orderItem.quantity);
+            estimated = true;
+          }
+
+          if (sourceCost !== null) {
+            const costBefore = previousQuantity >= orderItem.quantity
+              ? sourceCost
+              : sourceCost * BigInt(previousQuantity) / BigInt(orderItem.quantity);
+            const costAfter = cumulativeQuantity >= orderItem.quantity
+              ? sourceCost
+              : sourceCost * BigInt(cumulativeQuantity) / BigInt(orderItem.quantity);
+            restockedCostSnapshot = costAfter - costBefore;
+            restockCost += restockedCostSnapshot;
+          }
+
+          await tx.customerReturnItem.update({
+            where: { id: item.id },
+            data: {
+              restockedCostSnapshot,
+              restockedCostEstimated: estimated
+            }
+          });
         }
 
         if (item.disposition !== "RESTOCK") {
@@ -11695,11 +11735,7 @@ app.patch(
                 remainingQuantity: { increment: item.quantity },
                 ...(lot.remainingLandedCost != null ? {
                   remainingLandedCost: {
-                    increment: orderItem.unitCostSnapshot != null
-                      ? BigInt(orderItem.unitCostSnapshot) * BigInt(item.quantity)
-                      : orderItem.totalCostSnapshot != null && Number(orderItem.quantity) > 0
-                        ? (BigInt(orderItem.totalCostSnapshot) * BigInt(item.quantity)) / BigInt(orderItem.quantity)
-                        : BigInt(lot.unitCost) * BigInt(item.quantity)
+                    increment: restockedCostSnapshot ?? 0n
                   }
                 } : {})
               }
