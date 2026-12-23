@@ -47,22 +47,108 @@ function modal(title, body, extra = "") {
 
 function addNavigation() {
   if (document.getElementById("radinClubQuickNav")) return;
-  const anchor = document.querySelector(".club-magazine-wrap,.club-content-grid");
+  const anchor = document.querySelector(".club-magazine-wrap");
   if (!anchor) return;
-  const nav = document.createElement("nav");
+  const nav = document.createElement("section");
   nav.id = "radinClubQuickNav";
+  nav.className = "club-quick-access";
   nav.setAttribute("aria-label","بخش‌های باشگاه رادین");
-  nav.style.cssText = "display:flex;flex-wrap:wrap;gap:10px;margin:18px 0";
-  nav.innerHTML = sections.map(([icon,title,id]) =>
-    `<button type="button" data-club-section="${id}" style="padding:10px 13px;border-radius:12px">${icon} ${escapeHtml(title)}</button>`
-  ).join("");
+  nav.innerHTML = `
+    <div class="club-quick-heading">
+      <span>همراهی در خانواده رادین</span>
+      <h2>از کجا شروع کنیم؟</h2>
+      <p>هر بخش را انتخاب کن و مستقیم وارد امکانات آن شو.</p>
+    </div>
+    <div class="club-quick-grid">
+      ${sections.map(([icon,title,id,description]) =>
+        `<button type="button" class="club-quick-card" data-club-section="${id}">
+          <span class="club-quick-icon">${icon}</span>
+          <strong>${escapeHtml(title)}</strong>
+          <small>${escapeHtml(description)}</small>
+          <span class="club-quick-arrow">مشاهده بخش ←</span>
+        </button>`
+      ).join("")}
+    </div>`;
   anchor.parentNode.insertBefore(nav, anchor);
-  nav.addEventListener("click", e => {
-    const b = e.target.closest("[data-club-section]");
-    if (!b) return;
-    const item = sections.find(x => x[2] === b.dataset.clubSection);
-    if (item) modal(item[1], item[3] + "\n\nاطلاعات و امکانات این بخش در حال تکمیل و اتصال به سامانه باشگاه رادین است.");
+  nav.addEventListener("click", event => {
+    const button = event.target.closest("[data-club-section]");
+    if (!button) return;
+    const item = sections.find(entry => entry[2] === button.dataset.clubSection);
+    if (!item) return;
+    const id = item[2];
+    if (["club-games","club-polls","club-reviews","club-suggestions"].includes(id)) {
+      const labels = {
+        "club-games":"مسابقه و سؤال",
+        "club-polls":"نظرسنجی‌ها",
+        "club-reviews":"تجربه مشتریان",
+        "club-suggestions":"پیشنهاد به رادین"
+      };
+      const proxy = document.createElement("button");
+      proxy.type = "button";
+      proxy.textContent = labels[id];
+      proxy.style.display = "none";
+      document.body.appendChild(proxy);
+      proxy.click();
+      proxy.remove();
+      return;
+    }
+    if (id === "club-referrals" || id === "club-offers") {
+      const token = window.RadinCustomerAuth?.getToken?.();
+      if (!token) {
+        document.getElementById("clubLogin")?.click();
+        return;
+      }
+      const target = document.getElementById("clubExtrasPanel") || document.getElementById("clubMemberArea");
+      target?.scrollIntoView({behavior:"smooth",block:"start"});
+      if (id === "club-offers") {
+        const heading = [...(target?.querySelectorAll("h3,h4") || [])]
+          .find(node => node.textContent.includes("هدیه‌های قابل دریافت"));
+        heading?.scrollIntoView({behavior:"smooth",block:"center"});
+      }
+      return;
+    }
+    openContentSection(item);
   });
+}
+
+async function openContentSection(item) {
+  const base = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\\/+$/, "");
+  const keywords = {
+    "club-news": /خبر|news|rss|رویداد/i,
+    "club-guides": /راهنما|guide|آموزش/i,
+    "club-tips": /نکته|ترفند|tip|کاربردی/i,
+    "club-gadgets": /گجت|gadget|معرفی محصول/i
+  };
+  if (item[2] === "club-offers") {
+    modal(item[1], "پیشنهادهای ویژه و هدیه‌های فعال باشگاه در این قسمت نمایش داده می‌شوند. برای دیدن هدیه‌های قابل دریافت و امتیاز لازم، وارد حساب کاربری شو و بخش «هدیه‌های قابل دریافت» را ببین.");
+    return;
+  }
+  modal(item[1], "در حال دریافت مطالب...");
+  try {
+    const response = await fetch(base + "/customer/club/content", {method:"GET",cache:"no-store"});
+    if (!response.ok) throw new Error("دریافت مطالب این بخش در حال حاضر ممکن نیست.");
+    const data = await response.json();
+    const all = Array.isArray(data.items) ? data.items : Array.isArray(data.content) ? data.content : [];
+    const pattern = keywords[item[2]];
+    const selected = all.filter(entry => pattern && pattern.test([entry.type,entry.title,entry.summary].join(" ")));
+    const host = document.querySelector("#radinClubDetail section > div");
+    if (!host) return;
+    if (!selected.length) {
+      host.textContent = "هنوز مطلب منتشرشده‌ای در این دسته وجود ندارد. به‌محض انتشار مطلب از پنل باشگاه، همین‌جا نمایش داده می‌شود.";
+      return;
+    }
+    host.innerHTML = selected.map(entry => {
+      const title = escapeHtml(entry.title || "مطلب باشگاه");
+      const summary = escapeHtml(entry.summary || "");
+      const body = escapeHtml(entry.body || entry.summary || "توضیحات تکمیلی ثبت نشده است.");
+      const source = safeUrl(entry.sourceUrl);
+      const sourceLink = source ? '<p><a href="' + escapeHtml(source) + '" target="_blank" rel="noopener noreferrer">مشاهده منبع</a></p>' : "";
+      return '<article class="club-section-article"><h3>' + title + '</h3><p>' + summary + '</p><details><summary>مطالعه کامل</summary><p>' + body + '</p>' + sourceLink + '</details></article>';
+    }).join("");
+  } catch (error) {
+    const host = document.querySelector("#radinClubDetail section > div");
+    if (host) host.textContent = error.message;
+  }
 }
 
 function renderContent(items) {
