@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v35-release';
+const CACHE = 'radin-customer-v36-live-monitor';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -10,7 +10,7 @@ const CORE = [
   './account.js',
   './detail.js',
   './gallery.js',
-  './carousel.js', './club.js',
+  './carousel.js', './live-monitor.js', './club.js',
   './club-feedback.js', './club-reviews.js',
   './club-contests.js',
   './assets/banners/radin-hero.png',
