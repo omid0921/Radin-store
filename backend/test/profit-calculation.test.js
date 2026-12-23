@@ -235,3 +235,25 @@ test("بهای مرجوعی تخمینی سود قطعی دوره را نامش�
   assert.equal(r.estimatedReturnedCostQuantity, 1);
   assert.equal(r.costCoverage, "INCOMPLETE");
 });
+
+test("تخصیص تجمعی مرجوعی، باقی‌مانده تقسیم را در آخرین واحد حفظ می‌کند", async () => {
+  const { calculateReturnedCostSnapshot } = await import("../src/profit-calculation.js");
+  const first = calculateReturnedCostSnapshot({
+    totalCost: "100", originalQuantity: 3, previousReturnedQuantity: 0, returnQuantity: 1
+  });
+  const second = calculateReturnedCostSnapshot({
+    totalCost: "100", originalQuantity: 3, previousReturnedQuantity: 1, returnQuantity: 1
+  });
+  const third = calculateReturnedCostSnapshot({
+    totalCost: "100", originalQuantity: 3, previousReturnedQuantity: 2, returnQuantity: 1
+  });
+  assert.equal(first + second + third, 100n);
+  assert.deepEqual([first, second, third], [33n, 33n, 34n]);
+});
+
+test("تخصیص مرجوعی بیش از تعداد فروخته‌شده را رد می‌کند", async () => {
+  const { calculateReturnedCostSnapshot } = await import("../src/profit-calculation.js");
+  assert.throws(() => calculateReturnedCostSnapshot({
+    totalCost: "100", originalQuantity: 3, previousReturnedQuantity: 2, returnQuantity: 2
+  }), /تعداد تجمعی/);
+});
