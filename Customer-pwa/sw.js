@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v40-ai-customer-voice';
+const CACHE = 'radin-customer-v41-partnership-pages';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -8,6 +8,7 @@ const CORE = [
   './config.js',
   './app.js',
   './account.js',
+  './partnership.js',
   './detail.js',
   './gallery.js',
   './carousel.js', './live-monitor.js', './club.js',
