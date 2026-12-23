@@ -260,19 +260,24 @@ function renderProducts(){
  const categoryOrder=new Map(state.categories.map((item,index)=>[item.id,index]));
  const groups=new Map();
  list.forEach(product=>{
-  const key=product.category?.id||'__uncategorized__';
-  if(!groups.has(key))groups.set(key,[]);
-  groups.get(key).push(product);
+  const category=product.category||null;
+  const parent=category?.parentId?getCategory(category.parentId):null;
+  // Categories at depth 3 are grouped into their depth-2 family (e.g. all USB/Lightning cables under "کابل").
+  // Depth-2 families such as "هندزفری سیم دار" and "هدفون و هدست گیمینگ" remain separate rows.
+  const rowCategory=parent?.parentId?parent:category;
+  const key=rowCategory?.id||'__uncategorized__';
+  if(!groups.has(key))groups.set(key,{category:rowCategory,products:[]});
+  groups.get(key).products.push(product);
  });
  const orderedGroups=[...groups.entries()].sort((a,b)=>{
   if(a[0]==='__uncategorized__')return 1;
   if(b[0]==='__uncategorized__')return -1;
   return (categoryOrder.get(a[0])??Number.MAX_SAFE_INTEGER)-(categoryOrder.get(b[0])??Number.MAX_SAFE_INTEGER);
  });
- $('#products').innerHTML=orderedGroups.map(([categoryId,products])=>{
+ $('#products').innerHTML=orderedGroups.map(([categoryId,group])=>{
+  const products=group.products;
   products.sort((a,b)=>b._searchScore-a._searchScore);
-  const category=categoryId==='__uncategorized__'?null:getCategory(categoryId);
-  const title=category?.name||'سایر محصولات';
+  const title=group.category?.name||'سایر محصولات';
   return '<section class="product-category-row" aria-label="محصولات '+escapeHtml(title)+'"><div class="product-category-heading"><h3>'+escapeHtml(title)+'</h3><span>'+moneyCount(products.length)+' کالا</span></div><div class="product-category-track">'+products.map(renderProductCard).join('')+'</div></section>';
  }).join('');
  if(!list.length)setMessage('محصولی با این جست‌وجو پیدا نشد.');else setMessage('',false);
