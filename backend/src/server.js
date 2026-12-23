@@ -11743,9 +11743,9 @@ app.patch(
               data: {
                 remainingQuantity: { increment: item.quantity },
                 ...(lot.remainingLandedCost != null ? {
-                  remainingLandedCost: restockedCostEstimated
+                  remainingLandedCost: restockedCostSnapshot == null || restockedCostEstimated
                     ? null
-                    : { increment: restockedCostSnapshot ?? 0n }
+                    : { increment: restockedCostSnapshot }
                 } : {})
               }
             });
