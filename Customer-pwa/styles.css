@@ -2573,6 +2573,9 @@ body.club-active main>section:not(#clubPage){display:none!important}
 .radin-partnership-info h3{margin:0 0 10px;font-size:17px}
 .radin-partnership-info ol{margin:0;padding-right:21px;color:#625345;line-height:2.1}
 .radin-partnership-warning{margin:18px 0;padding:15px 17px;border:1px solid #f0d2b7;border-radius:14px;background:#fff4e9;color:#87502c;line-height:2}
+.radin-partnership-price-access,.wholesale-price-access{display:flex;flex-direction:column;gap:5px;margin:15px 0;padding:13px 16px;border:1px solid #e8c9a9;border-radius:14px;background:linear-gradient(110deg,#fff8ee,#fff);color:#79502f;line-height:1.9}
+.radin-partnership-price-access strong,.wholesale-price-access strong{color:#a94f1d;font-size:14px;font-weight:900}
+.radin-partnership-price-access span,.wholesale-price-access span{font-size:13px}
 .radin-partnership-detail>.radin-partnership-button{margin-top:20px}
 @media(max-width:700px){.radin-partnership{width:calc(100% - 22px);margin:28px auto;padding:18px;border-radius:20px}.radin-partnership-cards{grid-template-columns:1fr}.radin-partnership-card{padding:19px}.radin-partnership-rate-list{grid-template-columns:1fr}.radin-partnership-rate-list>div{flex-direction:row;align-items:center;justify-content:space-between;padding:13px 15px}.radin-partnership-rate-list b{font-size:19px}.radin-partnership-info{padding:15px}}
 
