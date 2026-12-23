@@ -90,6 +90,7 @@ jobs:
         run: |
           npm run check
           node --check src/product-image-validation.js
+          node --check ../Customer-pwa/live-monitor.js
 
       - name: Run backend tests
         run: npm test
