@@ -37,13 +37,33 @@
   };
 
   async function getJson(path) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
     try {
-      const response = await fetch(api + path, { method: "GET", cache: "no-store" });
+      const response = await fetch(api + path, {
+        method: "GET",
+        cache: "no-store",
+        signal: controller.signal
+      });
       if (!response.ok) return null;
       return await response.json();
     } catch {
       return null;
+    } finally {
+      clearTimeout(timeout);
     }
+  }
+
+  function clubTypeLabel(value) {
+    const type = String(value || "").trim();
+    if (!type) return "مطلب باشگاه";
+    if (/[\u0600-\u06FF]/.test(type)) return type;
+    const labels = {
+      NEWS: "خبر", ARTICLE: "مطلب", GUIDE: "راهنما", POLL: "نظرسنجی",
+      CONTEST: "مسابقه", OFFER: "پیشنهاد ویژه", EVENT: "رویداد",
+      VIDEO: "ویدئو", TIP: "نکته آموزشی", ANNOUNCEMENT: "اطلاعیه"
+    };
+    return labels[type.toUpperCase()] || "مطلب باشگاه";
   }
 
   function imageMarkup(value, alt) {
@@ -94,7 +114,7 @@
         '<div class="radin-monitor-copy"><span class="radin-monitor-kicker">تازه‌های باشگاه مشتریان</span>' +
         '<h3>' + escapeHtml(item.title) + '</h3>' +
         '<p>' + escapeHtml(item.summary || "مطالب و رویدادهای تازه باشگاه مشتریان رادین") + '</p>' +
-        '<div class="radin-monitor-meta"><span class="radin-monitor-note">' + escapeHtml(item.type || "مطلب باشگاه") + '</span>' +
+        '<div class="radin-monitor-meta"><span class="radin-monitor-note">' + escapeHtml(clubTypeLabel(item.type)) + '</span>' +
         '<a class="radin-monitor-action" href="#club">ورود به باشگاه</a>' +
         '</div></div></article>'
     };
