@@ -12,10 +12,21 @@ function money(value, field) {
 
 function quantity(value, field) {
   const n = Number(value);
-  if (!Number.isSafeInteger(n) || n < 0) {
+  if (!Number.isSafeInteger(n) || n < 1) {
     throw new Error("تعداد نامعتبر است: " + field);
   }
   return n;
+}
+
+function proportionalCost(totalCost, totalQuantity, portionQuantity) {
+  if (!Number.isSafeInteger(totalQuantity) || totalQuantity < 1 ||
+      !Number.isSafeInteger(portionQuantity) || portionQuantity < 1 ||
+      portionQuantity > totalQuantity) {
+    throw new Error("تعداد تخصیص بهای تمام‌شده نامعتبر است.");
+  }
+  return portionQuantity === totalQuantity
+    ? totalCost
+    : totalCost * BigInt(portionQuantity) / BigInt(totalQuantity);
 }
 
 export function calculateSalesProfit({ orderItems = [], completedReturns = [] } = {}) {
@@ -37,52 +48,52 @@ export function calculateSalesProfit({ orderItems = [], completedReturns = [] } 
     if (lineTotal === null) throw new Error("مبلغ فروش ثبت نشده است.");
 
     grossSales += lineTotal;
-
     const unitCost = money(item.unitCostSnapshot, "بهای واحد");
     const totalCost = money(item.totalCostSnapshot, "بهای کل");
+    const cost = totalCost ?? (unitCost === null ? null : unitCost * BigInt(qty));
 
-    const record = {
-      quantity: qty,
-      remainingRestock: qty,
-      unitCost
-    };
-
-    if (unitCost !== null) {
-      soldCost += totalCost !== null ? totalCost : unitCost * BigInt(qty);
+    if (cost !== null) {
+      soldCost += cost;
       knownCostQuantity += qty;
     } else {
-      if (totalCost !== null) throw new Error("بهای کل بدون بهای واحد معتبر نیست.");
       unknownCostQuantity += qty;
     }
 
-    sold.set(id, record);
+    sold.set(id, {
+      remainingReturnQuantity: qty,
+      remainingCost: cost,
+      costKnown: cost !== null
+    });
   }
 
   for (const ret of completedReturns) {
     if (ret.decision === "REFUND") {
-      returnedRevenue += money(ret.refundAmount || 0, "بازپرداخت");
+      returnedRevenue += money(ret.refundAmount ?? 0, "بازپرداخت");
     } else if (ret.decision === "STORE_CREDIT") {
-      returnedRevenue += money(ret.storeCreditAmount || 0, "اعتبار مشتری");
+      returnedRevenue += money(ret.storeCreditAmount ?? 0, "اعتبار مشتری");
     }
 
     for (const item of ret.items || []) {
-      if (item.disposition !== "RESTOCK") continue;
-
       const orderItemId = item.orderItemId || item.orderItem?.id;
       const record = sold.get(orderItemId);
       if (!record) throw new Error("ردیف فروش مرجوعی در اطلاعات فروش پیدا نشد.");
 
       const qty = quantity(item.quantity, "مرجوعی");
-      if (qty > record.remainingRestock) {
-        throw new Error("تعداد کالای سالم برگشتی از تعداد فروش بیشتر است.");
+      if (qty > record.remainingReturnQuantity) {
+        throw new Error("تعداد کالای مرجوعی از تعداد فروخته‌شده بیشتر است.");
       }
+      record.remainingReturnQuantity -= qty;
 
-      record.remainingRestock -= qty;
+      if (item.disposition !== "RESTOCK") continue;
 
-      if (record.unitCost !== null) {
-        const recovery = record.unitCost * BigInt(qty);
+      if (record.costKnown) {
+        const recovery = qty === record.remainingReturnQuantity + qty
+          ? record.remainingCost
+          : record.remainingCost * BigInt(qty) /
+            BigInt(record.remainingReturnQuantity + qty);
         recoveredCost += recovery;
         soldCost -= recovery;
+        record.remainingCost -= recovery;
         knownCostQuantity -= qty;
       } else {
         unknownCostQuantity -= qty;
@@ -93,7 +104,6 @@ export function calculateSalesProfit({ orderItems = [], completedReturns = [] } 
   if (unknownCostQuantity < 0 || knownCostQuantity < 0 || soldCost < 0n) {
     throw new Error("اطلاعات بهای تمام‌شده یا مرجوعی ناسازگار است.");
   }
-
   if (returnedRevenue > grossSales) {
     throw new Error("مجموع بازپرداخت و اعتبار مرجوعی از فروش بیشتر است.");
   }
@@ -116,15 +126,16 @@ export function calculateSalesProfit({ orderItems = [], completedReturns = [] } 
   };
 }
 
-
-// محاسبه سود یک دوره مستقل؛ فروش و مرجوعی بر اساس تاریخ وقوع خودشان
+// محاسبه سود یک دوره مستقل؛ بهای مرجوعی جدید از snapshot ثبت‌شده خوانده می‌شود.
 export function calculatePeriodProfit({ orderItems = [], completedReturns = [] } = {}) {
   let grossSales = 0n;
   let returnedRevenue = 0n;
   let soldCost = 0n;
   let recoveredCost = 0n;
   let unknownCostQuantity = 0;
+  let estimatedCostQuantity = 0;
   let unknownReturnedCostQuantity = 0;
+  let estimatedReturnedCostQuantity = 0;
 
   for (const item of orderItems) {
     const qty = quantity(item.quantity, "فروش دوره");
@@ -137,15 +148,13 @@ export function calculatePeriodProfit({ orderItems = [], completedReturns = [] }
     const unitCost = money(item.unitCostSnapshot, "بهای واحد فروش");
     const totalCost = money(item.totalCostSnapshot, "بهای کل فروش");
 
-    if (unitCost === null) {
-      if (totalCost !== null) throw new Error("بهای کل بدون بهای واحد معتبر نیست.");
-      unknownCostQuantity += qty;
+    if (totalCost !== null) {
+      soldCost += totalCost;
+    } else if (unitCost !== null) {
+      soldCost += unitCost * BigInt(qty);
+      estimatedCostQuantity += qty;
     } else {
-      const expected = unitCost * BigInt(qty);
-      if (totalCost !== null && totalCost !== expected) {
-        throw new Error("بهای کل با تعداد و بهای واحد فروش هماهنگ نیست.");
-      }
-      soldCost += totalCost ?? expected;
+      unknownCostQuantity += qty;
     }
   }
 
@@ -160,31 +169,47 @@ export function calculatePeriodProfit({ orderItems = [], completedReturns = [] }
       if (item.disposition !== "RESTOCK") continue;
 
       const qty = quantity(item.quantity, "تعداد کالای برگشتی");
+      if (item.restockedCostSnapshot !== null && item.restockedCostSnapshot !== undefined) {
+        const snapshot = money(item.restockedCostSnapshot, "بهای ثبت‌شده مرجوعی");
+        recoveredCost += snapshot;
+        if (item.restockedCostEstimated) estimatedReturnedCostQuantity += qty;
+        continue;
+      }
+
+      // Legacy return rows have no frozen returned-cost allocation.
       const source = item.orderItem;
-      if (!source) throw new Error("بهای خرید قلم مرجوعی در اطلاعات گزارش موجود نیست.");
-
-      const unitCost = money(source.unitCostSnapshot, "بهای خرید کالای برگشتی");
-      const totalCost = money(source.totalCostSnapshot, "بهای کل کالای برگشتی");
-
-      if (unitCost === null) {
-        if (totalCost !== null) throw new Error("بهای کل مرجوعی بدون بهای واحد معتبر نیست.");
+      if (!source) {
         unknownReturnedCostQuantity += qty;
+        continue;
+      }
+
+      const sourceQty = Number(source.quantity);
+      const totalCost = money(source.totalCostSnapshot, "بهای کل کالای برگشتی");
+      const unitCost = money(source.unitCostSnapshot, "بهای واحد کالای برگشتی");
+      if (totalCost !== null && Number.isSafeInteger(sourceQty) && sourceQty >= qty) {
+        recoveredCost += proportionalCost(totalCost, sourceQty, qty);
+        estimatedReturnedCostQuantity += qty;
+      } else if (unitCost !== null) {
+        recoveredCost += unitCost * BigInt(qty);
+        estimatedReturnedCostQuantity += qty;
       } else {
-        const expected = unitCost * BigInt(qty);
-        if (totalCost !== null && totalCost !== BigInt(source.quantity) * unitCost) {
-          throw new Error("بهای ثبت‌شده قلم مرجوعی ناسازگار است.");
-        }
-        recoveredCost += expected;
+        unknownReturnedCostQuantity += qty;
       }
     }
+  }
+
+  if (returnedRevenue > grossSales) {
+    throw new Error("مجموع بازپرداخت و اعتبار مرجوعی از فروش بیشتر است.");
   }
 
   const netSales = grossSales - returnedRevenue;
   const costOfGoodsSold = soldCost - recoveredCost;
   const costCoverage =
-    unknownCostQuantity === 0 && unknownReturnedCostQuantity === 0
-      ? "COMPLETE"
-      : "INCOMPLETE";
+    unknownCostQuantity === 0 &&
+    estimatedCostQuantity === 0 &&
+    unknownReturnedCostQuantity === 0 &&
+    estimatedReturnedCostQuantity === 0
+      ? "COMPLETE" : "INCOMPLETE";
 
   return {
     grossSales,
@@ -195,7 +220,9 @@ export function calculatePeriodProfit({ orderItems = [], completedReturns = [] }
     costOfGoodsSold,
     grossProfit: costCoverage === "COMPLETE" ? netSales - costOfGoodsSold : null,
     unknownCostQuantity,
+    estimatedCostQuantity,
     unknownReturnedCostQuantity,
+    estimatedReturnedCostQuantity,
     costCoverage
   };
 }
