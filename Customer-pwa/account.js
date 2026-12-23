@@ -31,10 +31,21 @@
     $('accountAccountOverlay')?.classList.add('hidden');
   };
 
+  let pendingWholesaleType = null;
+
   window.RadinCustomerAuth = {
     getToken: () => localStorage.getItem('radin-customer-token'),
     openAccount,
-    closeAccount
+    closeAccount,
+    openWholesaleApplication: async type => {
+      const selectedType = type === "CREDIT" ? "CREDIT" : "CASH";
+      pendingWholesaleType = selectedType;
+      await openAccount();
+      if (localStorage.getItem("radin-customer-token")) {
+        pendingWholesaleType = null;
+        openWholesaleForm(selectedType);
+      }
+    }
   };
 
   async function requestOtp() {
@@ -89,6 +100,11 @@
       await loadProfile();
       if (localStorage.getItem('radin-customer-token')) {
         window.dispatchEvent(new Event('radin:customer-authenticated'));
+        if (pendingWholesaleType) {
+          const selectedType = pendingWholesaleType;
+          pendingWholesaleType = null;
+          openWholesaleForm(selectedType);
+        }
       }
       message('ورود با موفقیت انجام شد.');
     } catch (error) {
@@ -477,19 +493,20 @@
     }
   }
 
-  function openWholesaleForm() {
+  function openWholesaleForm(initialType = null) {
     const list = $("accountWholesaleList");
     if (!list) return;
 
     list.querySelector("#wholesaleApplicationForm")?.remove();
 
+    const selectedType = initialType === "CREDIT" ? "CREDIT" : initialType === "CASH" ? "CASH" : null;
     const form = document.createElement("form");
     form.id = "wholesaleApplicationForm";
     form.className = "address-form wholesale-form";
 
     form.innerHTML = `
-      <h3>درخواست همکاری با رادین</h3>
-      <p class="wholesale-form-intro">برای آغاز همکاری، اطلاعات کسب‌وکار خود را وارد کن. درخواستت توسط مدیریت بررسی می‌شود.</p>
+      <h3>شروع همکاری با رادین</h3>
+      <p class="wholesale-form-intro">اطلاعات کسب‌وکار خود را وارد کن تا درخواستت برای بررسی به مدیریت رادین ارسال شود.</p>
 
       <label>نوع همکاری
         <select name="type" required>
@@ -498,7 +515,7 @@
         </select>
       </label>
 
-      <p class="wholesale-credit-note" id="wholesaleTypeHint">در همکاری نقدی، خرید طبق شرایط فروش عمده و پرداخت نقدی انجام می‌شود.</p>
+      <p class="wholesale-credit-note" id="wholesaleTypeHint"></p>
 
       <label>نام فروشگاه یا کسب‌وکار
         <input name="businessName" required minlength="2" maxlength="160" placeholder="نام فروشگاه یا مجموعه">
@@ -512,7 +529,7 @@
         <input name="address" maxlength="1000" placeholder="نشانی فروشگاه یا محل فعالیت">
       </label>
 
-      <p class="wholesale-credit-note">درخواست اعتباری صرفاً برای بررسی است. فعال‌سازی خرید چکی منوط به تکمیل اعتبارسنجی و احراز شرایط مربوط خواهد بود.</p>
+      <p class="wholesale-credit-note">پس از ثبت، وضعیت درخواست را از همین بخش در حساب کاربری پیگیری کن. ثبت درخواست به معنی تأیید خودکار همکاری نیست.</p>
 
       <button class="primary full" type="submit">ثبت درخواست همکاری</button>
       <button class="address-cancel-button full" type="button">انصراف</button>
@@ -520,12 +537,16 @@
 
     const typeSelect = form.elements.namedItem("type");
     const hint = form.querySelector("#wholesaleTypeHint");
+    if (selectedType) typeSelect.value = selectedType;
 
-    typeSelect.addEventListener("change", () => {
+    const updateTypeHint = () => {
       hint.textContent = typeSelect.value === "CREDIT"
-        ? "این گزینه برای بررسی شرایط همکاری اعتباری است؛ ثبت درخواست به معنی تأیید اعتبار یا فعال‌شدن خرید چکی نیست."
-        : "در همکاری نقدی، خرید طبق شرایط فروش عمده و پرداخت نقدی انجام می‌شود.";
-    });
+        ? "این درخواست برای بررسی شرایط خرید اعتباری است. پس از تخفیف پلکانی عمده، نرخ مدت‌دار ماهانه ۴٪ به‌صورت مرکب محاسبه می‌شود؛ مدت ۱ تا ۳ ماه و فقط پس از تأیید نهایی قابل انتخاب است."
+        : "همکاری عمده نقدی با تخفیف پلکانی بر اساس تعداد انجام می‌شود: ۴٪ برای ۱ تا ۹ عدد، ۷٪ برای ۱۰ تا ۹۹ عدد و ۱۰٪ برای ۱۰۰ عدد به بالا.";
+    };
+
+    typeSelect.addEventListener("change", updateTypeHint);
+    updateTypeHint();
 
     form.addEventListener("submit", submitWholesaleApplication);
     form.querySelector(".address-cancel-button").addEventListener("click", () => {
