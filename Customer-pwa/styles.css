@@ -2575,3 +2575,8 @@ body.club-active main>section:not(#clubPage){display:none!important}
 .radin-partnership-warning{margin:18px 0;padding:15px 17px;border:1px solid #f0d2b7;border-radius:14px;background:#fff4e9;color:#87502c;line-height:2}
 .radin-partnership-detail>.radin-partnership-button{margin-top:20px}
 @media(max-width:700px){.radin-partnership{width:calc(100% - 22px);margin:28px auto;padding:18px;border-radius:20px}.radin-partnership-cards{grid-template-columns:1fr}.radin-partnership-card{padding:19px}.radin-partnership-rate-list{grid-template-columns:1fr}.radin-partnership-rate-list>div{flex-direction:row;align-items:center;justify-content:space-between;padding:13px 15px}.radin-partnership-rate-list b{font-size:19px}.radin-partnership-info{padding:15px}}
+
+
+.partnership-entry-link{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:1px solid #e8cdb5;border-radius:12px;background:#fff8f1;color:#a94f1c;text-decoration:none;font-size:13px;font-weight:800;white-space:nowrap}
+.partnership-entry-link:hover{background:#ffefdf}
+@media(max-width:600px){.partnership-entry-link{font-size:12px;padding:7px 10px}}
