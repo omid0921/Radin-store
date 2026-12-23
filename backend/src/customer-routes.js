@@ -1287,7 +1287,7 @@ router.post("/club/contests/:id/answer", requireCustomerAuth, async (req, res, n
 router.post("/club/assistant", async (req, res, next) => {
   try {
     const ip = getClientIp(req);
-    if (!limitRequest(`club-ai:${ip}`, 12, 15 * 60 * 1000)) {
+    if (!limitRequest(`club-ai:${ip}`, 30, 15 * 60 * 1000)) {
       return res.status(429).json({ message: "برای ادامه گفت‌وگو کمی صبر کنید و دوباره تلاش کنید." });
     }
 
@@ -1299,7 +1299,7 @@ router.post("/club/assistant", async (req, res, next) => {
       }).strict()).max(8).optional().default([])
     }).strict().parse(req.body || {});
 
-    const gateway = String(process.env.NEON_AI_GATEWAY_BASE_URL || "").trim().replace(/\\/+$/, "");
+    const gateway = String(process.env.NEON_AI_GATEWAY_BASE_URL || "").trim().replace(/\/+$/, "");
     const token = String(process.env.NEON_AI_GATEWAY_TOKEN || "").trim();
     if (!gateway || !token) {
       return res.status(503).json({ message: "دستیار هوشمند رادین فعلاً در دسترس نیست؛ می‌توانی پیامت را از بخش صدای مشتری برای فروشگاه بفرستی." });
