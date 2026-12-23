@@ -138,6 +138,8 @@ test("مرجوعی ماه جاری از فروش ماه قبل، درآمد و �
       items: [{
         quantity: 1,
         disposition: "RESTOCK",
+        restockedCostSnapshot: "40",
+        restockedCostEstimated: false,
         orderItem: {
           id: "old-sale",
           quantity: 1,
