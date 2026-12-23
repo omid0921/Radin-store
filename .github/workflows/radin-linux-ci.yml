@@ -86,12 +86,13 @@ jobs:
           }
           JS
 
-      - name: Check JavaScript syntax
+      - name: Check JavaScript syntax and PWA assets
         run: |
           npm run check
-          node --check src/product-image-validation.js
-          node --check ../Customer-pwa/live-monitor.js
-          node --check ../Customer-pwa/club-feedback.js
+          find ../Customer-pwa ../admin src test -type f -name '*.js' ! -path '*/functions/*' -print0 | xargs -0 -r -n1 node --check
+          node --input-type=module --check < '../Customer-pwa/functions/api/[[path]].js'
+          node --input-type=module --check < '../functions/api/[[path]].js'
+          node -e "JSON.parse(require('node:fs').readFileSync('../Customer-pwa/_routes.json', 'utf8'))"
 
       - name: Run backend tests
         run: npm test
