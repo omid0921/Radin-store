@@ -281,7 +281,7 @@ async function productPage(){
           <h2>مدیریت محصولات</h2>
           <div class="muted">ثبت، جست‌وجو و مدیریت کالاهای فروشگاه رادین</div>
         </div>
-        <button class="btn" id="openProductForm" type="button">افزودن محصول جدید</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" id="openImageStudio" type="button">استودیوی تصویر رادین</button><button class="btn" id="openProductForm" type="button">افزودن محصول جدید</button></div>
       </div>
       <div class="products-toolbar">
         <label class="field">جست‌وجوی محصول
@@ -321,10 +321,11 @@ async function productPage(){
         <label class="field">توضیحات
           <textarea name="description" maxlength="4000"></textarea>
         </label>
-        <label class="field">تصاویر محصول (حداکثر ۵ عکس، هرکدام تا ۵ مگابایت)
-          <input name="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-        </label>
-        <p class="muted">عکس‌ها پس از ثبت محصول در مخزن تصاویر رادین ذخیره و به همان محصول متصل می‌شوند.</p>
+        <div class="grid">
+          <label class="field">عکس اصلی محصول (فقط یک عکس)<input name="productMainImage" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <label class="field">گالری تصاویر تکمیلی (حداکثر ۴ عکس)<input name="productGalleryImages" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+        </div>
+        <p class="muted">عکس اصلی مستقل است؛ چهار عکس دیگر فقط در گالری قرار می‌گیرند. هر عکس حداکثر ۵ مگابایت و مجموع هر بارگذاری حداکثر ۱۵ مگابایت است.</p>
         <h3>قیمت و موجودی</h3>
         <label class="field">عنوان تنوع *
           <input name="variantTitle" required value="معمولی" maxlength="120">
@@ -433,6 +434,17 @@ function fillProductCategorySelect(){
  ).join("");
 }
 
+async function uploadProductImageFiles(files){
+ const form=new FormData();
+ files.forEach(file=>form.append("images",file));
+ const response=await fetch(API+"/admin/uploads/product-images",{method:"POST",headers:{Authorization:"Bearer "+token},body:form});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(result.message||"بارگذاری عکس انجام نشد.");
+ const urls=(result.images||[]).map(image=>image.url).filter(Boolean);
+ if(urls.length!==files.length)throw Error("تعداد عکس‌های ذخیره‌شده با تعداد انتخابی برابر نیست.");
+ return urls;
+}
+
 async function saveProduct(e){
  e.preventDefault();
  const f=e.currentTarget;
@@ -449,19 +461,12 @@ async function saveProduct(e){
   return;
  }
 
- const imageFiles=Array.from(f.querySelector('input[name="productImages"]')?.files||[]);
- if(imageFiles.length>5){
-  msg.textContent="حداکثر ۵ عکس برای هر محصول مجاز است.";
-  return;
- }
- if(imageFiles.some(file=>file.size>5*1024*1024)){
-  msg.textContent="حجم هر عکس نباید بیشتر از ۵ مگابایت باشد.";
-  return;
- }
- if(imageFiles.reduce((sum,file)=>sum+file.size,0)>15*1024*1024){
-  msg.textContent="حجم مجموع عکس‌ها نباید بیشتر از ۱۵ مگابایت باشد؛ عکس‌ها را در چند نوبت بارگذاری کن.";
-  return;
- }
+ const mainImageFile=f.querySelector('input[name="productMainImage"]')?.files?.[0]||null;
+ const galleryImageFiles=Array.from(f.querySelector('input[name="productGalleryImages"]')?.files||[]);
+ const imageFiles=[...(mainImageFile?[mainImageFile]:[]),...galleryImageFiles];
+ if(galleryImageFiles.length>4){msg.textContent="حداکثر ۴ عکس برای گالری مجاز است.";return;}
+ if(imageFiles.some(file=>file.size>5*1024*1024)){msg.textContent="حجم هر عکس نباید بیشتر از ۵ مگابایت باشد.";return;}
+ if(imageFiles.reduce((sum,file)=>sum+file.size,0)>15*1024*1024){msg.textContent="حجم مجموع عکس‌ها نباید بیشتر از ۱۵ مگابایت باشد.";return;}
 
  const warrantyEnabled = v.get("warrantyEnabled") === "true";
  const warrantyMonths = warrantyEnabled ? Number(v.get("warrantyMonths")) : null;
@@ -501,26 +506,19 @@ async function saveProduct(e){
   });
   let imageMessage="";
   if(imageFiles.length){
-   msg.textContent="محصول ثبت شد؛ در حال بارگذاری و اتصال تصاویر...";
+   msg.textContent="محصول ثبت شد؛ در حال بارگذاری تصاویر جداگانه...";
    try{
-    const imageForm=new FormData();
-    imageFiles.forEach(file=>imageForm.append("images",file));
-    const imageResponse=await fetch(API+"/admin/uploads/product-images",{
-     method:"POST",
-     headers:{Authorization:"Bearer "+token},
-     body:imageForm
-    });
-    const imageResult=await imageResponse.json().catch(()=>({}));
-    if(!imageResponse.ok)throw Error(imageResult.message||"بارگذاری عکس انجام نشد.");
-    const urls=(imageResult.images||[]).map(image=>image.url).filter(Boolean);
-    if(!urls.length)throw Error("سرور نشانی عکس بارگذاری‌شده را برنگرداند.");
-    await api("/admin/products/"+encodeURIComponent(d.id),{
-     method:"PATCH",
-     body:JSON.stringify({imageUrl:urls[0],images:urls.slice(1)})
-    });
-    imageMessage=" تصاویر نیز بارگذاری و به محصول متصل شدند.";
+    if(mainImageFile){
+     const mainUrls=await uploadProductImageFiles([mainImageFile]);
+     await api("/admin/products/"+encodeURIComponent(d.id),{method:"PATCH",body:JSON.stringify({imageUrl:mainUrls[0]})});
+    }
+    if(galleryImageFiles.length){
+     const galleryUrls=await uploadProductImageFiles(galleryImageFiles);
+     await api("/admin/products/"+encodeURIComponent(d.id),{method:"PATCH",body:JSON.stringify({images:galleryUrls})});
+    }
+    imageMessage=" عکس اصلی و گالری به‌صورت جداگانه ذخیره شدند.";
    }catch(imageError){
-    imageMessage=" محصول ثبت شد، اما بارگذاری یا اتصال عکس کامل نشد: "+imageError.message+"؛ از بخش «مدیریت تصاویر» دوباره تلاش کن.";
+    imageMessage=" محصول ثبت شد، اما بخشی از تصاویر کامل نشد: "+imageError.message+"؛ از مدیریت تصاویر دوباره تلاش کن.";
    }
   }
   f.reset();
