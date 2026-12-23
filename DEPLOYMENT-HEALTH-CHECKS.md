@@ -43,3 +43,13 @@ Scheduled GitHub Actions jobs can be delayed or skipped. Keepalive does not prov
 5. Never use a successful frontend deployment as proof that the API or database is healthy.
 
 Do not store credentials, API tokens, or database connection strings in this document.
+
+## Render build command
+
+The Render service root directory is `backend/`. Set its Build Command to:
+
+```bash
+bash render-build.sh
+```
+
+This installs development tooling only for Prisma Client generation, then prunes development dependencies before runtime. It keeps the Prisma CLI and its transitive `mysql2` package out of the running service. The build script performs a safe database-URL shape diagnostic without printing the URL or credentials.
