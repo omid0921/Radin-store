@@ -2601,3 +2601,6 @@ body.club-active main>section:not(#clubPage){display:none!important}
 .partnership-top-link:hover{border-color:#d97836;background:#fff0e2;transform:translateY(-1px)}
 @media(max-width:700px){.partnership-top-link{padding:8px 9px;font-size:11px;gap:4px;border-radius:10px}.topbar{gap:7px}.account-button{padding:8px 9px!important;font-size:11px!important}.cart-button{padding:8px 9px!important;font-size:11px!important}}
 @media(max-width:390px){.partnership-top-link{font-size:10px;padding:7px 7px}.topbar{padding-left:9px!important;padding-right:9px!important}.brand{font-size:18px!important}.brand small{font-size:9px}}
+
+/* Keep the commercial link readable on narrow phones */
+@media(max-width:700px){.brand small{display:none}.partnership-top-link{max-width:126px;white-space:normal;text-align:center;line-height:1.35}.topbar{flex-wrap:nowrap}}
