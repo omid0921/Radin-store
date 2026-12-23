@@ -139,16 +139,17 @@ function getCategoryBranchIds(id){
  ids.add(id);visit(id);return ids;
 }
 function categoryIcon(name=''){
- if(/موبایل|گوشی|تلفن/.test(name))return '📱';
- if(/کامپیوتر|رایانه|قطعات|سخت افزار/.test(name))return '💻';
- if(/کنسول|گیم|بازی|پلی.?استیشن|ایکس.?باکس/.test(name))return '🎮';
- if(/شبکه|مودم|روتر/.test(name))return '🌐';
- if(/دوربین|نظارتی|امنیتی/.test(name))return '📷';
- if(/لپ.?تاپ/.test(name))return '🖥️';
- if(/کابل/.test(name))return '🔌';
- if(/شارژر|برق|باتری/.test(name))return '🔋';
- if(/صدا|هدفون|هندزفری|اسپیکر/.test(name))return '🎧';
- return '🛍️';
+ const svg=body=>'<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+body+'</svg>';
+ if(/موبایل|گوشی|تلفن/.test(name))return svg('<rect x="6.5" y="2.5" width="11" height="19" rx="2.4"/><path d="M10 5h4M10.5 18.5h3"/>');
+ if(/کامپیوتر|رایانه|قطعات|سخت افزار/.test(name))return svg('<rect x="3" y="3.5" width="18" height="13" rx="1.8"/><path d="M8 21h8M12 16.5V21M8 8h8"/>');
+ if(/کنسول|گیم|بازی|پلی.?استیشن|ایکس.?باکس/.test(name))return svg('<path d="M7.2 8h9.6c2.1 0 3.2 1.2 3.7 3.2l1 4.1c.5 2-1.6 3.5-3.1 2.2l-2.6-2.2H8.2l-2.6 2.2c-1.5 1.3-3.6-.2-3.1-2.2l1-4.1C4 9.2 5.1 8 7.2 8Z"/><path d="M8 10.5v4M6 12.5h4M16.5 11.5h.01M18.5 14h.01"/>');
+ if(/شبکه|مودم|روتر/.test(name))return svg('<path d="M3 9a13 13 0 0 1 18 0M6.5 12.5a8 8 0 0 1 11 0M10 16a3 3 0 0 1 4 0"/><circle cx="12" cy="19.5" r="1"/>');
+ if(/دوربین|نظارتی|امنیتی/.test(name))return svg('<path d="M3 8h4l1.5-2h7L17 8h4v11H3z"/><circle cx="12" cy="13.5" r="3.5"/>');
+ if(/لپ.?تاپ/.test(name))return svg('<rect x="5" y="3" width="14" height="13" rx="1.5"/><path d="M2.5 19h19l-1.5 2h-16z"/>');
+ if(/کابل/.test(name))return svg('<path d="M8 3v5M16 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>');
+ if(/شارژر|برق|باتری/.test(name))return svg('<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 2v3M15 2v3M13 8l-3 5h3l-2 4"/>');
+ if(/صدا|هدفون|هندزفری|اسپیکر/.test(name))return svg('<path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/><path d="M17 19a5 5 0 0 1-5 3h-1"/>');
+ return svg('<path d="M3 8h18l-1.5 13h-15zM2 8l2-5h16l2 5M9 8V6h6v2"/>');
 }
 function renderCategories(){
  const host=$('#categoryTiles');
