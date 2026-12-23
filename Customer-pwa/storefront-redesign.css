@@ -309,3 +309,28 @@ footer{
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* RADIN — bespoke category icon set */
+.category-icon{
+  width:44px;
+  height:44px;
+  border-radius:15px;
+  border:1px solid #efdfce;
+  background:linear-gradient(145deg,#fff8f0,#f6eadc);
+  color:#b96b37;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 10px rgba(100,67,38,.045);
+}
+.category-icon svg{
+  display:block;
+  width:23px;
+  height:23px;
+  overflow:visible;
+}
+.category-tile:hover .category-icon{
+  color:#d66c2b;
+  border-color:#e8c19f;
+  background:linear-gradient(145deg,#fffaf4,#f8e6d5);
+}
+@media(max-width:700px){
+  .category-icon{width:40px;height:40px;border-radius:13px}
+}
