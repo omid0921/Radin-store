@@ -395,28 +395,46 @@ footer{
 }
 
 
-/* RADIN — restore original premium banner artwork */
+/* RADIN — crisp, complete hero artwork without the old white text overlay */
 .radin-carousel{
   aspect-ratio:16 / 7;
   overflow:hidden;
-  background:#f6eee4;
+  background:#f7efe5;
 }
-.radin-carousel-track{height:100%;align-items:stretch}
+.radin-carousel-track{
+  height:100%;
+  align-items:stretch;
+}
 .radin-slide{
+  position:relative;
   height:100%;
   min-height:0;
   align-self:stretch;
   line-height:0;
-  background:#f6eee4;
+  background:#f7efe5;
 }
-.radin-slide img{
+.radin-slide::after{
+  content:none !important;
+  display:none !important;
+}
+.radin-slide>img{
+  position:static !important;
+  inset:auto !important;
+  z-index:auto !important;
   display:block;
   width:100%;
   height:100%;
-  object-fit:cover;
+  object-fit:contain !important;
   object-position:center;
+  background:transparent;
+  filter:none !important;
+  opacity:1 !important;
 }
 @media(max-width:700px){
   .radin-carousel{aspect-ratio:4 / 3}
-  .radin-slide img{object-fit:cover}
+  .radin-slide>img{
+    width:100%;
+    height:100%;
+    object-fit:contain !important;
+  }
 }
