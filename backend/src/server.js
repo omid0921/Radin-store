@@ -11580,6 +11580,7 @@ app.patch(
           throw Object.assign(new Error("ردیف فروش اصلی پیدا نشد."), { status: 409 });
         }
         let restockedCostSnapshot = null;
+        let restockedCostEstimated = false;
         if (item.disposition === "RESTOCK") {
           const previousRestocks = await tx.customerReturnItem.aggregate({
             where: {
@@ -11599,12 +11600,11 @@ app.patch(
           }
 
           let sourceCost = null;
-          let estimated = false;
           if (orderItem.totalCostSnapshot != null) {
             sourceCost = BigInt(orderItem.totalCostSnapshot);
           } else if (orderItem.unitCostSnapshot != null) {
             sourceCost = BigInt(orderItem.unitCostSnapshot) * BigInt(orderItem.quantity);
-            estimated = true;
+            restockedCostEstimated = true;
           }
 
           if (sourceCost !== null) {
@@ -11614,14 +11614,14 @@ app.patch(
               previousReturnedQuantity: previousQuantity,
               returnQuantity: Number(item.quantity)
             });
-            if (!estimated) restockCost += restockedCostSnapshot;
+            if (!restockedCostEstimated) restockCost += restockedCostSnapshot;
           }
 
           await tx.customerReturnItem.update({
             where: { id: item.id },
             data: {
               restockedCostSnapshot,
-              restockedCostEstimated: estimated
+              restockedCostEstimated
             }
           });
           restockedInCurrentReturn.set(
@@ -11743,9 +11743,9 @@ app.patch(
               data: {
                 remainingQuantity: { increment: item.quantity },
                 ...(lot.remainingLandedCost != null ? {
-                  remainingLandedCost: {
-                    increment: restockedCostSnapshot ?? 0n
-                  }
+                  remainingLandedCost: restockedCostEstimated
+                    ? null
+                    : { increment: restockedCostSnapshot ?? 0n }
                 } : {})
               }
             });
