@@ -175,7 +175,9 @@ export function getProductImageObjectKeyFromPublicUrl(value, env = process.env) 
   }
 
   if (url.origin !== config.endpoint.origin || url.search || url.hash) return null;
-  const basePath = config.endpoint.pathname.replace(/\\/+$/, "");
+  const basePath = config.endpoint.pathname.endsWith("/")
+    ? config.endpoint.pathname.slice(0, -1)
+    : config.endpoint.pathname;
   const prefix = basePath + "/" + encodeURIComponent(config.bucket) + "/";
   if (!url.pathname.startsWith(prefix)) return null;
 
