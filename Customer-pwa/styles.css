@@ -2521,3 +2521,27 @@ body.club-active main>section:not(#clubPage){display:none!important}
  .radin-contact-action{min-height:42px;padding:9px 7px;font-size:11px}
  .radin-contact-slogan{right:17px;bottom:14px;font-size:10px}
 }
+
+
+/* RADIN CLUB NAVIGATION & ENTRY V39 */
+.club-entry-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 14px;border:1px solid #e6c99f;border-radius:12px;background:linear-gradient(135deg,#fff8ee,#fff);color:#98612b;text-decoration:none;font-size:12px;font-weight:900;white-space:nowrap}
+.club-entry-link:hover{border-color:#d89a50;background:#fff2df}
+#radinClubQuickNav{margin:24px 0 30px;padding:22px;border:1px solid #ead8bd;border-radius:24px;background:linear-gradient(145deg,#fffefa,#f8eddd);box-shadow:0 12px 30px #4a32100d}
+#radinClubQuickNav .club-quick-heading{text-align:right;margin-bottom:16px}
+#radinClubQuickNav .club-quick-heading>span{color:#b87939;font-size:12px;font-weight:900}
+#radinClubQuickNav .club-quick-heading h2{margin:5px 0;font-size:21px}
+#radinClubQuickNav .club-quick-heading p{margin:0;color:#827361;font-size:12px;line-height:1.9}
+#radinClubQuickNav .club-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#radinClubQuickNav .club-quick-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:16px;border:1px solid #ead9c3;border-radius:17px;background:linear-gradient(145deg,#fff,#fff9f0);color:#342b22;text-align:right;cursor:pointer;box-shadow:0 6px 16px #50351a0a}
+#radinClubQuickNav .club-quick-card:active{transform:scale(.985)}
+#radinClubQuickNav .club-quick-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;background:#fff0dd;font-size:21px}
+#radinClubQuickNav .club-quick-card strong{font-size:14px}
+#radinClubQuickNav .club-quick-card small{color:#81715f;font-size:11px;line-height:1.9}
+#radinClubQuickNav .club-quick-arrow{margin-top:3px;color:#b56b2c;font-size:11px;font-weight:900}
+.club-section-article{margin:12px 0;padding:14px;border:1px solid #eadbc7;border-radius:15px;background:#fff}
+.club-section-article h3{margin:0 0 8px}
+.club-section-article p{line-height:2;color:#65594c}
+.club-section-article details{padding-top:8px;border-top:1px solid #eee4d8}
+.club-section-article summary{color:#a86429;font-weight:800;cursor:pointer}
+@media(min-width:760px){#radinClubQuickNav .club-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){#radinClubQuickNav{padding:14px}#radinClubQuickNav .club-quick-grid{grid-template-columns:1fr}#radinClubQuickNav .club-quick-card{padding:13px}}
