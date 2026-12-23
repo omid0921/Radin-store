@@ -6,12 +6,12 @@ This note records the current operational checks for the Radin storefront and AP
 
 - **Storefront:** Cloudflare Pages, `https://radin-store.pages.dev`
 - **API origin:** Render web service, `https://radin-store.onrender.com`
-- **Browser API entry:** Cloudflare Pages Function at `/api/*`, which forwards requests to Render and relays the trusted `CF-Connecting-IP` header
+- **Browser API entry:** Cloudflare Pages Function at `/api/*`, which forwards requests to Render, relays the edge-provided `CF-Connecting-IP` header, and authenticates itself with the shared `RADIN_PAGES_PROXY_SECRET`
 - **Database:** Neon PostgreSQL
 
 ## API readiness check
 
-The Render API `GET /health` endpoint checks the database with a lightweight `SELECT 1` query before returning success. Browser-facing API calls use the same-origin Cloudflare Pages proxy at `/api/*`; the GitHub keepalive workflow calls Render's health endpoint directly.
+The Render API `GET /health` endpoint checks the database with a lightweight `SELECT 1` query before returning success. Browser-facing API calls use the same-origin Cloudflare Pages proxy at `/api/*`. The Pages Function must have a secret variable named `RADIN_PAGES_PROXY_SECRET` whose value exactly matches the Render environment variable of the same name. The GitHub keepalive workflow calls Render's health endpoint directly; `/health` is the only public API route exempt from proxy authentication.
 
 A healthy response should include:
 
@@ -38,7 +38,7 @@ Scheduled GitHub Actions jobs can be delayed or skipped. Keepalive does not prov
 
 1. Check the commit SHA shown for the latest Cloudflare Pages production deployment.
 2. Confirm that the production deployment reports success before testing the live storefront.
-3. Check the Render API readiness endpoint and the same-origin Pages proxy at `/api/health`.
+3. Check the Render API readiness endpoint and the same-origin Pages proxy at `/api/health`; a missing Pages secret returns 503 and a direct unauthenticated API request returns 403.
 4. For backend changes, verify the Render deployment's commit SHA and live status.
 5. Never use a successful frontend deployment as proof that the API or database is healthy.
 
