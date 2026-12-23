@@ -2594,3 +2594,10 @@ body.club-active main>section:not(#clubPage){display:none!important}
 .wholesale-form-welcome .wholesale-form-intro{margin:0;color:#68584a;line-height:1.95}
 .wholesale-form-welcome small{display:block;margin-top:7px;color:#98704e;line-height:1.8}
 @media(max-width:600px){.radin-partnership-welcome{gap:12px;padding:16px}.radin-partnership-welcome-icon{flex-basis:40px;width:40px;height:40px;font-size:21px}.radin-partnership-welcome h3{font-size:17px}.wholesale-form-welcome{padding:15px}}
+
+
+/* Partnership link in the main header */
+.partnership-top-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;padding:10px 13px;border:1px solid #e8cdb5;border-radius:12px;background:linear-gradient(120deg,#fff8f0,#fff);color:#a94f1c;text-decoration:none;font-size:13px;font-weight:900;white-space:nowrap;box-shadow:0 3px 10px rgba(169,79,28,.06);transition:.2s}
+.partnership-top-link:hover{border-color:#d97836;background:#fff0e2;transform:translateY(-1px)}
+@media(max-width:700px){.partnership-top-link{padding:8px 9px;font-size:11px;gap:4px;border-radius:10px}.topbar{gap:7px}.account-button{padding:8px 9px!important;font-size:11px!important}.cart-button{padding:8px 9px!important;font-size:11px!important}}
+@media(max-width:390px){.partnership-top-link{font-size:10px;padding:7px 7px}.topbar{padding-left:9px!important;padding-right:9px!important}.brand{font-size:18px!important}.brand small{font-size:9px}}
