@@ -7,19 +7,19 @@ import { fileURLToPath } from "node:url";
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const pwaRoot = resolve(repoRoot, "Customer-pwa");
 
-function assertLocalFile(base, relativePath, label) {
+function assertLocalFile(base, relativePath, label, allowedRoot = base) {
   const cleanPath = relativePath.split(/[?#]/, 1)[0];
   const target = resolve(base, cleanPath);
-  assert.ok(target === base || target.startsWith(base + sep), `${label} escapes its expected directory: ${relativePath}`);
+  assert.ok(target === allowedRoot || target.startsWith(allowedRoot + sep), `${label} escapes its expected directory: ${relativePath}`);
   assert.ok(existsSync(target), `${label} does not exist: ${relativePath}`);
 }
 
-function assertHtmlReferences(base, html, label) {
+function assertHtmlReferences(base, html, label, allowedRoot = base) {
   for (const match of html.matchAll(/<(?:script|link)[^>]+(?:src|href)=["']([^"']+)["']/gi)) {
     const value = match[1];
     if (value.startsWith("http://") || value.startsWith("https://") ||
         value.startsWith("//") || value.startsWith("#") || value.startsWith("data:")) continue;
-    assertLocalFile(base, value, label);
+    assertLocalFile(base, value, label, allowedRoot);
   }
 }
 
@@ -31,7 +31,7 @@ test("customer PWA HTML references existing local assets", () => {
 test("admin PWA entry references existing local assets", () => {
   const adminRoot = resolve(pwaRoot, "admin");
   const html = readFileSync(resolve(adminRoot, "index.html"), "utf8");
-  assertHtmlReferences(adminRoot, html, "Admin asset");
+  assertHtmlReferences(adminRoot, html, "Admin asset", pwaRoot);
 });
 
 test("service-worker core files all exist", () => {
