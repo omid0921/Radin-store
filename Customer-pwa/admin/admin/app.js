@@ -1016,12 +1016,6 @@ if(moveGalleryButton){
  }catch(error){message.textContent="تغییر ترتیب انجام نشد: "+error.message;moveGalleryButton.disabled=false;}
  return;
 }
-const moveGalleryButton=event.target.closest("[data-move-gallery]");
-if(moveGalleryButton){
- const message=moveGalleryButton.closest(".item").querySelector("[data-image-message]");moveGalleryButton.disabled=true;
- try{const data=await api("/admin/products"),rows=Array.isArray(data)?data:(data.products||[]),product=rows.find(p=>p.id===moveGalleryButton.dataset.moveGallery);if(!product)throw Error("محصول پیدا نشد.");const images=[...(product.images||[])],index=Number(moveGalleryButton.dataset.galleryIndex),next=index+(moveGalleryButton.dataset.direction==="up"?-1:1);if(next<0||next>=images.length)throw Error("جایگاه انتخابی معتبر نیست.");[images[index],images[next]]=[images[next],images[index]];await api("/admin/products/"+encodeURIComponent(product.id),{method:"PATCH",body:JSON.stringify({images})});message.textContent="ترتیب عکس‌های گالری ذخیره شد.";await loadProducts();}
- catch(error){message.textContent="تغییر ترتیب انجام نشد: "+error.message;moveGalleryButton.disabled=false;}return;
-}
 const deleteButton=event.target.closest("[data-delete-image]");
 if(deleteButton){
  const item=deleteButton.closest(".item");
