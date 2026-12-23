@@ -2492,3 +2492,32 @@ body.club-active main>section:not(#clubPage){display:none!important}
  .radin-monitor-action{padding:7px 10px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.radin-monitor-track,.radin-monitor-dots button{transition:none}}
+
+/* RADIN CONTACT & CUSTOMER SUPPORT */
+.radin-contact{margin:28px 0 18px;padding:0 16px}
+.radin-contact-inner{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px;padding:25px 27px 48px;overflow:hidden;border:1px solid #ead8c1;border-radius:24px;background:linear-gradient(125deg,#fffefa 0%,#fff5e8 55%,#fffaf3 100%);box-shadow:0 12px 30px rgba(80,54,27,.06)}
+.radin-contact-copy{min-width:0}
+.radin-contact-eyebrow{color:#c16a2a;font-size:12px;font-weight:900}
+.radin-contact-copy h2{margin:5px 0 7px;color:#332a21;font-size:21px;font-weight:900}
+.radin-contact-copy>p{max-width:620px;margin:0;color:#786b5d;font-size:13px;line-height:1.9}
+.radin-contact-number{display:inline-block;margin-top:12px;color:#3a2e22;font-size:22px;font-weight:900;letter-spacing:1px}
+.radin-contact-hours{display:flex;align-items:center;gap:7px;margin-top:8px;color:#746657;font-size:13px}
+.radin-contact-hours>span:first-child{color:#c16a2a;font-size:20px}
+.radin-contact-hours strong{color:#4b3929}
+.radin-contact-copy .radin-contact-messengers{margin-top:8px;font-size:12px}
+.radin-contact-actions{display:flex;flex-direction:column;gap:10px;min-width:185px}
+.radin-contact-action{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 15px;border:1px solid #e8c9a7;border-radius:13px;background:#fff;color:#9e5724;text-decoration:none;font-size:13px;font-weight:900;transition:transform .18s,box-shadow .18s}
+.radin-contact-action:hover{transform:translateY(-2px);box-shadow:0 7px 17px rgba(90,60,30,.09)}
+.radin-contact-action.primary{border-color:#b86a32;background:#b86a32;color:#fff}
+.radin-contact-action.whatsapp{border-color:#c9ddc9;background:#f5fbf4;color:#386b42}
+.radin-contact-slogan{position:absolute;right:27px;bottom:15px;color:#a78b6d;font-size:11px;font-weight:800}
+@media(max-width:620px){
+ .radin-contact{padding:0 10px;margin:20px 0 14px}
+ .radin-contact-inner{grid-template-columns:1fr;gap:15px;padding:19px 17px 48px;border-radius:19px}
+ .radin-contact-copy h2{font-size:18px}
+ .radin-contact-copy>p{font-size:12px}
+ .radin-contact-number{font-size:21px}
+ .radin-contact-actions{display:grid;grid-template-columns:1fr 1fr;min-width:0}
+ .radin-contact-action{min-height:42px;padding:9px 7px;font-size:11px}
+ .radin-contact-slogan{right:17px;bottom:14px;font-size:10px}
+}
