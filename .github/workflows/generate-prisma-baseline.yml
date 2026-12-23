@@ -35,6 +35,8 @@ jobs:
           DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci
 
       - name: Generate the original schema baseline
+        env:
+          DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci
         run: |
           set -euo pipefail
           BASELINE_COMMIT=e2e38c8725bf7d4fb0d74b76a80b15f52a053245
