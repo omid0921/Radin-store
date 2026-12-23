@@ -1434,6 +1434,14 @@ const voiceUpload = multer({
   }
 });
 
+function limitVoiceRequest(req, res, next) {
+  const ip = getClientIp(req);
+  if (!limitRequest(`club-audio:${ip}`, 8, 15 * 60 * 1000)) {
+    return res.status(429).json({ message: "تعداد پیام‌های صوتی زیاد است؛ کمی بعد دوباره تلاش کن." });
+  }
+  next();
+}
+
 function receiveVoice(req, res, next) {
   voiceUpload.single("audio")(req, res, error => {
     if (!error) return next();
@@ -1444,13 +1452,8 @@ function receiveVoice(req, res, next) {
   });
 }
 
-router.post("/club/assistant/transcribe", receiveVoice, async (req, res, next) => {
+router.post("/club/assistant/transcribe", limitVoiceRequest, receiveVoice, async (req, res, next) => {
   try {
-    const ip = getClientIp(req);
-    if (!limitRequest(`club-audio:${ip}`, 8, 15 * 60 * 1000)) {
-      return res.status(429).json({ message: "تعداد پیام‌های صوتی زیاد است؛ کمی بعد دوباره تلاش کن." });
-    }
-
     if (!req.file?.buffer?.length) {
       return res.status(400).json({ message: "صدایی دریافت نشد؛ دوباره ضبط کن." });
     }
