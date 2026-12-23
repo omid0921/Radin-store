@@ -1119,67 +1119,13 @@ app.post("/admin/products", requireAuth, allowRoles("OWNER", "WAREHOUSE"), async
     });
   }
 
-  const { GITHUB_TOKEN, GITHUB_OWNER, GITHUB_REPO } = process.env;
-  const branch = process.env.GITHUB_BRANCH || "main";
-
-  if (!GITHUB_TOKEN || !GITHUB_OWNER || !GITHUB_REPO) {
-    return res.json({
-      ok: true,
-      fileDeleted: false,
-      imageUrl,
-      images,
-      message: "عکس از محصول جدا شد، اما تنظیمات حذف فایل در GitHub کامل نیست."
-    });
-  }
-
-  const path = "Customer-pwa/assets/products/" + match[1] + "." + match[2].toLowerCase();
-  const endpoint = "https://api.github.com/repos/" +
-    encodeURIComponent(GITHUB_OWNER) + "/" +
-    encodeURIComponent(GITHUB_REPO) + "/contents/" + path;
-
-  const headers = {
-    Authorization: "Bearer " + GITHUB_TOKEN,
-    Accept: "application/vnd.github+json",
-    "X-GitHub-Api-Version": "2022-11-28"
-  };
-
-  const lookup = await fetch(endpoint + "?ref=" + encodeURIComponent(branch), { headers });
-  if (lookup.status === 404) {
-    return res.json({ ok: true, fileDeleted: true, imageUrl, images, message: "عکس از محصول جدا شد؛ فایل قبلاً حذف شده بود." });
-  }
-  const asset = await lookup.json().catch(() => ({}));
-  if (!lookup.ok || !asset.sha) {
-    return res.json({
-      ok: true,
-      fileDeleted: false,
-      imageUrl,
-      images,
-      message: "عکس از محصول جدا شد، اما دریافت مشخصات فایل برای حذف ناموفق بود."
-    });
-  }
-
-  const deletion = await fetch(endpoint, {
-    method: "DELETE",
-    headers: { ...headers, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      message: "Delete unused product image " + match[1],
-      sha: asset.sha,
-      branch
-    })
+  return res.json({
+    ok: true,
+    fileDeleted: false,
+    imageUrl,
+    images,
+    message: "عکس از محصول جدا شد؛ فایل قدیمی در مخزن ثابت سایت باقی می‌ماند تا حذف آن باعث انتشار مجدد سایت نشود."
   });
-
-  if (!deletion.ok) {
-    const result = await deletion.json().catch(() => ({}));
-    return res.json({
-      ok: true,
-      fileDeleted: false,
-      imageUrl,
-      images,
-      message: "عکس از محصول جدا شد، اما حذف فایل از GitHub انجام نشد: " + (result.message || deletion.status)
-    });
-  }
-
-  res.json({ ok: true, fileDeleted: true, imageUrl, images, message: "عکس با موفقیت از محصول و فایل‌های رادین حذف شد." });
 }));
 
 app.patch("/admin/products/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
