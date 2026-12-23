@@ -35,7 +35,7 @@
             <h3 style="margin:0">🤖 دستیار هوشمند رادین</h3>
             <button type="button" id="rfNewChat" style="border:1px solid #e6d3b8;background:#fff;border-radius:10px;padding:7px 10px">گفت‌وگوی تازه</button>
           </div>
-          <p style="font-size:12px;color:#786b5d;line-height:1.8">سؤالت را بنویس یا با میکروفون بگو. دستیار راهنمایی‌ات می‌کند و اگر لازم باشد، گفت‌وگو را برای پیگیری همکاران رادین آماده می‌سازد.</p>
+          <p style="font-size:12px;color:#786b5d;line-height:1.8">می‌توانی تایپ کنی یا دکمه میکروفون را بزنی، صحبت کنی و دوباره بزنی تا صدایت به متن تبدیل و برای دستیار ارسال شود. پاسخ را هم می‌توانی با صدای گوشی بشنوی.</p>
           <div id="rfChatLog" aria-live="polite" style="display:grid;gap:9px;max-height:290px;overflow:auto;padding:8px;background:#fff;border-radius:12px">
             <div data-chat-message="assistant" style="background:#fff2df;padding:11px 13px;border-radius:13px;line-height:1.9">سلام! من دستیار هوشمند رادین هستم. درباره انتخاب گوشی و لوازم جانبی، ویژگی محصولات یا هر سؤال و پیشنهادی که داری بپرس. اگر موضوعت نیاز به بررسی فروشگاه داشته باشد، کمکت می‌کنم برای پیگیری ثبتش کنی. 🧡</div>
           </div>
@@ -45,6 +45,8 @@
             <button type="button" id="rfChatSend" style="border:0;border-radius:11px;padding:0 15px;background:#d9792b;color:white;font-weight:800">ارسال</button>
           </div>
           <p id="rfChatStatus" role="status" aria-live="polite" style="font-size:12px;color:#796b5b"></p>
+          <label style="display:flex;gap:8px;align-items:center;font-size:12px;color:#786b5d"><input id="rfAutoSpeak" type="checkbox" checked> پاسخ دستیار با صدای گوشی خوانده شود</label>
+          <small style="display:block;margin-top:6px;color:#887b6c;line-height:1.8">صدای ضبط‌شده برای تبدیل به متن به سرویس هوش مصنوعی رادین ارسال می‌شود؛ تا وقتی خودت ثبت پیگیری را نزنی، در پرونده پیام‌های فروشگاه ذخیره نمی‌شود.</small>
           <button type="button" id="rfUseConversation" style="width:100%;border:1px solid #d9a36c;border-radius:11px;padding:11px;background:#fff4e6;color:#8b4d1e;font-weight:800">ثبت این گفت‌وگو برای پیگیری رادین</button>
           <small style="display:block;margin-top:8px;color:#887b6c;line-height:1.8">حریم خصوصی: متن گفت‌وگوی هوشمند تا زمانی که خودت گزینه ثبت برای پیگیری را نزنی، در پرونده پیام‌های فروشگاه ذخیره نمی‌شود.</small>
         </section>
@@ -69,13 +71,54 @@
         <h4>پیگیری پیام‌های من</h4><button class="btn alt" id="rfMineLoad" type="button">نمایش پیام‌ها و پاسخ‌های رادین</button><div id="rfMine"></div>
       </section>`;
     modal.addEventListener("click", event => {
-      if (event.target === modal || event.target.closest("[data-close]")) modal.remove();
+      if (event.target === modal || event.target.closest("[data-close]")) {
+        cleanupVoiceCapture();
+        window.speechSynthesis?.cancel?.();
+        modal.remove();
+      }
     });
     document.body.appendChild(modal);
 
     const el = id => modal.querySelector("#" + id);
     const history = [];
     const log = el("rfChatLog");
+
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let voiceChunks = [];
+    let voiceTimer = null;
+    let voiceStarting = false;
+    let discardVoiceOnStop = false;
+
+    function cleanupVoiceCapture() {
+      if (voiceTimer) window.clearTimeout(voiceTimer);
+      voiceTimer = null;
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        discardVoiceOnStop = true;
+        try { mediaRecorder.stop(); } catch (_) {}
+      }
+      mediaStream?.getTracks?.().forEach(track => track.stop());
+      mediaStream = null;
+      mediaRecorder = null;
+      voiceChunks = [];
+      voiceStarting = false;
+      if (el("rfMic")) {
+        el("rfMic").textContent = "🎙️";
+        el("rfMic").title = "شروع ضبط صدا";
+      }
+    }
+
+    function speakText(text) {
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+        el("rfChatStatus").textContent = "خواندن صوتی پاسخ در این مرورگر پشتیبانی نمی‌شود.";
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new window.SpeechSynthesisUtterance(text);
+      utterance.lang = "fa-IR";
+      utterance.rate = 0.94;
+      window.speechSynthesis.speak(utterance);
+    }
 
     function addMessage(role, text) {
       const bubble = document.createElement("div");
@@ -90,13 +133,7 @@
         speak.type = "button";
         speak.textContent = "🔊 شنیدن پاسخ";
         speak.style.cssText = "justify-self:start;border:1px solid #ead8bd;background:#fff;border-radius:9px;padding:6px 10px;color:#865020;font-size:12px";
-        speak.addEventListener("click", () => {
-          window.speechSynthesis.cancel();
-          const utterance = new SpeechSynthesisUtterance(text);
-          utterance.lang = "fa-IR";
-          utterance.rate = 0.95;
-          window.speechSynthesis.speak(utterance);
-        });
+        speak.addEventListener("click", () => speakText(text));
         log.appendChild(speak);
       }
       log.scrollTop = log.scrollHeight;
@@ -118,6 +155,7 @@
         });
         history.push({role:"assistant",content:data.answer});
         addMessage("assistant", data.answer);
+        if (el("rfAutoSpeak").checked) speakText(data.answer);
         el("rfChatStatus").textContent = "پاسخ آماده است.";
       } catch (error) {
         history.pop();
@@ -134,31 +172,120 @@
       if (event.key === "Enter") { event.preventDefault(); sendChat(); }
     });
     el("rfNewChat").addEventListener("click", () => {
+      cleanupVoiceCapture();
+      window.speechSynthesis?.cancel?.();
       history.length = 0;
       log.innerHTML = "";
       addMessage("assistant", "گفت‌وگوی تازه شروع شد. چطور می‌توانم راهنمایی‌ات کنم؟");
       el("rfChatStatus").textContent = "";
     });
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      el("rfMic").addEventListener("click", () => {
-        const recognition = new SpeechRecognition();
-        recognition.lang = "fa-IR";
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 1;
-        el("rfChatStatus").textContent = "در حال شنیدن صدای تو...";
-        recognition.onresult = event => {
-          el("rfChatInput").value = event.results?.[0]?.[0]?.transcript || "";
-          el("rfChatStatus").textContent = "متن تشخیص داده شد؛ می‌توانی آن را ویرایش و ارسال کنی.";
+    async function toggleVoiceCapture() {
+      if (mediaRecorder?.state === "recording") {
+        el("rfMic").disabled = true;
+        el("rfMic").textContent = "⌛";
+        el("rfChatStatus").textContent = "ضبط تمام شد؛ در حال آماده‌سازی صدا...";
+        mediaRecorder.stop();
+        return;
+      }
+      if (voiceStarting) return;
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        el("rfChatStatus").textContent = "ضبط صدا در این مرورگر پشتیبانی نمی‌شود؛ لطفاً پیام را تایپ کن.";
+        return;
+      }
+
+      voiceStarting = true;
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        const supportedTypes = [
+          "audio/webm;codecs=opus", "audio/webm",
+          "audio/mp4", "audio/ogg;codecs=opus"
+        ];
+        const mimeType = supportedTypes.find(type => window.MediaRecorder.isTypeSupported(type));
+        mediaRecorder = new window.MediaRecorder(mediaStream, mimeType ? { mimeType } : undefined);
+        discardVoiceOnStop = false;
+        voiceChunks = [];
+        mediaRecorder.ondataavailable = event => {
+          if (event.data?.size) voiceChunks.push(event.data);
         };
-        recognition.onerror = () => { el("rfChatStatus").textContent = "تشخیص صدا در این مرورگر در دسترس نیست؛ پیام را تایپ کن."; };
-        recognition.start();
-      });
-    } else {
-      el("rfMic").disabled = true;
-      el("rfMic").title = "ورودی صوتی در این مرورگر پشتیبانی نمی‌شود";
+        mediaRecorder.onerror = () => {
+          cleanupVoiceCapture();
+          el("rfMic").disabled = false;
+          el("rfChatStatus").textContent = "ضبط صدا با خطا روبه‌رو شد؛ دوباره تلاش کن.";
+        };
+        mediaRecorder.onstop = async () => {
+          if (discardVoiceOnStop) {
+            discardVoiceOnStop = false;
+            mediaRecorder = null;
+            voiceChunks = [];
+            return;
+          }
+          if (voiceTimer) window.clearTimeout(voiceTimer);
+          voiceTimer = null;
+          mediaStream?.getTracks?.().forEach(track => track.stop());
+          mediaStream = null;
+          const audioType = mediaRecorder?.mimeType || voiceChunks[0]?.type || "audio/webm";
+          const blob = new Blob(voiceChunks, { type: audioType });
+          mediaRecorder = null;
+          voiceChunks = [];
+          el("rfMic").disabled = false;
+          el("rfMic").textContent = "🎙️";
+          el("rfMic").title = "شروع ضبط صدا";
+          if (blob.size < 1000) {
+            el("rfChatStatus").textContent = "صدای ضبط‌شده خیلی کوتاه بود؛ دوباره صحبت کن.";
+            return;
+          }
+          if (blob.size > 5 * 1024 * 1024) {
+            el("rfChatStatus").textContent = "حجم صدا زیاد شد؛ لطفاً کوتاه‌تر صحبت کن.";
+            return;
+          }
+
+          el("rfChatStatus").textContent = "در حال تبدیل صدای تو به متن فارسی...";
+          try {
+            const formData = new FormData();
+            const extension = audioType.includes("mp4") ? "mp4" : audioType.includes("ogg") ? "ogg" : "webm";
+            formData.append("audio", blob, "radin-voice." + extension);
+            const headers = {};
+            if (token()) headers.Authorization = "Bearer " + token();
+            const response = await fetch(base + "/customer/club/assistant/transcribe", {
+              method: "POST",
+              headers,
+              body: formData
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.message || "تبدیل صدا به متن انجام نشد.");
+            el("rfChatInput").value = String(data.transcript || "").trim();
+            if (el("rfChatInput").value.length < 2) throw new Error("گفتار واضحی تشخیص داده نشد؛ دوباره امتحان کن.");
+            el("rfChatStatus").textContent = "صدایت تشخیص داده شد؛ در حال ارسال پیام به دستیار...";
+            sendChat();
+          } catch (error) {
+            el("rfChatStatus").textContent = error.message || "ارسال صدای ضبط‌شده ناموفق بود.";
+          }
+        };
+        mediaRecorder.start(250);
+        voiceStarting = false;
+        el("rfMic").textContent = "⏹️";
+        el("rfMic").title = "پایان ضبط و ارسال گفتار";
+        el("rfChatStatus").textContent = "در حال شنیدن صدای تو... برای پایان، دوباره دکمه را بزن.";
+        voiceTimer = window.setTimeout(() => {
+          if (mediaRecorder?.state === "recording") {
+            el("rfChatStatus").textContent = "زمان ضبط به ۳۰ ثانیه رسید؛ در حال ارسال...";
+            mediaRecorder.stop();
+          }
+        }, 30000);
+      } catch (error) {
+        cleanupVoiceCapture();
+        el("rfMic").disabled = false;
+        const message = error?.name === "NotAllowedError"
+          ? "اجازه استفاده از میکروفون داده نشد؛ مجوز میکروفون سایت را فعال کن."
+          : "دسترسی به میکروفون ممکن نشد؛ مجوزها و اتصال گوشی را بررسی کن.";
+        el("rfChatStatus").textContent = message;
+      }
     }
+
+    el("rfMic").addEventListener("click", toggleVoiceCapture);
 
     el("rfUseConversation").addEventListener("click", () => {
       if (!history.length) {
