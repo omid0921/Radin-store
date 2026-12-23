@@ -7,8 +7,10 @@ node -e "const u=process.env.DATABASE_URL||''; console.log('DB diagnostic:', {le
 
 npx prisma generate
 
-# Prisma CLI and its MySQL-only development dependency are not needed by the running API.
+# Prisma CLI is build-only. npm keeps one devOptional child in some npm 11 lockfiles;
+# mysql2 is only a child of Prisma CLI in this dependency graph, so remove that orphan too.
 npm prune --omit=dev
+rm -rf node_modules/mysql2
 
 node --input-type=module <<'JS'
 import { createRequire } from "node:module";
