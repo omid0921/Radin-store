@@ -124,7 +124,8 @@ export async function uploadProductImageObject({ key, body, contentType, env = p
   const response = await fetch(request.url, {
     method: "PUT",
     headers: request.headers,
-    body: request.body
+    body: request.body,
+    signal: AbortSignal.timeout(20000)
   });
   if (!response.ok) {
     throw Object.assign(new Error("Product image storage rejected the upload."), {
@@ -142,7 +143,8 @@ export async function deleteProductImageObject(key, env = process.env) {
   });
   const response = await fetch(request.url, {
     method: "DELETE",
-    headers: request.headers
+    headers: request.headers,
+    signal: AbortSignal.timeout(10000)
   });
   if (!response.ok && response.status !== 404) {
     throw Object.assign(new Error("Product image cleanup failed."), {
