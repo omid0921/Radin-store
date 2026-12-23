@@ -4,7 +4,7 @@
   const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[char]));
-  const base = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\\/+$/, "");
+  const base = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/+$/, "");
   const token = () => window.RadinCustomerAuth?.getToken?.();
 
   async function api(path, options = {}) {
