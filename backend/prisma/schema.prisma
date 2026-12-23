@@ -667,11 +667,30 @@ model Product {
 }
 
 
+model ComboBasketFolder {
+  id        String              @id @default(cuid())
+  slug      String              @unique
+  name      String
+  icon      String              @default("🧺")
+  parentId  String?
+  parent    ComboBasketFolder?  @relation("ComboBasketFolderTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children  ComboBasketFolder[] @relation("ComboBasketFolderTree")
+  isActive  Boolean             @default(true)
+  sortOrder Int                 @default(0)
+  baskets   ComboBasket[]
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  @@index([parentId, isActive, sortOrder])
+}
+
 model ComboBasket {
   id String @id @default(cuid())
   title String
   description String?
   imageUrl String?
+  folderId String?
+  folder ComboBasketFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
   status ComboBasketStatus @default(DRAFT)
   discountType PricingDiscountType @default(PERCENT)
   discountValue BigInt @default(0)
@@ -682,6 +701,7 @@ model ComboBasket {
   orderItems OrderItem[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  @@index([folderId, status, sortOrder])
   @@index([status, startsAt, endsAt])
   @@index([sortOrder, createdAt])
 }

@@ -658,6 +658,7 @@ function comboBasketInputSchema() {
     startsAt: z.coerce.date().optional().nullable(),
     endsAt: z.coerce.date().optional().nullable(),
     sortOrder: z.coerce.number().int().min(-10000).max(10000).optional(),
+    folderId: z.string().trim().min(1).optional().nullable(),
     items: z.array(z.object({
       variantId: z.string().trim().min(1),
       quantity: z.coerce.number().int().min(1).max(50)
@@ -705,6 +706,8 @@ function serializeComboBasket(basket, pricingType = "RETAIL", settings = null, c
   return {
     id: basket.id, title: basket.title, description: basket.description,
     imageUrl: basket.imageUrl, status: basket.status,
+    folderId: basket.folderId || null,
+    folder: basket.folder ? { id: basket.folder.id, slug: basket.folder.slug, name: basket.folder.name, icon: basket.folder.icon, parentId: basket.folder.parentId } : null,
     discountType: basket.discountType, discountValue: String(basket.discountValue),
     startsAt: basket.startsAt, endsAt: basket.endsAt, sortOrder: basket.sortOrder,
     availableQuantity, subtotal: String(selected.subtotal), discountAmount: String(selected.discount),
@@ -720,6 +723,7 @@ function serializeCustomerComboBasket(basket, pricingType = "RETAIL", settings =
     id: data.id, title: data.title, description: data.description, imageUrl: data.imageUrl,
     status: data.status, discountType: data.discountType, discountValue: data.discountValue,
     startsAt: data.startsAt, endsAt: data.endsAt, sortOrder: data.sortOrder,
+    folderId: data.folderId, folder: data.folder,
     availableQuantity: data.availableQuantity, subtotal: data.subtotal,
     discountAmount: data.discountAmount, finalPrice: data.finalPrice,
     items: data.items.map(item => ({
@@ -731,6 +735,7 @@ function serializeCustomerComboBasket(basket, pricingType = "RETAIL", settings =
 }
 
 const comboBasketInclude = {
+  folder: { select: { id: true, slug: true, name: true, icon: true, parentId: true } },
   items: {
     orderBy: { id: "asc" },
     include: { variant: { include: { product: { select: { name: true, imageUrl: true, isActive: true } } } } }
@@ -777,6 +782,16 @@ function buildComboLinePricing(entries, variantsById, settings, pricingType, che
   return map;
 }
 
+app.get("/public/combo-basket-folders", asyncRoute(async (_req, res) => {
+  const folders = await prisma.comboBasketFolder.findMany({
+    where: { isActive: true },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    select: { id: true, slug: true, name: true, icon: true, parentId: true, sortOrder: true }
+  });
+  res.set("Cache-Control", "public, max-age=60");
+  res.json(folders);
+}));
+
 app.get("/public/combo-baskets", asyncRoute(async (_req, res) => {
   const now = new Date();
   const settings = await getPricingSettings(prisma);
@@ -815,6 +830,14 @@ app.get("/customer/combo-baskets", requireCustomerAuth, asyncRoute(async (req, r
   res.json({ pricingType, chequeMonths: pricingType === "WHOLESALE_CHEQUE" ? chequeMonths : null, baskets: visible.map(b => serializeCustomerComboBasket(b, pricingType, settings, chequeMonths)).filter(b => b.availableQuantity > 0 && BigInt(b.finalPrice) > 0n) });
 }));
 
+app.get("/admin/combo-basket-folders", requireAuth, allowRoles("OWNER"), asyncRoute(async (_req, res) => {
+  const folders = await prisma.comboBasketFolder.findMany({
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    include: { _count: { select: { baskets: true } } }
+  });
+  res.json(folders.map(folder => ({ id: folder.id, slug: folder.slug, name: folder.name, icon: folder.icon, parentId: folder.parentId, isActive: folder.isActive, sortOrder: folder.sortOrder, basketCount: folder._count.baskets })));
+}));
+
 app.get("/admin/combo-baskets", requireAuth, allowRoles("OWNER"), asyncRoute(async (_req, res) => {
   const [baskets, settings] = await Promise.all([prisma.comboBasket.findMany({ include: comboBasketInclude, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }] }), getPricingSettings(prisma)]);
   res.json(baskets.map(b => ({ ...serializeComboBasket(b, "RETAIL", settings), status: b.status, createdAt: b.createdAt, updatedAt: b.updatedAt })));
@@ -822,10 +845,15 @@ app.get("/admin/combo-baskets", requireAuth, allowRoles("OWNER"), asyncRoute(asy
 
 app.post("/admin/combo-baskets", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
   const data = comboBasketInputSchema().parse(req.body);
+  if (data.folderId) {
+    const folder = await prisma.comboBasketFolder.findFirst({ where: { id: data.folderId, isActive: true }, select: { id: true } });
+    if (!folder) return res.status(400).json({ message: "پوشه انتخاب‌شده معتبر یا فعال نیست." });
+  }
   const variants = await prisma.productVariant.findMany({ where: { id: { in: data.items.map(x => x.variantId) }, isActive: true, product: { isActive: true } }, select: { id: true } });
   if (variants.length !== data.items.length) return res.status(400).json({ message: "همه اجزای سبد باید کالاهای فعال باشند." });
   const basket = await prisma.comboBasket.create({ data: {
     title: data.title, description: data.description || null, imageUrl: data.imageUrl || null,
+    folderId: data.folderId || null,
     status: data.status || "DRAFT", discountType: data.discountType, discountValue: data.discountValue,
     startsAt: data.startsAt || null, endsAt: data.endsAt || null, sortOrder: data.sortOrder || 0,
     items: { create: data.items }
@@ -835,6 +863,10 @@ app.post("/admin/combo-baskets", requireAuth, allowRoles("OWNER"), asyncRoute(as
 
 app.patch("/admin/combo-baskets/:id", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
   const data = comboBasketInputSchema().parse(req.body);
+  if (data.folderId) {
+    const folder = await prisma.comboBasketFolder.findFirst({ where: { id: data.folderId, isActive: true }, select: { id: true } });
+    if (!folder) return res.status(400).json({ message: "پوشه انتخاب‌شده معتبر یا فعال نیست." });
+  }
   const variants = await prisma.productVariant.findMany({ where: { id: { in: data.items.map(x => x.variantId) }, isActive: true, product: { isActive: true } }, select: { id: true } });
   if (variants.length !== data.items.length) return res.status(400).json({ message: "همه اجزای سبد باید کالاهای فعال باشند." });
   const basket = await prisma.$transaction(async tx => {
@@ -843,6 +875,7 @@ app.patch("/admin/combo-baskets/:id", requireAuth, allowRoles("OWNER"), asyncRou
     await tx.comboBasketItem.deleteMany({ where: { basketId: current.id } });
     return tx.comboBasket.update({ where: { id: current.id }, data: {
       title: data.title, description: data.description || null, imageUrl: data.imageUrl || null,
+      folderId: data.folderId || null,
       status: data.status || "DRAFT", discountType: data.discountType, discountValue: data.discountValue,
       startsAt: data.startsAt || null, endsAt: data.endsAt || null, sortOrder: data.sortOrder || 0,
       items: { create: data.items }
