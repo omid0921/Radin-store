@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v41-partnership-pages';
+const CACHE = 'radin-customer-v43-partnership-header-copy';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [

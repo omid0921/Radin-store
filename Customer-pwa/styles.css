@@ -2580,3 +2580,27 @@ body.club-active main>section:not(#clubPage){display:none!important}
 .partnership-entry-link{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:1px solid #e8cdb5;border-radius:12px;background:#fff8f1;color:#a94f1c;text-decoration:none;font-size:13px;font-weight:800;white-space:nowrap}
 .partnership-entry-link:hover{background:#ffefdf}
 @media(max-width:600px){.partnership-entry-link{font-size:12px;padding:7px 10px}}
+
+/* Partnership welcome panel */
+.radin-partnership-welcome{display:flex;align-items:flex-start;gap:17px;margin:26px auto 24px;padding:22px 24px;border:1px solid #e8c9a9;border-radius:20px;background:linear-gradient(115deg,#fffaf3 0%,#fff 58%,#fff3e7 100%);box-shadow:0 10px 28px rgba(104,68,38,.07)}
+.radin-partnership-welcome-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:15px;background:#fff0df;font-size:25px}
+.radin-partnership-welcome-kicker{display:inline-block;color:#b85a20;font-size:13px;font-weight:900}
+.radin-partnership-welcome h3{margin:6px 0 8px;color:#38291f;font-size:20px;font-weight:900}
+.radin-partnership-welcome p{margin:0;color:#665548;line-height:2}
+.radin-partnership-welcome small{display:block;margin-top:8px;color:#98704e;line-height:1.9}
+.wholesale-form-welcome{margin-bottom:18px;padding:18px;border:1px solid #ead4bf;border-radius:16px;background:linear-gradient(120deg,#fffaf4,#fff2e5)}
+.wholesale-form-welcome>span{color:#b85a20;font-size:13px;font-weight:900}
+.wholesale-form-welcome h3{margin:7px 0;color:#38291f;font-size:19px;font-weight:900}
+.wholesale-form-welcome .wholesale-form-intro{margin:0;color:#68584a;line-height:1.95}
+.wholesale-form-welcome small{display:block;margin-top:7px;color:#98704e;line-height:1.8}
+@media(max-width:600px){.radin-partnership-welcome{gap:12px;padding:16px}.radin-partnership-welcome-icon{flex-basis:40px;width:40px;height:40px;font-size:21px}.radin-partnership-welcome h3{font-size:17px}.wholesale-form-welcome{padding:15px}}
+
+
+/* Partnership link in the main header */
+.partnership-top-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;padding:10px 13px;border:1px solid #e8cdb5;border-radius:12px;background:linear-gradient(120deg,#fff8f0,#fff);color:#a94f1c;text-decoration:none;font-size:13px;font-weight:900;white-space:nowrap;box-shadow:0 3px 10px rgba(169,79,28,.06);transition:.2s}
+.partnership-top-link:hover{border-color:#d97836;background:#fff0e2;transform:translateY(-1px)}
+@media(max-width:700px){.partnership-top-link{padding:8px 9px;font-size:11px;gap:4px;border-radius:10px}.topbar{gap:7px}.account-button{padding:8px 9px!important;font-size:11px!important}.cart-button{padding:8px 9px!important;font-size:11px!important}}
+@media(max-width:390px){.partnership-top-link{font-size:10px;padding:7px 7px}.topbar{padding-left:9px!important;padding-right:9px!important}.brand{font-size:18px!important}.brand small{font-size:9px}}
+
+/* Keep the commercial link readable on narrow phones */
+@media(max-width:700px){.brand small{display:none}.partnership-top-link{max-width:126px;white-space:normal;text-align:center;line-height:1.35}.topbar{flex-wrap:nowrap}}

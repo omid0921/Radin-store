@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css"><title>رادین | فروشگاه آنلاین</title>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="#home"><span class="brand-mark">R</span><span>رادین<small>انتخاب هوشمندانه، خرید مطمئن</small></span></a><button id="installBtn" class="install hidden">نصب برنامه</button><button id="accountOpen" class="account-button" type="button">حساب کاربری</button><button id="cartOpen" class="cart-button" aria-label="سبد خرید">سبد خرید <b id="cartCount">۰</b></button></header>
+<header class="topbar"><a class="brand" href="#home"><span class="brand-mark">R</span><span>رادین<small>انتخاب هوشمندانه، خرید مطمئن</small></span></a><button id="installBtn" class="install hidden">نصب برنامه</button><button id="accountOpen" class="account-button" type="button">حساب کاربری</button><a class="partnership-top-link" href="#radinPartnership">🤝 همکاری تجاری با رادین</a><button id="cartOpen" class="cart-button" aria-label="سبد خرید">سبد خرید <b id="cartCount">۰</b></button></header>
 <main>
 <section id="home" class="hero hero-banner">
   <div class="radin-carousel" id="radinCarousel" aria-label="اسلایدهای ویژه رادین">
@@ -41,7 +41,7 @@
   <div class="radin-monitor-viewport"><div id="radinMonitorTrack" class="radin-monitor-track"></div></div>
   <div id="radinMonitorDots" class="radin-monitor-dots" aria-label="انتخاب مورد"></div>
 </section>
-<section class="catalog-head" id="catalog"><div><span class="eyebrow">ویترین رادین</span><h2>محصولات فروشگاه</h2></div><div class="catalog-head-actions"><a class="basket-nav" href="#comboBasketsSection" aria-label="رفتن به سبدهای ترکیبی رادین"><span aria-hidden="true" style="font-size:18px;margin-left:6px">🧺</span>سبدهای ترکیبی رادین ←</a><a class="club-entry-link" href="#club">✦ باشگاه مشتریان</a><a class="partnership-entry-link" href="#radinPartnership">🤝 همکاری با رادین</a><div class="status" id="apiStatus">در حال اتصال…</div></div></section>
+<section class="catalog-head" id="catalog"><div><span class="eyebrow">ویترین رادین</span><h2>محصولات فروشگاه</h2></div><div class="catalog-head-actions"><a class="basket-nav" href="#comboBasketsSection" aria-label="رفتن به سبدهای ترکیبی رادین"><span aria-hidden="true" style="font-size:18px;margin-left:6px">🧺</span>سبدهای ترکیبی رادین ←</a><a class="club-entry-link" href="#club">✦ باشگاه مشتریان</a><div class="status" id="apiStatus">در حال اتصال…</div></div></section>
 <section class="category-section" aria-label="دسته‌بندی محصولات">
   <div class="category-heading">
     <div>
@@ -101,58 +101,67 @@
 <section id="radinPartnership" class="radin-partnership" aria-labelledby="radinPartnershipTitle">
   <div id="radinPartnershipHome" class="radin-partnership-home">
     <div class="radin-partnership-heading">
-      <span class="eyebrow">همراهی برای رشد کسب‌وکارها</span>
-      <h2 id="radinPartnershipTitle">همکاری با رادین؛ یک شروع مطمئن</h2>
-      <p>اگر فروشگاه یا کسب‌وکار فعالی داری، رادین می‌تونه همراه تأمین کالای موردنیازت باشه. شرایط همکاری رو ببین و مسیر مناسب خودت رو انتخاب کن.</p>
+      <span class="eyebrow">ویژه فروشگاه‌ها و فعالان بازار</span>
+      <h2 id="radinPartnershipTitle">با رادین، خرید عمده رو مطمئن‌تر شروع کن</h2>
+      <p>اگر فروشگاه داری یا برای کسب‌وکارت کالا تهیه می‌کنی، خوشحال می‌شیم رادین یکی از همراهان تجاری‌ات باشه. اینجا می‌تونی شرایط خرید عمده نقدی یا درخواست خرید اعتباری رو ببینی و راه مناسب کارت رو انتخاب کنی.</p>
+    </div>
+    <div class="radin-partnership-welcome" role="note" aria-label="خوشامدگویی به همکاران رادین">
+      <span class="radin-partnership-welcome-icon" aria-hidden="true">🤝</span>
+      <div>
+        <span class="radin-partnership-welcome-kicker">از آشنایی با کسب‌وکارت خوشحالیم</span>
+        <h3>به جمع همراهان تجاری رادین خوش اومدی 🧡</h3>
+        <p>می‌خوای خریدهای فروشگاهت رو با شرایط همکاری رادین انجام بدی؟ عالیه؛ از همین‌جا شروع کنیم. نوع همکاری دلخواهت رو انتخاب کن و نام فروشگاه، شهر و نشانی محل فعالیتت رو برامون بفرست. درخواستت مستقیم به دست مدیریت رادین می‌رسه و برای گفت‌وگو درباره شرایط و قدم بعدی، باهات تماس می‌گیریم.</p>
+        <small>برای اینکه راحت باهات در ارتباط باشیم، درخواست رو بعد از ورود به حساب کاربری ثبت کن؛ شماره تماس همون شماره موبایلیه که باهاش وارد رادین شدی.</small>
+      </div>
     </div>
     <div class="radin-partnership-cards">
       <article class="radin-partnership-card cash">
         <span class="radin-partnership-kicker">خرید عمده با پرداخت نقدی</span>
         <h3>همکاری عمده نقدی</h3>
-        <p>برای همکارانی که خرید عمده رو با پرداخت نقدی انجام می‌دن؛ با تخفیف پلکانی بر اساس تعداد هر مدل کالا.</p>
+        <p>اگر ترجیح می‌دی خرید عمده‌ات رو نقدی انجام بدی، از تخفیف همکاری استفاده کن؛ درصد تخفیف با تعداد هر مدل کالا بیشتر می‌شه.</p>
         <ul><li>۱ تا ۹ عدد: ۴٪ تخفیف</li><li>۱۰ تا ۹۹ عدد: ۷٪ تخفیف</li><li>۱۰۰ عدد به بالا: ۱۰٪ تخفیف</li></ul>
         <button type="button" class="radin-partnership-button" data-partnership-page="cash">مشاهده شرایط و ثبت درخواست <span>←</span></button>
       </article>
       <article class="radin-partnership-card credit">
         <span class="radin-partnership-kicker">درخواست بررسی خرید اعتباری</span>
         <h3>همکاری اعتباری</h3>
-        <p>برای کسب‌وکارهایی که می‌خوان امکان خرید چکی و شرایط پرداخت مدت‌دارشون بررسی بشه.</p>
+        <p>اگر دوست داری بخشی از خریدت رو چکی انجام بدی، درخواستت رو ثبت کن تا شرایط کسب‌وکارت بررسی بشه و نتیجه رو بهت اطلاع بدیم.</p>
         <ul><li>بررسی شرایط و اعتبارسنجی</li><li>مدت چک پس از تأیید: ۱ تا ۳ ماه</li><li>اعلام نتیجه توسط مدیریت رادین</li></ul>
         <button type="button" class="radin-partnership-button" data-partnership-page="credit">مشاهده شرایط و ثبت درخواست <span>←</span></button>
       </article>
     </div>
-    <p class="radin-partnership-footnote">ثبت درخواست به معنی تأیید خودکار همکاری یا فعال‌شدن اعتبار نیست. نتیجه و شرایط نهایی پس از بررسی مدیریت اعلام می‌شود.</p>
+    <p class="radin-partnership-footnote">اولین قدم فقط ثبت درخواستته؛ همکاران رادین بعد از بررسی باهات تماس می‌گیرن. خرید اعتباری هم فقط بعد از بررسی و تأیید نهایی فعال می‌شه.</p>
   </div>
   <div id="radinPartnershipCashPage" class="radin-partnership-detail hidden">
     <button type="button" class="radin-partnership-back" data-partnership-back>← بازگشت به انواع همکاری</button>
     <span class="eyebrow">مسیر اول همکاری</span>
     <h2>همکاری عمده نقدی</h2>
-    <p class="radin-partnership-lead">برای فروشگاه‌ها و همکارانی که خرید عمده را با پرداخت نقدی انجام می‌دهند. تخفیف همکاری بر اساس تعداد هر مدل کالا در سفارش محاسبه می‌شود.</p>
+    <p class="radin-partnership-lead">این مسیر برای فروشگاه‌ها و کسب‌وکارهاییه که خرید عمده رو نقدی انجام می‌دن. هرچه از یک مدل کالا تعداد بیشتری سفارش بدی، تخفیف همکاری همون مدل بیشتر می‌شه.</p>
     <div class="radin-partnership-rate-list">
       <div><strong>۱ تا ۹ عدد</strong><b>۴٪ تخفیف</b></div>
       <div><strong>۱۰ تا ۹۹ عدد</strong><b>۷٪ تخفیف</b></div>
       <div><strong>۱۰۰ عدد به بالا</strong><b>۱۰٪ تخفیف</b></div>
     </div>
     <div class="radin-partnership-info">
-      <h3>مراحل شروع همکاری</h3>
-      <ol><li>با شماره موبایل خود وارد حساب کاربری رادین شو.</li><li>نام فروشگاه یا کسب‌وکار و شهر محل فعالیت را ثبت کن.</li><li>درخواستت برای بررسی به مدیریت رادین ارسال می‌شود.</li><li>پس از بررسی و تأیید، شرایط همکاری در حساب کاربری‌ات قابل پیگیری خواهد بود.</li></ol>
+      <h3>از اینجا شروع کنیم</h3>
+      <ol><li>با شماره موبایلت وارد حساب رادین شو.</li><li>نام فروشگاه، شهر و نشانی محل فعالیتت رو ثبت کن.</li><li>درخواستت به مدیریت رادین می‌رسه و بررسی می‌شه.</li><li>برای هماهنگی و ادامه کار باهات تماس می‌گیریم؛ وضعیت درخواستت رو هم می‌تونی از حساب کاربری دنبال کنی.</li></ol>
     </div>
-    <p class="radin-partnership-footnote">تخفیف نهایی سفارش بر اساس تعداد هر مدل کالا و قیمت‌های ثبت‌شده در زمان سفارش محاسبه می‌شود. ثبت درخواست به‌تنهایی دسترسی عمده را فعال نمی‌کند.</p>
+    <p class="radin-partnership-footnote">تخفیف هر مدل جداگانه و بر اساس تعداد همون مدل در سفارش حساب می‌شه. بعد از بررسی درخواست و تأیید مدیریت، شرایط همکاری برات فعال می‌شه.</p>
     <button type="button" class="radin-partnership-button" data-partnership-apply="CASH">ثبت درخواست همکاری عمده نقدی <span>←</span></button>
   </div>
   <div id="radinPartnershipCreditPage" class="radin-partnership-detail hidden">
     <button type="button" class="radin-partnership-back" data-partnership-back>← بازگشت به انواع همکاری</button>
     <span class="eyebrow">مسیر دوم همکاری</span>
     <h2>همکاری اعتباری</h2>
-    <p class="radin-partnership-lead">اگر برای تأمین کالا به فرصت پرداخت نیاز داری، می‌تونی درخواست بررسی همکاری اعتباری ثبت کنی. این درخواست برای بررسی شرایط کسب‌وکار و اعتبارسنجی ارسال می‌شه.</p>
+    <p class="radin-partnership-lead">گاهی برای تهیه موجودی، فرصت پرداخت بیشتر کمک می‌کنه. اگر خرید چکی برات مناسبه، درخواست همکاری اعتباری رو ثبت کن تا شرایط کسب‌وکارت بررسی بشه.</p>
     <div class="radin-partnership-info">
       <h3>نحوه محاسبه خرید چکی</h3>
       <ol><li>ابتدا تخفیف پلکانی عمده بر اساس تعداد کالا اعمال می‌شود: ۴٪ برای ۱ تا ۹ عدد، ۷٪ برای ۱۰ تا ۹۹ عدد و ۱۰٪ برای ۱۰۰ عدد به بالا.</li><li>پس از تخفیف تعداد، افزایش مدت‌دار به‌صورت مرکب و با نرخ ماهانه ۴٪ محاسبه می‌شود.</li><li>مدت چک قابل انتخاب پس از تأیید، از ۱ تا ۳ ماه است.</li></ol>
     </div>
     <div class="radin-partnership-warning"><strong>نکته مهم:</strong> ثبت درخواست یا حتی تأیید اولیه همکاری، به معنی فعال‌شدن اعتبار یا مجازشدن خرید چکی نیست. خرید اعتباری فقط پس از تکمیل بررسی و تأیید نهایی اعتبارسنجی فعال می‌شود.</div>
     <div class="radin-partnership-info">
-      <h3>مراحل ثبت درخواست</h3>
-      <ol><li>با شماره موبایل خود وارد حساب کاربری رادین شو.</li><li>اطلاعات فروشگاه یا کسب‌وکارت و شهر محل فعالیت را وارد کن.</li><li>درخواست برای بررسی اعتباری به مدیریت رادین ارسال می‌شود.</li><li>وضعیت درخواست و نتیجه بررسی را از بخش «همکاری با رادین» در حساب کاربری پیگیری کن.</li></ol>
+      <h3>چطور درخواست بدی؟</h3>
+      <ol><li>با شماره موبایلت وارد حساب رادین شو.</li><li>نام فروشگاه یا کسب‌وکارت، شهر و نشانی رو وارد کن.</li><li>درخواستت برای بررسی شرایط اعتباری به مدیریت رادین می‌رسه.</li><li>بعد از بررسی، برای اعلام نتیجه و هماهنگی باهات تماس می‌گیریم. وضعیت درخواست هم در حساب کاربری قابل پیگیریه.</li></ol>
     </div>
     <button type="button" class="radin-partnership-button" data-partnership-apply="CREDIT">ثبت درخواست بررسی همکاری اعتباری <span>←</span></button>
   </div>
@@ -284,7 +293,7 @@
       <button id="accountWholesale" class="account-feature-card" type="button">
         <span class="account-feature-icon">🤝</span>
         <span class="account-feature-copy">
-          <strong>همکاری با رادین</strong>
+          <strong>همکاری تجاری با رادین</strong>
           <small>درخواست همکاری عمده نقدی یا اعتباری</small>
         </span>
         <span class="account-feature-arrow">←</span>
