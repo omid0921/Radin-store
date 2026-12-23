@@ -1,0 +1,203 @@
+(() => {
+  const root = document.getElementById("radinLiveMonitor");
+  const track = document.getElementById("radinMonitorTrack");
+  const dotsBox = document.getElementById("radinMonitorDots");
+  const status = document.getElementById("radinMonitorStatus");
+  const previous = document.getElementById("radinMonitorPrev");
+  const next = document.getElementById("radinMonitorNext");
+  const api = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/+$/, "");
+  if (!root || !track || !dotsBox || !api) return;
+
+  let slides = [];
+  let current = 0;
+  let timer = null;
+  let refreshTimer = null;
+  let paused = false;
+  let loading = false;
+
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+
+  const safeImage = value => {
+    if (!value) return "";
+    try {
+      const url = new URL(String(value), window.location.origin);
+      return url.protocol === "https:" || url.origin === window.location.origin ? url.href : "";
+    } catch {
+      return "";
+    }
+  };
+
+  const money = value => {
+    const amount = Number(value || 0);
+    return Number.isFinite(amount) && amount > 0
+      ? new Intl.NumberFormat("fa-IR").format(amount) + " تومان"
+      : "";
+  };
+
+  async function getJson(path) {
+    try {
+      const response = await fetch(api + path, { method: "GET", cache: "no-store" });
+      if (!response.ok) return null;
+      return await response.json();
+    } catch {
+      return null;
+    }
+  }
+
+  function imageMarkup(value, alt) {
+    const src = safeImage(value);
+    return src
+      ? '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt) + '" loading="lazy">'
+      : '<div class="radin-monitor-placeholder" aria-hidden="true">ر</div>';
+  }
+
+  function productSlide(product) {
+    const variant = (product.variants || []).find(item => Number(item.stockQuantity) > 0);
+    if (!variant) return null;
+    const image = product.imageUrl || (Array.isArray(product.images) ? product.images[0] : "");
+    return {
+      kind: "product",
+      html: '<article class="radin-monitor-card">' +
+        '<div class="radin-monitor-image">' + imageMarkup(image, product.name) + '</div>' +
+        '<div class="radin-monitor-copy"><span class="radin-monitor-kicker">تازه‌های ویترین رادین</span>' +
+        '<h3>' + escapeHtml(product.name) + '</h3>' +
+        '<p>' + escapeHtml([product.brand, product.category?.name].filter(Boolean).join(" · ") || "محصول موجود در فروشگاه") + '</p>' +
+        '<div class="radin-monitor-meta">' +
+        (money(variant.retailPrice || variant.displayPrice) ? '<strong>' + money(variant.retailPrice || variant.displayPrice) + '</strong>' : "") +
+        '<button type="button" class="radin-monitor-action" data-detail-product="' + escapeHtml(product.id) + '">مشاهده محصول</button>' +
+        '</div></div></article>'
+    };
+  }
+
+  function basketSlide(basket) {
+    return {
+      kind: "basket",
+      html: '<article class="radin-monitor-card">' +
+        '<div class="radin-monitor-image">' + imageMarkup(basket.imageUrl, basket.title) + '</div>' +
+        '<div class="radin-monitor-copy"><span class="radin-monitor-kicker">سبد آماده رادین</span>' +
+        '<h3>' + escapeHtml(basket.title) + '</h3>' +
+        '<p>' + escapeHtml(basket.description || "ترکیبی از کالاهای کاربردی با قیمت یک‌جا") + '</p>' +
+        '<div class="radin-monitor-meta">' +
+        (money(basket.finalPrice) ? '<strong>' + money(basket.finalPrice) + '</strong>' : "") +
+        '<a class="radin-monitor-action" href="#comboBasketsSection">دیدن سبدها</a>' +
+        '</div></div></article>'
+    };
+  }
+
+  function contentSlide(item) {
+    return {
+      kind: "club",
+      html: '<article class="radin-monitor-card">' +
+        '<div class="radin-monitor-image">' + imageMarkup(item.imageUrl, item.title) + '</div>' +
+        '<div class="radin-monitor-copy"><span class="radin-monitor-kicker">تازه‌های باشگاه مشتریان</span>' +
+        '<h3>' + escapeHtml(item.title) + '</h3>' +
+        '<p>' + escapeHtml(item.summary || "مطالب و رویدادهای تازه باشگاه مشتریان رادین") + '</p>' +
+        '<div class="radin-monitor-meta"><span class="radin-monitor-note">' + escapeHtml(item.type || "مطلب باشگاه") + '</span>' +
+        '<a class="radin-monitor-action" href="#club">ورود به باشگاه</a>' +
+        '</div></div></article>'
+    };
+  }
+
+  function showSlide(index) {
+    if (!slides.length) return;
+    current = (index + slides.length) % slides.length;
+    track.style.transform = "translateX(-" + (current * 100) + "%)";
+    [...track.children].forEach((slide, i) => {
+      slide.setAttribute("aria-hidden", String(i !== current));
+      slide.inert = i !== current;
+    });
+    [...dotsBox.children].forEach((dot, i) => {
+      dot.classList.toggle("is-active", i === current);
+      if (i === current) dot.setAttribute("aria-current", "true");
+      else dot.removeAttribute("aria-current");
+    });
+  }
+
+  function stopAuto() {
+    clearInterval(timer);
+    timer = null;
+  }
+
+  function startAuto() {
+    stopAuto();
+    if (paused || slides.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    timer = setInterval(() => showSlide(current + 1), 6500);
+  }
+
+  function render(nextSlides) {
+    slides = nextSlides.filter(Boolean).slice(0, 12);
+    if (!slides.length) {
+      root.classList.add("hidden");
+      status.textContent = "مورد تازه‌ای برای نمایش نیست";
+      stopAuto();
+      return;
+    }
+
+    track.innerHTML = slides.map((slide, index) =>
+      '<div class="radin-monitor-slide" data-kind="' + slide.kind + '" aria-hidden="' + String(index !== 0) + '">' + slide.html + '</div>'
+    ).join("");
+    dotsBox.innerHTML = slides.map((_, index) =>
+      '<button type="button" class="' + (index === 0 ? "is-active" : "") + '" data-monitor-slide="' + index +
+      '" aria-label="نمایش مورد ' + new Intl.NumberFormat("fa-IR").format(index + 1) + '"' +
+      (index === 0 ? ' aria-current="true"' : "") + '></button>'
+    ).join("");
+    current = 0;
+    root.classList.remove("hidden");
+    status.textContent = new Intl.NumberFormat("fa-IR").format(slides.length) + " مورد از ویترین و باشگاه";
+    showSlide(0);
+    startAuto();
+  }
+
+  async function refresh() {
+    if (loading) return;
+    loading = true;
+    try {
+      const [productsData, basketsData, contentData] = await Promise.all([
+        getJson("/public/products"),
+        getJson("/public/combo-baskets"),
+        getJson("/customer/club/content")
+      ]);
+      const productSlides = (Array.isArray(productsData) ? productsData : [])
+        .map(productSlide).filter(Boolean);
+      const basketSlides = (Array.isArray(basketsData) ? basketsData : [])
+        .filter(basket => Number(basket.availableQuantity) > 0 && Number(basket.finalPrice) > 0)
+        .map(basketSlide);
+      const contentSlides = (Array.isArray(contentData?.items) ? contentData.items : [])
+        .map(contentSlide);
+      render([...productSlides, ...basketSlides, ...contentSlides]);
+    } finally {
+      loading = false;
+    }
+  }
+
+  previous?.addEventListener("click", () => { showSlide(current - 1); startAuto(); });
+  next?.addEventListener("click", () => { showSlide(current + 1); startAuto(); });
+  dotsBox.addEventListener("click", event => {
+    const button = event.target.closest("[data-monitor-slide]");
+    if (!button) return;
+    showSlide(Number(button.dataset.monitorSlide));
+    startAuto();
+  });
+
+  root.addEventListener("mouseenter", () => { paused = true; stopAuto(); });
+  root.addEventListener("mouseleave", () => { paused = false; startAuto(); });
+  root.addEventListener("focusin", stopAuto);
+  root.addEventListener("focusout", () => {
+    if (!root.contains(document.activeElement)) startAuto();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopAuto();
+    else startAuto();
+  });
+
+  refresh();
+  refreshTimer = setInterval(() => {
+    if (!document.hidden) refresh();
+  }, 180000);
+  window.addEventListener("pagehide", () => {
+    stopAuto();
+    clearInterval(refreshTimer);
+  }, { once: true });
+})();
