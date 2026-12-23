@@ -7,7 +7,8 @@ import "dotenv/config";
 import { getClientIp } from "./client-ip.js";
 import { isTrustedPagesProxyRequest } from "./pages-proxy-auth.js";
 import multer from "multer";
-import { inspectProductImage, isValidProductImage } from "./product-image-validation.js";
+import { inspectProductImage } from "./product-image-validation.js";
+import { optimizeProductImage, uploadProductImageObject, deleteProductImageObject, getProductImagePublicUrl, getProductImageObjectKeyFromPublicUrl } from "./product-image-storage.js";
 import { randomUUID } from "node:crypto";
 import { createSecureQrToken } from "./radin-identity.js";
 import { recordCashLedgerOnce } from "./cash-ledger.js";
@@ -342,6 +343,26 @@ async function expireUnpaidOrders() {
 
 /* PRODUCT_IMAGE_UPLOAD_ROUTE */
 
+let activeProductImageUploads = 0;
+
+function limitConcurrentProductImageUploads(req, res, next) {
+  if (activeProductImageUploads >= 1) {
+    return res.status(429).json({
+      message: "در حال حاضر یک درخواست بارگذاری تصویر در حال انجام است؛ پس از پایان آن دوباره تلاش کنید."
+    });
+  }
+  activeProductImageUploads += 1;
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    activeProductImageUploads = Math.max(0, activeProductImageUploads - 1);
+  };
+  res.once("finish", release);
+  res.once("close", release);
+  next();
+}
+
 const productImageUploadLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 6,
@@ -367,6 +388,7 @@ app.post(
   "/admin/uploads/product-images",
   requireAuth,
   allowRoles("OWNER", "WAREHOUSE"),
+  limitConcurrentProductImageUploads,
   productImageUploadLimiter,
   productImageUpload.array("images", 5),
   asyncRoute(async (req, res) => {
@@ -377,72 +399,58 @@ app.post(
       );
     }
 
-    const imageChecks = await Promise.all(
-      req.files.map((file) => inspectProductImage(file))
-    );
-    if (imageChecks.some((valid) => !valid)) {
+    const totalBytes = req.files.reduce((sum, file) => sum + file.buffer.length, 0);
+    if (totalBytes > 15 * 1024 * 1024) {
       throw Object.assign(
-        new Error("یکی از تصاویر خراب، نامعتبر یا بیش از حد مجاز است."),
-        { status: 400 }
+        new Error("حجم مجموع تصاویر بیشتر از ۱۵ مگابایت است؛ تصاویر را در چند نوبت انتخاب کنید."),
+        { status: 413 }
       );
     }
 
-    const { GITHUB_TOKEN, GITHUB_OWNER, GITHUB_REPO } = process.env;
-    const branch = process.env.GITHUB_BRANCH || "main";
+    for (const file of req.files) {
+      const valid = await inspectProductImage(file);
+      if (!valid) {
+        throw Object.assign(
+          new Error("یکی از تصاویر خراب، نامعتبر یا بیش از حد مجاز است."),
+          { status: 400 }
+        );
+      }
+    }
 
-    if (!GITHUB_TOKEN || !GITHUB_OWNER || !GITHUB_REPO) {
+    const uploaded = [];
+    try {
+      for (const file of req.files) {
+        const key = "products/" + randomUUID() + ".webp";
+        const optimized = await optimizeProductImage(file.buffer);
+        await uploadProductImageObject({
+          key,
+          body: optimized,
+          contentType: "image/webp"
+        });
+        uploaded.push({
+          url: getProductImagePublicUrl(key),
+          name: key,
+          key
+        });
+      }
+    } catch (error) {
+      await Promise.allSettled(
+        uploaded.map((item) => deleteProductImageObject(item.key))
+      );
+      console.error(
+        "Radin product image storage upload failed:",
+        error?.name || "StorageError",
+        error?.status || error?.$metadata?.httpStatusCode || "unknown"
+      );
       throw Object.assign(
-        new Error("تنظیمات ذخیره‌سازی تصاویر کامل نیست."),
+        new Error("ذخیره تصاویر انجام نشد؛ لطفاً دوباره تلاش کنید. محصولی با تصویر ناقص ثبت نشده است."),
         { status: 503 }
       );
     }
 
-    const uploaded = [];
-    const extensions = {
-      "image/jpeg": "jpg",
-      "image/png": "png",
-      "image/webp": "webp"
-    };
-
-    for (const file of req.files) {
-      const filename = randomUUID() + "." + extensions[file.mimetype];
-      const path = "Customer-pwa/assets/products/" + filename;
-
-      const response = await fetch(
-        "https://api.github.com/repos/" +
-          encodeURIComponent(GITHUB_OWNER) + "/" +
-          encodeURIComponent(GITHUB_REPO) + "/contents/" + path,
-        {
-          method: "PUT",
-          headers: {
-            Authorization: "Bearer " + GITHUB_TOKEN,
-            Accept: "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            message: "Add product image " + filename,
-            content: file.buffer.toString("base64"),
-            branch
-          })
-        }
-      );
-
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(
-          "خطا در ذخیره عکس در GitHub: " +
-          (result.message || response.status)
-        );
-      }
-
-      uploaded.push({
-        url: "https://radin-store.pages.dev/assets/products/" + filename,
-        name: filename
-      });
-    }
-
-    res.json({ images: uploaded });
+    res.json({
+      images: uploaded.map(({ url, name }) => ({ url, name }))
+    });
   })
 );
 
@@ -1071,6 +1079,32 @@ app.post("/admin/products", requireAuth, allowRoles("OWNER", "WAREHOUSE"), async
       images,
       message: "عکس از این محصول جدا شد؛ چون محصول دیگری هم از آن استفاده می‌کند، فایل اصلی محفوظ ماند."
     });
+  }
+
+  const neonStorageKey = getProductImageObjectKeyFromPublicUrl(url);
+  if (neonStorageKey) {
+    try {
+      await deleteProductImageObject(neonStorageKey);
+      return res.json({
+        ok: true,
+        fileDeleted: true,
+        imageUrl,
+        images,
+        message: "عکس با موفقیت از محصول و فضای ذخیره‌سازی رادین حذف شد."
+      });
+    } catch (error) {
+      console.error(
+        "Radin product image object cleanup failed:",
+        error?.status || error?.name || "StorageError"
+      );
+      return res.json({
+        ok: true,
+        fileDeleted: false,
+        imageUrl,
+        images,
+        message: "عکس از محصول جدا شد، اما حذف فایل از فضای ذخیره‌سازی انجام نشد."
+      });
+    }
   }
 
   const match = /^https:\/\/radin-store\.pages\.dev\/assets\/products\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(jpg|png|webp)$/i.exec(url);

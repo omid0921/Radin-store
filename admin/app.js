@@ -1,5 +1,5 @@
 
-const API = "https://radin-store.onrender.com";
+const API = "/api";
 
 let token = "";
 let staff = null;
