@@ -271,6 +271,22 @@ function flatCategories(){
 
 
 
+function initRadinImageStudio(){
+ const el=id=>document.getElementById(id),canvas=el("studioCanvas"),ctx=canvas?.getContext("2d");
+ if(!canvas||!ctx)return;
+ let source=null,rotation=0;
+ const draw=()=>{const bg=el("studioBackground").value;ctx.clearRect(0,0,canvas.width,canvas.height);if(bg!=="transparent"){ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);}if(!source)return;const angle=rotation*Math.PI/180,zoom=Number(el("studioZoom").value)/100,w=source.width,h=source.height,sw=rotation%180?h:w,sh=rotation%180?w:h,scale=Math.min(canvas.width/sw,canvas.height/sh)*0.82*zoom;ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(angle);ctx.filter="brightness("+el("studioBrightness").value+"%) contrast("+el("studioContrast").value+"%)";ctx.drawImage(source,-w*scale/2,-h*scale/2,w*scale,h*scale);ctx.restore();ctx.filter="none";};
+ el("studioFile").onchange=event=>{const file=event.target.files?.[0];if(!file)return;if(file.size>15*1024*1024){el("studioStatus").textContent="حجم عکس انتخابی بیش از ۱۵ مگابایت است.";return;}const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{source=img;rotation=0;el("studioStatus").textContent="عکس آماده ویرایش است.";draw();URL.revokeObjectURL(url);};img.onerror=()=>{el("studioStatus").textContent="خواندن عکس ممکن نشد.";URL.revokeObjectURL(url);};img.src=url;};
+ ["studioBrightness","studioContrast","studioZoom","studioBackground"].forEach(id=>el(id).addEventListener("input",draw));
+ el("studioRotate").onclick=()=>{rotation=(rotation+90)%360;draw();};
+ el("studioReset").onclick=()=>{rotation=0;el("studioBrightness").value=100;el("studioContrast").value=100;el("studioZoom").value=100;el("studioBackground").value="#ffffff";draw();};
+ el("studioDownload").onclick=()=>{if(!source){el("studioStatus").textContent="ابتدا عکس انتخاب کن.";return;}canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="radin-product.webp";a.click();URL.revokeObjectURL(url);},"image/webp",0.9);};
+ const query=()=>el("studioSearchQuery").value.trim(),search=base=>{if(!query()){el("studioStatus").textContent="نام یا مدل محصول را برای جست‌وجو بنویس.";return;}window.open(base+encodeURIComponent(query()),"_blank","noopener,noreferrer");};
+ el("studioGoogleSearch").onclick=()=>search("https://www.google.com/search?tbm=isch&q=");
+ el("studioPexelsSearch").onclick=()=>search("https://www.pexels.com/search/");
+ el("studioUnsplashSearch").onclick=()=>search("https://unsplash.com/s/photos/");
+ el("studioUpload").onclick=async()=>{const message=el("studioUploadMessage"),productId=el("studioProductId").value.trim();if(!source){message.textContent="ابتدا تصویر را انتخاب و ویرایش کن.";return;}if(!productId){message.textContent="شناسه محصول را وارد کن.";return;}const target=el("studioTarget").value;try{message.textContent="در حال آماده‌سازی خروجی...";const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.9));if(!blob)throw Error("ساخت تصویر خروجی ناموفق بود.");if(blob.size>5*1024*1024)throw Error("حجم خروجی بیش از ۵ مگابایت است؛ بزرگ‌نمایی یا کیفیت را کاهش بده.");const [url]=await uploadProductImageFiles([new File([blob],"radin-product.webp",{type:"image/webp"})]);if(target==="main")await api("/admin/products/"+encodeURIComponent(productId),{method:"PATCH",body:JSON.stringify({imageUrl:url})});else{const data=await api("/admin/products"),rows=Array.isArray(data)?data:(data.products||[]),product=rows.find(p=>p.id===productId);if(!product)throw Error("محصول با این شناسه پیدا نشد.");const images=[...(product.images||[]),url];if(images.length>4)throw Error("گالری این محصول پر است.");await api("/admin/products/"+encodeURIComponent(productId),{method:"PATCH",body:JSON.stringify({images})});}message.textContent=target==="main"?"خروجی به‌عنوان عکس اصلی ذخیره شد.":"خروجی به گالری محصول افزوده شد.";}catch(error){message.textContent="ذخیره خروجی انجام نشد: "+error.message;}};
+}
 async function productPage(){
   const main=document.getElementById("main");
 
@@ -281,7 +297,7 @@ async function productPage(){
           <h2>مدیریت محصولات</h2>
           <div class="muted">ثبت، جست‌وجو و مدیریت کالاهای فروشگاه رادین</div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" id="openImageStudio" type="button">استودیوی تصویر رادین</button><button class="btn" id="openProductForm" type="button">افزودن محصول جدید</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" id="openImageStudio" type="button">استودیوی تصویر رادین</button><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" id="openImageStudio" type="button">استودیوی تصویر رادین</button><button class="btn" id="openProductForm" type="button">افزودن محصول جدید</button></div></div>
       </div>
       <div class="products-toolbar">
         <label class="field">جست‌وجوی محصول
@@ -298,6 +314,33 @@ async function productPage(){
       </div>
     </section>
 
+    <section class="panel" id="imageStudioPanel" hidden>
+      <div class="header"><h2>استودیوی تصویر رادین</h2><button class="btn alt" id="closeImageStudio" type="button">بستن استودیو</button></div>
+      <p class="muted">جست‌وجوی عکس محصول، آماده‌سازی تصویر و ساخت خروجی مناسب فروشگاه. عکس جست‌وجوشده را از نظر مدل، رنگ و اصالت با کالای واقعی تطبیق بده.</p>
+      <div class="grid">
+        <label class="field">نام و مدل دقیق محصول برای جست‌وجو<input id="studioSearchQuery" placeholder="مثلاً Samsung 25W USB-C charger EP-TA800"></label>
+        <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
+          <button type="button" class="btn" id="studioGoogleSearch">جست‌وجوی عکس در وب</button>
+          <button type="button" class="btn alt" id="studioPexelsSearch">جست‌وجو در Pexels</button>
+          <button type="button" class="btn alt" id="studioUnsplashSearch">جست‌وجو در Unsplash</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:16px">
+        <div><label class="field">انتخاب عکس برای ویرایش از گوشی<input id="studioFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <canvas id="studioCanvas" width="1200" height="1200" style="width:100%;max-height:420px;object-fit:contain;background:#f3f3f3;border:1px solid #ddd;border-radius:12px"></canvas>
+          <div class="muted" id="studioStatus">هنوز تصویری انتخاب نشده است.</div></div>
+        <div><label class="field">روشنایی<input id="studioBrightness" type="range" min="50" max="160" value="100"></label>
+          <label class="field">کنتراست<input id="studioContrast" type="range" min="50" max="160" value="100"></label>
+          <label class="field">بزرگ‌نمایی<input id="studioZoom" type="range" min="60" max="140" value="100"></label>
+          <label class="field">پس‌زمینه خروجی<select id="studioBackground"><option value="#ffffff">سفید فروشگاهی</option><option value="#f4f0e8">کرم روشن رادین</option><option value="#eeeeee">خاکستری روشن</option><option value="transparent">شفاف</option></select></label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn alt" id="studioRotate">چرخش ۹۰ درجه</button><button type="button" class="btn alt" id="studioReset">بازنشانی</button><button type="button" class="btn" id="studioDownload">ذخیره خروجی WebP</button></div>
+          <hr><label class="field">اتصال خروجی به محصول<select id="studioTarget"><option value="main">عکس اصلی</option><option value="gallery">عکس گالری</option></select></label>
+          <label class="field">شناسه محصول<input id="studioProductId" placeholder="شناسه محصول را وارد کن"></label>
+          <button type="button" class="btn" id="studioUpload">بارگذاری خروجی در محصول</button><div class="message" id="studioUploadMessage"></div>
+        </div>
+      </div>
+      <div class="muted">ابزارهای تکمیلی: <a href="https://www.remove.bg/upload" target="_blank" rel="noopener noreferrer">حذف پس‌زمینه در remove.bg</a> · <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ساخت تصویر با هوش مصنوعی</a>. این سرویس‌ها اختیاری‌اند و در حال حاضر به‌صورت مستقل باز می‌شوند؛ آپلود دستی و ویرایش محلی بدون آن‌ها فعال می‌ماند. عکس واقعی محصول را از تصویر تبلیغاتی تولیدشده جدا نگه دار.</div>
+    </section>
     <section class="panel" id="newProductPanel" hidden>
       <div class="header">
         <h2>ثبت محصول جدید</h2>
@@ -398,6 +441,10 @@ async function productPage(){
   `;
 
   const formPanel=document.getElementById("newProductPanel");
+  const studioPanel=document.getElementById("imageStudioPanel");
+  document.getElementById("openImageStudio").onclick=()=>{studioPanel.hidden=false;studioPanel.scrollIntoView({behavior:"smooth",block:"start"});};
+  document.getElementById("closeImageStudio").onclick=()=>{studioPanel.hidden=true;};
+  initRadinImageStudio();
   document.getElementById("openProductForm").onclick=()=>{
     formPanel.hidden=false;
     formPanel.scrollIntoView({behavior:"smooth",block:"start"});
