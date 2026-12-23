@@ -91,6 +91,7 @@ jobs:
           npm run check
           node --check src/product-image-validation.js
           node --check ../Customer-pwa/live-monitor.js
+          node --check ../Customer-pwa/club-feedback.js
 
       - name: Run backend tests
         run: npm test
