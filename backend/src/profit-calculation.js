@@ -29,6 +29,24 @@ function proportionalCost(totalCost, totalQuantity, portionQuantity) {
     : totalCost * BigInt(portionQuantity) / BigInt(totalQuantity);
 }
 
+export function calculateReturnedCostSnapshot({
+  totalCost, originalQuantity, previousReturnedQuantity, returnQuantity
+}) {
+  const total = money(totalCost, "بهای کل کالای مرجوعی");
+  if (total === null) return null;
+  if (!Number.isSafeInteger(originalQuantity) || originalQuantity < 1 ||
+      !Number.isSafeInteger(previousReturnedQuantity) || previousReturnedQuantity < 0 ||
+      !Number.isSafeInteger(returnQuantity) || returnQuantity < 1 ||
+      previousReturnedQuantity + returnQuantity > originalQuantity) {
+    throw new Error("تعداد تجمعی کالای مرجوعی معتبر نیست.");
+  }
+  const cumulativeCost = quantity => quantity >= originalQuantity
+    ? total
+    : total * BigInt(quantity) / BigInt(originalQuantity);
+  return cumulativeCost(previousReturnedQuantity + returnQuantity) -
+    cumulativeCost(previousReturnedQuantity);
+}
+
 export function calculateSalesProfit({ orderItems = [], completedReturns = [] } = {}) {
   let grossSales = 0n;
   let returnedRevenue = 0n;
