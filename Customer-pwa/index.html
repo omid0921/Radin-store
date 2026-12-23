@@ -10,19 +10,23 @@
 <header class="topbar"><a class="brand" href="#home"><span class="brand-mark">R</span><span>رادین<small>انتخاب هوشمندانه، خرید مطمئن</small></span></a><button id="installBtn" class="install hidden">نصب برنامه</button><button id="accountOpen" class="account-button" type="button">حساب کاربری</button><a class="partnership-top-link" href="#radinPartnership">🤝 همکاری تجاری با رادین</a><button id="cartOpen" class="cart-button" aria-label="سبد خرید">سبد خرید <b id="cartCount">۰</b></button></header>
 <main>
 <section id="home" class="hero hero-banner">
-  <div class="radin-carousel" id="radinCarousel" aria-label="اسلایدهای ویژه رادین">
+  <div class="radin-carousel" id="radinCarousel" aria-label="چهار بخش اصلی فروشگاه رادین">
     <div class="radin-carousel-track" id="radinCarouselTrack">
-      <a class="radin-slide is-active" href="#catalog" aria-label="ویترین اصلی فروشگاه رادین">
-        <picture>
-          <source media="(min-width: 701px)" srcset="assets/banners/radin-desktop.png">
-          <img src="assets/banners/radin-hero.png" alt="ویترین اصلی فروشگاه رادین" fetchpriority="high">
-        </picture>
+      <a class="radin-slide is-active" href="#catalog" aria-label="مشاهده ویترین موبایل، کامپیوتر و کنسول رادین">
+        <img src="assets/banners/radin-storefront.svg" alt="" fetchpriority="high">
+        <span class="radin-slide-copy"><small>فروشگاه جامع دیجیتال</small><strong>دنیای دیجیتال، یک‌جا در رادین</strong><em>موبایل، کامپیوتر، کنسول و لوازم جانبی</em><b>ورود به ویترین <i>←</i></b></span>
       </a>
-      <a class="radin-slide" href="#catalog" aria-label="سبدهای ترکیبی رادین">
-        <img src="assets/banners/radin-bundles-slide.png" alt="سبدهای ترکیبی رادین" loading="lazy">
+      <a class="radin-slide" href="#comboBasketsSection" aria-label="مشاهده سبدهای ترکیبی و پیشنهادهای رادین">
+        <img src="assets/banners/radin-bundles.svg" alt="" loading="lazy">
+        <span class="radin-slide-copy"><small>پیشنهادهای هوشمندانه</small><strong>چند انتخاب کاربردی، یک سبد جذاب</strong><em>سبدهای آماده و ترکیب‌های متنوع رادین</em><b>دیدن سبدها <i>←</i></b></span>
       </a>
-      <a class="radin-slide" href="#club" aria-label="باشگاه مشتریان رادین">
-        <img src="assets/banners/radin-club-slide.png" alt="باشگاه مشتریان رادین" loading="lazy">
+      <a class="radin-slide" href="#club" aria-label="ورود به باشگاه مشتریان و سرگرمی‌های رادین">
+        <img src="assets/banners/radin-club.svg" alt="" loading="lazy">
+        <span class="radin-slide-copy"><small>فراتر از خرید</small><strong>به دنیای باشگاه رادین خوش اومدی</strong><em>سرگرمی، مسابقه، امتیاز و دعوت دوستان</em><b>ورود به باشگاه <i>←</i></b></span>
+      </a>
+      <a class="radin-slide" href="#radinPartnership" aria-label="مشاهده همکاری عمده و سازمانی رادین">
+        <img src="assets/banners/radin-business.svg" alt="" loading="lazy">
+        <span class="radin-slide-copy"><small>ویژه فروشگاه‌ها و سازمان‌ها</small><strong>همکاری تجاری با رادین</strong><em>فروش عمده نقدی و چکی · قرارداد سازمانی</em><b>شروع همکاری <i>←</i></b></span>
       </a>
     </div>
     <button class="radin-carousel-arrow prev" id="radinSlidePrev" type="button" aria-label="اسلاید قبلی">‹</button>
@@ -31,6 +35,7 @@
       <button class="is-active" type="button" aria-label="اسلاید ۱" aria-current="true"></button>
       <button type="button" aria-label="اسلاید ۲"></button>
       <button type="button" aria-label="اسلاید ۳"></button>
+      <button type="button" aria-label="اسلاید ۴"></button>
     </div>
   </div>
 </section>
