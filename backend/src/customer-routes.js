@@ -1320,8 +1320,8 @@ router.post("/club/assistant", async (req, res, next) => {
     const productTerms = [...new Set(
       input.message
         .toLocaleLowerCase("fa-IR")
-        .replace(/[^\\p{L}\\p{N}\\s]/gu, " ")
-        .split(/\\s+/)
+        .replace(/[^\p{L}\p{N}\s]/gu, " ")
+        .split(/\s+/)
         .filter(term => term.length >= 2)
     )].slice(0, 6);
 
@@ -1713,7 +1713,7 @@ router.get("/club/reviews/latest", async (req, res, next) => {
         adminReply: x.adminReply,
         createdAt: x.createdAt,
         product: x.product,
-        customerName: String(x.customer?.fullName || "عضو رادین").trim().split(/\s+/)[0]
+        .split(/\s+/)
       }))
     });
   } catch (error) { next(error); }
