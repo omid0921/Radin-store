@@ -1284,6 +1284,79 @@ router.post("/club/contests/:id/answer", requireCustomerAuth, async (req, res, n
 });
 
 
+router.post("/club/assistant", async (req, res, next) => {
+  try {
+    const ip = getClientIp(req);
+    if (!limitRequest(`club-ai:${ip}`, 12, 15 * 60 * 1000)) {
+      return res.status(429).json({ message: "برای ادامه گفت‌وگو کمی صبر کنید و دوباره تلاش کنید." });
+    }
+
+    const input = z.object({
+      message: z.string().trim().min(2).max(2000),
+      history: z.array(z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.string().trim().min(1).max(2000)
+      }).strict()).max(8).optional().default([])
+    }).strict().parse(req.body || {});
+
+    const gateway = String(process.env.NEON_AI_GATEWAY_BASE_URL || "").trim().replace(/\\/+$/, "");
+    const token = String(process.env.NEON_AI_GATEWAY_TOKEN || "").trim();
+    if (!gateway || !token) {
+      return res.status(503).json({ message: "دستیار هوشمند رادین فعلاً در دسترس نیست؛ می‌توانی پیامت را از بخش صدای مشتری برای فروشگاه بفرستی." });
+    }
+
+    const systemPrompt = [
+      "تو دستیار هوشمند و خوش‌برخورد فروشگاه رادین هستی و فقط به زبان فارسی پاسخ می‌دهی.",
+      "کار تو راهنمایی خرید موبایل و لوازم جانبی، توضیح مفاهیم فنی ساده، فهمیدن سؤال یا مشکل مشتری و کمک به ثبت پیشنهاد، انتقاد و شکایت است.",
+      "پاسخ‌ها روشن، کوتاه، محترمانه و کاربردی باشند. اگر اطلاعات کافی نیست فقط یک سؤال روشن و مرتبط بپرس.",
+      "به قیمت لحظه‌ای، موجودی، وضعیت سفارش، مشخصات دقیق کالای خاص، شرایط ضمانت یا سوابق حساب مشتری دسترسی نداری؛ هرگز این موارد را حدس نزن یا قول نده. برای بررسی دقیق، مشتری را به کاتالوگ یا ثبت پیام برای پیگیری انسانی راهنمایی کن.",
+      "هرگز رمز عبور، رمز یک‌بارمصرف، اطلاعات کارت بانکی یا اطلاعات محرمانه درخواست نکن.",
+      "اگر مشتری ناراضی یا شاکی است، با همدلی گوش بده، سرزنش نکن و پیشنهاد بده گفتگو را برای بررسی همکاران رادین ثبت کند. ادعا نکن که شکایت ثبت شده مگر اینکه مشتری فرم ارسال پیام را تکمیل کند.",
+      "در مقایسه محصولات، معیارهای انتخاب را توضیح بده و محدودیت نداشتن اطلاعات زنده موجودی و قیمت را شفاف بگو.",
+      "از موضوعات نامرتبط با خدمات رادین مؤدبانه به موضوع فروشگاه برگرد."
+    ].join("\\n");
+
+    const messages = [
+      { role: "system", content: systemPrompt },
+      ...input.history.slice(-8).map(item => ({ role: item.role, content: item.content })),
+      { role: "user", content: input.message }
+    ];
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(`${gateway}/v1/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: process.env.RADIN_AI_MODEL || "gpt-5-mini",
+          messages,
+          temperature: 0.35,
+          max_tokens: 550
+        }),
+        signal: controller.signal
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        console.error("Radin club AI gateway request failed:", response.status);
+        return res.status(503).json({ message: "دستیار هوشمند موقتاً پاسخ‌گو نیست؛ لطفاً کمی بعد دوباره تلاش کن یا پیامت را برای رادین ثبت کن." });
+      }
+      const answer = String(result.choices?.[0]?.message?.content || "").trim();
+      if (!answer || answer.length > 7000) {
+        return res.status(503).json({ message: "پاسخ مناسبی دریافت نشد؛ لطفاً دوباره تلاش کن." });
+      }
+      return res.json({ answer });
+    } finally {
+      clearTimeout(timeout);
+    }
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.post("/club/feedback", requireCustomerAuth, async (req, res, next) => {
   try {
     const category = String(req.body?.category || "").trim();
