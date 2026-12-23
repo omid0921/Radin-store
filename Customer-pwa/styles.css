@@ -913,6 +913,75 @@ footer span,footer small{color:#999}
   }
 }
 
+/* RADIN - Product catalogue grouped into clean horizontal category rows */
+#products.products{
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+  align-items:stretch;
+}
+.product-category-row{
+  min-width:0;
+  padding:15px 16px 17px;
+  border:1px solid #eee6dc;
+  border-radius:20px;
+  background:linear-gradient(180deg,#fffdfa 0%,#fff 100%);
+  box-shadow:0 5px 18px rgba(48,36,23,.035);
+}
+.product-category-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:0 0 13px;
+  padding:0 2px 10px;
+  border-bottom:1px solid #f0e8df;
+}
+.product-category-heading h3{
+  margin:0;
+  color:#30271f;
+  font-size:16px;
+  font-weight:900;
+}
+.product-category-heading span{
+  flex:0 0 auto;
+  color:#9a8b7d;
+  font-size:11px;
+}
+.product-category-track{
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(230px, calc((100% - 42px)/4));
+  gap:14px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:2px 2px 10px;
+  scroll-snap-type:x proximity;
+  overscroll-behavior-inline:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#e5c4a8 transparent;
+}
+.product-category-track>.product{
+  width:auto;
+  min-width:0;
+  height:100%;
+  scroll-snap-align:start;
+}
+@media(max-width:700px){
+  #products.products{gap:17px}
+  .product-category-row{padding:12px 10px 13px;border-radius:17px}
+  .product-category-heading{margin-bottom:10px;padding-bottom:8px}
+  .product-category-heading h3{font-size:14px}
+  .product-category-track{
+    grid-auto-columns:minmax(68vw, 68vw);
+    gap:10px;
+    margin-inline:-1px;
+  }
+}
+@media(max-width:380px){
+  .product-category-track{grid-auto-columns:minmax(78vw,78vw)}
+}
+
 /* RADIN - Premium product cards */
 .products{
   gap:18px;
