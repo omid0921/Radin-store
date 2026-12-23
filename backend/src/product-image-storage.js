@@ -162,6 +162,34 @@ export function getProductImagePublicUrl(key, env = process.env) {
   ).toString();
 }
 
+export function getProductImageObjectKeyFromPublicUrl(value, env = process.env) {
+  let config;
+  let url;
+  try {
+    config = readStorageConfig(env);
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+
+  if (url.origin !== config.endpoint.origin || url.search || url.hash) return null;
+  const basePath = config.endpoint.pathname.replace(/\\/+$/, "");
+  const prefix = basePath + "/" + encodeURIComponent(config.bucket) + "/";
+  if (!url.pathname.startsWith(prefix)) return null;
+
+  let key;
+  try {
+    key = url.pathname.slice(prefix.length)
+      .split("/")
+      .map(segment => decodeURIComponent(segment))
+      .join("/");
+    validateObjectKey(key);
+  } catch {
+    return null;
+  }
+  return key;
+}
+
 export async function optimizeProductImage(buffer) {
   if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
     throw new Error("Product image is empty.");
