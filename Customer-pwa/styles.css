@@ -2508,6 +2508,8 @@ body.club-active main>section:not(#clubPage){display:none!important}
 .radin-contact-actions{display:flex;flex-direction:column;gap:10px;min-width:185px}
 .radin-contact-action{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 15px;border:1px solid #e8c9a7;border-radius:13px;background:#fff;color:#9e5724;text-decoration:none;font-size:13px;font-weight:900;transition:transform .18s,box-shadow .18s}
 .radin-contact-action:hover{transform:translateY(-2px);box-shadow:0 7px 17px rgba(90,60,30,.09)}
+.radin-assistant-entry{width:100%;border:1px solid #bd702f;background:linear-gradient(135deg,#d9873d,#a95120);color:#fff;font-family:inherit;cursor:pointer;box-shadow:0 7px 18px rgba(169,81,32,.16)}
+.radin-assistant-entry:focus-visible{outline:3px solid #e8b36f;outline-offset:3px}
 .radin-contact-action.primary{border-color:#b86a32;background:#b86a32;color:#fff}
 .radin-contact-action.whatsapp{border-color:#c9ddc9;background:#f5fbf4;color:#386b42}
 .radin-contact-slogan{position:absolute;right:27px;bottom:15px;color:#a78b6d;font-size:11px;font-weight:800}

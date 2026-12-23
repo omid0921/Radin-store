@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v45-server-voice-input';
+const CACHE = 'radin-customer-v46-visible-assistant-entry';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [

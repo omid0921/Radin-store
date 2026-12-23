@@ -344,7 +344,8 @@
   document.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
-    if (!button.textContent.includes("پیشنهاد به رادین") &&
+    if (!button.hasAttribute("data-radin-assistant-open") &&
+        !button.textContent.includes("پیشنهاد به رادین") &&
         !button.textContent.includes("صدای مشتری") &&
         !button.textContent.includes("دستیار هوشمند")) return;
     event.preventDefault();
