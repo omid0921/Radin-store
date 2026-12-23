@@ -70,3 +70,16 @@ test("نوع گردش ناشناخته را رد می‌کند", () => {
     [{ variantId: "a", type: "ADJUST", quantity: 4 }]
   ), /نوع گردش/);
 });
+
+test("گردش‌ها بر اساس زمان مرتب می‌شوند، حتی اگر ورودی نامرتب باشد", () => {
+  const result = calculateInventoryMovementReconciliation(
+    [{ variantId: "a", stockQuantity: 12 }],
+    [
+      { id: "c", variantId: "a", type: "OUT", quantity: 3, createdAt: "2026-01-03T00:00:00Z" },
+      { id: "a", variantId: "a", type: "IN", quantity: 20, createdAt: "2026-01-01T00:00:00Z" },
+      { id: "b", variantId: "a", type: "ADJUSTMENT", quantity: 10, createdAt: "2026-01-02T00:00:00Z" }
+    ]
+  );
+  assert.equal(result.rows[0].movementNetQuantity, 7);
+  assert.equal(result.rows[0].unreconciledQuantity, 5);
+});
