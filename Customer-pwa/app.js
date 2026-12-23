@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s);
 const money = value => new Intl.NumberFormat('fa-IR').format(Number(value || 0)) + ' تومان';
-const state = { products: [], categories: [], comboBaskets: [], customBasketSettings: { enabled: false }, customBasketSelections: [], cart: JSON.parse(localStorage.getItem('radin-cart') || '[]'), categoryViewId: null, checkoutAddresses: [], storeCreditBalance: 0n, referralCreditBalance: 0n, wholesalePermissions: { cashWholesale: false, creditWholesale: false }, selectedPaymentMethod: 'STANDARD', chequeMonths: 1 };
+const state = { products: [], categories: [], comboBaskets: [], comboBasketFolders: [], customBasketSettings: { enabled: false }, customBasketSelections: [], cart: JSON.parse(localStorage.getItem('radin-cart') || '[]'), categoryViewId: null, checkoutAddresses: [], storeCreditBalance: 0n, referralCreditBalance: 0n, wholesalePermissions: { cashWholesale: false, creditWholesale: false }, selectedPaymentMethod: 'STANDARD', chequeMonths: 1 };
 const apiBase = (window.RADIN_CONFIG?.API_BASE_URL || '').replace(/\/$/, '');
 function setMessage(text, show=true){ $('#message').textContent=text; $('#message').classList.toggle('hidden',!show); }
 function updateCartBadge(){ $('#cartCount').textContent=moneyCount(state.cart.reduce((n,x)=>n+(x.type==='custom'?(x.items||[]).reduce((a,i)=>a+i.quantity,0):x.qty),0)); }
@@ -32,10 +32,11 @@ async function fetchApiGet(url,options={}){
 async function loadData(){
  const cacheKey='radin-public-catalog-v1';
 
- function showCatalog(categories,products,comboBaskets=[]){
+ function showCatalog(categories,products,comboBaskets=[],comboBasketFolders=[]){
   state.categories=categories;
   state.products=products;
   state.comboBaskets=Array.isArray(comboBaskets)?comboBaskets:[];
+  state.comboBasketFolders=Array.isArray(comboBasketFolders)?comboBasketFolders:[];
   $('#categoryFilter').innerHTML='<option value="">همه دسته‌ها</option>'+
    categories.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}</option>`).join('');
   renderCategories();
@@ -45,10 +46,10 @@ async function loadData(){
   renderCart();
  }
 
- function savePublicCatalog(categories,products,comboBaskets=[]){
+ function savePublicCatalog(categories,products,comboBaskets=[],comboBasketFolders=[]){
   try{
    localStorage.setItem(cacheKey,JSON.stringify({
-    version:2,savedAt:Date.now(),categories,products,comboBaskets
+    version:3,savedAt:Date.now(),categories,products,comboBaskets,comboBasketFolders
    }));
   }catch(e){console.warn('ذخیره ویترین آفلاین انجام نشد:',e);}
  }
@@ -56,12 +57,12 @@ async function loadData(){
  function restorePublicCatalog(){
   try{
    const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');
-   if(![1,2].includes(saved?.version)||!Array.isArray(saved.categories)||!Array.isArray(saved.products))return false;
+   if(![1,2,3].includes(saved?.version)||!Array.isArray(saved.categories)||!Array.isArray(saved.products))return false;
    state.pricingType='RETAIL';
    state.wholesalePermissions={cashWholesale:false,creditWholesale:false};
    state.selectedPaymentMethod='STANDARD';
    state.customBasketSettings={enabled:false};
-   showCatalog(saved.categories,saved.products,Array.isArray(saved.comboBaskets)?saved.comboBaskets:[]);
+   showCatalog(saved.categories,saved.products,Array.isArray(saved.comboBaskets)?saved.comboBaskets:[],Array.isArray(saved.comboBasketFolders)?saved.comboBasketFolders:[]);
    const date=saved.savedAt?new Date(saved.savedAt).toLocaleString('fa-IR'):'نامشخص';
    $('#apiStatus').textContent='نمایش نسخه ذخیره‌شده؛ آفلاین';
    $('#apiStatus').className='status offline';
@@ -75,12 +76,13 @@ async function loadData(){
   const token=window.RadinCustomerAuth?.getToken();
   const headers=token?{Authorization:'Bearer '+token}:{};
 
-  const [categoryResponse,publicResponse,comboResponse,customerResponse,customBasketResponse]=await Promise.all([
+  const [categoryResponse,publicResponse,comboResponse,customerResponse,customBasketResponse,comboFolderResponse]=await Promise.all([
    fetchApiGet(apiBase+'/public/categories'),
    fetchApiGet(apiBase+'/public/products'),
    fetchApiGet(apiBase+'/public/combo-baskets').catch(()=>null),
    token?fetchApiGet(apiBase+'/customer/products',{headers}).catch(()=>null):Promise.resolve(null),
-   fetchApiGet(apiBase+'/public/custom-basket-settings').catch(()=>null)
+   fetchApiGet(apiBase+'/public/custom-basket-settings').catch(()=>null),
+   fetchApiGet(apiBase+'/public/combo-basket-folders').catch(()=>null)
   ]);
   state.customBasketSettings=customBasketResponse?.ok?await customBasketResponse.json():{enabled:false};
 
@@ -88,6 +90,7 @@ async function loadData(){
   const categories=await categoryResponse.json();
   const publicProducts=await publicResponse.json();
   const publicComboBaskets=comboResponse?.ok?await comboResponse.json():[];
+  const comboBasketFolders=comboFolderResponse?.ok?await comboFolderResponse.json():[];
   let comboBaskets=publicComboBaskets;
   if(token){
    const customerComboResponse=await fetchApiGet(apiBase+'/customer/combo-baskets',{headers}).catch(()=>null);
@@ -95,7 +98,7 @@ async function loadData(){
   }
   if(!Array.isArray(categories)||!Array.isArray(publicProducts)||!Array.isArray(comboBaskets))throw new Error('ساختار ویترین معتبر نیست');
 
-  savePublicCatalog(categories,publicProducts,publicComboBaskets);
+  savePublicCatalog(categories,publicProducts,publicComboBaskets,comboBasketFolders);
 
   let products=publicProducts;
   state.pricingType='RETAIL';
@@ -108,7 +111,7 @@ async function loadData(){
    }
   }
 
-  showCatalog(categories,products,comboBaskets);
+  showCatalog(categories,products,comboBaskets,comboBasketFolders);
   $('#apiStatus').textContent='اتصال به فروشگاه برقرار است';
   $('#apiStatus').className='status ok';
   setMessage(products.length?'':'هنوز محصول فعالی در فروشگاه ثبت نشده است.',!products.length);
@@ -259,19 +262,32 @@ function renderCustomBasketBuilder(){
  (details.length?'<div class="custom-basket-selected">'+details.map(item=>'<div class="custom-basket-row"><div><strong>'+escapeHtml(item.title)+'</strong><small>'+money(item.price)+' برای هر عدد</small></div><div class="qty"><button type="button" data-custom-dec="'+escapeHtml(item.variantId)+'" '+(item.quantity<=1?'disabled':'')+'>−</button><span>'+moneyCount(item.quantity)+'</span><button type="button" data-custom-inc="'+escapeHtml(item.variantId)+'" '+(item.quantity>=Math.min(10,item.stock)?'disabled':'')+'>+</button><button type="button" data-custom-remove="'+escapeHtml(item.variantId)+'">حذف</button></div></div>').join('')+'</div>':'<p class="muted">از کارت کالاها، گزینه «انتخاب سبدی» را بزن تا مدل‌ها اینجا اضافه شوند.</p>')+
  '<div class="custom-basket-footer"><span>تخفیف نهایی بر اساس سود واقعی و در سرور محاسبه می‌شود؛ قیمت این بخش فعلاً برآوردی است.</span><button type="button" class="add" data-custom-add-cart '+(selected.length<5?'disabled':'')+'>افزودن سبد انتخابی به سبد خرید</button></div>';
 }
+function renderComboBasketCard(b){
+ const image=b.imageUrl?'<img class="product-image combo-basket-image" src="'+escapeHtml(b.imageUrl)+'" alt="'+escapeHtml(b.title)+'" loading="lazy">':'<div class="combo-basket-image-placeholder">🛍️</div>';
+ const items=b.items.map(i=>'<li>'+escapeHtml(i.productName)+' · '+escapeHtml(i.variantTitle)+' <span>× '+moneyCount(i.quantity)+'</span></li>').join('');
+ return '<article class="product combo-basket-card">'+image+'<div class="eyebrow">پیشنهاد ویژه رادین</div><h3>'+escapeHtml(b.title)+'</h3>'+(b.description?'<p class="combo-basket-description">'+escapeHtml(b.description)+'</p>':'')+'<ul class="combo-basket-items">'+items+'</ul><div class="combo-basket-price-row"><span>قیمت اجزا</span><del>'+money(b.subtotal)+'</del></div><div class="combo-basket-price-row combo-basket-final"><span>قیمت نهایی سبد</span><strong>'+money(b.finalPrice)+'</strong></div><div class="stock">ظرفیت فعلی: '+moneyCount(b.availableQuantity)+' سبد</div><button type="button" class="add" data-add-combo="'+escapeHtml(b.id)+'">افزودن سبد به خرید</button></article>';
+}
 function renderComboBaskets(){
  const host=document.getElementById('comboBaskets');if(!host)return;
  const rows=state.comboBaskets.filter(b=>Number(b.availableQuantity)>0&&Number(b.finalPrice)>0);
- if(!rows.length){
+ const folders=Array.isArray(state.comboBasketFolders)?state.comboBasketFolders:[];
+ if(!folders.length&&!rows.length){
   host.innerHTML='<div class="combo-baskets-empty"><span class="combo-empty-icon">🧺</span><strong>سبدهای آماده رادین در حال آماده‌سازی‌اند</strong><p>به‌زودی ترکیب‌های کاربردی با تخفیف ویژه در همین بخش قرار می‌گیرند.</p></div>';
-  host.classList.remove('hidden');
-  return;
+  host.classList.remove('hidden');return;
  }
- host.innerHTML=rows.map(b=>{
-  const image=b.imageUrl?'<img class="product-image combo-basket-image" src="'+escapeHtml(b.imageUrl)+'" alt="'+escapeHtml(b.title)+'" loading="lazy">':'<div class="combo-basket-image-placeholder">🛍️</div>';
-  const items=b.items.map(i=>'<li>'+escapeHtml(i.productName)+' · '+escapeHtml(i.variantTitle)+' <span>× '+moneyCount(i.quantity)+'</span></li>').join('');
-  return '<article class="product combo-basket-card">'+image+'<div class="eyebrow">پیشنهاد ویژه رادین</div><h3>'+escapeHtml(b.title)+'</h3>'+(b.description?'<p class="combo-basket-description">'+escapeHtml(b.description)+'</p>':'')+'<ul class="combo-basket-items">'+items+'</ul><div class="combo-basket-price-row"><span>قیمت اجزا</span><del>'+money(b.subtotal)+'</del></div><div class="combo-basket-price-row combo-basket-final"><span>قیمت نهایی سبد</span><strong>'+money(b.finalPrice)+'</strong></div><div class="stock">ظرفیت فعلی: '+moneyCount(b.availableQuantity)+' سبد</div><button type="button" class="add" data-add-combo="'+escapeHtml(b.id)+'">افزودن سبد به خرید</button></article>';
+ const roots=folders.filter(folder=>!folder.parentId);
+ const sections=roots.map(root=>{
+  const children=folders.filter(folder=>folder.parentId===root.id);
+  const rootRows=rows.filter(b=>b.folderId===root.id);
+  const childSections=children.map(child=>{
+   const childRows=rows.filter(b=>b.folderId===child.id);
+   return '<section class="combo-subfolder" style="margin:12px 0;padding:10px;border:1px solid #eee4d8;border-radius:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>'+escapeHtml(child.name)+'</strong><span class="muted">'+moneyCount(childRows.length)+' سبد</span></div>'+(childRows.length?'<div class="grid">'+childRows.map(renderComboBasketCard).join('')+'</div>':'<p class="muted" style="margin:6px 0 0;font-size:12px">سبدهای این بخش به‌زودی تکمیل می‌شوند.</p>')+'</section>';
+  }).join('');
+  return '<section class="combo-folder" style="margin:16px 0;padding:14px;border:1px solid #e8dfd3;border-radius:16px"><h3>'+escapeHtml(root.icon||'🧺')+' '+escapeHtml(root.name)+'</h3>'+(rootRows.length?'<div class="grid">'+rootRows.map(renderComboBasketCard).join('')+'</div>':'')+childSections+'</section>';
  }).join('');
+ const assigned=new Set(folders.map(folder=>folder.id));
+ const unassigned=rows.filter(b=>!b.folderId||!assigned.has(b.folderId));
+ host.innerHTML=sections+(unassigned.length?'<section class="combo-folder" style="margin:16px 0"><h3>سایر سبدها</h3><div class="grid">'+unassigned.map(renderComboBasketCard).join('')+'</div></section>':'');
  host.classList.remove('hidden');
 }
 function getCartStock(id){
