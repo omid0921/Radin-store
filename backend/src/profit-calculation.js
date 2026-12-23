@@ -216,10 +216,7 @@ export function calculatePeriodProfit({ orderItems = [], completedReturns = [] }
     }
   }
 
-  if (returnedRevenue > grossSales) {
-    throw new Error("مجموع بازپرداخت و اعتبار مرجوعی از فروش بیشتر است.");
-  }
-
+  // A period may contain returns from sales made in earlier periods.
   const netSales = grossSales - returnedRevenue;
   const costOfGoodsSold = soldCost - recoveredCost;
   const costCoverage =
