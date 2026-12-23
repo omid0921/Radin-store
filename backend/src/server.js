@@ -7393,7 +7393,9 @@ app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MA
       costOfGoodsSold: asText(sales.costOfGoodsSold),
       grossProfit: asText(sales.grossProfit),
       unknownCostQuantity: sales.unknownCostQuantity,
+      estimatedCostQuantity: sales.estimatedCostQuantity,
       unknownReturnedCostQuantity: sales.unknownReturnedCostQuantity,
+      estimatedReturnedCostQuantity: sales.estimatedReturnedCostQuantity,
       costCoverage: sales.costCoverage
     },
     operatingExpenses: asText(operatingExpenses),
