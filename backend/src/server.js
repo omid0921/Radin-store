@@ -7,7 +7,8 @@ import "dotenv/config";
 import { getClientIp } from "./client-ip.js";
 import { isTrustedPagesProxyRequest } from "./pages-proxy-auth.js";
 import multer from "multer";
-import { inspectProductImage, isValidProductImage } from "./product-image-validation.js";
+import { inspectProductImage } from "./product-image-validation.js";
+import { optimizeProductImage, uploadProductImageObject, deleteProductImageObject, getProductImagePublicUrl } from "./product-image-storage.js";
 import { randomUUID } from "node:crypto";
 import { createSecureQrToken } from "./radin-identity.js";
 import { recordCashLedgerOnce } from "./cash-ledger.js";
@@ -377,6 +378,14 @@ app.post(
       );
     }
 
+    const totalBytes = req.files.reduce((sum, file) => sum + file.buffer.length, 0);
+    if (totalBytes > 15 * 1024 * 1024) {
+      throw Object.assign(
+        new Error("حجم مجموع تصاویر بیشتر از ۱۵ مگابایت است؛ تصاویر را در چند نوبت انتخاب کنید."),
+        { status: 413 }
+      );
+    }
+
     const imageChecks = await Promise.all(
       req.files.map((file) => inspectProductImage(file))
     );
@@ -387,62 +396,40 @@ app.post(
       );
     }
 
-    const { GITHUB_TOKEN, GITHUB_OWNER, GITHUB_REPO } = process.env;
-    const branch = process.env.GITHUB_BRANCH || "main";
-
-    if (!GITHUB_TOKEN || !GITHUB_OWNER || !GITHUB_REPO) {
+    const uploaded = [];
+    try {
+      for (const file of req.files) {
+        const key = "products/" + randomUUID() + ".webp";
+        const optimized = await optimizeProductImage(file.buffer);
+        await uploadProductImageObject({
+          key,
+          body: optimized,
+          contentType: "image/webp"
+        });
+        uploaded.push({
+          url: getProductImagePublicUrl(key),
+          name: key,
+          key
+        });
+      }
+    } catch (error) {
+      await Promise.allSettled(
+        uploaded.map((item) => deleteProductImageObject(item.key))
+      );
+      console.error(
+        "Radin product image storage upload failed:",
+        error?.name || "StorageError",
+        error?.status || error?.$metadata?.httpStatusCode || "unknown"
+      );
       throw Object.assign(
-        new Error("تنظیمات ذخیره‌سازی تصاویر کامل نیست."),
+        new Error("ذخیره تصاویر انجام نشد؛ لطفاً دوباره تلاش کنید. محصولی با تصویر ناقص ثبت نشده است."),
         { status: 503 }
       );
     }
 
-    const uploaded = [];
-    const extensions = {
-      "image/jpeg": "jpg",
-      "image/png": "png",
-      "image/webp": "webp"
-    };
-
-    for (const file of req.files) {
-      const filename = randomUUID() + "." + extensions[file.mimetype];
-      const path = "Customer-pwa/assets/products/" + filename;
-
-      const response = await fetch(
-        "https://api.github.com/repos/" +
-          encodeURIComponent(GITHUB_OWNER) + "/" +
-          encodeURIComponent(GITHUB_REPO) + "/contents/" + path,
-        {
-          method: "PUT",
-          headers: {
-            Authorization: "Bearer " + GITHUB_TOKEN,
-            Accept: "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            message: "Add product image " + filename,
-            content: file.buffer.toString("base64"),
-            branch
-          })
-        }
-      );
-
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(
-          "خطا در ذخیره عکس در GitHub: " +
-          (result.message || response.status)
-        );
-      }
-
-      uploaded.push({
-        url: "https://radin-store.pages.dev/assets/products/" + filename,
-        name: filename
-      });
-    }
-
-    res.json({ images: uploaded });
+    res.json({
+      images: uploaded.map(({ url, name }) => ({ url, name }))
+    });
   })
 );
 
