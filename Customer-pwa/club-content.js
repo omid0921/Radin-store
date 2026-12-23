@@ -22,7 +22,7 @@ const sections = [
   ["🤝","معرفی دوستان","club-referrals","دوستت را به رادین معرفی کن. پس از خرید واجد شرایط او، پاداش معرفی طبق قوانین باشگاه برایت ثبت می‌شود."],
   ["📊","نظرسنجی‌ها","club-polls","در نظرسنجی‌ها شرکت کن و به رادین کمک کن محصولات و خدمات بهتری ارائه دهد."],
   ["⭐","تجربه مشتریان","club-reviews","تجربه خریدت را ثبت کن و از تجربه دیگر اعضای باشگاه برای انتخاب بهتر استفاده کن."],
-  ["💬","پیشنهاد به رادین","club-suggestions","درخواست کالا، ایده یا پیشنهادت را برای بهتر شدن فروشگاه ثبت کن."]
+  ["🤖","دستیار هوشمند رادین","club-assistant","با متن یا صدا سؤال بپرس، برای انتخاب بهتر راهنمایی بگیر و اگر لازم شد گفت‌وگو را برای پیگیری فروشگاه ثبت کن."],\n  ["💬","صدای مشتری و پیشنهادات","club-suggestions","پیشنهاد، انتقاد، شکایت، سؤال یا درخواستت را مستقیم به رادین بگو و پاسخ را پیگیری کن."]
 ];
 
 function modal(title, body, extra = "") {
@@ -76,12 +76,12 @@ function addNavigation() {
     const item = sections.find(entry => entry[2] === button.dataset.clubSection);
     if (!item) return;
     const id = item[2];
-    if (["club-games","club-polls","club-reviews","club-suggestions"].includes(id)) {
+    if (["club-games","club-polls","club-reviews","club-suggestions","club-assistant"].includes(id)) {
       const labels = {
         "club-games":"مسابقه و سؤال",
         "club-polls":"نظرسنجی‌ها",
         "club-reviews":"تجربه مشتریان",
-        "club-suggestions":"پیشنهاد به رادین"
+        "club-suggestions":"صدای مشتری و پیشنهادات",\n        "club-assistant":"دستیار هوشمند رادین"
       };
       const proxy = document.createElement("button");
       proxy.type = "button";
