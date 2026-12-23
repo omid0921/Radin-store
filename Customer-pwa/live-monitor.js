@@ -5,7 +5,7 @@
   const status = document.getElementById("radinMonitorStatus");
   const previous = document.getElementById("radinMonitorPrev");
   const next = document.getElementById("radinMonitorNext");
-  const api = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\\/+$/, "");
+  const api = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/+$/, "");
   if (!root || !track || !dotsBox || !api) return;
 
   let slides = [];
