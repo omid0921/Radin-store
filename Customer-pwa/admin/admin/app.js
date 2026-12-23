@@ -974,42 +974,38 @@ if(deleteButton){
  }
  return;
 }
-const uploadButton=event.target.closest("[data-upload-images]");
-if(uploadButton){
- const item=uploadButton.closest(".item");
- const picker=item.querySelector("[data-image-files]");
- const message=item.querySelector("[data-image-message]");
- const oldImages=Array.from(item.querySelectorAll("[data-product-image]")).map(img=>img.dataset.url);
- const files=Array.from(picker.files||[]);
- if(!files.length){message.textContent="ابتدا عکس انتخاب کن.";return;}
- if(oldImages.length+files.length>5){message.textContent="حداکثر ۵ عکس برای هر محصول مجاز است.";return;}
+const uploadMainButton=event.target.closest("[data-upload-main-image]");
+if(uploadMainButton){
+ const item=uploadMainButton.closest(".item"),message=item.querySelector("[data-image-message]"),file=item.querySelector("[data-main-image-file]")?.files?.[0];
+ if(!file){message.textContent="یک عکس برای تصویر اصلی انتخاب کن.";return;}
+ if(file.size>5*1024*1024){message.textContent="حجم عکس نباید بیشتر از ۵ مگابایت باشد.";return;}
+ uploadMainButton.disabled=true;message.textContent="در حال ذخیره عکس اصلی...";
+ try{const [url]=await uploadProductImageFiles([file]);await api("/admin/products/"+encodeURIComponent(uploadMainButton.dataset.uploadMainImage),{method:"PATCH",body:JSON.stringify({imageUrl:url})});message.textContent="عکس اصلی با موفقیت ذخیره شد.";await loadProducts();}
+ catch(error){message.textContent="ذخیره عکس اصلی انجام نشد: "+error.message;}
+ finally{uploadMainButton.disabled=false;}
+ return;
+}
+const uploadGalleryButton=event.target.closest("[data-upload-gallery-images]");
+if(uploadGalleryButton){
+ const item=uploadGalleryButton.closest(".item"),message=item.querySelector("[data-image-message]"),picker=item.querySelector("[data-gallery-image-files]");
+ const files=Array.from(picker?.files||[]),galleryCount=item.querySelectorAll("[data-set-main-image]").length;
+ if(!files.length){message.textContent="ابتدا عکس‌های گالری را انتخاب کن.";return;}
+ if(galleryCount+files.length>4){message.textContent="گالری هر محصول حداکثر ۴ عکس دارد.";return;}
  if(files.some(file=>file.size>5*1024*1024)){message.textContent="حجم هر عکس نباید بیشتر از ۵ مگابایت باشد.";return;}
- if(files.reduce((sum,file)=>sum+file.size,0)>15*1024*1024){message.textContent="حجم مجموع عکس‌ها نباید بیشتر از ۱۵ مگابایت باشد.";return;}
- uploadButton.disabled=true;
- message.textContent="در حال بارگذاری عکس‌ها...";
- try{
-  const form=new FormData();
-  files.forEach(file=>form.append("images",file));
-  const response=await fetch(API+"/admin/uploads/product-images",{
-   method:"POST",
-   headers:{Authorization:"Bearer "+token},
-   body:form
-  });
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw Error(result.message||"بارگذاری عکس انجام نشد.");
-  const uploadedImages=(result.images||[]).map(image=>image.url).filter(Boolean);
-  const images=[...new Set(oldImages.concat(uploadedImages))];
-  const imageUrl=oldImages[0]||uploadedImages[0]||null;
-  const sideImages=images.filter(url=>url!==imageUrl);
-  await api("/admin/products/"+encodeURIComponent(uploadButton.dataset.uploadImages),{
-   method:"PATCH",
-   body:JSON.stringify({imageUrl,images:sideImages})
-  });
-  message.textContent="عکس‌ها با موفقیت بارگذاری و ذخیره شدند.";
-  await loadProducts();
- }catch(error){
-  message.textContent="خطا: "+error.message;
- }finally{uploadButton.disabled=false;}
+ if(files.reduce((sum,file)=>sum+file.size,0)>15*1024*1024){message.textContent="حجم مجموع این بارگذاری نباید بیشتر از ۱۵ مگابایت باشد.";return;}
+ uploadGalleryButton.disabled=true;message.textContent="در حال افزودن عکس‌ها به گالری...";
+ try{const urls=await uploadProductImageFiles(files);const productData=await api("/admin/products");const rows=Array.isArray(productData)?productData:(productData.products||[]);const product=rows.find(p=>p.id===uploadGalleryButton.dataset.uploadGalleryImages);if(!product)throw Error("محصول پیدا نشد.");const images=[...(product.images||[]),...urls];if(images.length>4)throw Error("گالری هر محصول حداکثر ۴ عکس دارد.");await api("/admin/products/"+encodeURIComponent(product.id),{method:"PATCH",body:JSON.stringify({images})});message.textContent="عکس‌ها به گالری اضافه شدند.";await loadProducts();}
+ catch(error){message.textContent="افزودن به گالری انجام نشد: "+error.message;}
+ finally{uploadGalleryButton.disabled=false;}
+ return;
+}
+const saveMainUrlButton=event.target.closest("[data-save-main-image-url]");
+if(saveMainUrlButton){
+ const item=saveMainUrlButton.closest(".item"),message=item.querySelector("[data-image-message]"),url=item.querySelector("[data-main-image-url]").value.trim();
+ saveMainUrlButton.disabled=true;
+ try{await api("/admin/products/"+encodeURIComponent(saveMainUrlButton.dataset.saveMainImageUrl),{method:"PATCH",body:JSON.stringify({imageUrl:url||null})});message.textContent="نشانی عکس اصلی ذخیره شد.";await loadProducts();}
+ catch(error){message.textContent="ذخیره نشانی انجام نشد: "+error.message;}
+ finally{saveMainUrlButton.disabled=false;}
  return;
 }
 const button=event.target.closest("[data-save-image]");
