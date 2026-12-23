@@ -100,3 +100,51 @@ jobs:
         run: npx prisma validate
         env:
           DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci
+
+  migration-fresh-db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: radin_ci
+          POSTGRES_PASSWORD: radin_ci
+          POSTGRES_DB: radin_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U radin_ci -d radin_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --include=dev
+        env:
+          DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci
+
+      - name: Apply every migration to a clean PostgreSQL database
+        run: npx prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci
+
+      - name: Verify clean migration history
+        run: npx prisma migrate status
+        env:
+          DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci
