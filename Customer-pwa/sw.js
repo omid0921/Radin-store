@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v58-photo-banners-mobile-fit';
+const CACHE = 'radin-customer-v59-mobile-layout-correction';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -6,6 +6,7 @@ const CORE = [
   './index.html',
   './styles.css',
   './radin-photo-banners.css',
+  './mobile-layout-correction.css',
   './storefront-redesign.css',
   './storefront-experience.css',
   './config.js',
