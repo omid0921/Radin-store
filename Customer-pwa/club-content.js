@@ -13,17 +13,17 @@ const safeUrl = value => {
 };
 
 const sections = [
-  ["📰","دانستنی‌های فناوری","club-news","نکته‌های کوتاه و فارسی درباره فناوری، بدون خبرهای ترجمه‌نشده.","https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=240&q=80"],
-  ["📘","راهنمای خرید","club-guides","قبل از خرید، راهنمای انتخاب، مقایسه محصولات و نکته‌های کاربردی را بخوان تا انتخاب مطمئن‌تری داشته باشی.","https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=240&q=80"],
-  ["💡","نکته‌های کاربردی","club-tips","ترفندهای استفاده و نگهداری از گوشی و لوازم جانبی را یاد بگیر و عمر وسایلت را بیشتر کن.","https://images.unsplash.com/photo-1511709268805-9b4a8f3b4d7b?auto=format&fit=crop&w=240&q=80"],
-  ["🎧","گجت‌های جذاب","club-gadgets","با گجت‌های کاربردی آشنا شو، امکاناتشان را ببین و در صورت موجود بودن، مشخصات و صفحه خریدشان را بررسی کن.","https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=240&q=80"],
-  ["🎯","مسابقه و سؤال","club-games","در پرسش‌ها و مسابقه‌های رادین شرکت کن، پاسخ‌هایت را ثبت کن و نتیجه را ببین.","https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?auto=format&fit=crop&w=240&q=80"],
-  ["🎁","پیشنهادهای ویژه","club-offers","پیشنهادهای مخصوص اعضا، تخفیف‌ها و شرایط استفاده از آن‌ها را دنبال کن.","https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=240&q=80"],
-  ["🤝","معرفی دوستان","club-referrals","دوستت را به رادین معرفی کن. پس از خرید واجد شرایط او، پاداش معرفی طبق قوانین باشگاه برایت ثبت می‌شود.","https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=240&q=80"],
-  ["📊","نظرسنجی‌ها","club-polls","در نظرسنجی‌ها شرکت کن و به رادین کمک کن محصولات و خدمات بهتری ارائه دهد.","https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=240&q=80"],
-  ["⭐","تجربه مشتریان","club-reviews","تجربه خریدت را ثبت کن و از تجربه دیگر اعضای باشگاه برای انتخاب بهتر استفاده کن.","https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=240&q=80"],
-  ["🧭","راهنمای انتخاب رادین","club-assistant","راهنمای سریع و آماده برای انتخاب شارژر، کابل، هندزفری و لوازم دیجیتال؛ بدون نیاز به حساب یا سرویس خارجی.","https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=240&q=80"],
-  ["💬","صدای مشتری و پیشنهادات","club-suggestions","پیشنهاد، انتقاد، شکایت، سؤال یا درخواستت را مستقیم به رادین بگو و پاسخ را پیگیری کن.","https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=240&q=80"]
+  ["📰","دانستنی‌های فناوری","club-news","نکته‌های کوتاه و فارسی درباره فناوری، بدون خبرهای ترجمه‌نشده.","https://images.pexels.com/photos/19967666/pexels-photo-19967666.jpeg?auto=compress&cs=tinysrgb&w=700"],
+  ["📘","راهنمای خرید","club-guides","قبل از خرید، راهنمای انتخاب، مقایسه محصولات و نکته‌های کاربردی را بخوان تا انتخاب مطمئن‌تری داشته باشی.","https://images.pexels.com/photos/4032362/pexels-photo-4032362.jpeg?auto=compress&cs=tinysrgb&w=700"],
+  ["💡","نکته‌های کاربردی","club-tips","ترفندهای استفاده و نگهداری از گوشی و لوازم جانبی را یاد بگیر و عمر وسایلت را بیشتر کن.","https://images.pexels.com/photos/4195332/pexels-photo-4195332.jpeg?auto=compress&cs=tinysrgb&w=700"],
+  ["🎧","گجت‌های جذاب","club-gadgets","با گجت‌های کاربردی آشنا شو، امکاناتشان را ببین و در صورت موجود بودن، مشخصات و صفحه خریدشان را بررسی کن.","https://images.pexels.com/photos/8004015/pexels-photo-8004015.jpeg?auto=compress&cs=tinysrgb&w=700"],
+  ["🎯","مسابقه و سؤال","club-games","در پرسش‌ها و مسابقه‌های رادین شرکت کن، پاسخ‌هایت را ثبت کن و نتیجه را ببین.","https://images.pexels.com/photos/10019142/pexels-photo-10019142.jpeg?auto=compress&cs=tinysrgb&w=700"],
+  ["🎁","پیشنهادهای ویژه","club-offers","پیشنهادهای مخصوص اعضا، تخفیف‌ها و شرایط استفاده از آن‌ها را دنبال کن.","https://images.pexels.com/photos/17794870/pexels-photo-17794870.jpeg?auto=compress&cs=tinysrgb&w=700"],
+  ["🤝","معرفی دوستان","club-referrals","دوستت را به رادین معرفی کن. پس از خرید واجد شرایط او، پاداش معرفی طبق قوانین باشگاه برایت ثبت می‌شود.","https://images.pexels.com/photos/4526419/pexels-photo-4526419.jpeg?auto=compress&cs=tinysrgb&w=700"],
+  ["📊","نظرسنجی‌ها","club-polls","در نظرسنجی‌ها شرکت کن و به رادین کمک کن محصولات و خدمات بهتری ارائه دهد.","https://images.pexels.com/photos/7856670/pexels-photo-7856670.jpeg?auto=compress&cs=tinysrgb&w=700"],
+  ["⭐","تجربه مشتریان","club-reviews","تجربه خریدت را ثبت کن و از تجربه دیگر اعضای باشگاه برای انتخاب بهتر استفاده کن.","https://images.pexels.com/photos/8166442/pexels-photo-8166442.jpeg?auto=compress&cs=tinysrgb&w=700"],
+  ["🧭","راهنمای انتخاب رادین","club-assistant","راهنمای سریع و آماده برای انتخاب شارژر، کابل، هندزفری و لوازم دیجیتال؛ بدون نیاز به حساب یا سرویس خارجی.","https://images.pexels.com/photos/4526429/pexels-photo-4526429.jpeg?auto=compress&cs=tinysrgb&w=700"],
+  ["💬","صدای مشتری و پیشنهادات","club-suggestions","پیشنهاد، انتقاد، شکایت، سؤال یا درخواستت را مستقیم به رادین بگو و پاسخ را پیگیری کن.","https://images.pexels.com/photos/9956763/pexels-photo-9956763.jpeg?auto=compress&cs=tinysrgb&w=700"]
 ];
 
 function modal(title, body, extra = "") {
@@ -217,9 +217,7 @@ function renderContent(items) {
     const image = safeUrl(item.imageUrl);
     const source = safeUrl(item.sourceUrl);
     card.innerHTML = `
-      ${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(item.title)}" loading="lazy">` : ""}
-      <span>${escapeHtml(item.type || "مطلب باشگاه")}</span>
-      <h3>${escapeHtml(item.title)}</h3>
+      ${image ? `<div class="club-content-visual"><img src="${escapeHtml(image)}" alt="${escapeHtml(item.title)}" loading="lazy"><span>${escapeHtml(item.type || "مطلب باشگاه")}</span><h3>${escapeHtml(item.title)}</h3></div>` : `<h3>${escapeHtml(item.title)}</h3>`}
       <p>${escapeHtml(item.summary || "")}</p>
       <button type="button" data-open-radin-content>مطالعه توضیحات</button>`;
     card.querySelector("[data-open-radin-content]").addEventListener("click", () => {
