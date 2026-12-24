@@ -112,7 +112,7 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(app.includes("تجهیزات شبکه|شبکه|مودم|روتر|اینترنت"));
   assert.ok(app.includes("تجهیزات تولید محتوا و استریم"));
   assert.ok(app.includes("تجهیزات دزدگیر و اعلام سرقت"));
-  assert.ok(app.includes("photo-tele-och-datanat-installation"));
+  assert.ok(app.includes("Optocare-fiber-tele-och-datanat-installation"));
   assert.ok(app.includes("tp-link-archer-vr600"));
   assert.ok(app.includes("admin_1_1757925910216_g9m244tyr1.jpg"));
   assert.ok(app.includes("Ldc-Screentouch-Keypad-Wired-Wireless-GSM-Burgular-Alarm-System.jpg"));
