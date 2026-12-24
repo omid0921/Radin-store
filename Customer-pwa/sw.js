@@ -1,10 +1,11 @@
-const CACHE = 'radin-customer-v56-central-locale-formatting';
+const CACHE = 'radin-customer-v58-photo-banners-mobile-fit';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
   './',
   './index.html',
   './styles.css',
+  './radin-photo-banners.css',
   './storefront-redesign.css',
   './storefront-experience.css',
   './config.js',
@@ -17,10 +18,6 @@ const CORE = [
   './carousel.js', './live-monitor.js', './club.js',
   './club-feedback.js', './club-reviews.js',
   './club-contests.js',
-  './assets/banners/radin-storefront-global.svg',
-  './assets/banners/radin-bundles-global.svg',
-  './assets/banners/radin-club-global.svg',
-  './assets/banners/radin-business-global.svg',
   './assets/banners/radin-storefront.svg',
   './assets/banners/radin-bundles.svg',
   './assets/banners/radin-club.svg',
@@ -82,6 +79,22 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
 
   if (url.pathname.startsWith('/admin/')) return;
+
+  if (request.method === 'GET' && request.destination === 'image' && url.hostname === 'images.unsplash.com') {
+    event.respondWith((async () => {
+      const cache = await caches.open(RUNTIME);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetchWithTimeout(request);
+        if (response && (response.ok || response.type === 'opaque')) await cache.put(request, response.clone());
+        return response;
+      } catch (_) {
+        return new Response('', { status: 504, statusText: 'Image unavailable offline' });
+      }
+    })());
+    return;
+  }
 
   if (
     request.method !== 'GET' ||
