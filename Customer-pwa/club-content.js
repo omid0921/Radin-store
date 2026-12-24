@@ -221,7 +221,7 @@ async function loadContent() {
    const list = overlay.querySelector("[data-poll-list]");
    const esc = value => String(value ?? "").replace(/[&<>"']/g, c =>
      ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-   const fa = value => Number(value || 0).toLocaleString("fa-IR");
+   const fa = value => window.RadinLocale.formatNumber(value);
 
    async function refresh() {
      const response = await fetch(api + "/customer/club/polls");
@@ -266,7 +266,7 @@ async function loadContent() {
          ${state.voted ? '<p style="color:#28764b">رأی شما ثبت شده است. ممنون از مشارکتت! ❤️</p>' :
            token ? `<button type="button" data-poll-vote="${esc(poll.id)}" style="margin-top:12px;background:#e87828;color:white;border:0;border-radius:10px;padding:11px 18px">ثبت رأی من</button>` :
            `<p>برای ثبت رأی، ابتدا وارد حساب کاربری شو.</p><button type="button" data-poll-login style="padding:10px 16px;border:0;border-radius:10px;background:#e87828;color:white">ورود به حساب</button>`}
-         ${poll.endsAt ? `<small>پایان نظرسنجی: ${new Date(poll.endsAt).toLocaleDateString("fa-IR")}</small>` : ""}
+         ${poll.endsAt ? `<small>پایان نظرسنجی: ${window.RadinLocale.formatDate(poll.endsAt)}</small>` : ""}
        </article>`;
      }).join("");
 
