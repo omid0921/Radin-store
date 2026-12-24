@@ -7,6 +7,44 @@
   <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="storefront-redesign.css"><link rel="stylesheet" href="storefront-experience.css"><link rel="stylesheet" href="radin-photo-banners.css"><link rel="stylesheet" href="mobile-layout-correction.css"><link rel="stylesheet" href="radin-brand-identity.css"><link rel="stylesheet" href="radin-bottom-navigation.css"><link rel="stylesheet" href="radin-header-refinement.css"><title>رادین | فروشگاه آنلاین</title>
 <style>
 /* Mobile header order: quick actions, Radin identity, then partnership link. */
+  /* Give the quick-action row a balanced, full-width presence on mobile. */
+  .radin-site-header .topbar-actions{
+    width:100%;
+    justify-content:stretch;
+    gap:9px;
+  }
+  .radin-site-header .topbar-actions > .account-button,
+  .radin-site-header .topbar-actions > .cart-button,
+  .radin-site-header .topbar-actions > .install:not(.hidden){
+    flex:1 1 0;
+    min-width:0;
+    min-height:48px;
+    padding:9px 12px;
+    gap:7px;
+    border-radius:13px;
+    font-size:11px;
+  }
+  .radin-site-header .topbar-actions > .account-button svg,
+  .radin-site-header .topbar-actions > .cart-button svg{
+    width:21px;
+    height:21px;
+    flex-basis:21px;
+  }
+  .radin-site-header .topbar-actions > .cart-button b{
+    min-width:20px;
+    height:20px;
+    font-size:10px;
+  }
+  @media(max-width:390px){
+    .radin-site-header .topbar-actions{gap:7px}
+    .radin-site-header .topbar-actions > .account-button,
+    .radin-site-header .topbar-actions > .cart-button,
+    .radin-site-header .topbar-actions > .install:not(.hidden){
+      min-height:46px;
+      padding:8px 9px;
+    }
+  }
+
 @media(max-width:700px){
   .radin-site-header{
     grid-template-columns:minmax(0,1fr) !important;
