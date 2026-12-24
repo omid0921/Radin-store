@@ -64,11 +64,30 @@
     return labels[type.toUpperCase()] || "مطلب باشگاه";
   }
 
-  function imageMarkup(value, alt) {
-    const src = safeImage(value);
-    return src
-      ? '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt) + '" loading="lazy">'
-      : '<div class="radin-monitor-placeholder" aria-hidden="true">ر</div>';
+  function imageMarkup(value, alt, fallback) {
+    const original = safeImage(value);
+    const backup = safeImage(fallback);
+    const src = original || backup;
+    if (!src) return '<div class="radin-monitor-placeholder" aria-hidden="true">ر</div>';
+    return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt) +
+      '" loading="lazy" decoding="async" data-radin-fallback="' +
+      escapeHtml(original && backup && original !== backup ? backup : './assets/club/hero-gadgets.svg') + '">';
+  }
+
+  function contentFallbackImage(item) {
+    const title = String(item?.title || '').replace(/[يى]/g,'ی').replace(/ك/g,'ک').toLowerCase();
+    const text = title + ' ' + String(item?.summary || '').toLowerCase();
+    if (/باتری|شارژ|power|battery/.test(text))
+      return 'https://images.pexels.com/photos/4526407/pexels-photo-4526407.jpeg?auto=compress&cs=tinysrgb&w=1000';
+    if (/امنیت|حریم|محافظت|رمز|اطلاعات|backup|بک.?آپ|پشتیبان/.test(text))
+      return 'https://images.pexels.com/photos/5380642/pexels-photo-5380642.jpeg?auto=compress&cs=tinysrgb&w=1000';
+    if (/لپ.?تاپ|کامپیوتر|کیبورد|ماوس|دما|حرارت/.test(text))
+      return 'https://images.pexels.com/photos/7974/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=1000';
+    if (/گوشی|موبایل|اندروید|ios|اپلیکیشن|نرم.?افزار/.test(text))
+      return 'https://images.pexels.com/photos/607812/pexels-photo-607812.jpeg?auto=compress&cs=tinysrgb&w=1000';
+    if (/هدفون|هندزفری|صدا|بلوتوث|اسپیکر|لوازم جانبی/.test(text))
+      return 'https://images.pexels.com/photos/3394665/pexels-photo-3394665.jpeg?auto=compress&cs=tinysrgb&w=1000';
+    return 'https://images.pexels.com/photos/4195332/pexels-photo-4195332.jpeg?auto=compress&cs=tinysrgb&w=1000';
   }
 
   function productSlide(product) {
@@ -109,10 +128,11 @@
   }
 
   function contentSlide(item) {
+    const fallbackImage = contentFallbackImage(item);
     return {
       kind: "club",
       html: '<article class="radin-monitor-card">' +
-        '<div class="radin-monitor-image">' + imageMarkup(item.imageUrl, item.title) + '</div>' +
+        '<div class="radin-monitor-image">' + imageMarkup(item.imageUrl, item.title, fallbackImage) + '</div>' +
         '<div class="radin-monitor-copy"><span class="radin-monitor-kicker">تازه‌های باشگاه مشتریان</span>' +
         '<h3>' + escapeHtml(item.title) + '</h3>' +
         '<p>' + escapeHtml(item.summary || "مطالب و رویدادهای تازه باشگاه مشتریان رادین") + '</p>' +
@@ -174,6 +194,27 @@
     track.innerHTML = slides.map((slide, index) =>
       '<div class="radin-monitor-slide" data-kind="' + slide.kind + '" aria-hidden="' + String(index !== 0) + '">' + slide.html + '</div>'
     ).join("");
+    track.querySelectorAll("img[data-radin-fallback]").forEach(image => {
+      image.addEventListener("error", () => {
+        if (!image.dataset.fallbackAttempted) {
+          image.dataset.fallbackAttempted = "1";
+          image.src = image.dataset.radinFallback;
+          return;
+        }
+        image.hidden = true;
+        const frame = image.closest(".radin-monitor-image");
+        if (frame) {
+          frame.classList.add("radin-monitor-image-unavailable");
+          if (!frame.querySelector(".radin-monitor-placeholder")) {
+            const placeholder = document.createElement("div");
+            placeholder.className = "radin-monitor-placeholder";
+            placeholder.setAttribute("aria-hidden", "true");
+            placeholder.textContent = "ر";
+            frame.appendChild(placeholder);
+          }
+        }
+      }, { once: true });
+    });
     dotsBox.innerHTML = slides.map((_, index) =>
       '<button type="button" class="' + (index === 0 ? "is-active" : "") + '" data-monitor-slide="' + index +
       '" aria-label="نمایش مورد ' + window.RadinLocale.formatNumber(index + 1) + '"' +

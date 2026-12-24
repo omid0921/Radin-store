@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v79-club-image-failure-fallbacks';
+const CACHE = 'radin-customer-v80-header-monitor-visuals';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
