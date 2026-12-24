@@ -1,10 +1,11 @@
-const CACHE = 'radin-customer-v56-central-locale-formatting';
+const CACHE = 'radin-customer-v57-photo-banners-mobile-fit';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
   './',
   './index.html',
   './styles.css',
+  './radin-photo-banners.css',
   './storefront-redesign.css',
   './storefront-experience.css',
   './config.js',
@@ -17,10 +18,6 @@ const CORE = [
   './carousel.js', './live-monitor.js', './club.js',
   './club-feedback.js', './club-reviews.js',
   './club-contests.js',
-  './assets/banners/radin-storefront-global.svg',
-  './assets/banners/radin-bundles-global.svg',
-  './assets/banners/radin-club-global.svg',
-  './assets/banners/radin-business-global.svg',
   './assets/banners/radin-storefront.svg',
   './assets/banners/radin-bundles.svg',
   './assets/banners/radin-club.svg',
