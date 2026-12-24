@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v52-clear-hero-artwork';
+const CACHE = 'radin-customer-v53-locale-foundation';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -7,6 +7,7 @@ const CORE = [
   './styles.css',
   './storefront-redesign.css',
   './config.js',
+  './locale.js',
   './app.js',
   './account.js',
   './partnership.js',
