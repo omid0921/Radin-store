@@ -177,7 +177,7 @@ function categoryPhoto(name=''){
   [/^پایه و براکت نصب دوربین مدار بسته$/,'https://m.media-amazon.com/images/I/21-amotRnbS._AC_US1000_.jpg'],
   [/^کابل و اتصالات$/,'https://www.kenable.co.uk/media/catalog/product/9/7/97680_3471.jpg'],
   [/^کاور و محفظه محافظ دوربین مدار بسته$/,'https://down-id.img.susercontent.com/file/sg-11134201-7repe-m2nes7sbdn9ice'],
-  [/^کیبورد و ماوس مخصوص دستگاه dvr و nvr$/,'https://static-data2.manualslib.com/product-images/bd6/3071245/lorex-lnr600x-series.jpg']
+  [/^کیبورد و ماوس مخصوص دستگاه dvr و nvr$/,'https://cdn11.bigcommerce.com/s-xzfjt4oy/images/stencil/1280x1280/products/13541/113574/HardwarePartImage__70438.1726156390.jpg?c=2']
  ];
  const matched=cctvPhotos.find(([pattern])=>pattern.test(value));
  if(matched)return matched[1];
