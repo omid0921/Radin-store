@@ -13,7 +13,7 @@ const safeUrl = value => {
 };
 
 const sections = [
-  ["📰","اخبار فناوری","club-news","تازه‌ترین خبرها و اتفاقات دنیای فناوری را با خلاصه فارسی، منبع و توضیحات کامل دنبال کن."],
+  ["📰","دانستنی‌های فناوری","club-news","نکته‌های کوتاه و فارسی درباره فناوری، بدون خبرهای ترجمه‌نشده."],
   ["📘","راهنمای خرید","club-guides","قبل از خرید، راهنمای انتخاب، مقایسه محصولات و نکته‌های کاربردی را بخوان تا انتخاب مطمئن‌تری داشته باشی."],
   ["💡","نکته‌های کاربردی","club-tips","ترفندهای استفاده و نگهداری از گوشی و لوازم جانبی را یاد بگیر و عمر وسایلت را بیشتر کن."],
   ["🎧","گجت‌های جذاب","club-gadgets","با گجت‌های کاربردی آشنا شو، امکاناتشان را ببین و در صورت موجود بودن، مشخصات و صفحه خریدشان را بررسی کن."],
@@ -22,7 +22,7 @@ const sections = [
   ["🤝","معرفی دوستان","club-referrals","دوستت را به رادین معرفی کن. پس از خرید واجد شرایط او، پاداش معرفی طبق قوانین باشگاه برایت ثبت می‌شود."],
   ["📊","نظرسنجی‌ها","club-polls","در نظرسنجی‌ها شرکت کن و به رادین کمک کن محصولات و خدمات بهتری ارائه دهد."],
   ["⭐","تجربه مشتریان","club-reviews","تجربه خریدت را ثبت کن و از تجربه دیگر اعضای باشگاه برای انتخاب بهتر استفاده کن."],
-  ["🤖","دستیار هوشمند رادین","club-assistant","با متن یا صدا سؤال بپرس، برای انتخاب بهتر راهنمایی بگیر و اگر لازم شد گفت‌وگو را برای پیگیری فروشگاه ثبت کن."],
+  ["🧭","راهنمای انتخاب رادین","club-assistant","راهنمای سریع و آماده برای انتخاب شارژر، کابل، هندزفری و لوازم دیجیتال؛ بدون نیاز به حساب یا سرویس خارجی."],
   ["💬","صدای مشتری و پیشنهادات","club-suggestions","پیشنهاد، انتقاد، شکایت، سؤال یا درخواستت را مستقیم به رادین بگو و پاسخ را پیگیری کن."]
 ];
 
@@ -45,6 +45,47 @@ function modal(title, body, extra = "") {
     b.addEventListener("click", () => el.remove())
   );
 }
+
+
+function openLocalGuide() {
+  const topics = [
+    ["شارژر مناسب گوشی","مدل دقیق گوشی را بررسی کن؛ توان شارژر باید با توان قابل پشتیبانی دستگاه سازگار باشد. شارژر معتبر با حفاظت در برابر نوسان و داغی را انتخاب کن. عدد وات بالاتر به‌تنهایی به معنی شارژ بهتر نیست."],
+    ["کابل شارژ مطمئن","نوع درگاه، توان شارژ موردنیاز و کیفیت سوکت را بررسی کن. کابل خیلی ارزان با مشخصات نامشخص ممکن است شارژ کند یا به دستگاه فشار بیاورد."],
+    ["هندزفری مناسب","برای تماس، کیفیت میکروفون و راحتی مهم است؛ برای موسیقی، کیفیت صدا و نوع اتصال را هم بسنج. اگر زیاد بیرون استفاده می‌کنی، اندازه و ثبات قرارگیری در گوش را امتحان کن."],
+    ["پاوربانک کاربردی","ظرفیت واقعی، وزن، توان خروجی، تعداد درگاه‌ها و سازگاری با گوشی را مقایسه کن. ظرفیت اسمی بالاتر همیشه به معنی شارژ کامل به همان تعداد نیست."],
+    ["حافظه و لوازم کامپیوتر","پیش از خرید، مدل دستگاه و سازگاری قطعه را بررسی کن؛ برای حافظه، نوع اتصال و ظرفیت قابل پشتیبانی دستگاه مهم است."]
+  ];
+  modal("راهنمای انتخاب رادین","یک موضوع را انتخاب کن تا راهنمای کوتاه و کاربردی آن را ببینی.",`
+    <div style="display:grid;gap:9px;margin-top:12px">
+      ${topics.map((item,index)=>`<button type="button" data-local-guide="${index}" style="text-align:right;padding:12px;border:1px solid #ead8c5;border-radius:12px;background:#fff;font:inherit">${escapeHtml(item[0])} ←</button>`).join("")}
+    </div>
+    <p id="radinLocalGuideAnswer" style="line-height:2;background:#fff4e6;padding:12px;border-radius:12px;margin-top:12px">موضوع دلخواهت را انتخاب کن.</p>`);
+  const root=document.getElementById("radinClubDetail");
+  root?.querySelectorAll("[data-local-guide]").forEach(button=>button.addEventListener("click",()=>{
+    const item=topics[Number(button.dataset.localGuide)];
+    const answer=root.querySelector("#radinLocalGuideAnswer");
+    if(answer) answer.textContent=item[1];
+  }));
+}
+
+const localArticles = {
+  "club-news": [
+    {title:"چطور مشخصات گوشی را درست بخوانیم؟",summary:"چند معیار مهم برای مقایسه گوشی‌ها را بشناس.",body:"برای انتخاب گوشی فقط به عدد مگاپیکسل یا تعداد هسته‌ها نگاه نکن. نوع پردازنده، کیفیت نمایشگر، ظرفیت حافظه، پشتیبانی نرم‌افزاری و عملکرد باتری را کنار هم بسنج. نیاز روزمره‌ات مهم‌تر از بزرگ بودن اعداد تبلیغاتی است."},
+    {title:"فناوری‌های مهم در لوازم جانبی",summary:"توان شارژ، نوع اتصال و سازگاری را ساده بشناس.",body:"در خرید لوازم جانبی، سازگاری با دستگاه و کیفیت ساخت از ظاهر و ادعاهای تبلیغاتی مهم‌تر است. مشخصات روی بسته‌بندی را با نیاز واقعی خودت تطبیق بده."}
+  ],
+  "club-guides": [
+    {title:"راهنمای خرید شارژر و کابل",summary:"درگاه، توان و کیفیت ساخت را قبل از خرید بررسی کن.",body:"مدل گوشی و توان شارژ پشتیبانی‌شده را بررسی کن. شارژر و کابل باید با هم سازگار باشند و از فروشنده معتبر تهیه شوند. داغی غیرعادی، قطع‌ووصلی یا آسیب سوکت را جدی بگیر."},
+    {title:"راهنمای انتخاب هندزفری",summary:"تماس، موسیقی و راحتی استفاده را در نظر بگیر.",body:"اگر تماس زیاد داری میکروفون مهم است؛ برای موسیقی کیفیت صدا و راحتی اهمیت دارد. وزن، اندازه سری‌ها، دوام باتری و امکان تعویض سری را هم بررسی کن."}
+  ],
+  "club-tips": [
+    {title:"از باتری گوشی بهتر مراقبت کن",summary:"گرما را کم کن و از شارژر سالم استفاده کن.",body:"گوشی را زیر آفتاب یا داخل خودروی داغ رها نکن. از کابل و شارژر سالم و سازگار استفاده کن و هنگام داغ شدن غیرعادی، فشار کاری سنگین را متوقف کن."},
+    {title:"سوکت شارژ را سالم نگه دار",summary:"کابل را با فشار و زاویه نامناسب جدا نکن.",body:"هنگام جدا کردن کابل، بدنه سوکت را نکش. از ورود گردوغبار و رطوبت جلوگیری کن و اجسام فلزی را داخل درگاه فرو نبر."}
+  ],
+  "club-gadgets": [
+    {title:"پاوربانک؛ همراه سفر و مسیر",summary:"ظرفیت، وزن و توان خروجی را با هم مقایسه کن.",body:"پاوربانک سبک برای حمل روزانه مناسب‌تر است؛ برای سفر ممکن است ظرفیت بیشتر اولویت داشته باشد. توان خروجی و سازگاری با گوشی را هم بررسی کن."},
+    {title:"پایه نگهدارنده موبایل",summary:"زاویه دید و استحکام پایه را جدی بگیر.",body:"پایه‌ای انتخاب کن که گوشی را محکم نگه دارد، به دکمه‌ها و درگاه‌ها فشار نیاورد و زاویه دید مناسبی برای میز یا خودرو فراهم کند."}
+  ]
+};
 
 function addNavigation() {
   if (document.getElementById("radinClubQuickNav")) return;
@@ -77,13 +118,13 @@ function addNavigation() {
     const item = sections.find(entry => entry[2] === button.dataset.clubSection);
     if (!item) return;
     const id = item[2];
-    if (["club-games","club-polls","club-reviews","club-suggestions","club-assistant"].includes(id)) {
+    if (id === "club-assistant") { openLocalGuide(); return; }
+    if (["club-games","club-polls","club-reviews","club-suggestions"].includes(id)) {
       const labels = {
         "club-games":"مسابقه و سؤال",
         "club-polls":"نظرسنجی‌ها",
         "club-reviews":"تجربه مشتریان",
         "club-suggestions":"صدای مشتری و پیشنهادات",
-        "club-assistant":"دستیار هوشمند رادین"
       };
       const proxy = document.createElement("button");
       proxy.type = "button";
@@ -133,13 +174,14 @@ async function openContentSection(item) {
     const all = Array.isArray(data.items) ? data.items : Array.isArray(data.content) ? data.content : [];
     const pattern = keywords[item[2]];
     const selected = all.filter(entry => pattern && pattern.test([entry.type,entry.title,entry.summary].join(" ")));
+    const articles = selected.length ? selected : (localArticles[item[2]] || []);
     const host = document.querySelector("#radinClubDetail section > div");
     if (!host) return;
-    if (!selected.length) {
-      host.textContent = "هنوز مطلب منتشرشده‌ای در این دسته وجود ندارد. به‌محض انتشار مطلب از پنل باشگاه، همین‌جا نمایش داده می‌شود.";
+    if (!articles.length) {
+      host.textContent = "هنوز مطلبی در این بخش ثبت نشده است.";
       return;
     }
-    host.innerHTML = selected.map(entry => {
+    host.innerHTML = articles.map(entry => {
       const title = escapeHtml(entry.title || "مطلب باشگاه");
       const summary = escapeHtml(entry.summary || "");
       const body = escapeHtml(entry.body || entry.summary || "توضیحات تکمیلی ثبت نشده است.");
