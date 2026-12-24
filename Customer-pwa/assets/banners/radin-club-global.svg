@@ -2,7 +2,7 @@
 <title id="title">باشگاه مشتریان رادین</title><desc id="desc">تجربه‌های ویژه، امتیازها و همراهی در باشگاه مشتریان رادین</desc>
 <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#fff9f0"/><stop offset=".55" stop-color="#f4e8f4"/><stop offset="1" stop-color="#e7def4"/></linearGradient><linearGradient id="orange" x2="1" y2="1"><stop stop-color="#ffb15e"/><stop offset=".55" stop-color="#e9782d"/><stop offset="1" stop-color="#b94d1c"/></linearGradient><linearGradient id="violet" x2="1" y2="1"><stop stop-color="#b5a2e8"/><stop offset="1" stop-color="#7462b8"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="18"/><feOffset dy="16"/><feComponentTransfer><feFuncA type="linear" slope=".16"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <rect width="1600" height="900" rx="38" fill="url(#bg)"/><circle cx="450" cy="440" r="390" fill="#d7c7ec" opacity=".22"/><circle cx="450" cy="440" r="290" fill="none" stroke="#9e8bcf" stroke-width="3" opacity=".25"/><path d="M0 730Q420 630 800 740T1600 700V900H0Z" fill="#fffaf5" opacity=".76"/>
-<g filter="url(#shadow)" transform="translate(145 190)">
+<g filter="url(#shadow)" transform="translate(145 130) scale(1 .88)">
  <ellipse cx="390" cy="580" rx="365" ry="48" fill="#55436e" opacity=".13"/>
  <path d="M150 225L390 105L630 225V505L390 630L150 505Z" fill="url(#orange)"/><path d="M150 225L390 350L390 630L150 505Z" fill="#c95a25"/><path d="M390 350L630 225V505L390 630Z" fill="#f59b4e"/><path d="M150 225L390 105L630 225L390 350Z" fill="#ffc47d"/>
  <path d="M290 155Q235 70 195 125Q175 175 390 255Q605 175 585 125Q545 70 490 155" fill="none" stroke="#fff1dc" stroke-width="28" stroke-linecap="round"/>
@@ -11,7 +11,7 @@
  <g transform="translate(60 430)"><circle cx="90" cy="90" r="80" fill="url(#violet)" stroke="#fff" stroke-width="12"/><path d="M90 28L108 68L152 75L120 105L128 150L90 129L52 150L60 105L28 75L72 68Z" fill="#fff2d6"/></g>
  <g transform="translate(475 405)"><circle cx="85" cy="85" r="78" fill="#fff8ed" stroke="#e8c99e" stroke-width="10"/><circle cx="85" cy="85" r="58" fill="none" stroke="#e9782d" stroke-width="12"/><path d="M85 34V85L125 110" stroke="#b56c39" stroke-width="12" stroke-linecap="round" fill="none"/></g>
 </g>
-<g transform="translate(900 170)">
+<g transform="translate(900 95)">
  <rect x="160" y="0" width="390" height="72" rx="36" fill="#fffdf9" stroke="#e4d8e9"/><circle cx="198" cy="36" r="20" fill="url(#violet)"/><text x="520" y="48" text-anchor="end" font-family="Tahoma,Arial,sans-serif" font-size="24" font-weight="800" fill="#57466e">RADIN  ·  CUSTOMER CLUB</text>
  <text x="550" y="190" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="70" font-weight="900" fill="#352a40">باشگاه مشتریان</text>
  <text x="550" y="278" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="82" font-weight="900" fill="#d76a2a">رادین</text>
@@ -19,7 +19,7 @@
  <text x="550" y="390" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="29" fill="#685a76">همراهی ارزشمندتر، تجربه‌های جذاب‌تر</text>
  <text x="550" y="438" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="29" fill="#685a76">امتیاز، هدیه و فرصت‌های ویژه</text>
  <g transform="translate(40 500)"><rect width="510" height="100" rx="25" fill="#fffdf9" stroke="#dfd4e8"/><circle cx="65" cy="50" r="27" fill="#f1e9fa"/><path d="M65 30L72 44L88 46L76 58L79 74L65 66L51 74L54 58L42 46L58 44Z" fill="#8e7ac6"/><text x="465" y="43" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="22" font-weight="700" fill="#40364a">باشگاه برای همه همراهان رادین</text><text x="465" y="74" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="18" fill="#80738c">از محتوا و مسابقه تا مزایای عضویت</text></g>
- <rect x="240" y="655" width="310" height="76" rx="38" fill="url(#orange)"/><text x="395" y="704" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="27" font-weight="800" fill="#fff">ورود به باشگاه  ←</text>
+ <rect x="240" y="615" width="310" height="76" rx="38" fill="url(#orange)"/><text x="395" y="664" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="27" font-weight="800" fill="#fff">ورود به باشگاه  ←</text>
 </g>
 <g fill="#e9ad54" opacity=".75"><path d="M1200 90l15 30 33 5-24 23 6 33-30-16-30 16 6-33-24-23 33-5Z"/><circle cx="1420" cy="650" r="12"/><circle cx="1050" cy="760" r="8"/></g>
 </svg>
