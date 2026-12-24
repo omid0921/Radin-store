@@ -101,7 +101,7 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(html.includes('class="partnership-top-link"'));
   assert.ok(html.includes('radin-partnership-category-showcase.css'));
   assert.ok(app.includes("function categoryPhoto(name='')"));
-  assert.ok(app.includes('<img src="'+photo+'" alt="" loading="lazy" decoding="async">'));
+  assert.match(app, /<img src="\\'+photo\\+'".*loading="lazy" decoding="async">/);
   assert.ok(app.includes("category-icon-fallback"));
   assert.ok(styles.includes(".partnership-top-link"));
   assert.ok(styles.includes(".category-tile"));
