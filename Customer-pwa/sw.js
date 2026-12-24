@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v87-streaming-photo-fix';
+const CACHE = 'radin-customer-v88-cctv-category-photos';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [

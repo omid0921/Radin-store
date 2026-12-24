@@ -127,11 +127,32 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(app.includes("لوازم\\s*جانبی\\s*(?:کنسول|گیم)"));
   assert.ok(app.includes("لوازم\\s*جانبی\\s*(?:موبایل|گوشی)"));
   assert.ok(app.includes("photo-1789530012404-ae9d6285fc3e"));
-  assert.ok(app.includes("photo-1752832902114-825ca9c530d7"));
+  const cctvPhotoUrls = [
+    "https://cdn.dedeman.ro/media/catalog/product/1/0/1094080_1.jpg",
+    "https://images.nexusapp.co/assets/91/70/92/9799834.jpg",
+    "https://ueevii.com/cdn/shop/files/453_94447462-87a3-4969-ad9e-b3139b9c255f.jpg?v=1748311440",
+    "https://www.montersi.pl/118206-medium_default/ds-k1t502-terminal-kontroli-dostepu-.jpg",
+    "https://imgaz.staticbg.com/thumb/large/oaupload/banggood/images/AC/0A/e67d8d2b-e79b-49a5-8751-9126dbbdaed2.jpg.webp",
+    "https://oossxx.com/cdn/shop/files/3_7441f905-2e14-4ea8-ac16-717c00d596d2.jpg?v=1723094352",
+    "https://areaillumina.com/media/catalog/product/cache/1/image/9df78eab33525d08d6e5fb8d27136e95/d/v/dvr_16_canali_ds-7216hvi_1600x1600_2_1.jpg",
+    "https://assets.umart.com.au/newsite/images/202309/source_img/Network-Video-Recorders-TP-Link-VIGI-NVR1008H-8P-8-Channel-PoE-Network-Video-Recorder-3.webp",
+    "https://images.unsplash.com/photo-1715869618915-a7bf6608d4c3?auto=format&fit=crop&w=720&q=84",
+    "https://down-ph.img.susercontent.com/file/ph-11134207-7r991-lxl5pl4gp1epda",
+    "https://toko.nale.co.id/wp-content/uploads/2024/09/DS-3E1510P-EI-M.jpg",
+    "https://cpcireland.farnell.com/productimages/large/en_GB/SR11448-40.jpg",
+    "https://tritekexpress.com/cdn/shop/products/DB-12VDC-9-10A__55580.1562949974.1280.1280.jpg?v=1705604965",
+    "https://image.made-in-china.com/202f0j00dDWUFJYElNqv/Wdm-Specialize-Ultraclear-Original-Sound-Low-Noise-Processing-CCTV-Monitor-Sound-Pickup.webp",
+    "https://cdn11.bigcommerce.com/s-zbabt7ht4y/images/stencil/590x590/products/54425/85544/WD101PURZ__72987.1705581085.jpg?c=2",
+    "https://m.media-amazon.com/images/I/21-amotRnbS._AC_US1000_.jpg",
+    "https://www.kenable.co.uk/media/catalog/product/9/7/97680_3471.jpg",
+    "https://down-id.img.susercontent.com/file/sg-11134201-7repe-m2nes7sbdn9ice",
+    "https://cdn11.bigcommerce.com/s-xzfjt4oy/images/stencil/1280x1280/products/13541/113574/HardwarePartImage__70438.1726156390.jpg?c=2"
+  ];
+  for (const url of cctvPhotoUrls) assert.ok(app.includes(url), `Missing dedicated CCTV category photo: ${url}`);
   assert.ok(app.includes("لوازم\\s*جانبی\\s*(?:کامپیوتر|رایانه|پی.?سی)"));
-  assert.ok(app.includes("photo-1586745370973-343d1ba81ed2"));
   assert.ok(app.includes("photo-1712701815718-29f5fe510c0e"));
-  assert.ok(app.includes("کاور|قاب گوشی|محافظ صفحه|گلس"));
+  assert.ok(app.includes("photo-1712701815718-29f5fe510c0e"));
+  assert.ok(app.includes("لوازم.?جانبی|جانبی|پایه|نگهدارنده"));
   assert.ok(app.includes("ماوس|موس"));
   assert.ok(app.includes("category-photo-unavailable"));
   assert.ok(app.includes('loading="lazy" decoding="async"'));
@@ -141,6 +162,6 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(styles.includes(".category-icon img"));
   assert.ok(styles.includes("min-height:184px!important"));
   assert.ok(styles.includes(".category-photo-unavailable"));
-  assert.ok(worker.includes("radin-customer-v87-streaming-photo-fix"));
+  assert.ok(worker.includes("radin-customer-v88-cctv-category-photos"));
   assert.ok(worker.includes("./radin-partnership-category-showcase.css"));
 });
