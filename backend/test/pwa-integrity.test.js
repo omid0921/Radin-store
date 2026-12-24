@@ -53,3 +53,25 @@ test("PWA manifest and Pages function routing config are valid JSON", () => {
   assert.ok(routes.include.includes("/api/*"));
   assert.ok(existsSync(resolve(pwaRoot, "functions/api/[[path]].js")));
 });
+
+
+test("storefront SEO metadata and local business structured data are valid", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const marker = '<script type="application/ld+json">';
+  const start = html.indexOf(marker);
+  const end = html.indexOf("</script>", start);
+  assert.ok(start >= 0 && end > start, "Storefront LocalBusiness JSON-LD was not found");
+  const store = JSON.parse(html.slice(start + marker.length, end));
+  assert.equal(store["@type"], "Store");
+  assert.equal(store.name, "موبایل رادین");
+  assert.equal(store.telephone, "+989215742196");
+  assert.ok(store.openingHoursSpecification?.length);
+  assert.ok(html.includes('property="og:title"'));
+  assert.ok(html.includes('name="twitter:card"'));
+
+  const robots = readFileSync(resolve(pwaRoot, "robots.txt"), "utf8");
+  const sitemap = readFileSync(resolve(pwaRoot, "sitemap.xml"), "utf8");
+  assert.ok(robots.includes("Disallow: /api/"));
+  assert.ok(robots.includes("Sitemap: https://radin-store.pages.dev/sitemap.xml"));
+  assert.ok(sitemap.includes("<loc>https://radin-store.pages.dev/</loc>"));
+});
