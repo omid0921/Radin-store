@@ -165,7 +165,7 @@ function categoryPhoto(name=''){
   [/^تجهیزات کنترل دسترسی و ورود و خروج$/,'https://www.montersi.pl/118206-medium_default/ds-k1t502-terminal-kontroli-dostepu-.jpg'],
   [/^تستر و ابزار تست دوربین مدار بسته$/,'https://imgaz.staticbg.com/thumb/large/oaupload/banggood/images/AC/0A/e67d8d2b-e79b-49a5-8751-9126dbbdaed2.jpg.webp'],
   [/^جعبه تقسیم و باکس اتصالات دوربین مدار بسته$/,'https://oossxx.com/cdn/shop/files/3_7441f905-2e14-4ea8-ac16-717c00d596d2.jpg?v=1723094352'],
-  [/^دستگاه ضبط \( dvr\)$/,'https://areaillumina.com/media/catalog/product/cache/1/image/9df78eab33525d08d6e5fb8d27136e95/d/v/dvr_16_canali_ds-7216hvi_1600x1600_2_1.jpg'],
+  [/^دستگاه ضبط \( dvr\)$/,'https://www.sannce.de/cdn/shop/files/DN81BRV2.1.jpg?v=1722493321'],
   [/^دستگاه ضبط \( nvr\)$/,'https://assets.umart.com.au/newsite/images/202309/source_img/Network-Video-Recorders-TP-Link-VIGI-NVR1008H-8P-8-Channel-PoE-Network-Video-Recorder-3.webp'],
   [/^دوربین مدار بسته$/,'https://images.unsplash.com/photo-1715869618915-a7bf6608d4c3?auto=format&fit=crop&w=720&q=84'],
   [/^رک و تجهیزات نصب سیستم دوربین مدار بسته$/,'https://down-ph.img.susercontent.com/file/ph-11134207-7r991-lxl5pl4gp1epda'],
