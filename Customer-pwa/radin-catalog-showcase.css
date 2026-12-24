@@ -59,3 +59,15 @@
  .radin-feature-arrow{flex-basis:21px;width:21px;height:21px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.radin-feature-link{transition:none}}
+
+/* Real photography replaces the illustrated feature icons. */
+.radin-feature-art.radin-feature-photo{
+  position:relative;isolation:isolate;overflow:hidden;flex:0 0 76px;width:76px;height:76px;
+  border-radius:17px;background:#eef2ec;box-shadow:0 5px 13px rgba(39,62,47,.13),inset 0 0 0 1px rgba(255,255,255,.75);
+}
+.radin-feature-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit}
+.radin-feature-photo::after{content:"";position:absolute;inset:48% 0 0;background:linear-gradient(0deg,rgba(26,42,32,.16),transparent);pointer-events:none}
+.radin-photo-glint{position:absolute;inset:0;border:1px solid rgba(255,255,255,.42);border-radius:inherit;pointer-events:none}
+@media(max-width:430px){
+ .radin-feature-art.radin-feature-photo{flex-basis:54px;width:54px;height:60px;border-radius:13px}
+}
