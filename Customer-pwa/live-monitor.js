@@ -213,7 +213,7 @@
             frame.appendChild(placeholder);
           }
         }
-      }, { once: true });
+      });
     });
     dotsBox.innerHTML = slides.map((_, index) =>
       '<button type="button" class="' + (index === 0 ? "is-active" : "") + '" data-monitor-slide="' + index +
