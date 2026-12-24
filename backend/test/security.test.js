@@ -229,3 +229,10 @@ test('server rate limiter cleanup is throttled', () => {
   assert.match(server, /nextCleanupAt = now \+ 60 \* 1000/);
   assert.match(server, /bucket\.resetAt <= now/);
 });
+
+
+test('paid external AI chat and audio transcription endpoints are not exposed', () => {
+  assert.doesNotMatch(customerRoutes, /NEON_AI_GATEWAY_(?:BASE_URL|TOKEN)/);
+  assert.doesNotMatch(customerRoutes, /router\\.post\\(["']\\/club\\/assistant(?:\\/transcribe)?["']/);
+  assert.doesNotMatch(customerRoutes, /multer\\.memoryStorage/);
+});
