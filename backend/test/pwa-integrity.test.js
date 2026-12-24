@@ -75,3 +75,19 @@ test("storefront SEO metadata and local business structured data are valid", () 
   assert.ok(robots.includes("Sitemap: https://radin-store.pages.dev/sitemap.xml"));
   assert.ok(sitemap.includes("<loc>https://radin-store.pages.dev/</loc>"));
 });
+
+test("mobile header brand and quick actions keep a visible, touch-friendly identity", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  assert.ok(html.includes("RADIN HEADER — expressive quick actions"));
+  assert.ok(html.includes("min-height:82px!important"));
+  assert.ok(html.includes("display:block!important;font-size:11.5px!important"));
+  assert.ok(html.includes("انتخاب هوشمندانه، خرید مطمئن"));
+});
+
+test("Radin live monitor assigns topic images and has a local image fallback", () => {
+  const source = readFileSync(resolve(pwaRoot, "live-monitor.js"), "utf8");
+  assert.ok(source.includes("function contentFallbackImage(item)"));
+  assert.ok(source.includes("imageMarkup(item.imageUrl, item.title, fallbackImage)"));
+  assert.ok(source.includes("./assets/club/hero-gadgets.svg"));
+  assert.ok(source.includes("data-radin-fallback"));
+});
