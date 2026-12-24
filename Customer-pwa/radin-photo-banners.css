@@ -236,3 +236,18 @@
  .radin-slide-copy strong em{font-size:1.08em!important}
  .radin-slide-copy>span{font-size:14px!important}
 }
+
+
+/* Make the four gold Persian slide headlines unmistakably readable. */
+.radin-slide-copy strong em{
+  font-size:1.32em!important;
+  line-height:1.38!important;
+  font-weight:1000!important;
+  color:#ffd27a!important;
+}
+@media(max-width:700px){
+  .radin-slide-copy strong em{font-size:1.24em!important;line-height:1.36!important}
+}
+@media(max-width:360px){
+  .radin-slide-copy strong em{font-size:1.18em!important;line-height:1.34!important}
+}
