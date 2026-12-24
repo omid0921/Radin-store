@@ -151,6 +151,19 @@ function categoryIcon(name=''){
  if(/صدا|هدفون|هندزفری|اسپیکر/.test(name))return svg('<path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/><path d="M17 19a5 5 0 0 1-5 3h-1"/>');
  return svg('<path d="M3 8h18l-1.5 13h-15zM2 8l2-5h16l2 5M9 8V6h6v2"/>');
 }
+function categoryPhoto(name=''){
+ const value=String(name).toLocaleLowerCase('fa');
+ if(/موبایل|گوشی|تلفن/.test(value))return 'https://images.unsplash.com/photo-1511704049327-0c3f6b6f2d2b?auto=format&fit=crop&w=640&q=82';
+ if(/لپ.?تاپ|کامپیوتر|رایانه|قطعات|سخت.?افزار/.test(value))return 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=640&q=82';
+ if(/کنسول|گیم|بازی|پلی.?استیشن|ایکس.?باکس/.test(value))return 'https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=640&q=82';
+ if(/صدا|هدفون|هندزفری|اسپیکر|هدست/.test(value))return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=640&q=82';
+ if(/کابل|شارژر|برق|باتری|پاوربانک/.test(value))return 'https://images.unsplash.com/photo-1609592806596-b43bada2f4b4?auto=format&fit=crop&w=640&q=82';
+ if(/ساعت|هوشمند|گجت|مچ بند/.test(value))return 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=640&q=82';
+ if(/حافظه|فلش|مموری|ذخیره/.test(value))return 'https://images.unsplash.com/photo-1531492746076-161ca9bcad58?auto=format&fit=crop&w=640&q=82';
+ if(/شبکه|مودم|روتر|اینترنت/.test(value))return 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=640&q=82';
+ if(/دوربین|نظارتی|امنیتی/.test(value))return 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=640&q=82';
+ return 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=640&q=82';
+}
 function renderCategories(){
  const host=$('#categoryTiles');
  if(!host)return;
@@ -163,7 +176,8 @@ function renderCategories(){
  $('#categoryBack').classList.toggle('hidden',!state.categoryViewId);
  host.innerHTML=items.map(x=>{
   const count=getChildren(x.id).length;
-  return '<button type="button" class="category-tile" data-category-open="'+escapeHtml(x.id)+'"><span class="category-icon">'+categoryIcon(x.name)+'</span><span class="category-tile-name">'+escapeHtml(x.name)+'</span><span class="category-tile-meta">'+(count?'مشاهده '+moneyCount(count)+' زیر‌دسته':'مشاهده محصولات')+'</span><span class="category-arrow">←</span></button>';
+  const photo=categoryPhoto(x.name);
+  return '<button type="button" class="category-tile" data-category-open="'+escapeHtml(x.id)+'"><span class="category-icon"><img src="'+photo+'" alt="" loading="lazy" decoding="async"><span class="category-icon-fallback">'+categoryIcon(x.name)+'</span></span><span class="category-tile-name">'+escapeHtml(x.name)+'</span><span class="category-tile-meta">'+(count?'مشاهده '+moneyCount(count)+' زیر‌دسته':'مشاهده محصولات')+'</span><span class="category-arrow">←</span></button>';
  }).join('');
  if(!items.length)host.innerHTML='<div class="category-empty">در این بخش زیر‌دسته دیگری ثبت نشده است.</div>';
 }
