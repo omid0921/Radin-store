@@ -153,16 +153,20 @@ function categoryIcon(name=''){
 }
 function categoryPhoto(name=''){
  const value=String(name).toLocaleLowerCase('fa');
+ // Specific accessory families must be checked before their parent product family.
+ if(/تجهیزات شبکه|شبکه|مودم|روتر|اینترنت/.test(value))return 'https://cdn.mtscdn.ru/upload/images/letniy-vybor-routerov-10.png/resize/960x960/';
+ if(/تجهیزات نظارتی|نظارتی|امنیتی|دوربین|مداربسته/.test(value))return 'https://images.unsplash.com/photo-1715869618915-a7bf6608d4c3?auto=format&fit=crop&w=720&q=84';
+ if(/لوازم کنسول|لوازم گیم|کنترلر|دسته بازی|هدست گیم|پایه شارژ/.test(value))return 'https://images-na.ssl-images-amazon.com/images/I/7145kYnjUjL.jpg';
+ if(/کنسول|پلی.?استیشن|ایکس.?باکس|نینتندو/.test(value))return 'https://media.currys.biz/i/currysprod/Consoles-playstation-new?%24q-large%24=&fmt=auto';
+ if(/لوازم موبایل|جانبی موبایل|کاور|قاب|محافظ|گلس|قاب گوشی/.test(value))return 'https://www.muvit.es/img/cms/1%20-%20Blog/Accesorios/Conjunto-de-accesorios-rosas-y-azules.jpeg';
+ if(/قطعات|سخت.?افزار|مادربرد|گرافیک|پردازنده|رم کامپیوتر/.test(value))return 'https://dlcdnwebimgs.asus.com/files/media/83ba1583-69f6-44bd-bb06-e4b0bd2ff03d/V1/img/diy/alliance.jpg';
+ if(/لپ.?تاپ|نوت.?بوک/.test(value))return 'https://images.unsplash.com/photo-1566476927456-446189d7b1ca?auto=format&fit=crop&w=720&q=84';
  if(/موبایل|گوشی|تلفن/.test(value))return 'https://images.unsplash.com/photo-1511704049327-0c3f6b6f2d2b?auto=format&fit=crop&w=720&q=84';
- if(/لپ.?تاپ|کامپیوتر|رایانه|قطعات|سخت.?افزار|کیبورد|صفحه.?کلید|ماوس|موس/.test(value))return 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=720&q=84';
- if(/کنسول|گیم|بازی|پلی.?استیشن|ایکس.?باکس/.test(value))return 'https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=720&q=84';
  if(/صدا|هدفون|هندزفری|اسپیکر|هدست|بلوتوث/.test(value))return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=720&q=84';
  if(/کابل|شارژر|برق|باتری|پاوربانک|آداپتور/.test(value))return 'https://images.unsplash.com/photo-1609592806596-b43bada2f4b4?auto=format&fit=crop&w=720&q=84';
  if(/ساعت|هوشمند|گجت|مچ.?بند/.test(value))return 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=720&q=84';
  if(/حافظه|فلش|مموری|ذخیره/.test(value))return 'https://images.unsplash.com/photo-1531492746076-161ca9bcad58?auto=format&fit=crop&w=720&q=84';
- if(/شبکه|مودم|روتر|اینترنت/.test(value))return 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=720&q=84';
- if(/دوربین|نظارتی|امنیتی/.test(value))return 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=720&q=84';
- if(/لوازم.?جانبی|جانبی|کاور|قاب|محافظ|گلس|پایه|نگهدارنده/.test(value))return 'https://images.unsplash.com/photo-1605236453806-6ff36851218e?auto=format&fit=crop&w=720&q=84';
+ if(/لوازم.?جانبی|جانبی|پایه|نگهدارنده/.test(value))return 'https://tfvl.co.uk/cdn/shop/files/mobile-phone-accessories-cases-cables-charger-headphones.png?v=1766555296&width=620';
  return 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=720&q=84';
 }
 function renderCategories(){
