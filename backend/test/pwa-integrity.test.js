@@ -165,3 +165,17 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(worker.includes("radin-customer-v88-cctv-category-photos"));
   assert.ok(worker.includes("./radin-partnership-category-showcase.css"));
 });
+
+
+test("storefront category counts include all active products and zero-stock products remain visible", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  assert.ok(app.includes("const count=state.products.filter(p=>branch.has(p.category?.id)).length;"));
+  assert.ok(app.includes("const meta=moneyCount(count)+' کالا'"));
+  assert.ok(app.includes(".filter(p=>Array.isArray(p.variants)&&p.variants.length>0)"));
+  assert.ok(!app.includes("variants.some(v=>Number(v.stockQuantity)>0)"));
+  assert.ok(app.includes("p.variants.map(v=>{const inStock=Number(v.stockQuantity)>0;return "));
+  assert.ok(app.includes("(inStock?'موجود':'ناموجود')"));
+  assert.ok(app.includes("(inStock?'':'disabled')"));
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  assert.ok(worker.includes("radin-customer-v89-category-product-counts"));
+});
