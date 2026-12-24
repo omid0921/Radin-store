@@ -175,7 +175,7 @@
         const status = document.createElement('p');
         status.textContent = `وضعیت: ${statusLabels[order.status] || order.status} | پرداخت: ${paymentLabels[order.paymentStatus] || order.paymentStatus} | روش: ${methodLabels[order.paymentMethod] || 'نامشخص'}`;
         const total = document.createElement('p');
-        total.textContent = `مبلغ: ${Number(order.totalAmount).toLocaleString('fa-IR')} تومان`;
+        total.textContent = `مبلغ: ${window.RadinLocale.formatMoney(order.totalAmount)}`;
 
         card.append(heading, date, status, total);
 
