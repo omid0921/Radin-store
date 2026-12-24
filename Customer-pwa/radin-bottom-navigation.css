@@ -1,0 +1,33 @@
+/* RADIN — calm, consistent mobile bottom navigation */
+.radin-bottom-nav{display:none}
+@media(max-width:700px){
+  body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+  .radin-bottom-nav{
+    position:fixed;z-index:90;right:12px;left:12px;bottom:calc(9px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;
+    min-height:64px;padding:6px 7px;gap:3px;direction:rtl;
+    border:1px solid rgba(221,205,183,.82);border-radius:21px;
+    background:rgba(255,252,247,.96);box-shadow:0 8px 28px rgba(67,48,29,.12);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)
+  }
+  .radin-bottom-item{
+    position:relative;display:flex;min-width:0;min-height:51px;flex-direction:column;
+    align-items:center;justify-content:center;gap:4px;padding:4px 2px;
+    border:0;border-radius:15px;background:transparent;color:#817568;
+    text-decoration:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent
+  }
+  .radin-bottom-item svg{display:block;width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+  .radin-bottom-item span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:700;line-height:1.35}
+  .radin-bottom-item.is-active{color:#a9602b;background:linear-gradient(145deg,#fff3e5,#fffaf3)}
+  .radin-bottom-item.is-active svg{stroke:#b66b32}
+  .radin-bottom-item.is-active:before{content:"";position:absolute;top:3px;width:16px;height:2px;border-radius:2px;background:#d99a52}
+  .radin-bottom-item:focus-visible{outline:2px solid #d99a52;outline-offset:2px}
+  .radin-bottom-item:active{transform:scale(.97)}
+  #bottomCartCount{position:absolute;top:2px;right:calc(50% - 19px);display:grid;place-items:center;min-width:15px;height:15px;padding:0 3px;border:1.5px solid #fffcf7;border-radius:9px;background:#d9823e;color:white;font-size:9px;font-style:normal;font-weight:800;line-height:1}
+}
+@media(max-width:360px){
+  .radin-bottom-nav{right:8px;left:8px;min-height:60px;padding:5px}
+  .radin-bottom-item{min-height:48px;gap:3px}
+  .radin-bottom-item svg{width:21px;height:21px;flex-basis:21px}
+  .radin-bottom-item span{font-size:9px}
+}
