@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v80-header-monitor-visuals';
+const CACHE = 'radin-customer-v81-partnership-category-showcase';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -13,6 +13,7 @@ const CORE = [
   './live-monitor-refinement.css',
   './radin-catalog-showcase.css',
   './club-image-fallbacks.css',
+  './radin-partnership-category-showcase.css',
   './assets/radin-live-monitor-art.svg',
   './storefront-redesign.css',
   './storefront-experience.css',
