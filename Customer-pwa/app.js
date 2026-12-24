@@ -1,10 +1,10 @@
 const $ = s => document.querySelector(s);
-const money = value => new Intl.NumberFormat('fa-IR').format(Number(value || 0)) + ' تومان';
+const money = value => window.RadinLocale.formatMoney(value);
 const state = { products: [], categories: [], comboBaskets: [], comboBasketFolders: [], customBasketSettings: { enabled: false }, customBasketSelections: [], cart: JSON.parse(localStorage.getItem('radin-cart') || '[]'), categoryViewId: null, checkoutAddresses: [], storeCreditBalance: 0n, referralCreditBalance: 0n, wholesalePermissions: { cashWholesale: false, creditWholesale: false }, selectedPaymentMethod: 'STANDARD', chequeMonths: 1 };
 const apiBase = (window.RADIN_CONFIG?.API_BASE_URL || '').replace(/\/$/, '');
 function setMessage(text, show=true){ $('#message').textContent=text; $('#message').classList.toggle('hidden',!show); }
 function updateCartBadge(){ $('#cartCount').textContent=moneyCount(state.cart.reduce((n,x)=>n+(x.type==='custom'?(x.items||[]).reduce((a,i)=>a+i.quantity,0):x.qty),0)); }
-function moneyCount(n){return new Intl.NumberFormat('fa-IR').format(n)}
+function moneyCount(n){return window.RadinLocale.formatNumber(n)}
 function saveCart(){localStorage.setItem('radin-cart',JSON.stringify(state.cart));updateCartBadge();renderCart();renderStoreCreditPreview();}
 async function fetchApiGet(url,options={}){
  let lastError;
@@ -454,7 +454,7 @@ function renderStoreCreditPreview(){
  const afterStore=total-storeApplied;
  const referralApplied=referralCheckbox?.checked?(referralAvailable<afterStore?referralAvailable:afterStore):0n;
  const payable=afterStore-referralApplied;
- const fmt=value=>new Intl.NumberFormat('fa-IR').format(value);
+ const fmt=value=>window.RadinLocale.formatNumber(value);
  if(!window.RadinCustomerAuth?.getToken()){
   host.textContent='برای مشاهده و استفاده از اعتبار، ابتدا وارد حساب کاربری شو.';
   if(referralHost)referralHost.textContent='اعتبار معرفی دوستان پس از ورود به حساب نمایش داده می‌شود.';
@@ -738,7 +738,7 @@ $('#checkoutForm').addEventListener('submit', async e => {
   const customBasketDiscount=BigInt(result.customBasketDiscountAmount||0);
   const downPayment=BigInt(result.downPaymentAmount||0);
   const chequeAmount=BigInt(result.chequeAmount||0);
-  const fmtAmount=value=>new Intl.NumberFormat('fa-IR').format(value);
+  const fmtAmount=value=>window.RadinLocale.formatNumber(value);
   const amountLines=[
    `جمع سفارش: ${fmtAmount(totalAmount)} تومان`,
    ...(customBasketDiscount>0n?[`تخفیف سبد انتخابی از سود واقعی کالاها: ${fmtAmount(customBasketDiscount)} تومان`]:[]),
