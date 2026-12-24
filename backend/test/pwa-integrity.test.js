@@ -91,3 +91,21 @@ test("Radin live monitor assigns topic images and has a local image fallback", (
   assert.ok(source.includes("./assets/club/hero-gadgets.svg"));
   assert.ok(source.includes("data-radin-fallback"));
 });
+
+
+test("partnership entry and category tiles have a photographic storefront treatment", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const styles = readFileSync(resolve(pwaRoot, "radin-partnership-category-showcase.css"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  assert.ok(html.includes('class="partnership-top-link"'));
+  assert.ok(html.includes('radin-partnership-category-showcase.css'));
+  assert.ok(app.includes("function categoryPhoto(name='')"));
+  assert.ok(app.includes('<img src="'+photo+'" alt="" loading="lazy" decoding="async">'));
+  assert.ok(app.includes("category-icon-fallback"));
+  assert.ok(styles.includes(".partnership-top-link"));
+  assert.ok(styles.includes(".category-tile"));
+  assert.ok(styles.includes(".category-icon img"));
+  assert.ok(worker.includes("radin-customer-v81-partnership-category-showcase"));
+  assert.ok(worker.includes("./radin-partnership-category-showcase.css"));
+});
