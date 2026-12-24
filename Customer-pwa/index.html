@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#fffaf3"><meta name="description" content="فروشگاه اینترنتی رادین؛ انتخاب هوشمندانه، خرید مطمئن">
   <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="storefront-redesign.css"><link rel="stylesheet" href="storefront-experience.css"><link rel="stylesheet" href="radin-photo-banners.css"><link rel="stylesheet" href="mobile-layout-correction.css"><link rel="stylesheet" href="radin-brand-identity.css"><title>رادین | فروشگاه آنلاین</title>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="storefront-redesign.css"><link rel="stylesheet" href="storefront-experience.css"><link rel="stylesheet" href="radin-photo-banners.css"><link rel="stylesheet" href="mobile-layout-correction.css"><link rel="stylesheet" href="radin-brand-identity.css"><link rel="stylesheet" href="radin-bottom-navigation.css"><title>رادین | فروشگاه آنلاین</title>
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#home"><img class="brand-mark" src="assets/radin-symbol.svg" alt="" width="52" height="52"><span>رادین<small>انتخاب هوشمندانه، خرید مطمئن</small></span></a><button id="installBtn" class="install hidden">نصب برنامه</button><button id="accountOpen" class="account-button" type="button">حساب کاربری</button><a class="partnership-top-link" href="#radinPartnership">🤝 همکاری تجاری با رادین</a><button id="cartOpen" class="cart-button" aria-label="سبد خرید">سبد خرید <b id="cartCount">۰</b></button></header>
@@ -314,6 +314,20 @@
   </div>
 </div>
 <div id="overlay" class="overlay hidden"></div>
+<nav class="radin-bottom-nav" aria-label="ناوبری اصلی رادین">
+  <a class="radin-bottom-item is-active" href="#home" data-bottom-nav="home" aria-label="خانه">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10.7 8.5-7 8.5 7"/><path d="M5.5 9.5v10h13v-10M9.2 19.5v-6h5.6v6"/></svg><span>خانه</span>
+  </a>
+  <a class="radin-bottom-item" href="#categoryTiles" data-bottom-nav="categories" aria-label="دسته‌بندی کالاها">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.7"/></svg><span>دسته‌بندی</span>
+  </a>
+  <button class="radin-bottom-item" type="button" data-bottom-nav="cart" aria-label="سبد خرید">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h2l2.1 10.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4l1.5-6.3H6.3"/><circle cx="10" cy="19.2" r="1.25"/><circle cx="18" cy="19.2" r="1.25"/></svg><span>سبد خرید</span><i id="bottomCartCount" aria-label="تعداد کالاهای سبد">۰</i>
+  </button>
+  <button class="radin-bottom-item" type="button" data-bottom-nav="account" aria-label="حساب کاربری">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>حساب من</span>
+  </button>
+</nav>
 <script src="config.js"></script><script src="locale.js"></script><script src="app.js"></script><script src="detail.js"></script><script src="gallery.js"></script><script src="account.js"></script><script src="partnership.js"></script>
 <script src="carousel.js"></script>
 <script src="club-content.js"></script>
@@ -322,4 +336,5 @@
 <script src="club-reviews.js"></script>
 <script src="club.js"></script>
 <script src="live-monitor.js"></script>
+<script src="radin-bottom-navigation.js"></script>
 </body></html>
