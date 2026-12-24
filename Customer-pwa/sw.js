@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v65-larger-gold-headlines';
+const CACHE = 'radin-customer-v66-exclusive-brand-mark';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -7,6 +7,7 @@ const CORE = [
   './styles.css',
   './radin-photo-banners.css',
   './mobile-layout-correction.css',
+  './radin-brand-identity.css',
   './storefront-redesign.css',
   './storefront-experience.css',
   './config.js',
@@ -24,7 +25,8 @@ const CORE = [
   './assets/banners/radin-club.svg',
   './assets/banners/radin-business.svg',
   './manifest.webmanifest',
-  './assets/icon.svg',"./assets/club/hero-gadgets.svg",
+  './assets/icon.svg',
+  './assets/radin-symbol.svg',"./assets/club/hero-gadgets.svg",
   "./assets/club/guide-cable.svg",
   "./assets/club/guide-battery.svg",
   "./assets/club/guide-audio.svg",
