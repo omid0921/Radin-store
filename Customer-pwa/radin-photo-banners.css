@@ -152,3 +152,67 @@
  .radin-slide-copy>span{font-size:13px}
  .radin-slide-copy>b{font-size:13px}
 }
+
+/* Remove every text panel and photo-darkening layer: let photography breathe. */
+.radin-slide-shade,
+.radin-slide-store .radin-slide-shade,
+.radin-slide-bundles .radin-slide-shade,
+.radin-slide-partners .radin-slide-shade,
+.radin-slide-club .radin-slide-shade{
+  background:transparent!important;
+  opacity:0!important;
+}
+.radin-slide-copy{
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  gap:13px;
+}
+.radin-slide-copy small{
+  display:block;
+  width:auto;
+  padding:0 0 5px!important;
+  border:0!important;
+  border-bottom:1px solid currentColor!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:#ffe0b6!important;
+  font-size:clamp(16px,1.55vw,20px)!important;
+  font-weight:900!important;
+  letter-spacing:1.55px!important;
+  line-height:1.45!important;
+  text-shadow:0 2px 5px rgba(0,0,0,.92),0 0 14px rgba(0,0,0,.45)!important;
+}
+.radin-slide-copy strong{
+  color:#fff!important;
+  font-size:clamp(30px,4.2vw,55px)!important;
+  font-weight:950!important;
+  line-height:1.5!important;
+  text-shadow:0 2px 4px rgba(0,0,0,.95),0 0 16px rgba(0,0,0,.68)!important;
+}
+.radin-slide-copy strong em{
+  color:#ffe0b6!important;
+  text-shadow:0 2px 4px rgba(0,0,0,.95),0 0 16px rgba(0,0,0,.68)!important;
+}
+.radin-slide-copy>span{
+  color:#fff!important;
+  font-size:clamp(15px,1.45vw,19px)!important;
+  font-weight:700!important;
+  text-shadow:0 2px 4px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.62)!important;
+}
+@media(max-width:700px){
+ .radin-slide-copy{right:18px!important;left:18px!important;bottom:40px!important;gap:9px!important}
+ .radin-slide-copy small{font-size:clamp(15px,4.2vw,18px)!important;letter-spacing:1.1px!important}
+ .radin-slide-copy strong{font-size:clamp(26px,7vw,34px)!important;line-height:1.48!important}
+ .radin-slide-copy>span{font-size:clamp(14px,3.8vw,16px)!important;line-height:1.8!important}
+}
+@media(max-width:360px){
+ .radin-slide-copy{right:14px!important;left:14px!important}
+ .radin-slide-copy small{font-size:14px!important}
+ .radin-slide-copy strong{font-size:24px!important}
+ .radin-slide-copy>span{font-size:13px!important}
+}
