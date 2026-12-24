@@ -70,3 +70,7 @@
 }
 @media(max-width:360px){.category-icon{height:82px!important}.category-tile{min-height:168px!important}}
 @media(prefers-reduced-motion:reduce){.partnership-top-link,.category-tile,.category-icon img{transition:none!important}}
+
+.category-icon.category-photo-unavailable{background:radial-gradient(circle at 50% 35%,#fff8e9 0%,#edf0e7 72%)!important}
+.category-icon.category-photo-unavailable .category-icon-fallback{right:50%;bottom:50%;width:42px;height:42px;transform:translate(50%,50%);background:rgba(255,255,255,.92);color:#55715a}
+.category-icon.category-photo-unavailable .category-icon-fallback svg{width:24px;height:24px}
