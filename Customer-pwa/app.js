@@ -154,8 +154,8 @@ function categoryIcon(name=''){
 function categoryPhoto(name=''){
  const value=String(name).toLocaleLowerCase('fa')
   .replace(/[يى]/g,'ی').replace(/ك/g,'ک')
-  .replace(/[\\u200c\\u200f\\u200e]/g,' ')
-  .replace(/\\s+/g,' ').trim();
+  .replace(/[\u200c\u200f\u200e]/g,' ')
+  .replace(/\s+/g,' ').trim();
  // Dedicated product photographs for all 19 CCTV subcategories.
  // Keep these exact-name matches ahead of broader category fallbacks.
  const cctvPhotos=[
@@ -165,8 +165,8 @@ function categoryPhoto(name=''){
   [/^تجهیزات کنترل دسترسی و ورود و خروج$/,'https://www.montersi.pl/118206-medium_default/ds-k1t502-terminal-kontroli-dostepu-.jpg'],
   [/^تستر و ابزار تست دوربین مدار بسته$/,'https://imgaz.staticbg.com/thumb/large/oaupload/banggood/images/AC/0A/e67d8d2b-e79b-49a5-8751-9126dbbdaed2.jpg.webp'],
   [/^جعبه تقسیم و باکس اتصالات دوربین مدار بسته$/,'https://oossxx.com/cdn/shop/files/3_7441f905-2e14-4ea8-ac16-717c00d596d2.jpg?v=1723094352'],
-  [/^دستگاه ضبط \\( dvr\\)$/,'https://areaillumina.com/media/catalog/product/cache/1/image/9df78eab33525d08d6e5fb8d27136e95/d/v/dvr_16_canali_ds-7216hvi_1600x1600_2_1.jpg'],
-  [/^دستگاه ضبط \\( nvr\\)$/,'https://assets.umart.com.au/newsite/images/202309/source_img/Network-Video-Recorders-TP-Link-VIGI-NVR1008H-8P-8-Channel-PoE-Network-Video-Recorder-3.webp'],
+  [/^دستگاه ضبط \( dvr\)$/,'https://areaillumina.com/media/catalog/product/cache/1/image/9df78eab33525d08d6e5fb8d27136e95/d/v/dvr_16_canali_ds-7216hvi_1600x1600_2_1.jpg'],
+  [/^دستگاه ضبط \( nvr\)$/,'https://assets.umart.com.au/newsite/images/202309/source_img/Network-Video-Recorders-TP-Link-VIGI-NVR1008H-8P-8-Channel-PoE-Network-Video-Recorder-3.webp'],
   [/^دوربین مدار بسته$/,'https://images.unsplash.com/photo-1715869618915-a7bf6608d4c3?auto=format&fit=crop&w=720&q=84'],
   [/^رک و تجهیزات نصب سیستم دوربین مدار بسته$/,'https://down-ph.img.susercontent.com/file/ph-11134207-7r991-lxl5pl4gp1epda'],
   [/^سوییچ poe دوربین مدار بسته$/,'https://toko.nale.co.id/wp-content/uploads/2024/09/DS-3E1510P-EI-M.jpg'],
@@ -188,8 +188,8 @@ function categoryPhoto(name=''){
  if(/^مودم$/.test(value))return 'https://teknoklik.com/images/product/tp-link/2668/tp-link-archer-vr600-ac2100-1733mbps-5ghz-300mbps-24ghz-wi-fi-vdsladsl-modem-router_1000x1000_WMYPQIBGRT.jpg';
  if(/تجهیزات شبکه|شبکه|مودم|روتر|اینترنت/.test(value))return 'https://cdn.mtscdn.ru/upload/images/letniy-vybor-routerov-10.png/resize/960x960/';
  if(/تجهیزات نظارتی|نظارتی|امنیتی|دوربین|مداربسته/.test(value))return 'https://images.unsplash.com/photo-1715869618915-a7bf6608d4c3?auto=format&fit=crop&w=720&q=84';
- if(/لوازم\\s*جانبی\\s*(?:کنسول|گیم)|لوازم\\s*(?:کنسول|گیم)|جانبی\\s*(?:کنسول|گیم)|کنترلر|دسته بازی|هدست گیم|پایه شارژ/.test(value))return 'https://images.unsplash.com/photo-1789530012404-ae9d6285fc3e?auto=format&fit=crop&w=720&q=84';
- if(/لوازم\\s*جانبی\\s*(?:کامپیوتر|رایانه|پی.?سی)|لوازم\\s*جانبی\\s*(?:موبایل|گوشی)|کنسول|پلی.?استیشن|ایکس.?باکس|نینتندو|لپ.?تاپ|نوت.?بوک/.test(value))return 'https://images.unsplash.com/photo-1566476927456-446189d7b1ca?auto=format&fit=crop&w=720&q=84';
+ if(/لوازم\s*جانبی\s*(?:کنسول|گیم)|لوازم\s*(?:کنسول|گیم)|جانبی\s*(?:کنسول|گیم)|کنترلر|دسته بازی|هدست گیم|پایه شارژ/.test(value))return 'https://images.unsplash.com/photo-1789530012404-ae9d6285fc3e?auto=format&fit=crop&w=720&q=84';
+ if(/لوازم\s*جانبی\s*(?:کامپیوتر|رایانه|پی.?سی)|لوازم\s*جانبی\s*(?:موبایل|گوشی)|کنسول|پلی.?استیشن|ایکس.?باکس|نینتندو|لپ.?تاپ|نوت.?بوک/.test(value))return 'https://images.unsplash.com/photo-1566476927456-446189d7b1ca?auto=format&fit=crop&w=720&q=84';
  if(/قطعات|سخت.?افزار|مادربرد|گرافیک|پردازنده|رم کامپیوتر|کیبورد|ماوس|موس/.test(value))return 'https://images.unsplash.com/photo-1712701815718-29f5fe510c0e?auto=format&fit=crop&w=720&q=84';
  if(/موبایل|گوشی|تلفن/.test(value))return 'https://images.unsplash.com/photo-1511704049327-0c3f6b6f2d2b?auto=format&fit=crop&w=720&q=84';
  if(/صدا|هدفون|هندزفری|اسپیکر|هدست|بلوتوث/.test(value))return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=720&q=84';
