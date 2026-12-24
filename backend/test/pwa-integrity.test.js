@@ -173,7 +173,9 @@ test("storefront category counts include all active products and zero-stock prod
   assert.ok(app.includes("const meta=moneyCount(count)+' کالا'"));
   assert.ok(app.includes(".filter(p=>Array.isArray(p.variants)&&p.variants.length>0)"));
   assert.ok(!app.includes("variants.some(v=>Number(v.stockQuantity)>0)"));
-  assert.ok(app.includes("p.variants.map(v=>{const inStock=Number(v.stockQuantity)>0;return "));
+  assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
+  assert.ok(app.includes("const inStock=Number(v.stockQuantity)>0;"));
+  assert.ok(app.includes("const addButton="));
   assert.ok(app.includes("(inStock?'موجود':'ناموجود')"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
