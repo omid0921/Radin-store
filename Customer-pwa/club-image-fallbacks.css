@@ -1,0 +1,33 @@
+/* Graceful visual fallback when a third-party editorial image cannot load. */
+.club-quick-card.club-photo-unavailable {
+  background: linear-gradient(145deg,#fff8ed 0%,#f3e5d2 52%,#ead4b8 100%);
+  position:relative;
+  overflow:hidden;
+}
+.club-quick-card.club-photo-unavailable::after {
+  content:"رادین";
+  position:absolute;
+  inset-inline-end:14px;
+  top:12px;
+  color:#9b632d;
+  font-size:clamp(22px,5vw,34px);
+  font-weight:900;
+  letter-spacing:.04em;
+  opacity:.72;
+}
+.club-content-visual.club-image-unavailable {
+  min-height:180px;
+  background:radial-gradient(circle at 75% 25%,#fff5e7 0,#f0dfc9 48%,#dfc4a4 100%);
+}
+.club-content-visual.club-image-unavailable::after {
+  content:"رادین  •  راهنمای فناوری";
+  position:absolute;
+  inset-inline:18px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#8b5a2c;
+  font-size:clamp(18px,4vw,27px);
+  font-weight:850;
+  text-align:center;
+}
+.club-content-visual { position:relative; }
