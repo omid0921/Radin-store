@@ -6,6 +6,7 @@ on:
       - main
       - "prisma7-*"
       - "fix/*"
+      - "design/**"
   pull_request:
     branches:
       - main
