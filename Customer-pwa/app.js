@@ -153,16 +153,17 @@ function categoryIcon(name=''){
 }
 function categoryPhoto(name=''){
  const value=String(name).toLocaleLowerCase('fa');
- if(/موبایل|گوشی|تلفن/.test(value))return 'https://images.unsplash.com/photo-1511704049327-0c3f6b6f2d2b?auto=format&fit=crop&w=640&q=82';
- if(/لپ.?تاپ|کامپیوتر|رایانه|قطعات|سخت.?افزار/.test(value))return 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=640&q=82';
- if(/کنسول|گیم|بازی|پلی.?استیشن|ایکس.?باکس/.test(value))return 'https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=640&q=82';
- if(/صدا|هدفون|هندزفری|اسپیکر|هدست/.test(value))return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=640&q=82';
- if(/کابل|شارژر|برق|باتری|پاوربانک/.test(value))return 'https://images.unsplash.com/photo-1609592806596-b43bada2f4b4?auto=format&fit=crop&w=640&q=82';
- if(/ساعت|هوشمند|گجت|مچ بند/.test(value))return 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=640&q=82';
- if(/حافظه|فلش|مموری|ذخیره/.test(value))return 'https://images.unsplash.com/photo-1531492746076-161ca9bcad58?auto=format&fit=crop&w=640&q=82';
- if(/شبکه|مودم|روتر|اینترنت/.test(value))return 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=640&q=82';
- if(/دوربین|نظارتی|امنیتی/.test(value))return 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=640&q=82';
- return 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=640&q=82';
+ if(/موبایل|گوشی|تلفن/.test(value))return 'https://images.unsplash.com/photo-1511704049327-0c3f6b6f2d2b?auto=format&fit=crop&w=720&q=84';
+ if(/لپ.?تاپ|کامپیوتر|رایانه|قطعات|سخت.?افزار|کیبورد|صفحه.?کلید|ماوس|موس/.test(value))return 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=720&q=84';
+ if(/کنسول|گیم|بازی|پلی.?استیشن|ایکس.?باکس/.test(value))return 'https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=720&q=84';
+ if(/صدا|هدفون|هندزفری|اسپیکر|هدست|بلوتوث/.test(value))return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=720&q=84';
+ if(/کابل|شارژر|برق|باتری|پاوربانک|آداپتور/.test(value))return 'https://images.unsplash.com/photo-1609592806596-b43bada2f4b4?auto=format&fit=crop&w=720&q=84';
+ if(/ساعت|هوشمند|گجت|مچ.?بند/.test(value))return 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=720&q=84';
+ if(/حافظه|فلش|مموری|ذخیره/.test(value))return 'https://images.unsplash.com/photo-1531492746076-161ca9bcad58?auto=format&fit=crop&w=720&q=84';
+ if(/شبکه|مودم|روتر|اینترنت/.test(value))return 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=720&q=84';
+ if(/دوربین|نظارتی|امنیتی/.test(value))return 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=720&q=84';
+ if(/لوازم.?جانبی|جانبی|کاور|قاب|محافظ|گلس|پایه|نگهدارنده/.test(value))return 'https://images.unsplash.com/photo-1605236453806-6ff36851218e?auto=format&fit=crop&w=720&q=84';
+ return 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=720&q=84';
 }
 function renderCategories(){
  const host=$('#categoryTiles');
@@ -179,6 +180,12 @@ function renderCategories(){
   const photo=categoryPhoto(x.name);
   return '<button type="button" class="category-tile" data-category-open="'+escapeHtml(x.id)+'"><span class="category-icon"><img src="'+photo+'" alt="" loading="lazy" decoding="async"><span class="category-icon-fallback">'+categoryIcon(x.name)+'</span></span><span class="category-tile-name">'+escapeHtml(x.name)+'</span><span class="category-tile-meta">'+(count?'مشاهده '+moneyCount(count)+' زیر‌دسته':'مشاهده محصولات')+'</span><span class="category-arrow">←</span></button>';
  }).join('');
+ host.querySelectorAll('.category-icon img').forEach(img=>{
+  img.addEventListener('error',()=>{
+   img.hidden=true;
+   img.closest('.category-icon')?.classList.add('category-photo-unavailable');
+  },{once:true});
+ });
  if(!items.length)host.innerHTML='<div class="category-empty">در این بخش زیر‌دسته دیگری ثبت نشده است.</div>';
 }
 function openCategory(id){
