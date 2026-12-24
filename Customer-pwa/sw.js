@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v77-club-fullwidth-photo-magazine';
+const CACHE = 'radin-customer-v78-voice-dictation-image-fallbacks';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
