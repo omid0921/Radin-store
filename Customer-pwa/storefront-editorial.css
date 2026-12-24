@@ -1,0 +1,109 @@
+/* RADIN — editorial visual system
+   Quiet, image-led pages with concise labels and distinct section identities. */
+:root{
+  --ed-ink:#302a24;
+  --ed-muted:#82766a;
+  --ed-line:#ebe1d6;
+  --ed-paper:#fffdf9;
+  --ed-orange:#d9783b;
+  --ed-gold:#b99663;
+  --ed-radius:22px;
+}
+body{color:var(--ed-ink);background:#faf8f3}
+main{max-width:1240px}
+.topbar{padding-inline:clamp(16px,4vw,54px);box-shadow:0 3px 18px rgba(48,36,24,.035)}
+.brand{font-size:20px;letter-spacing:-.3px}
+.brand small{font-size:9px;letter-spacing:0;color:#9a8b7b}
+.brand-mark{width:40px;height:40px;border-radius:13px;box-shadow:none}
+.hero-banner{margin-block:20px 34px}
+.radin-carousel{border:1px solid #e8ddcf;box-shadow:0 15px 38px rgba(63,45,28,.075)}
+.catalog-head{border:0;padding:0 3px 8px}
+.catalog-head h2,.category-heading h2{font-size:clamp(18px,1.8vw,23px);font-weight:750;letter-spacing:-.35px}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.25px;color:#a86f46}
+.category-section{
+  position:relative;overflow:hidden;
+  margin-block:20px 26px;padding:clamp(15px,2.1vw,25px);
+  border:1px solid var(--ed-line);border-radius:var(--ed-radius);
+  background:linear-gradient(145deg,#fffefa 0%,#fbf8f2 100%);
+  box-shadow:0 8px 26px rgba(54,39,25,.035);
+}
+.category-heading{margin-bottom:13px}
+.category-heading h2{margin:3px 0}
+.category-heading p{max-width:620px;margin-top:5px;color:var(--ed-muted);font-size:12px;line-height:1.9}
+.category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.category-tile{
+  min-height:132px;padding:15px 14px;gap:8px;
+  border:1px solid #eee5da;border-radius:18px;
+  background:linear-gradient(145deg,#fff 0%,#faf6ef 100%);
+  box-shadow:0 4px 13px rgba(56,42,29,.025);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.category-tile::after{
+  content:"";position:absolute;inset:auto -24px -35px auto;width:92px;height:92px;
+  border:1px solid rgba(187,143,99,.13);border-radius:50%;pointer-events:none;
+}
+.category-tile:hover{transform:translateY(-2px);border-color:#dfc4a8;box-shadow:0 10px 22px rgba(56,42,29,.06)}
+.category-icon{width:42px;height:42px;border-radius:14px;background:#f7eee3;border-color:#eee0d0;box-shadow:none}
+.category-tile-name{font-size:13px;font-weight:750;line-height:1.55}
+.category-tile-tagline{font-size:10px;font-weight:650;letter-spacing:.05px;color:#a36f4a}
+.category-tile-meta{font-size:10px;color:#9a9085}
+.category-arrow{top:14px;left:13px;color:#c18b60;font-size:15px}
+.category-breadcrumb{font-size:10px;color:#a49a8e;margin-block:8px 12px}
+.category-breadcrumb button{font-size:10px}
+.toolbar{padding:7px;border:1px solid #eee5da;border-radius:15px;background:#fffefa;box-shadow:0 5px 16px rgba(52,39,26,.03)}
+.toolbar input,.toolbar select{font-size:12px;min-height:43px;border-radius:11px}
+#voiceSearch{border-radius:11px}
+.product-category-row{padding:13px 14px 15px;border-radius:19px;background:#fffefa;box-shadow:0 5px 18px rgba(52,39,26,.03)}
+.product-category-heading{padding-bottom:8px}
+.product-category-heading h3{font-size:14px;font-weight:750}
+.product-category-heading span{font-size:10px}
+.product{border-radius:17px;box-shadow:0 4px 15px rgba(52,39,26,.035)}
+.product h3,.product .product-title{font-size:13px;font-weight:700}
+.product-image{border:0;background:#f8f5ef}
+.product .muted,.product .brand-name{font-size:10px}
+.price{font-size:13px;font-weight:750}
+.add{min-height:38px;border-radius:11px;font-size:11px;box-shadow:none}
+.combo-baskets-section{background:linear-gradient(145deg,#fffaf1,#f8f1e5);border-color:#eadbc5}
+.combo-basket-card{background:rgba(255,255,255,.82)}
+.radin-live-monitor{border:1px solid #e1e4e0;background:linear-gradient(145deg,#f8faf8,#f0f3ef);box-shadow:0 8px 24px rgba(40,52,43,.04)}
+#customBasketSection{background:linear-gradient(145deg,#f8faf5,#eff3e9);border-color:#dfe7d7}
+.club-page{background:linear-gradient(180deg,#fbf8ff,#f6f1fa);border:1px solid #e8deee;border-radius:25px;padding:clamp(15px,3vw,34px);box-shadow:0 12px 32px rgba(68,52,82,.055)}
+.club-hero{border-radius:22px;background:linear-gradient(130deg,#f1eafa,#fffaf4);border:1px solid #e7dced;box-shadow:none}
+.club-hero h1{font-size:clamp(22px,3vw,34px);font-weight:750;line-height:1.55}
+.club-hero p{font-size:12px;color:#766b80}
+.club-section-title{font-size:15px;font-weight:750}
+.club-content-card{border:1px solid #e9e1eb;border-radius:17px;box-shadow:0 5px 16px rgba(58,45,68,.04)}
+.club-content-card h3{font-size:13px;font-weight:700}
+.club-content-card p{font-size:11px;line-height:1.9;color:#7e7483}
+.club-quiz{border-radius:19px;background:#fffdfb;border:1px solid #e9e1eb;box-shadow:none}
+.radin-partnership{border-radius:24px;border:1px solid #e9dfd1;background:linear-gradient(145deg,#fffdf8,#f6f0e6);padding:clamp(16px,2.6vw,30px)}
+.radin-partnership-heading h2{font-size:clamp(20px,2.4vw,29px);font-weight:750;line-height:1.6}
+.radin-partnership-heading p,.radin-partnership-lead{font-size:12px;line-height:2;color:#786d60}
+.radin-partnership-welcome{border:1px solid #e8ddcc;border-radius:18px;background:rgba(255,255,255,.72);box-shadow:none}
+.radin-partnership-cards{gap:14px}
+.radin-partnership-card{border-radius:19px;box-shadow:0 6px 18px rgba(57,43,29,.04)}
+.radin-partnership-card h3{font-size:17px;font-weight:750}
+.radin-partnership-card p,.radin-partnership-card li{font-size:11px;line-height:1.9}
+.radin-partnership-card.cash{background:linear-gradient(145deg,#fffaf1,#f8f0e3);border-color:#ead9bd}
+.radin-partnership-card.credit{background:linear-gradient(145deg,#f8f8f5,#eef0e9);border-color:#dfe3d8}
+.radin-partnership-detail{border-radius:20px;background:#fffdf8;border:1px solid #e9dfd2;padding:clamp(16px,2.5vw,28px)}
+.radin-partnership-detail h2{font-size:22px;font-weight:750}
+.radin-partnership-detail h3{font-size:15px;font-weight:700}
+.radin-partnership-detail p,.radin-partnership-detail li{font-size:12px;line-height:2}
+footer{font-size:11px;color:#81766b}
+@media(min-width:1000px){.category-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:800px){.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+  main{padding-inline:13px}
+  .category-section{padding:14px;border-radius:18px}
+  .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .category-tile{min-height:116px;padding:12px 10px;border-radius:15px}
+  .category-icon{width:38px;height:38px}
+  .category-tile-name{font-size:12px}
+  .category-tile-tagline{font-size:9px}
+  .category-tile-meta{font-size:9px}
+  .club-page{padding:12px;border-radius:18px}
+  .radin-partnership{padding:14px;border-radius:18px}
+  .radin-partnership-heading h2{font-size:20px}
+}
+@media(max-width:370px){.category-tile{min-height:108px;padding:10px 8px}.category-tile-name{font-size:11px}}
