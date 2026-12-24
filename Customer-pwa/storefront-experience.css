@@ -38,6 +38,7 @@ body{
 .account-button:active,.cart-button:active,.install:active{transform:scale(.97)}
 .hero-banner{margin-top:22px;margin-bottom:clamp(28px,4vw,48px)}
 .radin-carousel{
+  aspect-ratio:16 / 7.2!important;
   overflow:hidden;
   border:1px solid rgba(224,207,185,.82);
   border-radius:clamp(18px,2.1vw,28px);
@@ -152,10 +153,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
   html{scroll-padding-top:92px}
   .hero-banner{margin:14px auto 25px}
   .radin-carousel{
-    aspect-ratio:4 / 3!important;
+    aspect-ratio:16 / 7.2!important;
     border-radius:18px;
   }
-  .radin-slide img{object-fit:contain!important}
+  .radin-slide img{object-fit:cover!important}
   .category-section{padding:14px;border-radius:18px}
   .category-tile{min-height:100px;padding:12px 8px}
   .category-icon{width:42px;height:42px;border-radius:14px}

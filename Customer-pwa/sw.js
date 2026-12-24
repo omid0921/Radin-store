@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v54-global-storefront';
+const CACHE = 'radin-customer-v55-global-hero-art';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -17,10 +17,10 @@ const CORE = [
   './carousel.js', './live-monitor.js', './club.js',
   './club-feedback.js', './club-reviews.js',
   './club-contests.js',
-  './assets/banners/radin-hero.png',
-  './assets/banners/radin-desktop.png',
-  './assets/banners/radin-bundles-slide.png',
-  './assets/banners/radin-club-slide.png',
+  './assets/banners/radin-storefront-global.svg',
+  './assets/banners/radin-bundles-global.svg',
+  './assets/banners/radin-club-global.svg',
+  './assets/banners/radin-business-global.svg',
   './assets/banners/radin-storefront.svg',
   './assets/banners/radin-bundles.svg',
   './assets/banners/radin-club.svg',

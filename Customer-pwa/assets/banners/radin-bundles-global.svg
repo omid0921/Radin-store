@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 90 1600 720" role="img" aria-labelledby="title desc">
+<title id="title">سبدهای ترکیبی رادین</title><desc id="desc">پیشنهادهای آماده و کاربردی رادین برای خرید هوشمندانه</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#fffaf3"/><stop offset=".6" stop-color="#f8e9d8"/><stop offset="1" stop-color="#f4d9bd"/></linearGradient><linearGradient id="orange" x2="1" y2="1"><stop stop-color="#ffb05f"/><stop offset=".55" stop-color="#e9782d"/><stop offset="1" stop-color="#b94d1c"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="18"/><feOffset dy="16"/><feComponentTransfer><feFuncA type="linear" slope=".17"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="1600" height="900" rx="38" fill="url(#bg)"/><circle cx="470" cy="450" r="390" fill="#f1c48f" opacity=".2"/><path d="M0 700Q500 610 900 760T1600 690V900H0Z" fill="#fffaf3" opacity=".7"/>
+<g filter="url(#shadow)" transform="translate(110 130) scale(1 .84)">
+ <ellipse cx="410" cy="550" rx="390" ry="45" fill="#9c653b" opacity=".15"/>
+ <path d="M80 270L420 105L760 270L420 440Z" fill="#e9782d"/><path d="M80 270V565L420 740V440Z" fill="#c65c25"/><path d="M420 440V740L760 565V270Z" fill="#f49a4e"/><path d="M80 270L420 105L760 270L420 440Z" fill="#ffb86c"/>
+ <path d="M320 155L420 105L520 155L420 205Z" fill="#fff1d9"/><path d="M420 205V440" stroke="#fff1d9" stroke-width="20"/><path d="M420 205L520 155" stroke="#fff1d9" stroke-width="20"/>
+ <path d="M310 115Q230 15 180 95Q150 155 420 205Q690 155 660 95Q610 15 520 115" fill="none" stroke="#f8e1bd" stroke-width="34" stroke-linecap="round"/>
+ <g transform="translate(190 270)"><rect x="0" y="0" width="115" height="190" rx="22" fill="#282d36"/><rect x="9" y="10" width="97" height="170" rx="15" fill="#4a5364"/><path d="M9 125Q55 65 106 120V180H9Z" fill="#e9782d"/></g>
+ <g transform="translate(355 300)"><rect x="0" y="0" width="220" height="135" rx="12" fill="#303844"/><rect x="9" y="9" width="202" height="117" rx="7" fill="#202c3c"/><path d="M-20 137H240L265 155H-45Z" fill="#d9dce0"/></g>
+ <g transform="translate(520 265)"><path d="M0 38Q0 0 45 0Q90 0 90 38V105Q90 145 45 145Q0 145 0 105Z" fill="#f7f4ed" stroke="#b9b8b4" stroke-width="7"/><path d="M-7 44Q-7 -18 45 -18Q97 -18 97 44" fill="none" stroke="#292f39" stroke-width="18"/></g>
+</g>
+<g transform="translate(940 95)">
+ <text x="520" y="105" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="34" font-weight="800" fill="#b86a35">انتخاب‌های آماده برای نیازهای واقعی</text>
+ <text x="520" y="205" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="69" font-weight="900" fill="#30251f">سبدهای ترکیبی</text>
+ <text x="520" y="292" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="82" font-weight="900" fill="#dc6a27">رادین</text>
+ <path d="M130 335H520" stroke="#d68c54" stroke-width="4" stroke-linecap="round"/>
+ <text x="520" y="405" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="29" fill="#6c5a48">چند کالای کاربردی، یک انتخاب راحت‌تر</text>
+ <text x="520" y="452" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="29" fill="#6c5a48">ترکیب‌های هوشمندانه با قیمت یک‌جا</text>
+ <g transform="translate(35 520)"><rect width="485" height="95" rx="24" fill="#fffdf8" stroke="#ead6c1"/><circle cx="65" cy="47" r="25" fill="#fff0df"/><path d="M53 47L63 57L80 36" fill="none" stroke="#d96d2b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="445" y="42" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="22" font-weight="700" fill="#40352b">برای خانه، کار و سرگرمی</text><text x="445" y="72" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="18" fill="#8a7662">سبد مناسب خودت را پیدا کن</text></g>
+ <rect x="210" y="620" width="310" height="76" rx="38" fill="url(#orange)"/><text x="365" y="669" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="27" font-weight="800" fill="#fff">دیدن همه سبدها  ←</text>
+</g>
+<path d="M0 95Q250 5 520 85T980 65" fill="none" stroke="#d8894a" stroke-width="3" opacity=".25"/>
+</svg>
