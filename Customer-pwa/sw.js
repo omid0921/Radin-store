@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v61-four-photo-stories';
+const CACHE = 'radin-customer-v62-readable-carousel-type';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
