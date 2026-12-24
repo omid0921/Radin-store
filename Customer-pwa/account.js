@@ -171,7 +171,7 @@
         const heading = document.createElement('strong');
         heading.textContent = `سفارش ${order.orderNumber}`;
         const date = document.createElement('p');
-        date.textContent = `تاریخ: ${order.createdAt ? new Date(order.createdAt).toLocaleString('fa-IR') : 'ثبت نشده'}`;
+        date.textContent = `تاریخ: ${order.createdAt ? window.RadinLocale.formatDateTime(order.createdAt) : 'ثبت نشده'}`;
         const status = document.createElement('p');
         status.textContent = `وضعیت: ${statusLabels[order.status] || order.status} | پرداخت: ${paymentLabels[order.paymentStatus] || order.paymentStatus} | روش: ${methodLabels[order.paymentMethod] || 'نامشخص'}`;
         const total = document.createElement('p');
@@ -210,10 +210,10 @@
           if (item.warrantyEnabled) {
             const warrantyLine = document.createElement('p');
             const start = item.warrantyStartAt
-              ? new Date(item.warrantyStartAt).toLocaleDateString('fa-IR')
+              ? window.RadinLocale.formatDate(item.warrantyStartAt)
               : 'پس از تحویل فعال می‌شود';
             const end = item.warrantyEndAt
-              ? new Date(item.warrantyEndAt).toLocaleDateString('fa-IR')
+              ? window.RadinLocale.formatDate(item.warrantyEndAt)
               : '';
 
             warrantyLine.textContent =
@@ -469,13 +469,13 @@
         status.textContent = `وضعیت: ${wholesaleStatusLabels[application.status] || "نامشخص"}`;
 
         const date = document.createElement("p");
-        date.textContent = `تاریخ ثبت: ${application.createdAt ? new Date(application.createdAt).toLocaleString("fa-IR") : "نامشخص"}`;
+        date.textContent = `تاریخ ثبت: ${application.createdAt ? window.RadinLocale.formatDateTime(application.createdAt) : "نامشخص"}`;
 
         card.append(heading, business, city, status, date);
 
         if (application.status !== "PENDING") {
           const reviewed = document.createElement("p");
-          reviewed.textContent = `تاریخ بررسی: ${application.reviewedAt ? new Date(application.reviewedAt).toLocaleString("fa-IR") : "ثبت نشده"}`;
+          reviewed.textContent = `تاریخ بررسی: ${application.reviewedAt ? window.RadinLocale.formatDateTime(application.reviewedAt) : "ثبت نشده"}`;
           card.append(reviewed);
         }
 
