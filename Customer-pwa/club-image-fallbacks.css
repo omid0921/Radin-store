@@ -1,10 +1,10 @@
 /* Graceful visual fallback when a third-party editorial image cannot load. */
-.club-quick-card.club-photo-unavailable {
-  background: linear-gradient(145deg,#fff8ed 0%,#f3e5d2 52%,#ead4b8 100%);
+#radinClubQuickNav .club-quick-card.club-photo-unavailable {
   position:relative;
+  background:linear-gradient(145deg,#fff8ed 0%,#f3e5d2 52%,#ead4b8 100%)!important;
   overflow:hidden;
 }
-.club-quick-card.club-photo-unavailable::after {
+#radinClubQuickNav .club-quick-card.club-photo-unavailable::after {
   content:"رادین";
   position:absolute;
   inset-inline-end:14px;
@@ -14,14 +14,19 @@
   font-weight:900;
   letter-spacing:.04em;
   opacity:.72;
+  pointer-events:none;
 }
-.club-content-visual.club-image-unavailable {
+#clubPage .club-content-visual.club-image-unavailable {
   min-height:180px;
   background:radial-gradient(circle at 75% 25%,#fff5e7 0,#f0dfc9 48%,#dfc4a4 100%);
 }
-.club-content-visual.club-image-unavailable::after {
+#clubPage .club-content-visual.club-image-unavailable img {
+  display:none!important;
+}
+#clubPage .club-content-visual.club-image-unavailable::after {
   content:"رادین  •  راهنمای فناوری";
   position:absolute;
+  z-index:2;
   inset-inline:18px;
   top:50%;
   transform:translateY(-50%);
@@ -29,5 +34,5 @@
   font-size:clamp(18px,4vw,27px);
   font-weight:850;
   text-align:center;
+  background:none;
 }
-.club-content-visual { position:relative; }
