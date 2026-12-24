@@ -2707,3 +2707,5 @@ body.club-active main{background:transparent!important}
 .club-content-card{overflow:hidden;box-shadow:0 6px 18px rgba(48,72,53,.055)}
 .club-content-card>img{width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px}
 @media(max-width:680px){.club-page{padding:12px 10px 24px!important}.club-hero{padding:24px 15px!important;border-radius:20px!important}.club-hero-art{height:118px}#radinClubQuickNav .club-quick-grid{grid-template-columns:1fr!important}#radinClubQuickNav .club-quick-card{grid-template-columns:54px minmax(0,1fr)!important;padding:11px!important}#radinClubQuickNav .club-quick-photo{width:54px;height:54px}}
+
+.club-contest-local-note{padding:12px 14px;border:1px solid #e4eadf;border-radius:12px;background:#f5f8f2;color:#647563;font-size:12px;line-height:1.9}
