@@ -15,9 +15,9 @@
  <text x="520" y="105" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="34" font-weight="800" fill="#b86a35">انتخاب‌های آماده برای نیازهای واقعی</text>
  <text x="520" y="205" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="69" font-weight="900" fill="#30251f">سبدهای ترکیبی</text>
  <text x="520" y="292" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="82" font-weight="900" fill="#dc6a27">رادین</text>
- <path d="M130 335H520" stroke="#d68c54" stroke-width="4" stroke-linecap="round"/>
- <text x="520" y="405" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="29" fill="#6c5a48">چند کالای کاربردی، یک انتخاب راحت‌تر</text>
- <text x="520" y="452" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="29" fill="#6c5a48">ترکیب‌های هوشمندانه با قیمت یک‌جا</text>
+ <text x="520" y="340" text-anchor="end" font-family="Arial,sans-serif" font-size="18" letter-spacing="1.1" fill="#8a7662">CURATED BUNDLES, SMARTER CHOICES</text>\n <path d="M130 365H520" stroke="#d68c54" stroke-width="4" stroke-linecap="round"/>
+ <text x="520" y="420" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="29" fill="#6c5a48">چند کالای کاربردی، یک انتخاب راحت‌تر</text>
+ <text x="520" y="466" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="29" fill="#6c5a48">ترکیب‌های هوشمندانه با قیمت یک‌جا</text>
  <g transform="translate(35 520)"><rect width="485" height="95" rx="24" fill="#fffdf8" stroke="#ead6c1"/><circle cx="65" cy="47" r="25" fill="#fff0df"/><path d="M53 47L63 57L80 36" fill="none" stroke="#d96d2b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="445" y="42" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="22" font-weight="700" fill="#40352b">برای خانه، کار و سرگرمی</text><text x="445" y="72" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="18" fill="#8a7662">سبد مناسب خودت را پیدا کن</text></g>
  <rect x="210" y="620" width="310" height="76" rx="38" fill="url(#orange)"/><text x="365" y="669" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="27" font-weight="800" fill="#fff">دیدن همه سبدها  ←</text>
 </g>
