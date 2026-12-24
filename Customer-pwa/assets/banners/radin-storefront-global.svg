@@ -17,7 +17,7 @@
  <g transform="translate(775 490)"><rect x="0" y="0" width="105" height="205" rx="18" fill="#252b33"/><rect x="8" y="10" width="89" height="185" rx="13" fill="url(#screen)"/><circle cx="53" cy="181" r="4" fill="#ddd"/></g>
  <g transform="translate(830 330)"><path d="M0 75Q0 0 78 0Q155 0 155 75V190Q155 265 78 265Q0 265 0 190Z" fill="#262b31"/><path d="M18 77Q18 19 78 19Q137 19 137 77V184Q137 244 78 244Q18 244 18 184Z" fill="#d7dbe0"/><path d="M34 79Q34 34 78 34Q121 34 121 79V180Q121 224 78 224Q34 224 34 180Z" fill="#f4f1ec"/><path d="M28 105Q78 65 128 105" stroke="#b3b7bd" stroke-width="7" fill="none"/></g>
 </g>
-<g transform="translate(1110 170)">
+<g transform="translate(1110 120)">
  <rect width="390" height="82" rx="41" fill="#fffdf8" stroke="#ead7c2"/><rect x="18" y="15" width="52" height="52" rx="17" fill="url(#orange)"/><text x="44" y="52" text-anchor="middle" font-family="Arial,sans-serif" font-size="35" font-weight="800" fill="#fff">R</text><text x="350" y="54" text-anchor="end" font-family="Tahoma,Arial,sans-serif" font-size="28" font-weight="700" fill="#342a22">RADIN  |  رادین</text>
  <text x="365" y="190" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="64" font-weight="900" fill="#2c251f">دنیای دیجیتال،</text>
  <text x="365" y="275" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="74" font-weight="900" fill="#d76525">در دسترس شما</text>
