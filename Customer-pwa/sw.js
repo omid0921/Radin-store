@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v69-header-layout-fresh-canvas';
+const CACHE = 'radin-customer-v70-three-action-mobile-header';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
