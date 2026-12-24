@@ -38,6 +38,7 @@ body{
 .account-button:active,.cart-button:active,.install:active{transform:scale(.97)}
 .hero-banner{margin-top:22px;margin-bottom:clamp(28px,4vw,48px)}
 .radin-carousel{
+  aspect-ratio:16 / 7.2!important;
   overflow:hidden;
   border:1px solid rgba(224,207,185,.82);
   border-radius:clamp(18px,2.1vw,28px);
