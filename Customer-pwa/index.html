@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#fffaf3"><meta name="description" content="فروشگاه اینترنتی رادین؛ انتخاب هوشمندانه، خرید مطمئن">
   <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="storefront-redesign.css"><link rel="stylesheet" href="storefront-experience.css"><link rel="stylesheet" href="radin-photo-banners.css"><link rel="stylesheet" href="mobile-layout-correction.css"><link rel="stylesheet" href="radin-brand-identity.css"><link rel="stylesheet" href="radin-bottom-navigation.css"><link rel="stylesheet" href="radin-header-refinement.css"><link rel="stylesheet" href="live-monitor-refinement.css"><title>رادین | فروشگاه آنلاین</title>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="storefront-redesign.css"><link rel="stylesheet" href="storefront-experience.css"><link rel="stylesheet" href="radin-photo-banners.css"><link rel="stylesheet" href="mobile-layout-correction.css"><link rel="stylesheet" href="radin-brand-identity.css"><link rel="stylesheet" href="radin-bottom-navigation.css"><link rel="stylesheet" href="radin-header-refinement.css"><link rel="stylesheet" href="live-monitor-refinement.css"><link rel="stylesheet" href="radin-catalog-showcase.css"><title>رادین | فروشگاه آنلاین</title>
 <style>
 /* Mobile header: three always-visible, equal-width touch targets above the brand. */
 @media(max-width:700px){
@@ -87,7 +87,32 @@
   <div class="radin-monitor-viewport"><div id="radinMonitorTrack" class="radin-monitor-track"></div></div>
   <div id="radinMonitorDots" class="radin-monitor-dots" aria-label="انتخاب مورد"></div>
 </section>
-<section class="catalog-head" id="catalog"><div><span class="eyebrow">ویترین رادین</span><h2>محصولات فروشگاه</h2></div><div class="catalog-head-actions"><a class="basket-nav" href="#comboBasketsSection" aria-label="رفتن به سبدهای ترکیبی رادین"><span aria-hidden="true" style="font-size:18px;margin-left:6px">🧺</span>سبدهای ترکیبی رادین ←</a><a class="club-entry-link" href="#club">✦ باشگاه مشتریان</a><div class="status" id="apiStatus">در حال اتصال…</div></div></section>
+<section class="catalog-head radin-catalog-head" id="catalog" aria-label="ویترین رادین">
+  <div class="radin-catalog-title">
+    <span class="eyebrow">دنیای انتخاب‌های هوشمندانه</span>
+    <h2>ویترین <em>رادین</em></h2>
+    <span class="radin-catalog-title-line" aria-hidden="true"></span>
+  </div>
+  <div class="catalog-head-actions radin-catalog-actions">
+    <a class="radin-feature-link radin-feature-club" href="#club" aria-label="ورود به باشگاه مشتریان رادین">
+      <span class="radin-feature-art" aria-hidden="true">
+        <svg viewBox="0 0 64 64" role="img"><path class="club-orbit" d="M8 32a24 24 0 1 0 48 0A24 24 0 1 0 8 32Z"/><path class="club-star" d="m32 10 5.2 13.2L50 28l-12.8 5.1L32 46l-5.2-12.9L14 28l12.8-4.8L32 10Z"/><path class="club-person" d="M22 49c1.8-6.1 5.1-9 10-9s8.2 2.9 10 9M24.5 31.5a7.5 7.5 0 1 0 15 0 7.5 7.5 0 1 0-15 0Z"/></svg>
+        <span class="radin-art-spark">✦</span>
+      </span>
+      <span class="radin-feature-copy"><strong>باشگاه مشتریان</strong><small>همراهی، امتیاز و مزایای بیشتر</small></span>
+      <span class="radin-feature-arrow" aria-hidden="true">←</span>
+    </a>
+    <a class="radin-feature-link radin-feature-basket" href="#comboBasketsSection" aria-label="مشاهده سبدهای ترکیبی رادین">
+      <span class="radin-feature-art" aria-hidden="true">
+        <svg viewBox="0 0 64 64" role="img"><path class="basket-handle" d="m21 25 11-13 11 13"/><path class="basket-body" d="m12 25 5 29h30l5-29H12Z"/><path class="basket-item" d="M24 25v29M40 25v29M20 35h24"/><path class="basket-spark" d="m47 10 2.2 5.8L55 18l-5.8 2.2L47 26l-2.2-5.8L39 18l5.8-2.2L47 10Z"/></svg>
+        <span class="radin-art-spark">✧</span>
+      </span>
+      <span class="radin-feature-copy"><strong>سبدهای ترکیبی رادین</strong><small>چند انتخاب کاربردی، یک خرید به‌صرفه</small></span>
+      <span class="radin-feature-arrow" aria-hidden="true">←</span>
+    </a>
+    <div class="status radin-catalog-status" id="apiStatus">در حال اتصال…</div>
+  </div>
+</section>
 <section class="category-section" aria-label="دسته‌بندی محصولات">
   <div class="category-heading">
     <div>
