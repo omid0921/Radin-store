@@ -152,15 +152,18 @@ function categoryIcon(name=''){
  return svg('<path d="M3 8h18l-1.5 13h-15zM2 8l2-5h16l2 5M9 8V6h6v2"/>');
 }
 function categoryPhoto(name=''){
- const value=String(name).toLocaleLowerCase('fa');
- // Specific accessory families must be checked before their parent product family.
+ const value=String(name).toLocaleLowerCase('fa')
+  .replace(/[يى]/g,'ی').replace(/ك/g,'ک')
+  .replace(/[\\u200c\\u200f\\u200e]/g,' ')
+  .replace(/\\s+/g,' ').trim();
+ // Match complete accessory-family names before their parent categories.
  if(/تجهیزات شبکه|شبکه|مودم|روتر|اینترنت/.test(value))return 'https://cdn.mtscdn.ru/upload/images/letniy-vybor-routerov-10.png/resize/960x960/';
  if(/تجهیزات نظارتی|نظارتی|امنیتی|دوربین|مداربسته/.test(value))return 'https://images.unsplash.com/photo-1715869618915-a7bf6608d4c3?auto=format&fit=crop&w=720&q=84';
- if(/لوازم کنسول|لوازم گیم|کنترلر|دسته بازی|هدست گیم|پایه شارژ/.test(value))return 'https://images-na.ssl-images-amazon.com/images/I/7145kYnjUjL.jpg';
+ if(/لوازم\\s*جانبی\\s*(?:کنسول|گیم)|لوازم\\s*(?:کنسول|گیم)|جانبی\\s*(?:کنسول|گیم)|کنترلر|دسته بازی|هدست گیم|پایه شارژ/.test(value))return 'https://images.unsplash.com/photo-1789530012404-ae9d6285fc3e?auto=format&fit=crop&w=720&q=84';
+ if(/لوازم\\s*جانبی\\s*(?:موبایل|گوشی)|لوازم\\s*(?:موبایل|گوشی)|جانبی\\s*(?:موبایل|گوشی)|کاور|قاب گوشی|محافظ صفحه|گلس/.test(value))return 'https://images.unsplash.com/photo-1752832902114-825ca9c530d7?auto=format&fit=crop&w=720&q=84';
  if(/کنسول|پلی.?استیشن|ایکس.?باکس|نینتندو/.test(value))return 'https://media.currys.biz/i/currysprod/Consoles-playstation-new?%24q-large%24=&fmt=auto';
- if(/لوازم موبایل|جانبی موبایل|کاور|قاب|محافظ|گلس|قاب گوشی/.test(value))return 'https://www.muvit.es/img/cms/1%20-%20Blog/Accesorios/Conjunto-de-accesorios-rosas-y-azules.jpeg';
- if(/قطعات|سخت.?افزار|مادربرد|گرافیک|پردازنده|رم کامپیوتر|کیبورد|ماوس|موس/.test(value))return 'https://dlcdnwebimgs.asus.com/files/media/83ba1583-69f6-44bd-bb06-e4b0bd2ff03d/V1/img/diy/alliance.jpg';
  if(/لپ.?تاپ|نوت.?بوک/.test(value))return 'https://images.unsplash.com/photo-1566476927456-446189d7b1ca?auto=format&fit=crop&w=720&q=84';
+ if(/قطعات|سخت.?افزار|مادربرد|گرافیک|پردازنده|رم کامپیوتر|کیبورد|ماوس|موس/.test(value))return 'https://images.unsplash.com/photo-1712701815718-29f5fe510c0e?auto=format&fit=crop&w=720&q=84';
  if(/موبایل|گوشی|تلفن/.test(value))return 'https://images.unsplash.com/photo-1511704049327-0c3f6b6f2d2b?auto=format&fit=crop&w=720&q=84';
  if(/صدا|هدفون|هندزفری|اسپیکر|هدست|بلوتوث/.test(value))return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=720&q=84';
  if(/کابل|شارژر|برق|باتری|پاوربانک|آداپتور/.test(value))return 'https://images.unsplash.com/photo-1609592806596-b43bada2f4b4?auto=format&fit=crop&w=720&q=84';
