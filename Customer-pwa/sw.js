@@ -87,7 +87,7 @@ self.addEventListener('fetch', event => {
       if (cached) return cached;
       try {
         const response = await fetchWithTimeout(request);
-        if (response && response.ok) await cache.put(request, response.clone());
+        if (response && (response.ok || response.type === 'opaque')) await cache.put(request, response.clone());
         return response;
       } catch (_) {
         return new Response('', { status: 504, statusText: 'Image unavailable offline' });
