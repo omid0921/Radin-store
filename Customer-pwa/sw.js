@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v57-photo-banners-mobile-fit';
+const CACHE = 'radin-customer-v58-photo-banners-mobile-fit';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -79,6 +79,22 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
 
   if (url.pathname.startsWith('/admin/')) return;
+
+  if (request.method === 'GET' && request.destination === 'image' && url.hostname === 'images.unsplash.com') {
+    event.respondWith((async () => {
+      const cache = await caches.open(RUNTIME);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetchWithTimeout(request);
+        if (response && response.ok) await cache.put(request, response.clone());
+        return response;
+      } catch (_) {
+        return new Response('', { status: 504, statusText: 'Image unavailable offline' });
+      }
+    })());
+    return;
+  }
 
   if (
     request.method !== 'GET' ||
