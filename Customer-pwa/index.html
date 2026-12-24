@@ -4,10 +4,30 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#fffaf3"><meta name="description" content="فروشگاه اینترنتی رادین؛ انتخاب هوشمندانه، خرید مطمئن">
   <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="storefront-redesign.css"><link rel="stylesheet" href="storefront-experience.css"><link rel="stylesheet" href="radin-photo-banners.css"><link rel="stylesheet" href="mobile-layout-correction.css"><link rel="stylesheet" href="radin-brand-identity.css"><link rel="stylesheet" href="radin-bottom-navigation.css"><title>رادین | فروشگاه آنلاین</title>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="storefront-redesign.css"><link rel="stylesheet" href="storefront-experience.css"><link rel="stylesheet" href="radin-photo-banners.css"><link rel="stylesheet" href="mobile-layout-correction.css"><link rel="stylesheet" href="radin-brand-identity.css"><link rel="stylesheet" href="radin-bottom-navigation.css"><link rel="stylesheet" href="radin-header-refinement.css"><title>رادین | فروشگاه آنلاین</title>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="#home"><img class="brand-mark" src="assets/radin-symbol.svg" alt="" width="52" height="52"><span>رادین<small>انتخاب هوشمندانه، خرید مطمئن</small></span></a><button id="installBtn" class="install hidden">نصب برنامه</button><button id="accountOpen" class="account-button" type="button">حساب کاربری</button><a class="partnership-top-link" href="#radinPartnership">🤝 همکاری تجاری با رادین</a><button id="cartOpen" class="cart-button" aria-label="سبد خرید">سبد خرید <b id="cartCount">۰</b></button></header>
+<header class="topbar radin-site-header">
+  <a class="brand" href="#home" aria-label="رادین، صفحه اصلی">
+    <img class="brand-mark" src="assets/radin-symbol.svg" alt="" width="52" height="52">
+    <span>رادین<small>انتخاب هوشمندانه، خرید مطمئن</small></span>
+  </a>
+  <div class="topbar-actions" aria-label="دسترسی‌های سریع">
+    <button id="installBtn" class="install hidden" type="button">نصب برنامه</button>
+    <button id="accountOpen" class="account-button" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+      <span>حساب کاربری</span>
+    </button>
+    <button id="cartOpen" class="cart-button" type="button" aria-label="سبد خرید">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h2l2.1 10.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4l1.5-6.3H6.3"/><circle cx="10" cy="19.2" r="1.25"/><circle cx="18" cy="19.2" r="1.25"/></svg>
+      <span>سبد خرید</span><b id="cartCount">۰</b>
+    </button>
+  </div>
+  <a class="partnership-top-link" href="#radinPartnership">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 12 2.2 2.2a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0-2.8-2.8l-1.1 1.1"/><path d="m16 12-2.2-2.2a2 2 0 0 0-2.8 0l-4.2 4.2a2 2 0 0 0 2.8 2.8l1.1-1.1"/><path d="m3.5 10 2-2 2.4 2.4-2 2zM16.1 13.6l2-2 2.4 2.4-2 2z"/></svg>
+    <span>همکاری تجاری با رادین</span><i aria-hidden="true">←</i>
+  </a>
+</header>
 <main>
 <section id="home" class="hero hero-banner">
   <div class="radin-carousel" id="radinCarousel" aria-label="چهار بخش اصلی فروشگاه رادین">
