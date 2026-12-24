@@ -152,7 +152,7 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(app.includes("لوازم\\s*جانبی\\s*(?:کامپیوتر|رایانه|پی.?سی)"));
   assert.ok(app.includes("photo-1712701815718-29f5fe510c0e"));
   assert.ok(app.includes("photo-1712701815718-29f5fe510c0e"));
-  assert.ok(app.includes("کاور|قاب گوشی|محافظ صفحه|گلس"));
+  assert.ok(app.includes("لوازم.?جانبی|جانبی|پایه|نگهدارنده"));
   assert.ok(app.includes("ماوس|موس"));
   assert.ok(app.includes("category-photo-unavailable"));
   assert.ok(app.includes('loading="lazy" decoding="async"'));
