@@ -29,7 +29,15 @@
             <option value="SUGGESTION">پیشنهاد</option><option value="IDEA">ایده جدید</option><option value="COMPLAINT">انتقاد یا شکایت</option><option value="QUESTION">سؤال و درخواست راهنمایی</option><option value="OTHER">سایر موضوعات</option>
           </select>
           <label for="rfTitle">عنوان</label><input id="rfTitle" required minlength="3" maxlength="160" style="width:100%;padding:10px;border:1px solid #e4d7c7;border-radius:10px">
-          <label for="rfBody">متن پیام</label><textarea id="rfBody" required minlength="10" maxlength="5000" rows="5" style="width:100%;padding:10px;border:1px solid #e4d7c7;border-radius:10px"></textarea>
+          <label for="rfBody">متن پیام</label>
+          <div style="display:grid;gap:8px">
+            <textarea id="rfBody" required minlength="10" maxlength="5000" rows="5" style="width:100%;padding:10px;border:1px solid #e4d7c7;border-radius:10px"></textarea>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <button id="rfVoiceToggle" type="button" style="border:1px solid #dfc7ad;border-radius:11px;padding:10px 14px;background:#fff;color:#68472d;font-weight:800">🎙️ شروع گفتار</button>
+              <small id="rfVoiceStatus" role="status" aria-live="polite">برای نوشتن پیام با صدا، دکمه میکروفون را بزن.</small>
+            </div>
+            <small style="color:#887b6c;line-height:1.8">تبدیل گفتار به متن با قابلیت مرورگر انجام می‌شود؛ رادین صدای خام را ذخیره یا به سرور خودش ارسال نمی‌کند. ممکن است مرورگر برای تشخیص گفتار از سرویس خودش استفاده کند.</small>
+          </div>
           <label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input id="rfPublic" type="checkbox"> اجازه می‌دهم پس از بررسی مدیریت، پیام و پاسخ آن در باشگاه نمایش داده شود.</label>
           <button type="submit" style="border:0;border-radius:11px;padding:11px 18px;background:#d9792b;color:white;font-weight:800">ارسال پیام برای رادین</button><p id="rfMessage" aria-live="polite"></p>
         </form>
@@ -41,6 +49,66 @@
     modal.addEventListener("click",event=>{if(event.target===modal||event.target.closest("[data-close]"))modal.remove();});
     document.body.appendChild(modal);
     const el=id=>modal.querySelector("#"+id);
+    const voiceButton=el("rfVoiceToggle");
+    const voiceStatus=el("rfVoiceStatus");
+    const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+    let recognition=null;
+    let voiceActive=false;
+    if(!SpeechRecognition){
+      voiceButton.disabled=true;
+      voiceButton.title="تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود";
+      voiceStatus.textContent="مرورگر از تبدیل گفتار به متن پشتیبانی نمی‌کند؛ می‌توانی از میکروفون صفحه‌کلید گوشی استفاده کنی.";
+    }else{
+      recognition=new SpeechRecognition();
+      recognition.lang="fa-IR";
+      recognition.continuous=true;
+      recognition.interimResults=true;
+      let finalTranscript="";
+      recognition.onstart=()=>{
+        voiceActive=true;
+        finalTranscript="";
+        voiceButton.textContent="⏹ توقف گفتار";
+        voiceButton.style.background="#fff0e4";
+        voiceStatus.textContent="دارم گوش می‌دهم؛ فارسی صحبت کن. برای پایان، توقف را بزن.";
+      };
+      recognition.onresult=event=>{
+        let interim="";
+        for(let i=event.resultIndex;i<event.results.length;i++){
+          const phrase=event.results[i][0]?.transcript||"";
+          if(event.results[i].isFinal) finalTranscript+=phrase+" ";
+          else interim+=phrase;
+        }
+        const field=el("rfBody");
+        if(finalTranscript){
+          const start=field.selectionStart??field.value.length;
+          const end=field.selectionEnd??field.value.length;
+          const addition=finalTranscript;
+          field.value=field.value.slice(0,start)+addition+field.value.slice(end);
+          const caret=start+addition.length;
+          field.setSelectionRange(caret,caret);
+          finalTranscript="";
+        }
+        voiceStatus.textContent=interim?"در حال تشخیص: "+interim:"گفتار به متن اضافه شد؛ می‌توانی ادامه بدهی.";
+      };
+      recognition.onerror=event=>{
+        const messages={ "not-allowed":"اجازه میکروفون داده نشد؛ دسترسی میکروفون مرورگر را فعال کن.","service-not-allowed":"سرویس تشخیص گفتار مرورگر در دسترس نیست.","no-speech":"صدایی دریافت نشد؛ دوباره تلاش کن.","audio-capture":"میکروفون در دسترس نیست." };
+        voiceStatus.textContent=messages[event.error]||"تشخیص گفتار متوقف شد؛ دوباره تلاش کن.";
+      };
+      recognition.onend=()=>{
+        voiceActive=false;
+        voiceButton.textContent="🎙️ شروع گفتار";
+        voiceButton.style.background="#fff";
+        if(!voiceStatus.textContent.includes("دسترسی")&&!voiceStatus.textContent.includes("در دسترس")&&!voiceStatus.textContent.includes("دریافت نشد"))
+          voiceStatus.textContent="گفتار متوقف شد. متن را بررسی کن یا دوباره شروع کن.";
+      };
+      voiceButton.addEventListener("click",()=>{
+        if(voiceActive){recognition.stop();return;}
+        try{recognition.start();}
+        catch{voiceStatus.textContent="میکروفون در حال استفاده است؛ چند لحظه بعد دوباره تلاش کن.";}
+      });
+      modal.querySelector("[data-close]").addEventListener("click",()=>{if(voiceActive)recognition.stop();});
+      modal.addEventListener("click",event=>{if(event.target===modal&&voiceActive)recognition.stop();});
+    }
     api("/customer/club/feedback/public").then(data=>{
       el("rfPublicList").innerHTML=data.items?.length?data.items.map(item=>`<article style="border-bottom:1px solid #eee;padding:10px 0"><strong>${esc(item.title)}</strong><p style="white-space:pre-wrap">${esc(item.body)}</p><b>پاسخ رادین:</b><p style="white-space:pre-wrap">${esc(item.adminReply||"")}</p></article>`).join(""):"هنوز پیام عمومی منتشر نشده است.";
     }).catch(error=>{el("rfPublicList").textContent=error.message;});
