@@ -105,6 +105,14 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(html.includes('radin-partnership-category-showcase.css'));
   assert.ok(app.includes("function categoryPhoto(name='')"));
   assert.ok(app.includes("categoryPhoto(x.name)"));
+  const photoFunction = app.match(/function categoryPhoto\(name=''\)\{([\s\S]*?)\n\}/)?.[1] || "";
+  const categoryPhotoUrls = [...photoFunction.matchAll(/return '(https:\/\/[^']+)'/g)].map(match => match[1]);
+  assert.ok(categoryPhotoUrls.length >= 13, "Each product family should have a dedicated photo");
+  assert.equal(new Set(categoryPhotoUrls).size, categoryPhotoUrls.length, "Category photo URLs must be unique");
+  assert.ok(app.includes("تجهیزات شبکه|شبکه|مودم|روتر|اینترنت"));
+  assert.ok(app.includes("تجهیزات نظارتی|نظارتی|امنیتی|دوربین|مداربسته"));
+  assert.ok(app.includes("لوازم کنسول|لوازم گیم|کنترلر|دسته بازی"));
+  assert.ok(app.includes("لوازم موبایل|جانبی موبایل|کاور|قاب"));
   assert.ok(app.includes("ماوس|موس"));
   assert.ok(app.includes("category-photo-unavailable"));
   assert.ok(app.includes('loading="lazy" decoding="async"'));
@@ -114,6 +122,6 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(styles.includes(".category-icon img"));
   assert.ok(styles.includes("min-height:184px!important"));
   assert.ok(styles.includes(".category-photo-unavailable"));
-  assert.ok(worker.includes("radin-customer-v82-partnership-category-visual-polish"));
+  assert.ok(worker.includes("radin-customer-v83-unique-category-photography"));
   assert.ok(worker.includes("./radin-partnership-category-showcase.css"));
 });
