@@ -191,7 +191,16 @@ async function openContentSection(item) {
     }).join("");
   } catch (error) {
     const host = document.querySelector("#radinClubDetail section > div");
-    if (host) host.textContent = error.message;
+    const fallback = localArticles[item[2]] || [];
+    if (host && fallback.length) {
+      host.innerHTML = fallback.map(entry =>
+        '<article class="club-section-article"><h3>' + escapeHtml(entry.title) +
+        '</h3><p>' + escapeHtml(entry.summary) + '</p><details><summary>مطالعه کامل</summary><p>' +
+        escapeHtml(entry.body) + '</p></details></article>'
+      ).join("");
+    } else if (host) {
+      host.textContent = "فعلاً ارتباط با سرویس باشگاه برقرار نیست. پس از اتصال دوباره تلاش کن.";
+    }
   }
 }
 
