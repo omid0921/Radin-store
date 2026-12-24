@@ -36,3 +36,12 @@
   text-align:center;
   background:none;
 }
+
+#clubPage .club-content-visual.club-image-unavailable h3 {
+  color:#4c3826!important;
+  text-shadow:none!important;
+}
+#clubPage .club-content-visual.club-image-unavailable span {
+  color:#fff!important;
+  background:rgba(95,65,35,.82)!important;
+}
