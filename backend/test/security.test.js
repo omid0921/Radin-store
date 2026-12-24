@@ -233,6 +233,6 @@ test('server rate limiter cleanup is throttled', () => {
 
 test('paid external AI chat and audio transcription endpoints are not exposed', () => {
   assert.doesNotMatch(customerRoutes, /NEON_AI_GATEWAY_(?:BASE_URL|TOKEN)/);
-  assert.doesNotMatch(customerRoutes, /router\\.post\\(["']\\/club\\/assistant(?:\\/transcribe)?["']/);
+  assert.doesNotMatch(customerRoutes, /router\.post\(["']\/club\/assistant(?:\/transcribe)?["']/);
   assert.doesNotMatch(customerRoutes, /multer\\.memoryStorage/);
 });
