@@ -160,6 +160,7 @@ function categoryPhoto(name=''){
  if(/تجهیزات شبکه|شبکه|مودم|روتر|اینترنت/.test(value))return 'https://cdn.mtscdn.ru/upload/images/letniy-vybor-routerov-10.png/resize/960x960/';
  if(/تجهیزات نظارتی|نظارتی|امنیتی|دوربین|مداربسته/.test(value))return 'https://images.unsplash.com/photo-1715869618915-a7bf6608d4c3?auto=format&fit=crop&w=720&q=84';
  if(/لوازم\s*جانبی\s*(?:کنسول|گیم)|لوازم\s*(?:کنسول|گیم)|جانبی\s*(?:کنسول|گیم)|کنترلر|دسته بازی|هدست گیم|پایه شارژ/.test(value))return 'https://images.unsplash.com/photo-1789530012404-ae9d6285fc3e?auto=format&fit=crop&w=720&q=84';
+ if(/لوازم\\s*جانبی\\s*(?:کامپیوتر|رایانه|پی.?سی)|جانبی\\s*(?:کامپیوتر|رایانه|پی.?سی)/.test(value))return 'https://images.unsplash.com/photo-1586745370973-343d1ba81ed2?auto=format&fit=crop&w=720&q=84';
  if(/لوازم\s*جانبی\s*(?:موبایل|گوشی)|لوازم\s*(?:موبایل|گوشی)|جانبی\s*(?:موبایل|گوشی)|کاور|قاب گوشی|محافظ صفحه|گلس/.test(value))return 'https://images.unsplash.com/photo-1752832902114-825ca9c530d7?auto=format&fit=crop&w=720&q=84';
  if(/کنسول|پلی.?استیشن|ایکس.?باکس|نینتندو/.test(value))return 'https://media.currys.biz/i/currysprod/Consoles-playstation-new?%24q-large%24=&fmt=auto';
  if(/لپ.?تاپ|نوت.?بوک/.test(value))return 'https://images.unsplash.com/photo-1566476927456-446189d7b1ca?auto=format&fit=crop&w=720&q=84';
