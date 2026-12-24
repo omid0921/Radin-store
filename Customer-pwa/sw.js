@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v67-balanced-bottom-navigation';
+const CACHE = 'radin-customer-v68-refined-header';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -9,6 +9,7 @@ const CORE = [
   './mobile-layout-correction.css',
   './radin-brand-identity.css',
   './radin-bottom-navigation.css',
+  './radin-header-refinement.css',
   './storefront-redesign.css',
   './storefront-experience.css',
   './config.js',
