@@ -69,9 +69,12 @@
     const backup = safeImage(fallback);
     const src = original || backup;
     if (!src) return '<div class="radin-monitor-placeholder" aria-hidden="true">ر</div>';
+    const localFallback = './assets/club/hero-gadgets.svg';
+    const firstFallback = original && backup && original !== backup ? backup : localFallback;
+    const secondFallback = original && backup && original !== backup ? localFallback : '';
     return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt) +
-      '" loading="lazy" decoding="async" data-radin-fallback="' +
-      escapeHtml(original && backup && original !== backup ? backup : './assets/club/hero-gadgets.svg') + '">';
+      '" loading="lazy" decoding="async" data-radin-fallback="' + escapeHtml(firstFallback) +
+      '" data-radin-local-fallback="' + escapeHtml(secondFallback) + '">';
   }
 
   function contentFallbackImage(item) {
@@ -199,6 +202,11 @@
         if (!image.dataset.fallbackAttempted) {
           image.dataset.fallbackAttempted = "1";
           image.src = image.dataset.radinFallback;
+          return;
+        }
+        if (image.dataset.radinLocalFallback && !image.dataset.localFallbackAttempted) {
+          image.dataset.localFallbackAttempted = "1";
+          image.src = image.dataset.radinLocalFallback;
           return;
         }
         image.hidden = true;
