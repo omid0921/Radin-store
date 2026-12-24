@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v78-voice-dictation-image-fallbacks';
+const CACHE = 'radin-customer-v79-club-image-failure-fallbacks';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -12,6 +12,7 @@ const CORE = [
   './radin-header-refinement.css',
   './live-monitor-refinement.css',
   './radin-catalog-showcase.css',
+  './club-image-fallbacks.css',
   './assets/radin-live-monitor-art.svg',
   './storefront-redesign.css',
   './storefront-experience.css',

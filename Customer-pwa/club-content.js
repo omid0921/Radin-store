@@ -111,6 +111,12 @@ function addNavigation() {
         </button>`
       ).join("")}
     </div>`;
+  nav.querySelectorAll(".club-quick-photo").forEach(image => {
+    image.addEventListener("error", () => {
+      image.hidden = true;
+      image.closest(".club-quick-card")?.classList.add("club-photo-unavailable");
+    }, { once: true });
+  });
   anchor.parentNode.insertBefore(nav, anchor);
   nav.addEventListener("click", event => {
     const button = event.target.closest("[data-club-section]");
@@ -232,8 +238,14 @@ function renderContent(items) {
     const articleImage=card.querySelector(".club-content-visual img");
     articleImage.addEventListener("error",()=>{
       const fallback=articleImage.dataset.fallbackSrc;
-      if(fallback && articleImage.src!==fallback) articleImage.src=fallback;
-    },{once:true});
+      if(fallback && !articleImage.dataset.fallbackAttempted && articleImage.src!==fallback) {
+        articleImage.dataset.fallbackAttempted = "1";
+        articleImage.src=fallback;
+        return;
+      }
+      articleImage.hidden = true;
+      articleImage.closest(".club-content-visual")?.classList.add("club-image-unavailable");
+    });
     card.querySelector("[data-open-radin-content]").addEventListener("click", () => {
       const extra = source
         ? `<p style="margin-top:20px">منبع: <a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.sourceName || "مشاهده منبع")}</a></p>`
