@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v84-category-photo-family-fix';
+const CACHE = 'radin-customer-v85-desktop-accessories-photo';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
