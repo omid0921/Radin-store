@@ -111,10 +111,10 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.equal(new Set(categoryPhotoUrls).size, categoryPhotoUrls.length, "Category photo URLs must be unique");
   assert.ok(app.includes("تجهیزات شبکه|شبکه|مودم|روتر|اینترنت"));
   assert.ok(app.includes("تجهیزات تولید محتوا و استریم"));
+  assert.ok(app.includes("https://cloudfront-us-east-1.images.arcpublishing.com/metroworldnews/HVMWRIUMKZAITHWFF3BS65PZ4Y.jpg"));
   assert.ok(app.includes("تجهیزات دزدگیر و اعلام سرقت"));
   assert.ok(app.includes("Optocare-fiber-tele-och-datanat-installation"));
   assert.ok(app.includes("tp-link-archer-vr600"));
-  assert.ok(app.includes("admin_1_1757925910216_g9m244tyr1.jpg"));
   assert.ok(app.includes("Ldc-Screentouch-Keypad-Wired-Wireless-GSM-Burgular-Alarm-System.jpg"));
   const streamRule = app.indexOf("تجهیزات تولید محتوا و استریم");
   const alarmRule = app.indexOf("تجهیزات دزدگیر و اعلام سرقت");
@@ -141,6 +141,6 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(styles.includes(".category-icon img"));
   assert.ok(styles.includes("min-height:184px!important"));
   assert.ok(styles.includes(".category-photo-unavailable"));
-  assert.ok(worker.includes("radin-customer-v86-network-subcategory-photos"));
+  assert.ok(worker.includes("radin-customer-v87-streaming-photo-fix"));
   assert.ok(worker.includes("./radin-partnership-category-showcase.css"));
 });
