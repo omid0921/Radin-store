@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v59-mobile-layout-correction';
+const CACHE = 'radin-customer-v60-brighter-photo-carousel';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
