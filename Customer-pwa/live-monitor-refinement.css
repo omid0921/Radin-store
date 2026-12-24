@@ -93,3 +93,55 @@
   .radin-live-monitor .radin-monitor-heading .eyebrow::before{animation:none}
   .radin-monitor-track,.radin-monitor-dots button,.radin-monitor-image img{transition:none}
 }
+
+/* RADIN — signature visual layer for the live monitor */
+.radin-live-monitor{
+  border-color:#d5e5dc;
+  background:
+    radial-gradient(ellipse at 86% 16%,rgba(113,177,153,.22),transparent 36%),
+    radial-gradient(ellipse at 8% 92%,rgba(226,169,105,.20),transparent 34%),
+    linear-gradient(128deg,#fffdf9 0%,#f2f8f4 48%,#fff8ed 100%);
+  box-shadow:0 20px 46px rgba(43,83,68,.12),inset 0 1px 0 rgba(255,255,255,.98);
+}
+.radin-live-monitor::after{
+  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+  background-image:url("./assets/radin-live-monitor-art.svg");
+  background-repeat:no-repeat;background-position:right 42% center;
+  background-size:min(78%,820px) auto;opacity:.78;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.24) 28%,#000 100%);
+  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.24) 28%,#000 100%);
+}
+.radin-monitor-heading{padding:3px 2px 5px}
+.radin-monitor-heading h2{letter-spacing:-.55px;text-shadow:0 1px 0 #fff}
+.radin-monitor-heading .eyebrow{padding:6px 11px;border:1px solid rgba(95,157,133,.18);border-radius:999px;background:rgba(255,255,255,.74);box-shadow:0 4px 12px rgba(67,125,103,.07)}
+.radin-monitor-controls{border-color:rgba(204,222,211,.95);background:rgba(255,255,255,.88)}
+.radin-monitor-viewport{border-color:rgba(211,228,218,.95);background:rgba(255,255,255,.68);box-shadow:inset 0 1px 10px rgba(48,91,73,.045),0 8px 20px rgba(48,91,73,.045)}
+.radin-monitor-slide{padding:10px}
+.radin-monitor-card{
+  min-height:218px;padding:18px;gap:24px;
+  border-color:rgba(255,255,255,.96);
+  background:linear-gradient(112deg,rgba(255,255,255,.97),rgba(249,253,250,.91));
+  box-shadow:0 12px 28px rgba(47,77,64,.09),inset 0 1px 0 #fff;
+}
+.radin-monitor-image{
+  height:180px;border-color:#e3eee7;
+  background:radial-gradient(circle at 50% 40%,#fff 0%,#f5faf6 64%,#eaf3ed 100%);
+  box-shadow:inset 0 0 0 5px rgba(255,255,255,.65),0 8px 18px rgba(62,105,84,.07);
+}
+.radin-monitor-kicker{padding:5px 9px;border-radius:8px;background:linear-gradient(90deg,#edf7f0,rgba(255,248,237,.85));}
+.radin-monitor-copy h3{color:#203b32}
+.radin-monitor-meta strong{padding:5px 10px;border-radius:9px;background:#fff4e7;color:#a65e2c}
+.radin-monitor-action{box-shadow:0 4px 11px rgba(65,126,101,.08)}
+.radin-monitor-dots button{box-shadow:0 1px 3px rgba(49,83,68,.12)}
+@media(max-width:700px){
+  .radin-live-monitor::after{background-position:right 34% center;background-size:112% auto;opacity:.48;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.22) 35%,#000 100%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.22) 35%,#000 100%)}
+  .radin-monitor-heading{padding:2px 1px 4px}
+  .radin-monitor-card{min-height:166px;padding:11px;gap:13px}
+  .radin-monitor-image{height:136px}
+}
+@media(max-width:390px){
+  .radin-live-monitor::after{background-position:right 30% center;background-size:135% auto;opacity:.38}
+  .radin-monitor-slide{padding:6px}
+  .radin-monitor-card{min-height:158px}
+}
+@media(prefers-reduced-motion:reduce){.radin-live-monitor::after{scroll-behavior:auto}}
