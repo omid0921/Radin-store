@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v56-central-locale-formatting';
+const CACHE = 'radin-customer-v57-editorial-design';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -7,6 +7,7 @@ const CORE = [
   './styles.css',
   './storefront-redesign.css',
   './storefront-experience.css',
+  './storefront-editorial.css',
   './config.js',
   './locale.js',
   './app.js',
