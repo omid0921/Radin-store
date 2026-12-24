@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v63-open-photo-no-panels';
+const CACHE = 'radin-customer-v64-larger-persian-copy';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
