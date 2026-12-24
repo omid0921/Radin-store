@@ -1,0 +1,50 @@
+/* RADIN exclusive identity mark — warm, precise and scalable */
+.brand{
+  gap:12px;
+  color:#30271f;
+}
+.brand-mark{
+  display:block;
+  flex:0 0 auto;
+  width:52px;
+  height:52px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  object-fit:contain;
+}
+.brand>span:last-child{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:3px;
+  font-size:23px;
+  font-weight:950;
+  line-height:1.25;
+  letter-spacing:-.35px;
+  color:#30271f;
+}
+.brand small{
+  display:block;
+  margin:0;
+  color:#98704e;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.6;
+  letter-spacing:0;
+  white-space:nowrap;
+}
+@media(max-width:700px){
+  .brand{gap:8px}
+  .brand-mark{width:44px;height:44px}
+  .brand>span:last-child{font-size:20px}
+  .brand small{font-size:9px}
+}
+@media(max-width:360px){
+  .brand{gap:6px}
+  .brand-mark{width:40px;height:40px}
+  .brand>span:last-child{font-size:18px}
+  .brand small{font-size:8px}
+}
