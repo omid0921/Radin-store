@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v76-club-bright-real-photos';
+const CACHE = 'radin-customer-v77-club-fullwidth-photo-magazine';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -89,7 +89,7 @@ self.addEventListener('fetch', event => {
 
   if (url.pathname.startsWith('/admin/')) return;
 
-  if (request.method === 'GET' && request.destination === 'image' && url.hostname === 'images.unsplash.com') {
+  if (request.method === 'GET' && request.destination === 'image' && ['images.unsplash.com','images.pexels.com'].includes(url.hostname)) {
     event.respondWith((async () => {
       const cache = await caches.open(RUNTIME);
       const cached = await cache.match(request);

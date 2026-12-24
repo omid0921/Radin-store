@@ -2709,3 +2709,42 @@ body.club-active main{background:transparent!important}
 @media(max-width:680px){.club-page{padding:12px 10px 24px!important}.club-hero{padding:24px 15px!important;border-radius:20px!important}.club-hero-art{height:118px}#radinClubQuickNav .club-quick-grid{grid-template-columns:1fr!important}#radinClubQuickNav .club-quick-card{grid-template-columns:54px minmax(0,1fr)!important;padding:11px!important}#radinClubQuickNav .club-quick-photo{width:54px;height:54px}}
 
 .club-contest-local-note{padding:12px 14px;border:1px solid #e4eadf;border-radius:12px;background:#f5f8f2;color:#647563;font-size:12px;line-height:1.9}
+
+
+/* RADIN CLUB FULL-WIDTH LIGHT CANVAS + PHOTOGRAPHIC EDITORIAL V29 */
+body.club-active{background:#f5f7f4!important;min-height:100vh}
+body.club-active main{background:#f5f7f4!important;min-height:100vh}
+#clubPage{max-width:1120px!important;width:100%!important;margin:0 auto!important;box-sizing:border-box!important;min-height:100vh!important;background:transparent!important;color:#2d3e33!important;padding:22px 16px 52px!important}
+#clubPage:before{position:fixed!important;inset:0!important;height:auto!important;z-index:-1!important;pointer-events:none!important;background:linear-gradient(145deg,#f8faf7 0%,#f1f5f0 54%,#fbfaf6 100%)!important;animation:none!important}
+#clubPage .club-hero{position:relative!important;isolation:isolate!important;overflow:hidden!important;min-height:300px!important;padding:40px 24px!important;border:1px solid #e4e9e1!important;border-radius:26px!important;background:#f7f8f4!important;color:#2d4235!important;box-shadow:0 16px 38px rgba(48,72,52,.10)!important}
+#clubPage .club-hero:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(250,252,248,.96) 0%,rgba(250,252,248,.88) 43%,rgba(250,252,248,.28) 100%);pointer-events:none}
+#clubPage .club-hero-art{position:absolute!important;z-index:-2!important;inset:0!important;width:100%!important;height:100%!important;right:0!important;top:0!important;display:block!important;opacity:1!important;overflow:hidden!important;padding:0!important;margin:0!important;border-radius:0!important;background:transparent!important;pointer-events:none!important}
+#clubPage .club-hero-art img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 48%!important;opacity:.88!important;filter:none!important}
+#clubPage .club-hero-mark{color:#c98742!important;text-shadow:none!important}
+#clubPage .club-hero .club-eyebrow{color:#68836e!important}
+#clubPage .club-hero h1,#clubPage .club-hero h2{color:#294333!important;text-shadow:none!important}
+#clubPage .club-hero p{color:#5d7162!important;text-shadow:none!important}
+#clubPage .club-hero-actions{position:relative;z-index:2}
+#clubPage .club-hero-actions button+button{background:#fff!important;color:#45644e!important;border:1px solid #dce7dc!important}
+#clubPage .club-section-title{position:relative;isolation:isolate;overflow:hidden;min-height:118px;margin:32px 0 16px;padding:24px 22px;display:flex!important;flex-direction:column;justify-content:center;gap:6px;border-radius:22px;border:1px solid #e3e9df;background:#e9f0e9!important;box-shadow:0 10px 24px rgba(44,71,49,.09)}
+#clubPage .club-section-title:before{content:"";position:absolute;z-index:-2;inset:0;background-image:url("https://images.pexels.com/photos/10019142/pexels-photo-10019142.jpeg?auto=compress&cs=tinysrgb&w=1400");background-size:cover;background-position:center 48%;opacity:.9}
+#clubPage .club-section-title:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(22,39,31,.84),rgba(22,39,31,.52) 55%,rgba(22,39,31,.12))}
+#clubPage .club-section-title span{color:#fff!important;font-size:clamp(22px,4vw,30px)!important;font-weight:900;text-shadow:0 2px 12px rgba(0,0,0,.24)}
+#clubPage .club-section-title small{color:#f1f5ef!important;font-size:13px!important}
+#clubPage #clubMagazineTrack .club-content-card{padding:0 0 16px!important;display:flex!important;flex-direction:column;border:1px solid #e2e9e0!important;border-radius:20px!important;background:#fff!important;overflow:hidden!important;box-shadow:0 10px 24px rgba(40,66,46,.08)!important}
+#clubPage .club-content-visual{position:relative;isolation:isolate;height:190px;overflow:hidden;background:#eaf0e9}
+#clubPage .club-content-visual:after{content:"";position:absolute;z-index:0;inset:25% 0 0;background:linear-gradient(180deg,transparent,rgba(15,28,21,.78))}
+#clubPage .club-content-visual img{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;object-fit:cover!important;object-position:center!important;margin:0!important;transition:transform .45s ease}
+#clubPage .club-content-visual span{position:absolute;z-index:1;top:12px;right:12px;margin:0!important;padding:6px 10px;border-radius:30px;color:#fff!important;background:rgba(35,58,43,.78);font-size:11px!important;font-weight:800;backdrop-filter:blur(8px)}
+#clubPage .club-content-visual h3{position:absolute;z-index:1;right:15px;left:15px;bottom:12px;margin:0!important;color:#fff!important;font-size:16px!important;line-height:1.75!important;text-shadow:0 2px 12px rgba(0,0,0,.42)}
+#clubPage #clubMagazineTrack .club-content-card>p{margin:12px 16px 0!important;color:#647367!important;font-size:13px!important;line-height:1.95!important}
+#clubPage #radinClubQuickNav .club-quick-photo{object-fit:cover!important}
+#clubPage #radinClubQuickNav .club-quick-card{background:#fff!important}
+@media(max-width:680px){
+#clubPage{padding:14px 10px 38px!important}
+#clubPage .club-hero{min-height:290px!important;padding:28px 16px!important}
+#clubPage .club-hero:before{background:linear-gradient(180deg,rgba(250,252,248,.92),rgba(250,252,248,.78) 58%,rgba(250,252,248,.36))!important}
+#clubPage .club-hero-art img{object-position:58% center!important;opacity:.72!important}
+#clubPage .club-section-title{min-height:108px;padding:20px 16px}
+#clubPage .club-content-visual{height:205px}
+}
