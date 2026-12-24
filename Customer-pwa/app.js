@@ -159,7 +159,7 @@ function categoryPhoto(name=''){
  // Dedicated product photographs for all 19 CCTV subcategories.
  // Keep these exact-name matches ahead of broader category fallbacks.
  const cctvPhotos=[
-  [/^تجهیزات ups و برق اضطراری دوربین مدار بسته$/,'https://www.hikvision.com/content/dam/hikvision/en/products/power-supply/ups/ds-ups1000/DS-UPS1000.png'],
+  [/^تجهیزات ups و برق اضطراری دوربین مدار بسته$/,'https://cdn.dedeman.ro/media/catalog/product/1/0/1094080_1.jpg?canvas=%3A&fit=bounds&height=&optimize=low&width='],
   [/^تجهیزات انتقال تصویر دوربین مدار بسته$/,'https://images.nexusapp.co/assets/91/70/92/9799834.jpg'],
   [/^تجهیزات بی سیم انتقال تصویر دوربین مدار بسته$/,'https://ueevii.com/cdn/shop/files/453_94447462-87a3-4969-ad9e-b3139b9c255f.jpg?v=1748311440'],
   [/^تجهیزات کنترل دسترسی و ورود و خروج$/,'https://www.montersi.pl/118206-medium_default/ds-k1t502-terminal-kontroli-dostepu-.jpg'],
