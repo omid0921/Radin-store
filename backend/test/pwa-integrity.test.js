@@ -162,7 +162,7 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(styles.includes(".category-icon img"));
   assert.ok(styles.includes("min-height:184px!important"));
   assert.ok(styles.includes(".category-photo-unavailable"));
-  assert.ok(worker.includes("radin-customer-v88-cctv-category-photos"));
+  assert.ok(worker.includes("radin-customer-v89-category-product-counts"));
   assert.ok(worker.includes("./radin-partnership-category-showcase.css"));
 });
 
