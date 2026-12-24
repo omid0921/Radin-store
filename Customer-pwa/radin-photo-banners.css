@@ -216,3 +216,23 @@
  .radin-slide-copy strong{font-size:24px!important}
  .radin-slide-copy>span{font-size:13px!important}
 }
+
+/* Slightly enlarge the warm-gold Persian emphasis and the white supporting line. */
+.radin-slide-copy strong em{
+  display:inline-block;
+  font-size:1.13em!important;
+  line-height:1.42!important;
+}
+.radin-slide-copy>span{
+  font-size:clamp(16px,1.55vw,20px)!important;
+  line-height:1.9!important;
+  font-weight:750!important;
+}
+@media(max-width:700px){
+ .radin-slide-copy strong em{font-size:1.12em!important}
+ .radin-slide-copy>span{font-size:clamp(15px,4.1vw,17px)!important;line-height:1.85!important}
+}
+@media(max-width:360px){
+ .radin-slide-copy strong em{font-size:1.08em!important}
+ .radin-slide-copy>span{font-size:14px!important}
+}
