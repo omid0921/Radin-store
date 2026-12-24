@@ -215,11 +215,25 @@ function renderContent(items) {
     card.className = "club-content-card";
     card.dataset.radinDynamicContent = "1";
     const image = safeUrl(item.imageUrl);
+    const titleText = String(item.title || "");
+    const normalizedTitle = titleText.replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLowerCase();
+    const fallbackImage = /پشتیبان|بک.?آپ|backup/.test(normalizedTitle)
+      ? "https://images.pexels.com/photos/4032362/pexels-photo-4032362.jpeg?auto=compress&cs=tinysrgb&w=1000"
+      : /محافظت|اطلاعات|حریم|امنیت/.test(normalizedTitle)
+        ? "https://images.pexels.com/photos/8004015/pexels-photo-8004015.jpeg?auto=compress&cs=tinysrgb&w=1000"
+        : /دمای|دما|لپ.?تاپ|حرارت/.test(normalizedTitle)
+          ? "https://images.pexels.com/photos/7742585/pexels-photo-7742585.jpeg?auto=compress&cs=tinysrgb&w=1000"
+          : "https://images.pexels.com/photos/4195332/pexels-photo-4195332.jpeg?auto=compress&cs=tinysrgb&w=1000";
     const source = safeUrl(item.sourceUrl);
     card.innerHTML = `
-      ${image ? `<div class="club-content-visual"><img src="${escapeHtml(image)}" alt="${escapeHtml(item.title)}" loading="lazy"><span>${escapeHtml(item.type || "مطلب باشگاه")}</span><h3>${escapeHtml(item.title)}</h3></div>` : `<h3>${escapeHtml(item.title)}</h3>`}
+      <div class="club-content-visual"><img src="${escapeHtml(image || fallbackImage)}" data-fallback-src="${escapeHtml(fallbackImage)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async"><span>${escapeHtml(item.type || "مطلب باشگاه")}</span><h3>${escapeHtml(item.title)}</h3></div>
       <p>${escapeHtml(item.summary || "")}</p>
       <button type="button" data-open-radin-content>مطالعه توضیحات</button>`;
+    const articleImage=card.querySelector(".club-content-visual img");
+    articleImage.addEventListener("error",()=>{
+      const fallback=articleImage.dataset.fallbackSrc;
+      if(fallback && articleImage.src!==fallback) articleImage.src=fallback;
+    },{once:true});
     card.querySelector("[data-open-radin-content]").addEventListener("click", () => {
       const extra = source
         ? `<p style="margin-top:20px">منبع: <a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.sourceName || "مشاهده منبع")}</a></p>`
