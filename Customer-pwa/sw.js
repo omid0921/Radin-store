@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v66-exclusive-brand-mark';
+const CACHE = 'radin-customer-v67-balanced-bottom-navigation';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -8,11 +8,13 @@ const CORE = [
   './radin-photo-banners.css',
   './mobile-layout-correction.css',
   './radin-brand-identity.css',
+  './radin-bottom-navigation.css',
   './storefront-redesign.css',
   './storefront-experience.css',
   './config.js',
   './locale.js',
   './app.js',
+  './radin-bottom-navigation.js',
   './account.js',
   './partnership.js',
   './detail.js',
