@@ -151,6 +151,17 @@ function categoryIcon(name=''){
  if(/صدا|هدفون|هندزفری|اسپیکر/.test(name))return svg('<path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/><path d="M17 19a5 5 0 0 1-5 3h-1"/>');
  return svg('<path d="M3 8h18l-1.5 13h-15zM2 8l2-5h16l2 5M9 8V6h6v2"/>');
 }
+function categoryEditorial(name=''){
+ const value=String(name);
+ if(/موبایل|گوشی|تلفن/.test(value))return {tag:'ارتباط · همراهی',intro:'گوشی‌ها و ابزارهای هوشمند برای ارتباط و کارهای روزمره'};
+ if(/کامپیوتر|رایانه|قطعات|سخت.?افزار|لپ.?تاپ/.test(value))return {tag:'قدرت · بهره‌وری',intro:'ابزارهای دیجیتال برای کار، یادگیری و ساختن'};
+ if(/کنسول|گیم|بازی|پلی.?استیشن|ایکس.?باکس/.test(value))return {tag:'بازی · سرگرمی',intro:'تجهیزات و انتخاب‌هایی برای تجربه بهتر بازی'};
+ if(/کابل|شارژ|برق|باتری|پاور/.test(value))return {tag:'انرژی · اتصال',intro:'راهکارهای شارژ و اتصال برای دستگاه‌های روزمره'};
+ if(/صدا|هدفون|هندزفری|اسپیکر/.test(value))return {tag:'صدا · همراهی',intro:'تجربه شنیداری برای خانه، مسیر و کار'};
+ if(/شبکه|مودم|روتر|اینترنت/.test(value))return {tag:'اتصال · شبکه',intro:'ابزارهای ارتباطی برای اتصال مطمئن‌تر'};
+ if(/لوازم|جانبی|اکسسوری/.test(value))return {tag:'کاربرد · تکمیل',intro:'جزئیات کاربردی برای کامل‌تر شدن تجربه دستگاه'};
+ return {tag:'انتخاب · کاربرد',intro:'مجموعه‌ای از گزینه‌های مرتبط؛ برای دیدن جزئیات وارد هر بخش شو'};
+}
 function renderCategories(){
  const host=$('#categoryTiles');
  if(!host)return;
@@ -161,11 +172,16 @@ function renderCategories(){
  const crumbs=path.map(x=>'<button type="button" data-category-path="'+escapeHtml(x.id)+'">'+escapeHtml(x.name)+'</button>').join('<span>‹</span>');
  $('#categoryBreadcrumb').innerHTML='<button type="button" data-category-root>همه دسته‌ها</button>'+ (crumbs?'<span>‹</span>'+crumbs:'');
  $('#categoryBack').classList.toggle('hidden',!state.categoryViewId);
+ const heading=document.querySelector('.category-heading h2');
+ const summary=document.querySelector('.category-heading p');
+ if(heading)heading.textContent=current?current.name:'دسته‌بندی محصولات';
+ if(summary)summary.textContent=current?categoryEditorial(current.name).intro:'دسته‌ها را با یک نگاه بشناس؛ برای جزئیات وارد هر بخش شو.';
  host.innerHTML=items.map(x=>{
   const count=getChildren(x.id).length;
-  return '<button type="button" class="category-tile" data-category-open="'+escapeHtml(x.id)+'"><span class="category-icon">'+categoryIcon(x.name)+'</span><span class="category-tile-name">'+escapeHtml(x.name)+'</span><span class="category-tile-meta">'+(count?'مشاهده '+moneyCount(count)+' زیر‌دسته':'مشاهده محصولات')+'</span><span class="category-arrow">←</span></button>';
+  const editorial=categoryEditorial(x.name);
+  return '<button type="button" class="category-tile" data-category-open="'+escapeHtml(x.id)+'"><span class="category-icon">'+categoryIcon(x.name)+'</span><span class="category-tile-name">'+escapeHtml(x.name)+'</span><span class="category-tile-tagline">'+escapeHtml(editorial.tag)+'</span><span class="category-tile-meta">'+(count?'مشاهده '+moneyCount(count)+' زیر‌دسته':'مشاهده محصولات')+'</span><span class="category-arrow" aria-hidden="true">←</span></button>';
  }).join('');
- if(!items.length)host.innerHTML='<div class="category-empty">در این بخش زیر‌دسته دیگری ثبت نشده است.</div>';
+ if(!items.length)host.innerHTML='<div class="category-empty">در این بخش مورد دیگری ثبت نشده است.</div>';
 }
 function openCategory(id){
  state.categoryViewId=id||null;
