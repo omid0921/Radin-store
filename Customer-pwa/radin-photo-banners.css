@@ -37,3 +37,5 @@
  .radin-slide-copy>span{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.radin-carousel-track{transition:none}.radin-photo-slide>img{transition:none}}
+
+/* Keep this file last in the stylesheet order so mobile fit rules win. */
