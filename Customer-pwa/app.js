@@ -157,7 +157,7 @@ function categoryPhoto(name=''){
   .replace(/[\u200c\u200f\u200e]/g,' ')
   .replace(/\s+/g,' ').trim();
  // Match the four network-family subcategories before the general network rule.
- if(/^تجهیزات تولید محتوا و استریم$/.test(value))return 'https://cp4.100.com.tw/images/articles/202509/15/admin_1_1757925910216_g9m244tyr1.jpg%21t1000.webp';
+ if(/^تجهیزات تولید محتوا و استریم$/.test(value))return 'https://cloudfront-us-east-1.images.arcpublishing.com/metroworldnews/HVMWRIUMKZAITHWFF3BS65PZ4Y.jpg';
  if(/^تجهیزات دزدگیر و اعلام سرقت$/.test(value))return 'https://image.made-in-china.com/2f0j00bldzHSNKGcuJ/Ldc-Screentouch-Keypad-Wired-Wireless-GSM-Burgular-Alarm-System.jpg';
  if(/^تجهیزات شبکه$/.test(value))return 'https://www.optocare.se/images/Optocare-fiber-tele-och-datanat-installation-fiberoptik-testinstrument-matprotokoll-netverksinstallation-prestanda-datanatverk.webp';
  if(/^مودم$/.test(value))return 'https://teknoklik.com/images/product/tp-link/2668/tp-link-archer-vr600-ac2100-1733mbps-5ghz-300mbps-24ghz-wi-fi-vdsladsl-modem-router_1000x1000_WMYPQIBGRT.jpg';
