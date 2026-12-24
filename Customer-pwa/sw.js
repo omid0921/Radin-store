@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v53-locale-foundation';
+const CACHE = 'radin-customer-v54-global-storefront';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -6,6 +6,7 @@ const CORE = [
   './index.html',
   './styles.css',
   './storefront-redesign.css',
+  './storefront-experience.css',
   './config.js',
   './locale.js',
   './app.js',
