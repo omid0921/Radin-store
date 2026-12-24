@@ -54,6 +54,30 @@
     return `${formatNumber(value)} ${profile.moneyUnitLabel}`;
   }
 
+  function parseDate(value) {
+    if (value == null || value === '') return null;
+    const date = value instanceof Date ? value : new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  function formatDate(value, options = {}) {
+    const date = parseDate(value);
+    return date
+      ? new Intl.DateTimeFormat(profile.locale, { dateStyle: 'short', ...options }).format(date)
+      : '—';
+  }
+
+  function formatDateTime(value, options = {}) {
+    const date = parseDate(value);
+    return date
+      ? new Intl.DateTimeFormat(profile.locale, {
+          dateStyle: 'short',
+          timeStyle: 'short',
+          ...options
+        }).format(date)
+      : '—';
+  }
+
   function getProfile() {
     return { ...profile };
   }
@@ -62,6 +86,8 @@
     configure,
     formatNumber,
     formatMoney,
+    formatDate,
+    formatDateTime,
     getProfile
   });
 

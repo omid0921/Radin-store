@@ -3,7 +3,7 @@
   if (!page) return;
   const api = (window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/$/, "");
   const area = document.getElementById("clubMemberArea");
-  const money = value => new Intl.NumberFormat("fa-IR").format(Number(value || 0)) + " تومان";
+  const money = value => window.RadinLocale.formatMoney(value);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
@@ -40,9 +40,9 @@
     return `<article class="club-member-card">
       <div class="club-card-top"><span>${title}</span><b>✦ RADIN CLUB</b></div>
       <div class="club-rate">${esc(current)}٪ <small>تخفیف فعلی</small></div>
-      <p>تعداد خریدهای تکمیل‌شده: <strong>${count.toLocaleString("fa-IR")}</strong></p>
+      <p>تعداد خریدهای تکمیل‌شده: <strong>${window.RadinLocale.formatNumber(count)}</strong></p>
       <div class="club-progress"><i style="width:${percent}%"></i></div>
-      <div class="club-progress-caption">${count >= 50 ? "سطح ویژه شما فعال است" : `${remain.toLocaleString("fa-IR")} خرید تا ${next}`}</div>
+      <div class="club-progress-caption">${count >= 50 ? "سطح ویژه شما فعال است" : `${window.RadinLocale.formatNumber(remain)} خرید تا ${next}`}</div>
     </article>`;
   }
 
@@ -62,7 +62,7 @@
     const referral = await referralResponse.json();
     const referralCredits = await creditResponse.json();
     const money = value => {
-      try { return BigInt(value || 0).toLocaleString("fa-IR"); }
+      try { return window.RadinLocale.formatNumber(value || 0); }
       catch { return "۰"; }
     };
     const balance = points.balance || {};
@@ -70,7 +70,7 @@
     const rewards = points.rewards || [];
     const requests = points.requests || [];
     const history = points.history || [];
-    const rewardDate = value => value ? new Date(value).toLocaleString("fa-IR") : null;
+    const rewardDate = value => value ? window.RadinLocale.formatDateTime(value) : null;
     const referrals = referral.referrals || [];
     const statusNames = {
       REQUESTED:"در انتظار بررسی", APPROVED:"تأییدشده",
@@ -88,7 +88,7 @@
       <div class="club-welcome">
         <strong>امتیاز فعالیت و هدیه‌های رادین 🎁</strong>
         <p>برای یادگیری، مشارکت و همراهی با رادین امتیاز بگیر؛ خرید کردن شرط دریافت هدیه نیست.</p>
-        <div><b>${available.toLocaleString("fa-IR")}</b><small>امتیاز قابل استفاده</small></div>
+        <div><b>${window.RadinLocale.formatNumber(available)}</b><small>امتیاز قابل استفاده</small></div>
         <p>کسب‌شده: ${esc(balance.earned || 0)} | مصرف‌شده: ${esc(balance.spent || 0)} | رزروشده: ${esc(balance.reserved || 0)}</p>
       </div>
       <h3>هدیه‌های قابل دریافت</h3>
@@ -268,7 +268,7 @@
         </div>
         <div class="club-savings"><span>مجموع تخفیف وفاداری ثبت‌شده</span><strong>${money(data.totalSavings)}</strong><small>این مبلغ از تخفیف‌های وفاداری سفارش‌های تکمیل‌شده محاسبه شده است.</small></div>
         <div class="club-history"><h3>آخرین خریدهای واجد شرایط</h3>
-          ${orders.length ? orders.map(o => `<div class="club-history-row"><div><strong>فاکتور ${esc(o.orderNumber)}</strong><small>${o.isWholesaleOrder ? "عمده‌فروشی" : "خرده‌فروشی"} · ${o.deliveredAt ? new Date(o.deliveredAt).toLocaleDateString("fa-IR") : "—"}</small></div><div><b>${money(o.totalAmount)}</b><small>${Number(o.loyaltyDiscountBps || 0)/100}٪ تخفیف · ${money(o.loyaltyDiscountAmount)}</small></div></div>`).join("") : '<p>هنوز خرید تکمیل‌شده‌ای برای نمایش ثبت نشده است.</p>'}
+          ${orders.length ? orders.map(o => `<div class="club-history-row"><div><strong>فاکتور ${esc(o.orderNumber)}</strong><small>${o.isWholesaleOrder ? "عمده‌فروشی" : "خرده‌فروشی"} · ${o.deliveredAt ? window.RadinLocale.formatDate(o.deliveredAt) : "—"}</small></div><div><b>${money(o.totalAmount)}</b><small>${Number(o.loyaltyDiscountBps || 0)/100}٪ تخفیف · ${money(o.loyaltyDiscountAmount)}</small></div></div>`).join("") : '<p>هنوز خرید تکمیل‌شده‌ای برای نمایش ثبت نشده است.</p>'}
         </div>`;
         await loadClubExtras(token);
   } catch (error) {

@@ -63,7 +63,7 @@ async function loadData(){
    state.selectedPaymentMethod='STANDARD';
    state.customBasketSettings={enabled:false};
    showCatalog(saved.categories,saved.products,Array.isArray(saved.comboBaskets)?saved.comboBaskets:[],Array.isArray(saved.comboBasketFolders)?saved.comboBasketFolders:[]);
-   const date=saved.savedAt?new Date(saved.savedAt).toLocaleString('fa-IR'):'نامشخص';
+   const date=saved.savedAt?window.RadinLocale.formatDateTime(saved.savedAt):'نامشخص';
    $('#apiStatus').textContent='نمایش نسخه ذخیره‌شده؛ آفلاین';
    $('#apiStatus').className='status offline';
    setMessage('نسخه ذخیره‌شده عمومی ویترین ('+date+') نمایش داده می‌شود. قیمت‌ها و موجودی ممکن است تغییر کرده باشند؛ قیمت عمده یا شخصی در حالت آفلاین نمایش داده نمی‌شود و ثبت سفارش به اتصال سرور نیاز دارد.');
@@ -531,7 +531,7 @@ if(voiceSearchButton){
    return;
   }
   const recognition=new SpeechRecognition();
-  recognition.lang='fa-IR';
+  recognition.lang=window.RadinLocale.getProfile().locale;
   recognition.interimResults=false;
   recognition.maxAlternatives=1;
   voiceSearchButton.textContent='در حال شنیدن...';

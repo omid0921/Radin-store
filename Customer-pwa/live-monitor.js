@@ -32,7 +32,7 @@
   const money = value => {
     const amount = Number(value || 0);
     return Number.isFinite(amount) && amount > 0
-      ? new Intl.NumberFormat("fa-IR").format(amount) + " تومان"
+      ? window.RadinLocale.formatMoney(amount)
       : "";
   };
 
@@ -160,12 +160,12 @@
     ).join("");
     dotsBox.innerHTML = slides.map((_, index) =>
       '<button type="button" class="' + (index === 0 ? "is-active" : "") + '" data-monitor-slide="' + index +
-      '" aria-label="نمایش مورد ' + new Intl.NumberFormat("fa-IR").format(index + 1) + '"' +
+      '" aria-label="نمایش مورد ' + window.RadinLocale.formatNumber(index + 1) + '"' +
       (index === 0 ? ' aria-current="true"' : "") + '></button>'
     ).join("");
     current = 0;
     root.classList.remove("hidden");
-    status.textContent = new Intl.NumberFormat("fa-IR").format(slides.length) + " مورد از ویترین و باشگاه";
+    status.textContent = window.RadinLocale.formatNumber(slides.length) + " مورد از ویترین و باشگاه";
     showSlide(0);
     startAuto();
   }

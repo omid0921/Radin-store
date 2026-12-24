@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v55-global-hero-art';
+const CACHE = 'radin-customer-v56-central-locale-formatting';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
