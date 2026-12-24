@@ -2,7 +2,7 @@
 <title id="title">همکاری تجاری با رادین</title><desc id="desc">خرید عمده نقدی و اعتباری برای فروشگاه‌ها و کسب‌وکارها</desc>
 <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#fffaf2"/><stop offset=".55" stop-color="#f1e9dc"/><stop offset="1" stop-color="#e4ddd1"/></linearGradient><linearGradient id="orange" x2="1" y2="1"><stop stop-color="#ffad58"/><stop offset=".55" stop-color="#e9782d"/><stop offset="1" stop-color="#b84c1c"/></linearGradient><linearGradient id="dark" x2="1" y2="1"><stop stop-color="#4b453f"/><stop offset="1" stop-color="#24211e"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="18"/><feOffset dy="16"/><feComponentTransfer><feFuncA type="linear" slope=".16"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <rect width="1600" height="900" rx="38" fill="url(#bg)"/><path d="M0 710Q380 610 790 740T1600 680V900H0Z" fill="#fffaf3" opacity=".8"/><circle cx="420" cy="430" r="390" fill="#d9c6a9" opacity=".2"/>
-<g filter="url(#shadow)" transform="translate(115 205)">
+<g filter="url(#shadow)" transform="translate(115 130) scale(1 .84)">
  <ellipse cx="405" cy="570" rx="385" ry="48" fill="#534638" opacity=".15"/>
  <path d="M90 260L405 95L720 260V545L405 710L90 545Z" fill="#d7c5ad"/><path d="M90 260L405 425V710L90 545Z" fill="#b7a48c"/><path d="M405 425L720 260V545L405 710Z" fill="#e9d8c0"/><path d="M90 260L405 95L720 260L405 425Z" fill="#f4e7d4"/>
  <g transform="translate(185 205)"><rect width="430" height="255" rx="20" fill="url(#dark)"/><rect x="18" y="18" width="394" height="215" rx="12" fill="#f8f2e9"/><path d="M18 80H412" stroke="#d9cbb9" stroke-width="3"/><rect x="50" y="110" width="92" height="90" rx="10" fill="#e9782d"/><rect x="168" y="110" width="92" height="90" rx="10" fill="#d7c3a6"/><rect x="286" y="110" width="92" height="90" rx="10" fill="#4b514f"/><path d="M50 110L96 78L142 110M168 110L214 78L260 110M286 110L332 78L378 110" fill="none" stroke="#fff" stroke-width="5" opacity=".8"/></g>
@@ -10,7 +10,7 @@
  <g transform="translate(565 455)"><rect width="170" height="150" rx="12" fill="#d8c6ad"/><path d="M0 50L85 0L170 50V150H0Z" fill="#f0dfc8"/><path d="M85 0V150" stroke="#fffaf1" stroke-width="12"/></g>
  <g transform="translate(310 0)"><path d="M80 0L160 45V155L80 200L0 155V45Z" fill="url(#orange)"/><path d="M80 35V165M30 65L130 135M130 65L30 135" stroke="#fff4e7" stroke-width="10" opacity=".85"/></g>
 </g>
-<g transform="translate(930 170)">
+<g transform="translate(930 95)">
  <rect x="120" y="0" width="430" height="74" rx="37" fill="#fffdf8" stroke="#e1d3c0"/><circle cx="160" cy="37" r="20" fill="url(#orange)"/><text x="515" y="49" text-anchor="end" font-family="Tahoma,Arial,sans-serif" font-size="25" font-weight="800" fill="#4a4035">RADIN  ·  BUSINESS</text>
  <text x="550" y="195" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="66" font-weight="900" fill="#302820">همکاری تجاری</text>
  <text x="550" y="282" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="82" font-weight="900" fill="#d76525">با رادین</text>
@@ -18,7 +18,7 @@
  <text x="550" y="392" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="29" fill="#695b4a">برای فروشگاه‌ها و کسب‌وکارها</text>
  <text x="550" y="440" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="29" fill="#695b4a">خرید عمده نقدی و درخواست اعتباری</text>
  <g transform="translate(20 500)"><rect width="530" height="102" rx="24" fill="#fffdf8" stroke="#e4d8c9"/><circle cx="66" cy="51" r="28" fill="#fff0df"/><path d="M50 53H82M66 37V69" stroke="#d96d2b" stroke-width="6" stroke-linecap="round"/><text x="485" y="44" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="22" font-weight="700" fill="#41372d">شرایط همکاری شفاف و مرحله‌ای</text><text x="485" y="76" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="18" fill="#887763">درخواستت را ثبت کن؛ مدیریت رادین بررسی می‌کند</text></g>
- <rect x="240" y="660" width="310" height="76" rx="38" fill="url(#orange)"/><text x="395" y="709" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="27" font-weight="800" fill="#fff">شروع همکاری  ←</text>
+ <rect x="240" y="615" width="310" height="76" rx="38" fill="url(#orange)"/><text x="395" y="664" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="27" font-weight="800" fill="#fff">شروع همکاری  ←</text>
 </g>
 <path d="M1300 95l12 24 27 4-20 19 5 27-24-13-24 13 5-27-20-19 27-4Z" fill="#c39a5a" opacity=".6"/>
 </svg>
