@@ -14,6 +14,7 @@
   let refreshTimer = null;
   let paused = false;
   let loading = false;
+  let startX = 0;
 
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -24,16 +25,18 @@
     try {
       const url = new URL(String(value), window.location.origin);
       return url.protocol === "https:" || url.origin === window.location.origin ? url.href : "";
-    } catch {
-      return "";
-    }
+    } catch { return ""; }
   };
 
   const money = value => {
     const amount = Number(value || 0);
-    return Number.isFinite(amount) && amount > 0
-      ? window.RadinLocale.formatMoney(amount)
-      : "";
+    return Number.isFinite(amount) && amount > 0 ? window.RadinLocale.formatMoney(amount) : "";
+  };
+
+  const listFrom = (data, keys = []) => {
+    if (Array.isArray(data)) return data;
+    for (const key of keys) if (Array.isArray(data?.[key])) return data[key];
+    return [];
   };
 
   async function getJson(path) {
@@ -41,17 +44,12 @@
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
       const response = await fetch(api + path, {
-        method: "GET",
-        cache: "no-store",
-        signal: controller.signal
+        method: "GET", cache: "no-store", signal: controller.signal
       });
       if (!response.ok) return null;
       return await response.json();
-    } catch {
-      return null;
-    } finally {
-      clearTimeout(timeout);
-    }
+    } catch { return null; }
+    finally { clearTimeout(timeout); }
   }
 
   function clubTypeLabel(value) {
@@ -74,9 +72,13 @@
   }
 
   function productSlide(product) {
-    const variant = (product.variants || []).find(item => Number(item.stockQuantity) > 0);
+    const variants = Array.isArray(product.variants) ? product.variants : [];
+    const variant = variants.find(item =>
+      Number(item.stockQuantity ?? item.availableQuantity ?? item.quantity) > 0
+    );
     if (!variant) return null;
     const image = product.imageUrl || (Array.isArray(product.images) ? product.images[0] : "");
+    const price = variant.retailPrice || variant.displayPrice || variant.price;
     return {
       kind: "product",
       html: '<article class="radin-monitor-card">' +
@@ -85,7 +87,7 @@
         '<h3>' + escapeHtml(product.name) + '</h3>' +
         '<p>' + escapeHtml([product.brand, product.category?.name].filter(Boolean).join(" · ") || "محصول موجود در فروشگاه") + '</p>' +
         '<div class="radin-monitor-meta">' +
-        (money(variant.retailPrice || variant.displayPrice) ? '<strong>' + money(variant.retailPrice || variant.displayPrice) + '</strong>' : "") +
+        (money(price) ? '<strong>' + money(price) + '</strong>' : "") +
         '<button type="button" class="radin-monitor-action" data-detail-product="' + escapeHtml(product.id) + '">مشاهده محصول</button>' +
         '</div></div></article>'
     };
@@ -120,6 +122,17 @@
     };
   }
 
+  function updateControls() {
+    const canMove = slides.length > 1;
+    if (previous) previous.disabled = !canMove;
+    if (next) next.disabled = !canMove;
+    if (status) {
+      status.textContent = slides.length
+        ? window.RadinLocale.formatNumber(current + 1) + " از " + window.RadinLocale.formatNumber(slides.length) + " تازه"
+        : "در انتظار محتوای تازه";
+    }
+  }
+
   function showSlide(index) {
     if (!slides.length) return;
     current = (index + slides.length) % slides.length;
@@ -133,6 +146,7 @@
       if (i === current) dot.setAttribute("aria-current", "true");
       else dot.removeAttribute("aria-current");
     });
+    updateControls();
   }
 
   function stopAuto() {
@@ -151,6 +165,8 @@
     if (!slides.length) {
       root.classList.add("hidden");
       status.textContent = "مورد تازه‌ای برای نمایش نیست";
+      if (previous) previous.disabled = true;
+      if (next) next.disabled = true;
       stopAuto();
       return;
     }
@@ -165,7 +181,6 @@
     ).join("");
     current = 0;
     root.classList.remove("hidden");
-    status.textContent = window.RadinLocale.formatNumber(slides.length) + " مورد از ویترین و باشگاه";
     showSlide(0);
     startAuto();
   }
@@ -179,12 +194,12 @@
         getJson("/public/combo-baskets"),
         getJson("/customer/club/content")
       ]);
-      const productSlides = (Array.isArray(productsData) ? productsData : [])
+      const productSlides = listFrom(productsData, ["items", "products", "data"])
         .map(productSlide).filter(Boolean).slice(0, 4);
-      const basketSlides = (Array.isArray(basketsData) ? basketsData : [])
+      const basketSlides = listFrom(basketsData, ["items", "baskets", "data"])
         .filter(basket => Number(basket.availableQuantity) > 0 && Number(basket.finalPrice) > 0)
         .map(basketSlide).slice(0, 4);
-      const contentSlides = (Array.isArray(contentData?.items) ? contentData.items : [])
+      const contentSlides = listFrom(contentData, ["items", "content", "data"])
         .map(contentSlide).slice(0, 4);
       const balancedSlides = [];
       for (let index = 0; index < 4; index++) {
@@ -193,9 +208,7 @@
         if (contentSlides[index]) balancedSlides.push(contentSlides[index]);
       }
       render(balancedSlides);
-    } finally {
-      loading = false;
-    }
+    } finally { loading = false; }
   }
 
   previous?.addEventListener("click", () => { showSlide(current - 1); startAuto(); });
@@ -213,6 +226,15 @@
   root.addEventListener("focusout", () => {
     if (!root.contains(document.activeElement)) startAuto();
   });
+  root.addEventListener("touchstart", event => {
+    startX = event.changedTouches[0].clientX;
+  }, { passive: true });
+  root.addEventListener("touchend", event => {
+    const distance = event.changedTouches[0].clientX - startX;
+    if (Math.abs(distance) < 45 || slides.length < 2) return;
+    showSlide(current + (distance < 0 ? 1 : -1));
+    startAuto();
+  }, { passive: true });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stopAuto();
     else startAuto();

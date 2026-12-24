@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v70-three-action-mobile-header';
+const CACHE = 'radin-customer-v71-live-monitor-polish';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -10,6 +10,7 @@ const CORE = [
   './radin-brand-identity.css',
   './radin-bottom-navigation.css',
   './radin-header-refinement.css',
+  './live-monitor-refinement.css',
   './storefront-redesign.css',
   './storefront-experience.css',
   './config.js',

@@ -1,0 +1,95 @@
+/* RADIN — live pulse showcase */
+.radin-live-monitor{
+  position:relative;isolation:isolate;overflow:hidden;
+  margin:22px 0 32px;padding:22px;
+  border:1px solid #e2e9e5;border-radius:26px;
+  background:
+    radial-gradient(circle at 7% 12%,rgba(226,165,92,.18),transparent 30%),
+    radial-gradient(circle at 94% 88%,rgba(92,151,137,.14),transparent 34%),
+    linear-gradient(135deg,#fff 0%,#f7fbf9 52%,#fff8ef 100%);
+  box-shadow:0 16px 38px rgba(48,70,62,.09),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.radin-live-monitor::before{
+  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.34;
+  background-image:radial-gradient(rgba(167,133,91,.24) .7px,transparent .7px);
+  background-size:17px 17px;mask-image:linear-gradient(115deg,#000,transparent 58%);
+}
+.radin-monitor-heading{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:17px}
+.radin-monitor-heading>div:first-child{min-width:0}
+.radin-monitor-heading .eyebrow{display:inline-flex;align-items:center;gap:8px;color:#438477;font-size:11px;font-weight:900;letter-spacing:.15px}
+.radin-monitor-heading .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:#48a18c;box-shadow:0 0 0 4px rgba(72,161,140,.13);animation:radinPulse 2.2s ease-out infinite}
+@keyframes radinPulse{0%,100%{box-shadow:0 0 0 4px rgba(72,161,140,.12)}50%{box-shadow:0 0 0 7px rgba(72,161,140,.04)}}
+.radin-monitor-heading h2{margin:5px 0 2px;color:#263a35;font-size:21px;font-weight:950;letter-spacing:-.3px}
+.radin-monitor-heading p{margin:3px 0 0;color:#71817a;font-size:12px;line-height:1.8}
+.radin-monitor-controls{display:flex;align-items:center;gap:8px;flex-shrink:0;padding:6px 7px 6px 10px;border:1px solid rgba(220,230,224,.9);border-radius:999px;background:rgba(255,255,255,.76);box-shadow:0 5px 15px rgba(49,77,66,.06);backdrop-filter:blur(10px)}
+.radin-monitor-controls span{min-width:65px;color:#6d7f77;font-size:11px;font-weight:800;text-align:center;white-space:nowrap}
+.radin-monitor-controls button,.radin-carousel-arrow{
+  display:grid;place-items:center;box-sizing:border-box;flex:0 0 46px;width:46px;height:46px;
+  padding:0;border:1px solid #dce8e1;border-radius:50%;
+  background:linear-gradient(145deg,#fff 0%,#f3f8f5 100%);color:#367c6c;
+  font-family:inherit;font-size:27px;font-weight:800;line-height:1;
+  box-shadow:0 5px 13px rgba(41,82,68,.10);
+  cursor:pointer;pointer-events:auto;touch-action:manipulation;
+  transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.radin-monitor-controls button:hover:not(:disabled),.radin-carousel-arrow:hover{transform:translateY(-2px);border-color:#b9d5c8;background:linear-gradient(145deg,#fff,#eaf5ef);box-shadow:0 8px 18px rgba(41,82,68,.15)}
+.radin-monitor-controls button:active:not(:disabled),.radin-carousel-arrow:active{transform:scale(.94)}
+.radin-monitor-controls button:focus-visible,.radin-carousel-arrow:focus-visible{outline:3px solid rgba(68,145,124,.28);outline-offset:3px}
+.radin-monitor-controls button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+.radin-monitor-viewport{position:relative;overflow:hidden;direction:ltr;border:1px solid rgba(223,232,226,.9);border-radius:21px;background:rgba(255,255,255,.52);box-shadow:inset 0 1px 8px rgba(50,76,65,.035)}
+.radin-monitor-track{display:flex;width:100%;transition:transform .58s cubic-bezier(.22,.75,.25,1);will-change:transform}
+.radin-monitor-slide{flex:0 0 100%;min-width:100%;padding:8px;direction:rtl}
+.radin-monitor-card{position:relative;display:grid;grid-template-columns:minmax(150px,29%) minmax(0,1fr);align-items:center;gap:22px;min-height:205px;padding:16px;border:1px solid #e9eee9;border-radius:17px;background:linear-gradient(115deg,rgba(255,255,255,.98),rgba(250,253,250,.94));box-shadow:0 7px 20px rgba(45,69,59,.055)}
+.radin-monitor-image{position:relative;display:grid;place-items:center;min-width:0;height:172px;overflow:hidden;border:1px solid #edf0e9;border-radius:15px;background:radial-gradient(circle at 50% 45%,#fff 0%,#f8faf5 70%,#f3f6ef 100%)}
+.radin-monitor-image img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .45s ease}
+.radin-monitor-card:hover .radin-monitor-image img{transform:scale(1.045)}
+.radin-monitor-placeholder{display:grid;place-items:center;width:100%;height:100%;color:#c77a3d;font-size:56px;font-weight:950;background:linear-gradient(145deg,#fff6e9,#f2f8f3)}
+.radin-monitor-copy{min-width:0}
+.radin-monitor-kicker{display:inline-flex;align-items:center;gap:6px;color:#4a8b79;font-size:11px;font-weight:900}
+.radin-monitor-copy h3{margin:7px 0;color:#263a35;font-size:19px;line-height:1.75;font-weight:900}
+.radin-monitor-copy p{margin:0;color:#74817a;font-size:12px;line-height:1.95}
+.radin-monitor-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:14px}
+.radin-monitor-meta strong{color:#a85c27;font-size:15px;font-weight:950}
+.radin-monitor-note{color:#718078;font-size:11px;font-weight:800}
+.radin-monitor-action{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:8px 15px;border:1px solid #d9e8df;border-radius:12px;background:linear-gradient(135deg,#f3faf6,#fff);color:#367765;font:inherit;font-size:12px;font-weight:900;text-decoration:none;cursor:pointer;transition:.2s}
+.radin-monitor-action:hover{border-color:#b9d6c6;background:#eaf6ef;transform:translateY(-1px)}
+.radin-monitor-dots{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:15px}
+.radin-monitor-dots button{width:8px;height:8px;padding:0;border:0;border-radius:20px;background:#cbd8d0;cursor:pointer;transition:width .22s,background .22s,transform .22s}
+.radin-monitor-dots button.is-active{width:26px;background:linear-gradient(90deg,#4c9a83,#d58b4f);box-shadow:0 2px 8px rgba(76,154,131,.2)}
+.radin-monitor-dots button:focus-visible{outline:2px solid #4b967f;outline-offset:3px}
+.radin-carousel-arrow{position:absolute;z-index:12;top:50%;transform:translateY(-50%);border-color:rgba(255,255,255,.94);background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(246,250,247,.96));color:#a95e2b}
+.radin-carousel-arrow.prev{left:12px}.radin-carousel-arrow.next{right:12px}
+.radin-carousel-arrow:hover{transform:translateY(calc(-50% - 2px));border-color:#e8c9a8;background:#fff}
+.radin-carousel-arrow:active{transform:translateY(-50%) scale(.94)}
+@media(max-width:700px){
+  .radin-live-monitor{margin:17px 0 25px;padding:14px;border-radius:22px}
+  .radin-monitor-heading{align-items:center;gap:8px;margin-bottom:12px}
+  .radin-monitor-heading h2{font-size:18px}
+  .radin-monitor-heading p{max-width:230px;font-size:11px}
+  .radin-monitor-controls{gap:5px;padding:4px}
+  .radin-monitor-controls span{min-width:0;padding:0 4px;font-size:10px}
+  .radin-monitor-controls button{flex-basis:44px;width:44px;height:44px;font-size:25px}
+  .radin-monitor-slide{padding:5px}
+  .radin-monitor-card{grid-template-columns: minmax(104px,34%) minmax(0,1fr);gap:12px;min-height:158px;padding:10px;border-radius:15px}
+  .radin-monitor-image{height:132px;border-radius:12px}
+  .radin-monitor-copy h3{margin:4px 0;font-size:15px;line-height:1.65}
+  .radin-monitor-copy p{font-size:10px;line-height:1.7}
+  .radin-monitor-meta{align-items:flex-start;flex-direction:column;gap:7px;margin-top:8px}
+  .radin-monitor-meta strong{font-size:13px}
+  .radin-monitor-action{min-height:36px;padding:7px 11px;font-size:11px}
+  .radin-monitor-dots{margin-top:11px}
+  .radin-carousel-arrow{flex-basis:44px;width:44px;height:44px;font-size:25px}
+  .radin-carousel-arrow.prev{left:7px}.radin-carousel-arrow.next{right:7px}
+}
+@media(max-width:390px){
+  .radin-monitor-heading{align-items:flex-start}
+  .radin-monitor-heading p{max-width:190px}
+  .radin-monitor-controls span{display:none}
+  .radin-monitor-card{grid-template-columns:96px minmax(0,1fr);gap:10px;padding:8px}
+  .radin-monitor-image{height:122px}
+  .radin-monitor-copy h3{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .radin-live-monitor .radin-monitor-heading .eyebrow::before{animation:none}
+  .radin-monitor-track,.radin-monitor-dots button,.radin-monitor-image img{transition:none}
+}
