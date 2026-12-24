@@ -35,8 +35,12 @@
     try {
       const result = await request("/customer/club/contests");
       if (!result.items?.length) {
-        host.innerHTML = '<p>فعلاً مسابقه فعالی نداریم. به‌زودی با چالش‌های تازه برمی‌گردیم!</p>';
-        return;
+        result.items = [
+          {id:"practice-1",title:"چالش شارژ ایمن",description:"یک پرسش کوتاه درباره انتخاب شارژر",question:"برای انتخاب شارژر مناسب کدام معیار مهم‌تر است؟",options:["فقط عدد وات بالاتر","سازگاری با گوشی و کیفیت ساخت","فقط ظاهر شارژر"],correct:1,explanation:"شارژر باید با توان قابل پشتیبانی گوشی سازگار و از کیفیت ساخت و حفاظت مناسب برخوردار باشد.",localOnly:true},
+          {id:"practice-2",title:"دانستنی باتری",description:"مراقبت بهتر از باتری در استفاده روزمره",question:"کدام کار به سلامت باتری کمک می‌کند؟",options:["قرار دادن گوشی زیر آفتاب","استفاده از شارژر و کابل سالم و سازگار","استفاده هنگام داغی شدید"],correct:1,explanation:"گرمای زیاد به باتری فشار می‌آورد؛ شارژر سالم و دوری از گرمای شدید انتخاب بهتری است.",localOnly:true},
+          {id:"practice-3",title:"انتخاب هندزفری",description:"نکته‌ای درباره خرید هندزفری",question:"برای تماس‌های روزانه کدام ویژگی اهمیت ویژه دارد؟",options:["کیفیت میکروفون و راحتی","فقط رنگ بدنه","بلندی صدای تبلیغاتی"],correct:0,explanation:"کیفیت میکروفون و راحتی استفاده، تجربه تماس روزانه را بهتر می‌کند.",localOnly:true}
+        ];
+        host.innerHTML = '<p class="club-contest-local-note">فعلاً مسابقه رسمی فعالی ثبت نشده؛ این پرسش‌های تمرینی برای یادگیری آماده‌اند و امتیاز یا جایزه‌ای ثبت نمی‌کنند.</p>';
       }
       host.innerHTML = result.items.map(item => `
         <article style="border:1px solid #eee;border-radius:14px;padding:14px;margin:12px 0">
@@ -54,14 +58,21 @@
       result.items.forEach(item => {
         host.querySelector(`[data-answer="${item.id}"]`)?.addEventListener("click", async event => {
           const output = host.querySelector(`[data-result="${item.id}"]`);
-          if (!token()) {
-            output.textContent = "برای شرکت در مسابقه ابتدا وارد حساب کاربری‌ات شو.";
-            return;
-          }
           const selected = host.querySelector(`input[name="contest-${item.id}"]:checked`);
           if (!selected) { output.textContent = "لطفاً یک گزینه انتخاب کن."; return; }
           const button = event.currentTarget;
           button.disabled = true;
+          if (item.localOnly) {
+            output.textContent = (Number(selected.value) === Number(item.correct) ? "آفرین! پاسخ درست بود. " : "این بار پاسخ درست نبود. ") + item.explanation;
+            host.querySelectorAll(`input[name="contest-${item.id}"]`).forEach(input=>input.disabled=true);
+            button.textContent = "پاسخ بررسی شد";
+            return;
+          }
+          if (!token()) {
+            output.textContent = "برای ثبت پاسخ مسابقه رسمی ابتدا وارد حساب کاربری‌ات شو.";
+            button.disabled = false;
+            return;
+          }
           try {
             const answer = await request(`/customer/club/contests/${item.id}/answer`,{
               method:"POST",body:JSON.stringify({answerIndex:Number(selected.value)})

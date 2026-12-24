@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v75-club-local-guide';
+const CACHE = 'radin-customer-v76-club-bright-real-photos';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
