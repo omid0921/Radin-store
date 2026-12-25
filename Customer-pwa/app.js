@@ -181,6 +181,24 @@ function categoryPhoto(name=''){
  ];
  const matched=cctvPhotos.find(([pattern])=>pattern.test(value));
  if(matched)return matched[1];
+ // Dedicated, bright product photos for the mobile-accessory subcategories.
+ // Exact normalized-name matches keep each tile visually distinct.
+ const mobileAccessoryPhotos=[
+  [/^اسپیکر$/,'https://i5.walmartimages.com/seo/onn-Small-Rugged-Portable-Bluetooth-Speaker-Cobalt_f55b0ff2-d83c-476d-8453-a74c765e896d.c37e2fcb86648bc4c4e4dedd814e94a4.jpeg'],
+  [/^اکسسوری و لوازم (?:تزئینی|تزیینی)$/,'https://stat.ameba.jp/user_images/20260408/12/rakutensale-12/ba/b7/p/o0620041315769193498.png'],
+  [/^ایرپاد و هندزفری گردنی$/,'https://www.mivi.in/cdn/shop/files/A25Collar1-Black.png?v=1710584835&width=1445'],
+  [/^سایر لوازم جانبی$/,'https://www.5core.com/cdn/shop/collections/Mobile_Accessories_20_items.jpg?v=1766432346'],
+  [/^شارژر و (?:آداپتور|اداپتور|ادابتور)$/,'https://www.avetic.fr/5731-large_default/59122-chargeur-rapide-usb-c-20w-blanc-puce-ic.jpg'],
+  [/^فلش و مموری$/,'https://cdn.asi.do/9x1z0zhvytucn3w6u38h4n7fmj81'],
+  [/^قاب و گلس$/,'https://image.qwenlm.ai/public_source/30d0b7c6-2f2a-4fff-95df-55ef01b2df97/12aab5e32-1b6d-4cd7-a68c-c9ef5948a8e3.png'],
+  [/^هدفون و هدست گیمینگ$/,'https://images.tcdn.com.br/img/img_prod/670412/headset_gamer_havit_gamenote_h659d_rgb_preto_4065_1_e66415693d6116319c1c22455f216a40.jpg'],
+  [/^هندزفری سیم دار$/,'https://s.f.kz/prod/3374/3373314_1000.jpg'],
+  [/^هولدر$/,'https://down-br.img.susercontent.com/file/sg-11134201-8261e-mli2x0pkjxfpc0'],
+  [/^پاور (?:بانک|یانک)$/,'https://erdshop.com/cdn/shop/files/PB-20KE_White_1.webp?v=1779281429'],
+  [/^کابل$/,'https://cdn.idealo.com/folder/Product/205222/1/205222179/s1_produktbild_max/xiaomi-bhr4422gl-mi-usb-a-to-usb-c-1m-white.jpg']
+ ];
+ const mobileAccessoryMatch=mobileAccessoryPhotos.find(([pattern])=>pattern.test(value));
+ if(mobileAccessoryMatch)return mobileAccessoryMatch[1];
  // Bright, dedicated photographs for the computer-hardware subcategories.
  // Exact category-name matches prevent every PC subcategory from sharing one generic image.
  const pcHardwarePhotos=[
