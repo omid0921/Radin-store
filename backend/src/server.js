@@ -682,6 +682,7 @@ function comboBasketInputSchema() {
     endsAt: z.coerce.date().optional().nullable(),
     sortOrder: z.coerce.number().int().min(-10000).max(10000).optional(),
     folderId: z.string().trim().min(1).optional().nullable(),
+    collectionKey: z.enum(["family","power","audio","value","gift","wholesale","workspace","gaming","console"]).optional().nullable(),
     items: z.array(z.object({
       variantId: z.string().trim().min(1),
       quantity: z.coerce.number().int().min(1).max(50)
@@ -704,7 +705,7 @@ function serializeComboBasket(basket, pricingType = "RETAIL", settings = null, c
     const v = item.variant;
     return {
       id: item.id, variantId: item.variantId, quantity: item.quantity,
-      productName: v.product.name, variantTitle: v.title, imageUrl: v.product.imageUrl,
+      productName: v.product.name, variantTitle: v.title, imageUrl: v.product.imageUrl || v.product.images?.find(url => typeof url === "string" && url.trim()) || null,
       stockQuantity: v.stockQuantity, reservedQuantity: v.reservedQuantity,
       retailUnitPrice: String(settings ? resolveUnitPrice(calculateVariantPrices(v, settings), "RETAIL", item.quantity, null) : (v.retailPrice || 0)),
       wholesaleUnitPrice: String(settings ? resolveUnitPrice(
@@ -730,6 +731,7 @@ function serializeComboBasket(basket, pricingType = "RETAIL", settings = null, c
     id: basket.id, title: basket.title, description: basket.description,
     imageUrl: basket.imageUrl, status: basket.status,
     folderId: basket.folderId || null,
+    collectionKey: basket.collectionKey || null,
     folder: basket.folder ? { id: basket.folder.id, slug: basket.folder.slug, name: basket.folder.name, icon: basket.folder.icon, parentId: basket.folder.parentId } : null,
     discountType: basket.discountType, discountValue: String(basket.discountValue),
     startsAt: basket.startsAt, endsAt: basket.endsAt, sortOrder: basket.sortOrder,
@@ -761,7 +763,7 @@ const comboBasketInclude = {
   folder: { select: { id: true, slug: true, name: true, icon: true, parentId: true } },
   items: {
     orderBy: { id: "asc" },
-    include: { variant: { include: { product: { select: { name: true, imageUrl: true, isActive: true } } } } }
+    include: { variant: { include: { product: { select: { name: true, imageUrl: true, images: true, isActive: true } } } } }
   }
 };
 
@@ -877,6 +879,7 @@ app.post("/admin/combo-baskets", requireAuth, allowRoles("OWNER"), asyncRoute(as
   const basket = await prisma.comboBasket.create({ data: {
     title: data.title, description: data.description || null, imageUrl: data.imageUrl || null,
     folderId: data.folderId || null,
+    collectionKey: data.collectionKey || null,
     status: data.status || "DRAFT", discountType: data.discountType, discountValue: data.discountValue,
     startsAt: data.startsAt || null, endsAt: data.endsAt || null, sortOrder: data.sortOrder || 0,
     items: { create: data.items }
@@ -899,6 +902,7 @@ app.patch("/admin/combo-baskets/:id", requireAuth, allowRoles("OWNER"), asyncRou
     return tx.comboBasket.update({ where: { id: current.id }, data: {
       title: data.title, description: data.description || null, imageUrl: data.imageUrl || null,
       folderId: data.folderId || null,
+      collectionKey: data.collectionKey || null,
       status: data.status || "DRAFT", discountType: data.discountType, discountValue: data.discountValue,
       startsAt: data.startsAt || null, endsAt: data.endsAt || null, sortOrder: data.sortOrder || 0,
       items: { create: data.items }

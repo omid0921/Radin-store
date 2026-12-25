@@ -691,6 +691,7 @@ model ComboBasket {
   imageUrl String?
   folderId String?
   folder ComboBasketFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  collectionKey String?
   status ComboBasketStatus @default(DRAFT)
   discountType PricingDiscountType @default(PERCENT)
   discountValue BigInt @default(0)
@@ -702,6 +703,7 @@ model ComboBasket {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([folderId, status, sortOrder])
+  @@index([collectionKey, status, sortOrder])
   @@index([status, startsAt, endsAt])
   @@index([sortOrder, createdAt])
 }
