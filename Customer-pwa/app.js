@@ -181,6 +181,26 @@ function categoryPhoto(name=''){
  ];
  const matched=cctvPhotos.find(([pattern])=>pattern.test(value));
  if(matched)return matched[1];
+ // Bright, dedicated photographs for the computer-hardware subcategories.
+ // Exact category-name matches prevent every PC subcategory from sharing one generic image.
+ const pcHardwarePhotos=[
+  [/^حافظه ssd$/,'https://cdn.mwave.com.au/images/400/kingston_nv3_1tb_pcie_40_nvme_m2_2280_ssd_snv3s1000g_ac78131_38016.jpg'],
+  [/^خنک کننده پردازنده cpu$/,'https://d9hhrg4mnvzow.cloudfront.net/e-waste.shred-x.com.au/wa/6e6b34f6-shutterstock-557633875_11i014f1go14f00o00001o.jpg'],
+  [/^درایو نوری$/,'https://i.ebayimg.com/images/g/VoQAAeSwPHZpdRDj/s-l1200.webp'],
+  [/^رم کامپیوتر$/,'https://dcdn-us.mitiendanube.com/stores/002/134/471/products/memoria-ram-ddr4-8gb-3200mhz-kingston-sin-disipador-kvr32n22s8l-8-foto-2-951353e0fcf9af236b17043978979132-1024-1024.webp'],
+  [/^سایر قطعات سخت افزاری$/,'https://cdn.mujnody.cz/user/ilevne-cz/category/268eActKCT1763810746.png'],
+  [/^مادربورد$/,'https://images.unsplash.com/photo-1712701815718-29f5fe510c0e?auto=format&fit=crop&w=720&q=84'],
+  [/^منبع تغذیه$/,'https://www.romiplus.com/web/image/product.template/10473/image_512'],
+  [/^هارد hdd$/,'https://ueeshop.ly200-cdn.com/u_file/UPAT/UPAT228/2508/photo/1a3a0d00e8.png'],
+  [/^پردازنده cpu$/,'https://images.harlander.com/upload/noname/marken_pc_cpu/1000x1000_1.jpg'],
+  [/^کارت شبکه$/,'https://www.cablexa.com/image/cache/catalog/NA/NIC-9202CT-800x800.jpg'],
+  [/^کارت صدا$/,'https://cdn.store-factory.com/www.kalea-informatique.com/content/product_11944379hd.jpg?v=1771606071'],
+  [/^کارت کپچر$/,'https://content.etilize.com/enhanced-overview/en_us/407188/h5xDoa6S0KvnxuuF2WuD_JddUXHjb37OG6xy'],
+  [/^کارت گرافیک$/,'https://os-jo.com/image/cache/catalog/GAMING-PCS/2024/49-1200x630.jpg'],
+  [/^کیس کامپیوتر$/,'https://files.pccasegear.com/images/BG035-thumb.jpg']
+ ];
+ const pcHardwareMatch=pcHardwarePhotos.find(([pattern])=>pattern.test(value));
+ if(pcHardwareMatch)return pcHardwareMatch[1];
  // Other storefront categories retain their existing photo rules.
  if(/^تجهیزات تولید محتوا و استریم$/.test(value))return 'https://cloudfront-us-east-1.images.arcpublishing.com/metroworldnews/HVMWRIUMKZAITHWFF3BS65PZ4Y.jpg';
  if(/^تجهیزات دزدگیر و اعلام سرقت$/.test(value))return 'https://image.made-in-china.com/2f0j00bldzHSNKGcuJ/Ldc-Screentouch-Keypad-Wired-Wireless-GSM-Burgular-Alarm-System.jpg';
