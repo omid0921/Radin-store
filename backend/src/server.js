@@ -748,7 +748,7 @@ function serializeCustomerComboBasket(basket, pricingType = "RETAIL", settings =
     id: data.id, title: data.title, description: data.description, imageUrl: data.imageUrl,
     status: data.status, discountType: data.discountType, discountValue: data.discountValue,
     startsAt: data.startsAt, endsAt: data.endsAt, sortOrder: data.sortOrder,
-    folderId: data.folderId, folder: data.folder,
+    folderId: data.folderId, folder: data.folder, collectionKey: data.collectionKey,
     availableQuantity: data.availableQuantity, subtotal: data.subtotal,
     discountAmount: data.discountAmount, finalPrice: data.finalPrice,
     items: data.items.map(item => ({

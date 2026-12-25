@@ -2896,3 +2896,12 @@ body.club-active main{background:#f5f7f4!important;min-height:100vh}
 .combo-collection-photo-pending small{position:static!important;color:#907968!important;font-size:10px!important;font-weight:600!important;letter-spacing:0!important}
 .combo-collection-photo-shade{pointer-events:none}
 @media(max-width:620px){.combo-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.combo-collection-photo-art{height:142px}.combo-collection-copy{padding:11px 12px 13px}.combo-collection-copy h3{font-size:13px}.combo-collection-copy p{font-size:11px;line-height:1.8}}
+
+/* Independent Radin curated collections and their real basket listings. */
+.combo-collection-basket-section{margin:18px 0 26px;padding:18px;border:1px solid #efdfcf;border-radius:20px;background:linear-gradient(145deg,#fffefa,#fff7ef)}
+.combo-collection-basket-heading{margin-bottom:12px}
+.combo-collection-basket-heading>span{color:#bd6b31;font-size:10px;font-weight:800;letter-spacing:1.2px}
+.combo-collection-basket-heading h3{margin:5px 0;color:#3c3028;font-size:18px}
+.combo-collection-basket-heading p{margin:0;color:#88796d;font-size:12px}
+.combo-collection-basket-section .combo-root-baskets{margin-top:12px}
+@media(max-width:620px){.combo-collection-basket-section{padding:13px 10px;margin:14px 0 20px;border-radius:16px}.combo-collection-basket-heading h3{font-size:15px}}

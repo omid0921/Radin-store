@@ -245,6 +245,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(app.includes("combo-collection-grid"));
   assert.ok(app.includes("combo-collection-real-photos"));
   assert.ok(app.includes("combo-collection-photo-pending"));
+  assert.ok(app.includes("combo-collection-basket-section"));
   assert.ok(app.includes("item.imageUrl"));
   assert.ok(!app.includes("const photos=group.photos.map((name,index)=>({name,url:categoryPhoto(name),index}));"));
   assert.ok(!app.includes("combo-collection-icon"));
@@ -254,7 +255,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-real-photo img"));
   assert.ok(styles.includes(".combo-collection-photo-pending"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v123-real-collection-products"));
+  assert.ok(worker.includes("radin-customer-v124-independent-basket-collections"));
 });
 
 
@@ -268,5 +269,5 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v123-real-collection-products"));
+  assert.ok(worker.includes("radin-customer-v124-independent-basket-collections"));
 });
