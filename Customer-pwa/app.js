@@ -280,7 +280,7 @@ function categoryPhoto(name=''){
   [/^سایر کنسول ها$/,'https://new-gameplus.com/cdn/shop/collections/5d5ab0e5-886f-4bd1-8d7a-954fc717e4f1.png?v=1779333355'],
   [/^نینتندو \(nintendo\)$/,'https://static3.nordic.pictures/4918713-thickbox_default/nintendo-switch-red-blue-splatoon-2.jpg'],
   [/^پلی استیشن \(playstation\)$/,'https://images.tcdn.com.br/img/img_prod/798481/console_sony_playstation_5_standard_409_4_17f1c9f366830ea0e9ca3ea1d08da9ca.jpg'],
-  [/^کنسول های بازی کلاسیک و چند کاره$/,'https://media.s-bol.com/m9J2mJowrkDn/wpRz3yr/1200x1153.jpg']
+  [/^کنسول(?: های)? بازی کلاسیک و چند ?کاره$/,'https://media.s-bol.com/m9J2mJowrkDn/wpRz3yr/1200x1153.jpg']
  ];
  const gameConsoleMatch=gameConsolePhotos.find(([pattern])=>pattern.test(value));
  if(gameConsoleMatch)return gameConsoleMatch[1];
@@ -348,8 +348,8 @@ function categoryPhoto(name=''){
   [/^کابل displayport$/,'https://media.startech.com/cms/products/gallery_large/dp14mm1m.b.jpg'],
   [/^کابل hdmi$/,'https://cdn.shopify.com/s/files/1/0774/9297/7976/files/HDMI.jpg?v=1740910620'],
   [/^کابل usb$/,'https://www.hb-digital.de/media/image/product/9224/lg/05-m-usb-20-kabel-usb-a-stecker-auf-micro-usb.jpg'],
-  [/^کابل vga$/,'https://down-ph.img.susercontent.com/file/be3a58fdd7681623e56c8219d4a9e6d2'],
-  [/^کابل برق$/,'https://gigatron.rs/_next/image?q=50&url=https%3A%2F%2Fbackend.gigatron.rs%2Fmedia%2Fcatalog%2Fproduct%2Fcache%2Fd62e1a0582bf7257bddc609f302ce89c%2F6%2F9%2F6922794779341.jpg&w=3840'],
+  [/^کابل (?:vga|وی جی ای)$/,'https://down-ph.img.susercontent.com/file/be3a58fdd7681623e56c8219d4a9e6d2'],
+  [/^کابل برق$/,'https://ro.hama.com/bilder/00029/abx/00029934abx.png'],
   [/^کابل شبکه$/,'https://media.startech.com/cms/products/gallery_large/n6lpatch10mbk.main.jpg'],
   [/^کابل صدا$/,'https://static-01.daraz.com.bd/p/132856ebd9c2522730e37c542c957462.jpg'],
   [/^کابل پرینتر$/,'https://i5.walmartimages.com/seo/FASPKOW-6ft-USB-PC-Cable-Cord-For-Autel-MaxiSYS-Diagnostic-Scanner-MS906-MS908-MaxiSYS-Pro-MS908P-MaxiDAS-DS708_3e51bed7-b23e-42c5-b0c0-cf77880b880c.5ca2db70790aef70ac6afcaa63201bee.jpeg']
