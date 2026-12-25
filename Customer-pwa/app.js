@@ -185,7 +185,7 @@ function categoryPhoto(name=''){
  const mobileAccessoryPhotos=[
   [/^اسپیکر$/,'https://i5.walmartimages.com/seo/onn-Small-Rugged-Portable-Bluetooth-Speaker-Cobalt_f55b0ff2-d83c-476d-8453-a74c765e896d.c37e2fcb86648bc4c4e4dedd814e94a4.jpeg'],
   [/^اکسسوری و لوازم تزئینی$/,'https://stat.ameba.jp/user_images/20260408/12/rakutensale-12/ba/b7/p/o0620041315769193498.png'],
-  [/^ایرپاد و هندزفری گردنی$/,'https://www.mivi.in/cdn/shop/files/A25Collar1-Black.png?v=1710584835&width=1445'],
+  [/^ایرپاد و هندزفری گردنی$/,'https://www.mivi.in/cdn/shop/files/A25Collar1-White.png?v=1710584834&width=1946'],
   [/^سایر لوازم جانبی$/,'https://www.5core.com/cdn/shop/collections/Mobile_Accessories_20_items.jpg?v=1766432346'],
   [/^شارژر و (?:اداپتور|آداپتور)$/,'https://www.avetic.fr/5731-large_default/59122-chargeur-rapide-usb-c-20w-blanc-puce-ic.jpg'],
   [/^فلش و مموری$/,'https://cdn.asi.do/9x1z0zhvytucn3w6u38h4n7fmj81'],
