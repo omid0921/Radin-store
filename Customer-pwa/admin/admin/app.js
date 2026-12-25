@@ -786,6 +786,11 @@ function folderIcon(name) {
     </div>
   </div>
 </div>
+<div class="product-card-actions">
+  <span class="product-active-state ${p.isActive===false?"inactive":""}">${p.isActive===false?"غیرفعال":"فعال در ویترین"}</span>
+  <button type="button" class="btn alt" data-open-product-details="${esc(p.id)}">ویرایش محصول و تصاویر</button>
+  <button type="button" class="btn danger" data-toggle-product-active="${esc(p.id)}" data-next-active="${p.isActive===false?"true":"false"}">${p.isActive===false?"بازگردانی به ویترین":"حذف از ویترین"}</button>
+</div>
 <details class="product-details">
   <summary>مدیریت تصاویر، دسته‌بندی و جزئیات</summary>
 
@@ -1008,7 +1013,20 @@ ${flatCategories().map(({category,depth}) =>
   }
 };
 host.onclick=async event=>{
-        const stockSubmit=event.target.closest("[data-stock-submit]");
+const openDetails=event.target.closest("[data-open-product-details]");
+if(openDetails){const details=openDetails.closest(".product-card")?.querySelector(".product-details");if(details){details.open=true;details.scrollIntoView({behavior:"smooth",block:"start"});}return;}
+const toggleActive=event.target.closest("[data-toggle-product-active]");
+if(toggleActive){
+ const productId=toggleActive.dataset.toggleProductActive;
+ const nextActive=toggleActive.dataset.nextActive==="true";
+ const promptText=nextActive?"این محصول دوباره در ویترین مشتریان نمایش داده شود؟":"این محصول از ویترین حذف شود؟ سوابق سفارش، حسابداری، خرید و گردش انبار حفظ می‌شوند و امکان بازگردانی وجود دارد.";
+ if(!confirm(promptText))return;
+ toggleActive.disabled=true;
+ try{await api("/admin/products/"+encodeURIComponent(productId),{method:"PATCH",body:JSON.stringify({isActive:nextActive})});await loadProducts();}
+ catch(error){alert("تغییر وضعیت محصول انجام نشد: "+error.message);toggleActive.disabled=false;}
+ return;
+}
+const stockSubmit=event.target.closest("[data-stock-submit]");
 if(stockSubmit){
   const panel=stockSubmit.closest("[data-stock-panel]");
   const type=panel.querySelector("[data-stock-type]").value;

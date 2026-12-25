@@ -796,14 +796,20 @@ footer span,footer small{color:#999}
   background:#fff8f2;
 }
 .category-icon{
+  position:relative;
   display:grid;
   place-items:center;
   width:38px;
   height:38px;
+  flex:0 0 38px;
+  overflow:hidden;
   border-radius:12px;
   background:var(--soft);
   font-size:21px;
 }
+.category-icon img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.category-icon-fallback{display:none;position:absolute;inset:0;place-items:center;color:var(--orange)}
+.category-icon-fallback svg{width:23px;height:23px}
 .category-tile-name{
   font-size:13px;
   line-height:1.7;
