@@ -319,14 +319,14 @@ function categoryPhoto(name=''){
  if(securityAlarmMatch)return securityAlarmMatch[1];
  // Dedicated photographs for the eight fire-alarm subcategories.
  const fireAlarmPhotos=[
-  [/^آژیر و فلاشر اعلام حریق$/,'https://derbyfirelec.com/cdn/shop/files/APO-55000-298APO_1100x1100_4887b618-811b-48bf-b304-2834684cc993_1200x1200.png?v=1723644098'],
-  [/^باتری و منبع تغذیه سیستم اعلام حریق$/,'https://cdn11.bigcommerce.com/s-zbabt7ht4y/images/stencil/1280x1280/products/50495/76710/altronix-AL802ADA220__37124.1705585722.jpg?c=2'],
-  [/^دتکتور حرارتی اعلام حریق$/,'https://www.firedetectionshop.co.uk/storage/products/14344/DFJ-CE3_WHT_.png'],
-  [/^دتکتور دود \(اعلام حریق \)$/,'https://www.citysecuritysystems.co.uk/image/cache/data/fire/apollo_s65_optical_smoke_detector-500x500.jpg'],
-  [/^شستی اعلام حریق$/,'https://image.made-in-china.com/202f0j00lGbRHiNWhtqm/China-Supplier-Manual-Pull-Station-Break-Glass-Call-Point-for-Fire-Alarm-System.jpg'],
-  [/^ماژول و تجهیزات جانبی سیستم اعلام حریق$/,'https://vagiesfiai.hu/images/dynamic_lists_onepage/7/0/8/70882bfe.jpg'],
-  [/^پنل مرکزی اعلام حریق$/,'https://www.adk-security.com/cdn/shop/files/WebImages_Octo-2BLK_1400x1400.png?v=1772200216'],
-  [/^کابل نسوز و کابل اعلام حریق$/,'https://cdn.connectec.uk/uploads/products/sfxfc-4c-1.5-fr120-enh-red-1001.png?canvas.height=500&canvas.opacity=0&canvas.width=500&scale.height=500&scale.width=500']
+  [/^آژیر و فلاشر اعلام حریق$/,'./assets/categories/fire-alarm-siren.svg'],
+  [/^باتری و منبع تغذیه سیستم اعلام حریق$/,'./assets/categories/fire-alarm-battery.svg'],
+  [/^دتکتور حرارتی اعلام حریق$/,'./assets/categories/fire-heat-detector.svg'],
+  [/^دتکتور دود \\(اعلام حریق \\)$/,'./assets/categories/fire-smoke-detector.svg'],
+  [/^شستی اعلام حریق$/,'./assets/categories/fire-manual-callpoint.svg'],
+  [/^ماژول و تجهیزات جانبی سیستم اعلام حریق$/,'./assets/categories/fire-alarm-module.svg'],
+  [/^پنل مرکزی اعلام حریق$/,'./assets/categories/fire-control-panel.svg'],
+  [/^کابل نسوز و کابل اعلام حریق$/,'./assets/categories/fire-resistant-cable.svg']
  ];
  const fireAlarmMatch=fireAlarmPhotos.find(([pattern])=>pattern.test(value));
  if(fireAlarmMatch)return fireAlarmMatch[1];
@@ -410,7 +410,7 @@ function categoryPhoto(name=''){
  const mainCategoryHeroMatch=mainCategoryHeroPhotos.find(([pattern])=>pattern.test(value));
  if(mainCategoryHeroMatch)return mainCategoryHeroMatch[1];
  // Dedicated hero photograph for the nested fire-detection category.
- if(/^تجهیزات اعلام حریق$/.test(value))return 'https://cdn1.npcdn.net/images/5c14c2dad57807caf2521d00ca8430c0_1732504259.webp?from=jpeg&md5id=5657a4a1f4bb5cc4b95d6e17b6ac6d62&new_height=1000&new_width=1000&type=9&w=1732069122';
+ if(/^تجهیزات اعلام حریق$/.test(value))return './assets/categories/fire-alarm-system.svg';
  // Dedicated hero photograph for the combined networking, surveillance and content-creation category.
  if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://www.masquevideo.com/img/cms/menu/KIT_PTZ-EXTREMEISO.jpg';
  // Other storefront categories retain their existing photo rules.
