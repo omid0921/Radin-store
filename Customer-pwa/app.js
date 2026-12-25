@@ -296,7 +296,6 @@ function categoryPhoto(name=''){
  ];
  const networkAccessoryMatch=networkAccessoryPhotos.find(([pattern])=>pattern.test(value));
  if(networkAccessoryMatch)return networkAccessoryMatch[1];
- if(/^تجهیزات شبکه$/.test(value))return 'https://laptopclinic.co.ke/cdn/shop/articles/Omada_Overview.jpg?v=1694010845&width=1024';
  // Dedicated photographs for the fifteen security-alarm subcategories.
  const securityAlarmPhotos=[
   [/^آژیر و بلندگوی دزدگیر اماکن$/,'https://www.easyalarm.it/cdn/shop/files/StreetSirenAjaxSystemperEasyAlarmbianca.png?v=1739229975'],
@@ -397,7 +396,7 @@ function categoryPhoto(name=''){
  const mainCategoryHeroMatch=mainCategoryHeroPhotos.find(([pattern])=>pattern.test(value));
  if(mainCategoryHeroMatch)return mainCategoryHeroMatch[1];
  // Dedicated hero photograph for the combined networking, surveillance and content-creation category.
- if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://laptopclinic.co.ke/cdn/shop/articles/Omada_Overview.jpg?v=1694010845&width=1024';
+ if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://microelettronicasnc.it/cdn/shop/files/d551bf2f8c5b7d955b343eede61d1dae.jpg?v=1747233329&width=1946';
  // Other storefront categories retain their existing photo rules.
  if(/^تجهیزات تولید محتوا و استریم$/.test(value))return 'https://ai-tool.ai/blog/img/how-to-start-a-youtube-channel.png';
  if(/^تجهیزات دزدگیر و اعلام سرقت$/.test(value))return 'https://seguritechnology.com/img/sistemas%20de%20alarma.webp';
