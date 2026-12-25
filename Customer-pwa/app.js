@@ -355,6 +355,20 @@ function categoryPhoto(name=''){
  ];
  const pcBatteryLeafMatch=pcBatteryLeafPhotos.find(([pattern])=>pattern.test(value));
  if(pcBatteryLeafMatch)return pcBatteryLeafMatch[1];
+ // Dedicated photographs for the nine nested computer-cable categories.
+ const pcCableLeafPhotos=[
+  [/^کابل DVI$/,'https://multimedia.bbycastatic.ca/multimedia/products/500x500/166/16613/16613284.jpeg'],
+  [/^کابل DisplayPort$/,'https://media.startech.com/cms/products/gallery_large/dp14mm1m.b.jpg'],
+  [/^کابل HDMI$/,'https://cdn.shopify.com/s/files/1/0774/9297/7976/files/HDMI.jpg?v=1740910620'],
+  [/^کابل USB$/,'https://www.hb-digital.de/media/image/product/9224/lg/05-m-usb-20-kabel-usb-a-stecker-auf-micro-usb.jpg'],
+  [/^کابل VGA$/,'https://images0.kabum.com.br/produtos/fotos/sync_mirakl/306360/Cabo-Vga-10m-Monitor-Lcd-Pc-Tv-Projetor-Blindado-10-Metros_1643142491_gg.jpg'],
+  [/^کابل برق$/,'https://gigatron.rs/_next/image?q=50&url=https%3A%2F%2Fbackend.gigatron.rs%2Fmedia%2Fcatalog%2Fproduct%2Fcache%2Fd62e1a0582bf7257bddc609f302ce89c%2F6%2F9%2F6922794779341.jpg&w=3840'],
+  [/^کابل شبکه$/,'https://media.startech.com/cms/products/gallery_large/n6lpatch10mbk.main.jpg'],
+  [/^کابل صدا$/,'https://static-01.daraz.com.bd/p/132856ebd9c2522730e37c542c957462.jpg'],
+  [/^کابل پرینتر$/,'https://i5.walmartimages.com/seo/FASPKOW-6ft-USB-PC-Cable-Cord-For-Autel-MaxiSYS-Diagnostic-Scanner-MS906-MS908-MaxiSYS-Pro-MS908P-MaxiDAS-DS708_3e51bed7-b23e-42c5-b0c0-cf77880b880c.5ca2db70790aef70ac6afcaa63201bee.jpeg']
+ ];
+ const pcCableLeafMatch=pcCableLeafPhotos.find(([pattern])=>pattern.test(value));
+ if(pcCableLeafMatch)return pcCableLeafMatch[1];
  // Dedicated hero photograph for the combined networking, surveillance and content-creation category.
  if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://www.masquevideo.com/img/cms/menu/KIT_PTZ-EXTREMEISO.jpg';
  // Other storefront categories retain their existing photo rules.
