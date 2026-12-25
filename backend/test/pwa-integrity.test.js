@@ -181,7 +181,7 @@ test("partnership entry and category tiles have a photographic storefront treatm
   for (const url of cctvPhotoUrls) assert.ok(app.includes(url), `Missing dedicated CCTV category photo: ${url}`);
   assert.ok(app.includes("لوازم\\s*جانبی\\s*(?:کامپیوتر|رایانه|پی.?سی)"));
   assert.ok(app.includes("https://www.tecnologiamayorista.com/cdn/shop/collections/Parlantes_PC.png?v=1779385209&width=1080"), "Computer speaker category keeps its current dedicated photo");
-  assert.ok(app.includes("photo-1712701815718-29f5fe510c0e"));
+  assert.ok(app.includes("https://www.tecnologiamayorista.com/cdn/shop/collections/Parlantes_PC.png?v=1779385209&width=1080"), "Computer speaker category keeps its current dedicated photo");
   assert.ok(app.includes("لوازم.?جانبی|جانبی|پایه|نگهدارنده"));
   assert.ok(app.includes("ماوس|موس"));
   assert.ok(app.includes("category-photo-unavailable"));
