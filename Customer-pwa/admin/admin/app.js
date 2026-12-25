@@ -369,41 +369,52 @@ async function productPage(){
           <label class="field">گالری تصاویر تکمیلی (حداکثر ۴ عکس)<input name="productGalleryImages" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
         </div>
         <p class="muted">عکس اصلی مستقل است؛ چهار عکس دیگر فقط در گالری قرار می‌گیرند. هر عکس حداکثر ۵ مگابایت و مجموع هر بارگذاری حداکثر ۱۵ مگابایت است.</p>
-        <h3>قیمت و موجودی</h3>
-        <label class="field">عنوان تنوع *
-          <input name="variantTitle" required value="معمولی" maxlength="120">
-        </label>
-        <div class="grid">
-          <label class="field">قیمت فروش تکی (تومان) *
-            <input name="retailPrice" type="number" min="0" required>
-          </label>
-          <label class="field">قیمت پایه همکاری نقدی (تومان)
-            <input name="wholesalePrice" type="number" min="0" value="0">
-          </label>
-<section class="radin-new-price-guide">
-  <div class="radin-new-price-guide-head">
-    <strong>ساختار قیمت‌گذاری محصول</strong>
-    <span>۱۷ قیمت فروش</span>
-  </div>
-  <div class="radin-new-price-guide-grid">
-    <div><strong>۱ قیمت</strong><span>خرده‌فروشی</span></div>
-    <div><strong>۴ قیمت</strong><span>عمده نقدی؛ پایه و سه پله تعداد</span></div>
-    <div><strong>۴ قیمت</strong><span>عمده چکی یک‌ماهه</span></div>
-    <div><strong>۴ قیمت</strong><span>عمده چکی دوماهه</span></div>
-    <div><strong>۴ قیمت</strong><span>عمده چکی سه‌ماهه</span></div>
-  </div>
-  <p>قیمت خرید جدا از ۱۷ قیمت فروش است. فقط قیمت خرده‌فروشی و قیمت پایه عمده نقدی را وارد کنید. ۱۵ قیمت دیگر پس از ثبت محصول، با تنظیمات قیمت‌گذاری سرور محاسبه می‌شوند و در فرم ویرایش نمایش داده خواهند شد.</p>
-</section>
-          <label class="field">قیمت خرید (تومان)
-            <input name="purchasePrice" type="number" min="0" value="0">
-          </label>
-          <label class="field">موجودی اولیه
-            <input name="stockQuantity" type="number" min="0" value="0">
-          </label>
-          <label class="field">هشدار کمبود موجودی
-            <input name="minimumStock" type="number" min="0" value="3">
-          </label>
+        <h3>تنوع‌ها و موجودی هرکدام</h3>
+        <p class="muted">هر رنگ یا مدل را یک ردیف جدا ثبت کن. نام، قیمت و موجودی هر تنوع مستقل است؛ محصول فقط یک‌بار در ویترین نمایش داده می‌شود.</p>
+        <div id="newProductVariants">
+          <div class="new-product-variant-row" data-variant-row style="border:1px solid #e8e2d9;border-radius:14px;padding:14px;margin:12px 0">
+            <div class="header"><strong>تنوع ۱</strong></div>
+            <div class="grid">
+              <label class="field">عنوان رنگ یا نوع *
+                <input name="variantTitle" required value="معمولی" maxlength="120" placeholder="مثلاً سفید">
+              </label>
+              <label class="field">شناسه کالا (SKU)
+                <input name="variantSku" maxlength="80">
+              </label>
+              <label class="field">بارکد
+                <input name="variantBarcode" maxlength="80">
+              </label>
+              <label class="field">قیمت فروش تکی (تومان) *
+                <input name="retailPrice" type="number" min="0" required>
+              </label>
+              <label class="field">قیمت پایه همکاری نقدی (تومان)
+                <input name="wholesalePrice" type="number" min="0" value="0">
+              </label>
+              <label class="field">قیمت خرید (تومان)
+                <input name="purchasePrice" type="number" min="0" value="0">
+              </label>
+              <label class="field">موجودی همین تنوع
+                <input name="stockQuantity" type="number" min="0" value="0">
+              </label>
+              <label class="field">هشدار کمبود موجودی
+                <input name="minimumStock" type="number" min="0" value="3">
+              </label>
+            </div>
+            <button type="button" class="btn alt" data-remove-variant hidden>حذف این تنوع</button>
+          </div>
         </div>
+        <button type="button" class="btn alt" id="addProductVariant">＋ افزودن رنگ یا تنوع دیگر</button>
+        <section class="radin-new-price-guide">
+          <div class="radin-new-price-guide-head"><strong>ساختار قیمت‌گذاری هر تنوع</strong><span>۱۷ قیمت فروش</span></div>
+          <div class="radin-new-price-guide-grid">
+            <div><strong>۱ قیمت</strong><span>خرده‌فروشی</span></div>
+            <div><strong>۴ قیمت</strong><span>عمده نقدی؛ پایه و سه پله تعداد</span></div>
+            <div><strong>۴ قیمت</strong><span>عمده چکی یک‌ماهه</span></div>
+            <div><strong>۴ قیمت</strong><span>عمده چکی دوماهه</span></div>
+            <div><strong>۴ قیمت</strong><span>عمده چکی سه‌ماهه</span></div>
+          </div>
+          <p>قیمت خرید جدا از قیمت‌های فروش است. قیمت‌های پلکانی عمده پس از ثبت هر تنوع، با تنظیمات قیمت‌گذاری سرور محاسبه می‌شوند.</p>
+        </section>
         <section class="radin-warranty-fields">
           <h3>ضمانت محصول</h3>
           <label class="field">
@@ -422,7 +433,7 @@ async function productPage(){
             </label>
           </div>
         </section>
-        <p class="muted">قیمت‌ها را به تومان وارد کنید. در این مرحله برای هر محصول یک تنوع ثبت می‌شود.</p>
+        <p class="muted">قیمت‌ها به تومان هستند. هر رنگ با موجودی مستقل در یک محصول ثبت می‌شود.</p>
         <button class="btn" id="saveProduct" type="submit">ثبت محصول</button>
         <div id="formMessage" class="message"></div>
       </form>
@@ -459,6 +470,28 @@ async function productPage(){
     warrantyDetails.hidden = warrantySelect.value !== "true";
   });
   document.getElementById("productForm").onsubmit=saveProduct;
+  const variantHost=document.getElementById("newProductVariants");
+  document.getElementById("addProductVariant").onclick=()=>{
+    const first=variantHost.querySelector("[data-variant-row]");
+    const row=first.cloneNode(true);
+    row.querySelectorAll("input").forEach(input=>{
+      if(input.name==="variantTitle")input.value="";
+      else if(input.name==="minimumStock")input.value="3";
+      else input.value=input.type==="number"?"0":"";
+    });
+    row.querySelector(".header strong").textContent="تنوع "+(variantHost.querySelectorAll("[data-variant-row]").length+1);
+    row.querySelector("[data-remove-variant]").hidden=false;
+    variantHost.appendChild(row);
+  };
+  variantHost.addEventListener("click",event=>{
+    const remove=event.target.closest("[data-remove-variant]");
+    if(!remove)return;
+    remove.closest("[data-variant-row]").remove();
+    Array.from(variantHost.querySelectorAll("[data-variant-row]")).forEach((row,index)=>{
+      row.querySelector(".header strong").textContent="تنوع "+(index+1);
+      row.querySelector("[data-remove-variant]").hidden=index===0;
+    });
+  });
   document.getElementById("refresh").onclick=loadProducts;
 
   try{
@@ -498,15 +531,6 @@ async function saveProduct(e){
  const v=new FormData(f);
  const btn=document.getElementById("saveProduct");
  const msg=document.getElementById("formMessage");
- const warrantyDetails=document.getElementById("newProductWarrantyDetails");
-
- const nums=["retailPrice","wholesalePrice","purchasePrice","stockQuantity","minimumStock"]
- .map(k=>Number(v.get(k)||0));
-
- if(nums.some(n=>!Number.isSafeInteger(n)||n<0)){
-  msg.textContent="قیمت و موجودی باید عدد صحیح و غیرمنفی باشند.";
-  return;
- }
 
  const mainImageFile=f.querySelector('input[name="productMainImage"]')?.files?.[0]||null;
  const galleryImageFiles=Array.from(f.querySelector('input[name="productGalleryImages"]')?.files||[]);
@@ -522,15 +546,22 @@ async function saveProduct(e){
    return;
  }
  const warrantyTerms = warrantyEnabled ? String(v.get("warrantyTerms") || "").trim() || null : null;
- const categoryId=document.getElementById("productCategory").value||null;
-
- const payload={
-  name:String(v.get("name")).trim(),
-  brand:String(v.get("brand")||"").trim()||null,
-  description:String(v.get("description")||"").trim()||null,
-  categoryId,
-  variants:[{
-   title:String(v.get("variantTitle")).trim(),
+ const variants=[];
+ for(const [index,row] of Array.from(f.querySelectorAll("[data-variant-row]")).entries()){
+  const get=name=>row.querySelector('[name="'+name+'"]')?.value??"";
+  const title=String(get("variantTitle")).trim();
+  if(!title){msg.textContent="عنوان رنگ یا تنوع در ردیف "+(index+1)+" الزامی است.";return;}
+  const number=name=>Number(get(name)||0);
+  const fields=["retailPrice","wholesalePrice","purchasePrice","stockQuantity","minimumStock"];
+  const nums=fields.map(number);
+  if(nums.some(n=>!Number.isSafeInteger(n)||n<0)){
+   msg.textContent="قیمت و موجودی ردیف "+(index+1)+" باید عدد صحیح و غیرمنفی باشد.";
+   return;
+  }
+  variants.push({
+   title,
+   sku:String(get("variantSku")).trim()||null,
+   barcode:String(get("variantBarcode")).trim()||null,
    retailPrice:nums[0],
    wholesalePrice:nums[1],
    purchasePrice:nums[2],
@@ -539,18 +570,26 @@ async function saveProduct(e){
    warrantyEnabled,
    warrantyMonths,
    warrantyTerms
-  }]
+  });
+ }
+ if(!variants.length){msg.textContent="حداقل یک تنوع برای محصول ثبت کن.";return;}
+ if(new Set(variants.map(x=>x.title.toLocaleLowerCase("fa"))).size!==variants.length){
+  msg.textContent="عنوان رنگ یا تنوع تکراری است؛ هر رنگ را فقط یک‌بار وارد کن.";return;
+ }
+ const categoryId=document.getElementById("productCategory").value||null;
+ const payload={
+  name:String(v.get("name")).trim(),
+  brand:String(v.get("brand")||"").trim()||null,
+  description:String(v.get("description")||"").trim()||null,
+  categoryId,
+  variants
  };
 
  btn.disabled=true;
  btn.textContent="در حال ثبت...";
- msg.textContent="در حال ثبت محصول...";
-
+ msg.textContent="در حال ثبت محصول و "+variants.length+" تنوع...";
  try{
-  const d=await api("/admin/products",{
-   method:"POST",
-   body:JSON.stringify(payload)
-  });
+  const d=await api("/admin/products",{method:"POST",body:JSON.stringify(payload)});
   let imageMessage="";
   if(imageFiles.length){
    msg.textContent="محصول ثبت شد؛ در حال بارگذاری تصاویر جداگانه...";
@@ -570,16 +609,21 @@ async function saveProduct(e){
   }
   f.reset();
   document.getElementById("productCategory").value="";
-  f.elements.wholesalePrice.value=0;
-  f.elements.purchasePrice.value=0;
-  f.elements.stockQuantity.value=0;
-  f.elements.minimumStock.value=3;
-  f.elements.variantTitle.value="معمولی";
+  const variantHost=document.getElementById("newProductVariants");
+  const rows=Array.from(variantHost.querySelectorAll("[data-variant-row]"));
+  rows.slice(1).forEach(row=>row.remove());
+  const first=variantHost.querySelector("[data-variant-row]");
+  first.querySelector('[name="variantTitle"]').value="معمولی";
+  first.querySelector('[name="wholesalePrice"]').value=0;
+  first.querySelector('[name="purchasePrice"]').value=0;
+  first.querySelector('[name="stockQuantity"]').value=0;
+  first.querySelector('[name="minimumStock"]').value=3;
+  first.querySelector("[data-remove-variant]").hidden=true;
   f.elements.warrantyEnabled.value="false";
   f.elements.warrantyMonths.value="12";
   f.elements.warrantyTerms.value="";
-  warrantyDetails.hidden = true;
-  msg.textContent="محصول «"+d.name+"» با موفقیت ثبت شد."+imageMessage;
+  document.getElementById("newProductWarrantyDetails").hidden=true;
+  msg.textContent="محصول «"+d.name+"» و "+variants.length+" تنوع آن با موفقیت ثبت شد."+imageMessage;
   await loadProducts();
  }catch(err){
   msg.textContent="ثبت محصول انجام نشد: "+err.message;
@@ -588,7 +632,6 @@ async function saveProduct(e){
   btn.textContent="ثبت محصول";
  }
 }
-
 
 async function updateProductDetails(productId, variantId, product, variant, form){
   const values = new FormData(form);
@@ -828,6 +871,24 @@ ${(p.variants||[]).map(v=>`
 `).join("")}
 </div>
 </section>
+<section class="product-add-variant-panel" style="border:1px solid #eadfce;border-radius:12px;padding:14px;margin:14px 0">
+ <h3>افزودن رنگ یا تنوع به همین محصول</h3>
+ <p class="muted">برای محصول ثبت‌شده هم می‌توانی رنگ تازه اضافه کنی؛ محصول تکراری ساخته نمی‌شود و موجودی رنگ جدید جدا می‌ماند.</p>
+ <form data-add-variant-form data-product-id="${esc(p.id)}">
+  <div class="grid">
+   <label class="field">عنوان رنگ یا نوع *<input name="title" required maxlength="120" placeholder="مثلاً مشکی"></label>
+   <label class="field">شناسه کالا (SKU)<input name="sku" maxlength="80"></label>
+   <label class="field">بارکد<input name="barcode" maxlength="80"></label>
+   <label class="field">قیمت فروش تکی (تومان) *<input name="retailPrice" type="number" min="0" required></label>
+   <label class="field">قیمت پایه همکاری (تومان)<input name="wholesalePrice" type="number" min="0" value="0"></label>
+   <label class="field">قیمت خرید (تومان)<input name="purchasePrice" type="number" min="0" value="0"></label>
+   <label class="field">موجودی اولیه همین تنوع<input name="stockQuantity" type="number" min="0" value="0"></label>
+   <label class="field">هشدار کمبود موجودی<input name="minimumStock" type="number" min="0" value="3"></label>
+  </div>
+  <button class="btn" type="submit">افزودن تنوع به همین محصول</button>
+  <span class="message" data-add-variant-message></span>
+ </form>
+</section>
 
 <div class="image-editor" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">
  <section class="product-image-entry">
@@ -889,6 +950,26 @@ ${flatCategories().map(({category,depth}) =>
     if(stockFilter)stockFilter.onchange=renderFilteredProducts;
     renderFilteredProducts();
       host.onsubmit=async event=>{
+  const addForm=event.target.closest("[data-add-variant-form]");
+  if(addForm){
+    event.preventDefault();
+    const button=addForm.querySelector('button[type="submit"]');
+    const message=addForm.querySelector("[data-add-variant-message]");
+    const values=new FormData(addForm);
+    const number=key=>{const value=Number(values.get(key)||0);if(!Number.isSafeInteger(value)||value<0)throw new Error("قیمت و موجودی باید عدد صحیح و غیرمنفی باشند.");return value;};
+    const title=String(values.get("title")||"").trim();
+    if(!title){message.textContent="عنوان رنگ الزامی است.";return;}
+    const product=a.find(item=>item.id===addForm.dataset.productId);
+    if((product?.variants||[]).some(item=>normalizeSearchText(item.title)===normalizeSearchText(title))){message.textContent="این رنگ یا عنوان تنوع قبلاً برای محصول ثبت شده است.";return;}
+    const payload={title,sku:String(values.get("sku")||"").trim()||null,barcode:String(values.get("barcode")||"").trim()||null,retailPrice:number("retailPrice"),wholesalePrice:number("wholesalePrice"),purchasePrice:number("purchasePrice"),stockQuantity:number("stockQuantity"),minimumStock:number("minimumStock")};
+    button.disabled=true;message.textContent="در حال افزودن تنوع...";
+    try{
+      await api("/admin/products/"+encodeURIComponent(addForm.dataset.productId)+"/variants",{method:"POST",body:JSON.stringify(payload)});
+      message.textContent="تنوع جدید به همین محصول اضافه شد.";
+      await loadProducts();
+    }catch(error){message.textContent="افزودن تنوع انجام نشد: "+error.message;button.disabled=false;}
+    return;
+  }
   const form=event.target.closest("[data-edit-product-form]");
   if(!form)return;
   event.preventDefault();
