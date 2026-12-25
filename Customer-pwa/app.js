@@ -227,6 +227,8 @@ function renderCategories(){
 }
 function openCategory(id){
  state.categoryViewId=id||null;
+ // A previous search must not silently hide products after entering a category.
+ $('#search').value='';
  $('#categoryFilter').value=state.categoryViewId||'';
  renderCategories();renderProducts();
 }
@@ -326,16 +328,21 @@ function renderProducts(){
 
  const categoryOrder=new Map(state.categories.map((item,index)=>[item.id,index]));
  const groups=new Map();
- list.forEach(product=>{
-  const category=product.category||null;
-  const parent=category?.parentId?getCategory(category.parentId):null;
-  // Categories at depth 3 are grouped into their depth-2 family (e.g. all USB/Lightning cables under "کابل").
-  // Depth-2 families such as "هندزفری سیم دار" and "هدفون و هدست گیمینگ" remain separate rows.
-  const rowCategory=parent?.parentId?parent:category;
-  const key=rowCategory?.id||'__uncategorized__';
-  if(!groups.has(key))groups.set(key,{category:rowCategory,products:[]});
-  groups.get(key).products.push(product);
- });
+ if(cat){
+  // In a selected category, keep every matching descendant product in this category view.
+  // Do not regroup it under a parent row (which made subcategory results look absent).
+  groups.set(cat,{category:getCategory(cat),products:[...list]});
+ }else{
+  list.forEach(product=>{
+   const category=product.category||null;
+   const parent=category?.parentId?getCategory(category.parentId):null;
+   // On the storefront home view, group depth-3 categories into their depth-2 family.
+   const rowCategory=parent?.parentId?parent:category;
+   const key=rowCategory?.id||'__uncategorized__';
+   if(!groups.has(key))groups.set(key,{category:rowCategory,products:[]});
+   groups.get(key).products.push(product);
+  });
+ }
  const orderedGroups=[...groups.entries()].sort((a,b)=>{
   if(a[0]==='__uncategorized__')return 1;
   if(b[0]==='__uncategorized__')return -1;
