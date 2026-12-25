@@ -284,6 +284,19 @@ function categoryPhoto(name=''){
  ];
  const gameConsoleMatch=gameConsolePhotos.find(([pattern])=>pattern.test(value));
  if(gameConsoleMatch)return gameConsoleMatch[1];
+ // Dedicated photographs for networking equipment and its seven subcategories.
+ const networkAccessoryPhotos=[
+  [/^اکسس پوینت$/,'https://static.tp-link.com/3-01_1478657905694U.jpg'],
+  [/^تجهیزات فیبر نوری$/,'https://img.myipadbox.com/sec/product_l/TBD06040003.jpg'],
+  [/^تجهیزات پسیو شبکه$/,'https://media.startech.com/cms/products/gallery_large/c6panelutp241u.bom.jpg'],
+  [/^تقویت کننده وای فای$/,'https://lecgriffith.com.au/cdn/shop/products/TPEXRE305.jpg?v=1584952741'],
+  [/^روتر$/,'https://microelettronicasnc.it/cdn/shop/files/d551bf2f8c5b7d955b343eede61d1dae.jpg?v=1747233329&width=1946'],
+  [/^سوئیچ شبکه \(network switch\)$/,'https://intellinetnetwork.eu/cdn/shop/files/24-port-gigabit-ethernet-switch-561273-1_eb11c32a-46a8-458a-a7d0-ad20893dae0d.jpg?v=1773188181&width=1206'],
+  [/^کابل و سوکت شبکه$/,'https://assets.umart.com.au/newsite/images/202101/source_img/57830_G_1609932875445.webp']
+ ];
+ const networkAccessoryMatch=networkAccessoryPhotos.find(([pattern])=>pattern.test(value));
+ if(networkAccessoryMatch)return networkAccessoryMatch[1];
+ if(/^تجهیزات شبکه$/.test(value))return 'https://tritechno.ru/image/cache/catalog/blog-article/028/kak-vybrat-setevoe-oborudovanie-dlja-malogo-ofisa-do-20-chelovek-1030x600-resize.jpg';
  // Other storefront categories retain their existing photo rules.
  if(/^تجهیزات تولید محتوا و استریم$/.test(value))return 'https://cloudfront-us-east-1.images.arcpublishing.com/metroworldnews/HVMWRIUMKZAITHWFF3BS65PZ4Y.jpg';
  if(/^تجهیزات دزدگیر و اعلام سرقت$/.test(value))return 'https://image.made-in-china.com/2f0j00bldzHSNKGcuJ/Ldc-Screentouch-Keypad-Wired-Wireless-GSM-Burgular-Alarm-System.jpg';
