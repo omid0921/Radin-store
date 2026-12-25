@@ -250,7 +250,7 @@ function categoryPhoto(name=''){
   [/^قطعات و لوازم تعمیراتی لپ تاپ$/,'https://www.aks.ua/images/categories/2190.webp'],
   [/^لپ تاپ$/,'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=85'],
   [/^محافظ صفحه و بدنه لپ تاپ$/,'https://img.alicdn.com/bao/uploaded/i2/2212295955652/O1CN01AjU8ql1rcfLW03y4t_%21%210-item_pic.jpg'],
-  [/^هارد و حافظه ssd لپ تاپ$/,'https://cdn.mwave.com.au/images/400/kingston_nv3_1tb_pcie_40_nvme_m2_2280_ssd_snv3s1000g_ac78131_38016.jpg'],
+  [/^هارد و حافظه ssd لپ تاپ$/,'https://img.overclockers.co.uk/images/STO-CRU-03048/012a88a2d1d3d852db42b668d95b3dd7.jpg'],
   [/^پایه و استند لپ تاپ$/,'https://desky.com/cdn/shop/products/Desky-Height-Adjustable-Laptop-Riser-for-desk_be1ba1f6-7e61-46d9-9719-0e9ac51170e9_750x.jpg?v=1750824692'],
   [/^کول پد لپ تاپ$/,'https://sl-dev-s3.s3.amazonaws.com/product/seb8e1c706026416f985c4204e39f0194d-1762859155823.webp'],
   [/^کیبورد و تاچ پد لپ تاپ$/,'https://guide-images.cdn.ifixit.com/igi/IJaCF4gpqaVSQLKH.medium'],
