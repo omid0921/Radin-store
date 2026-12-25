@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v94-category-image-layout';
+const CACHE = 'radin-customer-v95-mobile-accessory-category-photos';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
