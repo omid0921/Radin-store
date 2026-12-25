@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v107-pc-battery-subcategory-photos';
+const CACHE = 'radin-customer-v108-pc-cable-leaf-photos';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
