@@ -193,9 +193,9 @@ test("partnership entry and category tiles have a photographic storefront treatm
     "لوازم جانبی کامپیوتر", "کابل ها", "کابل برق", "هدست گیمینگ",
     "سایر لوازم جانبی لپ تاپ", "قطعات و لوازم تعمیراتی لپ تاپ"
   ]) assert.ok(app.includes(categoryName), `Missing requested category photo rule: ${categoryName}`);
-  assert.ok(app.includes("پاور\\\\s*بانک"), "Power-bank photo rule is present");
+  assert.ok(app.includes("پاور\\s*بانک"), "Power-bank photo rule is present");
   assert.ok(app.includes("کابل (?:vga|وی جی ای)"), "VGA cable supports Persian and Latin spelling");
-  assert.ok(app.includes("پلی استیشن(?: \\\\(playstation\\\\))?"), "PlayStation photo rule supports both category labels");
+  assert.ok(app.includes("پلی استیشن(?: \\(playstation\\))?"), "PlayStation photo rule supports both category labels");
   assert.ok(app.includes("کنسول(?: های)? بازی کلاسیک و چند ?کاره"), "Classic console photo supports category name variants");
   assert.ok(styles.includes(".partnership-top-link"));
   assert.ok(styles.includes(".category-tile"));
