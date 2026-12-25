@@ -186,16 +186,16 @@ function categoryPhoto(name=''){
  const pcHardwarePhotos=[
   [/^حافظه ssd$/,'https://cdn.mwave.com.au/images/400/kingston_nv3_1tb_pcie_40_nvme_m2_2280_ssd_snv3s1000g_ac78131_38016.jpg'],
   [/^خنک کننده پردازنده cpu$/,'https://files.pccasegear.com/images/1588893739-BK006-thb.jpg'],
-  [/^درایو نوری$/,'https://images.tcdn.com.br/img/img_prod/833676/gravador_dvd_z_907_1_249e57b1f0fb9a875ef5db941c47af1a.jpg'],
+  [/^درایو نوری(?: کامپیوتر)?$/,'https://images.tcdn.com.br/img/img_prod/833676/gravador_dvd_z_907_1_249e57b1f0fb9a875ef5db941c47af1a.jpg'],
   [/^رم کامپیوتر$/,'https://dcdn-us.mitiendanube.com/stores/002/134/471/products/memoria-ram-ddr4-8gb-3200mhz-kingston-sin-disipador-kvr32n22s8l-8-foto-2-951353e0fcf9af236b17043978979132-1024-1024.webp'],
   [/^سایر قطعات سخت افزاری$/,'https://cdn.mujnody.cz/user/ilevne-cz/category/268eActKCT1763810746.png'],
   [/^مادربورد$/,'https://images.unsplash.com/photo-1712701815718-29f5fe510c0e?auto=format&fit=crop&w=720&q=84'],
-  [/^منبع تغذیه$/,'https://market-odessa.com.ua/upload/iblock/517/kein5kg0jtlhoquradw4ocq5dwhrbtff/2611_1.png'],
+  [/^منبع تغذیه(?: کامپیوتر)?$/,'https://market-odessa.com.ua/upload/iblock/517/kein5kg0jtlhoquradw4ocq5dwhrbtff/2611_1.png'],
   [/^هارد hdd$/,'https://ueeshop.ly200-cdn.com/u_file/UPAT/UPAT228/2508/photo/1a3a0d00e8.png'],
   [/^پردازنده cpu$/,'https://images.harlander.com/upload/noname/marken_pc_cpu/1000x1000_1.jpg'],
   [/^کارت شبکه$/,'https://www.cablexa.com/image/cache/catalog/NA/NIC-9202CT-800x800.jpg'],
   [/^کارت صدا$/,'https://cdn.store-factory.com/www.kalea-informatique.com/content/product_11944379hd.jpg?v=1771606071'],
-  [/^کارت کپچر$/,'https://content.etilize.com/1300/1068664304.jpg'],
+  [/^کارت کپچر(?: کامپیوتر)?$/,'https://i5.walmartimages.com/asr/ae6af2e5-d5cc-4743-975c-35af8c5d33c0.2d12f1eb07be5dadf1b5aa7ae9a03164.jpeg?odnBg=FFFFFF&odnHeight=768&odnWidth=768'],
   [/^کارت گرافیک$/,'https://images.tcdn.com.br/img/img_prod/487288/placa_de_video_pny_nvidia_geforce_rtx_3050_verto_dual_fan_8gb_gddr6_dlss_ray_tracing_vcg30518dfbpb1_10431_2_2206a1faff24777a1e8e991be916b6ff.jpg'],
   [/^کیس کامپیوتر$/,'https://pcbox.vtexassets.com/arquivos/ids/1021983/FD-CA-CORE-1100-BL_IMG_DEF.jpg?v=638485018092500000']
  ];
@@ -239,7 +239,7 @@ function renderCategories(){
   const childCount=getChildren(x.id).length;
   const photo=categoryPhoto(x.name);
   const meta=moneyCount(count)+' کالا'+(childCount?' · '+moneyCount(childCount)+' زیر‌دسته':'');
-  return '<button type="button" class="category-tile" data-category-open="'+escapeHtml(x.id)+'"><span class="category-icon"><img src="'+photo+'" alt="" loading="lazy" decoding="async"><span class="category-icon-fallback">'+categoryIcon(x.name)+'</span></span><span class="category-tile-name">'+escapeHtml(x.name)+'</span><span class="category-tile-meta">'+meta+'</span><span class="category-arrow">←</span></button>';
+  return '<button type="button" class="category-tile" data-category-open="'+escapeHtml(x.id)+'"><span class="category-icon"><img src="'+photo+'" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.style.display=\u0027grid\u0027"><span class="category-icon-fallback">'+categoryIcon(x.name)+'</span></span><span class="category-tile-name">'+escapeHtml(x.name)+'</span><span class="category-tile-meta">'+meta+'</span><span class="category-arrow">←</span></button>';
  }).join('');
  host.querySelectorAll('.category-icon img').forEach(img=>{
   img.addEventListener('error',()=>{
