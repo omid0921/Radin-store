@@ -302,17 +302,17 @@ function categoryPhoto(name=''){
   [/^آژیر و بلندگوی دزدگیر اماکن$/,'https://www.easyalarm.it/cdn/shop/files/StreetSirenAjaxSystemperEasyAlarmbianca.png?v=1739229975'],
   [/^باتری و منبع تغذیه دزدگیر اماکن$/,'https://www.nzteco.co.nz/wp-content/uploads/2024/09/PS90B_PSU_Open_2-1.jpg'],
   [/^تجهیزات اعلام حریق و هشدار صوتی و نوری$/,'https://www.hochikieurope.com/casestudies/HFP%20ESP%20Group.png'],
-  [/^تجهیزات بی‌سیم و توسعه‌دهنده دزدگیر$/,'https://youget.pt/112326-large_default/signal-expander-ajax-rex-black-aj-rex-b.jpg'],
+  [/^تجهیزات بی سیم و توسعه دهنده دزدگیر$/,'https://youget.pt/112326-large_default/signal-expander-ajax-rex-black-aj-rex-b.jpg'],
   [/^تجهیزات حفاظتی و جانبی دزدگیر اماکن$/,'https://www.emimikos.gr/images/D/ABI-WR433_L2.jpg'],
   [/^تجهیزات کنترل و مدیریت هوشمند دزدگیر$/,'https://www.expert4house.com/11297-large_default/tuya-smart-wifi-relay-module-4ch.jpg'],
-  [/^تلفن‌کننده و ماژول سیم‌کارتی دزدگیر$/,'https://www.arelzaman.com/image/cache/catalog/AKSESUARLAR/gd-17-550x550.jpg'],
+  [/^تلفن کننده و ماژول سیم کارتی دزدگیر$/,'https://www.arelzaman.com/image/cache/catalog/AKSESUARLAR/gd-17-550x550.jpg'],
   [/^ریموت کنترل دزدگیر اماکن$/,'https://media3.pro34.fr/44920-ebay_large_default/telecommande-pb-403r-alarme-focus-meian-868-mhz-systeme-securite-connecte-6-fonctions-controle-piloter-canaux-domotique-detresse.jpg'],
   [/^سنسور دود و اعلام حریق$/,'https://img.archiexpo.fr/images_ae/photo-g/18-1521371.jpg'],
   [/^سنسور مگنتی درب و پنجره دزدگیر$/,'https://www.linkshop.gr/images/detailed/45/d254f100-16fc-4d36-bd61-2cb7d46b5a41.Gif'],
   [/^سنسور نشت گاز$/,'https://image.made-in-china.com/2f0j00msDhbVMzpAqN/24V-220V-LPG-Gas-Leakage-Detector-for-Kitchen.jpg'],
   [/^شستی اعلام خطر و دکمه اضطراری دزدگیر$/,'https://platincdn.com/2439/pictures/thumb/500X-500X-UXGSP81354_yhguvmgyym4320231623_dahua_ard811.png'],
   [/^پنل مرکزی دزدگیر اماکن$/,'https://www.electrical2go.co.uk/media/catalog/product/p/r/premier_elite_64-w_live.jpg'],
-  [/^چشمی حرکتی دزدگیر \(PIR\)$/,'https://image.made-in-china.com/202f0j00wothUVczIGRY/Home-Security-Indoor-Motion-Sensors-Detector-Alarm-Human-PIR.webp'],
+  [/^چشمی حرکتی دزدگیر \(pir\)$/,'https://image.made-in-china.com/202f0j00wothUVczIGRY/Home-Security-Indoor-Motion-Sensors-Detector-Alarm-Human-PIR.webp'],
   [/^کاور و جعبه محافظ پنل دزدگیر$/,'https://lib.pulsar.pl/img/produkty/AWO171EMT_1.png']
  ];
  const securityAlarmMatch=securityAlarmPhotos.find(([pattern])=>pattern.test(value));
@@ -333,23 +333,23 @@ function categoryPhoto(name=''){
  // Dedicated photographs for nested mobile wired-earphone and cable categories.
  const mobileCableLeafPhotos=[
   [/^هندزفری آیفون$/,'https://thumb.pccomponentes.com/w-530-530/articles/1077/10773972/2899-cool-auriculares-stereo-con-micro-para-iphone-blancos-comprar.jpg'],
-  [/^هندزفری تایپ‌سی$/,'https://www.puro.it/cdn/shop/files/PUIPHF34USBCWHI_PAN_1.jpg?v=1728033584&width=1600'],
+  [/^هندزفری تایپ سی$/,'https://www.puro.it/cdn/shop/files/PUIPHF34USBCWHI_PAN_1.jpg?v=1728033584&width=1600'],
   [/^کابل آیفون$/,'https://www.staples.ca/cdn/shop/products/1f9187e32cd6fe7484ed55a2a0015cfd046c3278_square985711_1_1000x.jpg?v=1770364084'],
   [/^کابل اندروید$/,'https://shop.lripl.com/cdn/shop/files/2_40d65002-5035-47b8-9550-2bc7616ae4a0.jpg?v=1719659486&width=1000'],
-  [/^کابل تایپ‌سی$/,'https://www.cdiscount.com/pdt2/7/5/5/1/700x700/boo3665329043755/rw/cable-usb-type-c-pour-xiaomi-12-12-pro-11-11i.jpg'],
-  [/^کابل تایپ‌سی به آیفون$/,'https://bizweb.dktcdn.net/100/066/174/products/cap-sac-nhanh-iphone-type-c-sang-lightning-1-jpeg.jpg?v=1603869604317'],
-  [/^کابل دوسر تایپ‌سی$/,'https://www.belkin.com/dw/image/v2/BGBH_PRD/on/demandware.static/-/Sites-master-product-catalog-blk/default/dwe387186a/images/hi-res/a/10b0177c689709d8_CAB004bt2MBK_BoostCharge_Braided_USB-C_to_USB-C_EVN1.jpg?sfrm=png']
+  [/^کابل تایپ سی$/,'https://www.cdiscount.com/pdt2/7/5/5/1/700x700/boo3665329043755/rw/cable-usb-type-c-pour-xiaomi-12-12-pro-11-11i.jpg'],
+  [/^کابل تایپ سی به آیفون$/,'https://bizweb.dktcdn.net/100/066/174/products/cap-sac-nhanh-iphone-type-c-sang-lightning-1-jpeg.jpg?v=1603869604317'],
+  [/^کابل دوسر تایپ سی$/,'https://www.belkin.com/dw/image/v2/BGBH_PRD/on/demandware.static/-/Sites-master-product-catalog-blk/default/dwe387186a/images/hi-res/a/10b0177c689709d8_CAB004bt2MBK_BoostCharge_Braided_USB-C_to_USB-C_EVN1.jpg?sfrm=png']
  ];
  const mobileCableLeafMatch=mobileCableLeafPhotos.find(([pattern])=>pattern.test(value));
  if(mobileCableLeafMatch)return mobileCableLeafMatch[1];
  // Dedicated photographs for the eight nested computer battery categories.
  const pcBatteryLeafPhotos=[
-  [/^باتری UPS$/,'https://media.adeo.com/mkp/c88ffeecef90c6c5caa5714ea98ab176/media.jpeg?fit=bounds&format=jpg&height=3000&quality=80&width=3000'],
-  [/^باتری سکه‌ای$/,'https://http2.mlstatic.com/D_NQ_NP_625799-MLA31356153153_072019-O.webp'],
+  [/^باتری ups$/,'https://media.adeo.com/mkp/c88ffeecef90c6c5caa5714ea98ab176/media.jpeg?fit=bounds&format=jpg&height=3000&quality=80&width=3000'],
+  [/^باتری سکه ای$/,'https://http2.mlstatic.com/D_NQ_NP_625799-MLA31356153153_072019-O.webp'],
   [/^باتری شارژی$/,'https://www.soundtek.com.ar/static/img_productos/4204_2.webp'],
   [/^باتری قلمی$/,'https://sayisik.com.tr/cdn/shop/files/WhatsAppGorsel2025-11-22saat13.10.57_e70d07cf.jpg?v=1763813734&width=1066'],
   [/^باتری ماوس و کیبورد$/,'https://www.akyga.com/default/images/news/akyga-battery/FOTO1%20Akyga%20Battery%20batteries%20powering%20a%20wireless%20mouse.jpg'],
-  [/^باتری نیم‌قلمی$/,'https://cdn.abicart.com/shop/images/221104969-origpic-4697a2/ws75/126175/art75/h4969/HBBLR03GMAAA-im1.png'],
+  [/^باتری نیم قلمی$/,'https://cdn.abicart.com/shop/images/221104969-origpic-4697a2/ws75/126175/art75/h4969/HBBLR03GMAAA-im1.png'],
   [/^باتری کتابی$/,'https://www.guitarwarehouse.co.uk/cdn/shop/files/s-l1600_700x700.jpg?v=1682436291'],
   [/^شارژر باتری$/,'https://scale.coolshop-cdn.com/product-media.coolshop-cdn.com/23U7NX/faf24f9aaf02448387cec0a5848aa89e.png/f/gp-recyko-everyday-battery-charger-b441-usb-dock-d451-incl-4-x-aa-2100-mah-batteries.png']
  ];
@@ -357,11 +357,11 @@ function categoryPhoto(name=''){
  if(pcBatteryLeafMatch)return pcBatteryLeafMatch[1];
  // Dedicated photographs for the nine nested computer-cable categories.
  const pcCableLeafPhotos=[
-  [/^کابل DVI$/,'https://multimedia.bbycastatic.ca/multimedia/products/500x500/166/16613/16613284.jpeg'],
-  [/^کابل DisplayPort$/,'https://media.startech.com/cms/products/gallery_large/dp14mm1m.b.jpg'],
-  [/^کابل HDMI$/,'https://cdn.shopify.com/s/files/1/0774/9297/7976/files/HDMI.jpg?v=1740910620'],
-  [/^کابل USB$/,'https://www.hb-digital.de/media/image/product/9224/lg/05-m-usb-20-kabel-usb-a-stecker-auf-micro-usb.jpg'],
-  [/^کابل VGA$/,'https://images0.kabum.com.br/produtos/fotos/sync_mirakl/306360/Cabo-Vga-10m-Monitor-Lcd-Pc-Tv-Projetor-Blindado-10-Metros_1643142491_gg.jpg'],
+  [/^کابل dvi$/,'https://multimedia.bbycastatic.ca/multimedia/products/500x500/166/16613/16613284.jpeg'],
+  [/^کابل displayport$/,'https://media.startech.com/cms/products/gallery_large/dp14mm1m.b.jpg'],
+  [/^کابل hdmi$/,'https://cdn.shopify.com/s/files/1/0774/9297/7976/files/HDMI.jpg?v=1740910620'],
+  [/^کابل usb$/,'https://www.hb-digital.de/media/image/product/9224/lg/05-m-usb-20-kabel-usb-a-stecker-auf-micro-usb.jpg'],
+  [/^کابل vga$/,'https://images0.kabum.com.br/produtos/fotos/sync_mirakl/306360/Cabo-Vga-10m-Monitor-Lcd-Pc-Tv-Projetor-Blindado-10-Metros_1643142491_gg.jpg'],
   [/^کابل برق$/,'https://gigatron.rs/_next/image?q=50&url=https%3A%2F%2Fbackend.gigatron.rs%2Fmedia%2Fcatalog%2Fproduct%2Fcache%2Fd62e1a0582bf7257bddc609f302ce89c%2F6%2F9%2F6922794779341.jpg&w=3840'],
   [/^کابل شبکه$/,'https://media.startech.com/cms/products/gallery_large/n6lpatch10mbk.main.jpg'],
   [/^کابل صدا$/,'https://static-01.daraz.com.bd/p/132856ebd9c2522730e37c542c957462.jpg'],
@@ -371,29 +371,29 @@ function categoryPhoto(name=''){
  if(pcCableLeafMatch)return pcCableLeafMatch[1];
  // Dedicated photographs for the four nested Xbox console models.
  const xboxModelLeafPhotos=[
-  [/^ایکس‌باکس 360 \(Xbox 360\)$/,'https://phonefact.ca/cdn/shop/files/XBox_360.jpg?v=1730412256'],
-  [/^ایکس‌باکس سری S \(Xbox Series S\)$/,'https://assets.xboxservices.com/assets/92/29/9229d987-5159-4ff9-aa2d-17ae117234f1.png?n=389964_Hero-Gallery-0_C1_857x676.png'],
-  [/^ایکس‌باکس سری X \(Xbox Series X\)$/,'https://cdn.grupoelcorteingles.es/SGFM/dctm/MEDIA03/202009/21/00194482000018____5__1200x1200.jpg?height=1200&impolicy=Resize&width=1200'],
-  [/^ایکس‌باکس وان \(Xbox One\)$/,'https://resources.claroshop.com/medios-plazavip/s2/10487/1478559/5ef67e015e745-cec46180-8344-451e-ba5c-4a9c95e94b73-1600x1600.jpg?qlty=75&scale=500']
+  [/^ایکس باکس 360 \(xbox 360\)$/,'https://phonefact.ca/cdn/shop/files/XBox_360.jpg?v=1730412256'],
+  [/^ایکس باکس سری s \(xbox series s\)$/,'https://assets.xboxservices.com/assets/92/29/9229d987-5159-4ff9-aa2d-17ae117234f1.png?n=389964_Hero-Gallery-0_C1_857x676.png'],
+  [/^ایکس باکس سری x \(xbox series x\)$/,'https://cdn.grupoelcorteingles.es/SGFM/dctm/MEDIA03/202009/21/00194482000018____5__1200x1200.jpg?height=1200&impolicy=Resize&width=1200'],
+  [/^ایکس باکس وان \(xbox one\)$/,'https://resources.claroshop.com/medios-plazavip/s2/10487/1478559/5ef67e015e745-cec46180-8344-451e-ba5c-4a9c95e94b73-1600x1600.jpg?qlty=75&scale=500']
  ];
  const xboxModelLeafMatch=xboxModelLeafPhotos.find(([pattern])=>pattern.test(value));
  if(xboxModelLeafMatch)return xboxModelLeafMatch[1];
  // Dedicated photographs for the four nested Nintendo console categories.
  const nintendoModelLeafPhotos=[
   [/^سایر مدل های نینتندو$/,'https://www.nintendoverkaufen.de/assets/verkoop/img/tiles/consoles-gameboy.png'],
-  [/^نینتندو سوییچ \(Nintendo Switch\)$/,'https://walmartgt.vtexassets.com/arquivos/ids/899274/consola-nintendo-switch-neon-blue-and-red-0045496590093.webp?v=638969238071500000'],
-  [/^نینتندو سوییچ OLED$/,'https://cdn.tehnoezh.ua/0/0/0/9/4/8/7/8/000094878_545_545.jpeg'],
+  [/^نینتندو سوییچ \(nintendo switch\)$/,'https://walmartgt.vtexassets.com/arquivos/ids/899274/consola-nintendo-switch-neon-blue-and-red-0045496590093.webp?v=638969238071500000'],
+  [/^نینتندو سوییچ oled$/,'https://cdn.tehnoezh.ua/0/0/0/9/4/8/7/8/000094878_545_545.jpeg'],
   [/^نینتندو سوییچ لایت$/,'https://www.gamers-stop.com/cdn/shop/products/PhotoGrid_Plus_1607217444019_1200x.jpg?v=1671056883']
  ];
  const nintendoModelLeafMatch=nintendoModelLeafPhotos.find(([pattern])=>pattern.test(value));
  if(nintendoModelLeafMatch)return nintendoModelLeafMatch[1];
  // Dedicated photographs for the five nested PlayStation console models.
  const playstationModelLeafPhotos=[
-  [/^پلی‌استیشن 1 \(PS1\)$/,'https://d2j6dbq0eux0bg.cloudfront.net/images/17412255/products/786301884/5225481327.jpg'],
-  [/^پلی‌استیشن 2 \(PS2\)$/,'https://epicpanda.dk/images/Playstation%202%20-%20Slim%20-%20Sort%20-%20Konsol%20-%20SNR%20FC7559640%20%28B%20Grade%29%20%28Genbrug%29%20%282%29_270651341-p.jpg'],
-  [/^پلی‌استیشن 3 \(PS3\)$/,'https://uzhhorod.lvivservice.com.ua/image/cache/catalog/tovaty/office/remont/ps/ps3-800x800.jpg'],
-  [/^پلی‌استیشن 4 \(PS4\)$/,'https://media.gamestop.com/i/gamestop/10114375/Sony-PlayStation-4-500GB-Console-Black?fmt=auto&h=768&w=768'],
-  [/^پلی‌استیشن 5 \(PS5\)$/,'https://store.sony.co.nz/on/demandware.static/-/Sites-sony-master-catalog/default/dw1b537bbb/images/PLAYSTATION5W/PLAYSTATION5W.png']
+  [/^پلی استیشن 1 \(ps1\)$/,'https://d2j6dbq0eux0bg.cloudfront.net/images/17412255/products/786301884/5225481327.jpg'],
+  [/^پلی استیشن 2 \(ps2\)$/,'https://epicpanda.dk/images/Playstation%202%20-%20Slim%20-%20Sort%20-%20Konsol%20-%20SNR%20FC7559640%20%28B%20Grade%29%20%28Genbrug%29%20%282%29_270651341-p.jpg'],
+  [/^پلی استیشن 3 \(ps3\)$/,'https://uzhhorod.lvivservice.com.ua/image/cache/catalog/tovaty/office/remont/ps/ps3-800x800.jpg'],
+  [/^پلی استیشن 4 \(ps4\)$/,'https://media.gamestop.com/i/gamestop/10114375/Sony-PlayStation-4-500GB-Console-Black?fmt=auto&h=768&w=768'],
+  [/^پلی استیشن 5 \(ps5\)$/,'https://store.sony.co.nz/on/demandware.static/-/Sites-sony-master-catalog/default/dw1b537bbb/images/PLAYSTATION5W/PLAYSTATION5W.png']
  ];
  const playstationModelLeafMatch=playstationModelLeafPhotos.find(([pattern])=>pattern.test(value));
  if(playstationModelLeafMatch)return playstationModelLeafMatch[1];
