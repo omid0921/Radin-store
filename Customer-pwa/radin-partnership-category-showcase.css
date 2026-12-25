@@ -33,3 +33,21 @@
 .category-icon.category-photo-unavailable{background:radial-gradient(circle at 50% 35%,#fff8e9 0%,#edf0e7 72%)!important}
 .category-icon.category-photo-unavailable .category-icon-fallback{right:50%;bottom:50%;width:42px;height:42px;transform:translate(50%,50%);background:rgba(255,255,255,.92);color:#55715a}
 .category-icon.category-photo-unavailable .category-icon-fallback svg{width:24px;height:24px}
+
+
+/* Category pages use a regular product grid; horizontal strips are for the home view only. */
+#products.products.category-products-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:18px 0 60px;
+}
+@media(min-width:701px){
+  #products.products.category-products-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+}
+@media(min-width:1100px){
+  #products.products.category-products-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:390px){
+  #products.products.category-products-grid{gap:8px}
+}

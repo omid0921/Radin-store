@@ -334,13 +334,16 @@ function renderProducts(){
   return '<article class="product">'+imageHtml+'<div class="muted">'+escapeHtml(p.category?.name||'محصول')+'</div><h3><button type="button" class="product-title-open" data-detail-product="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</button></h3>'+(p.brand?'<div class="brand-name">برند: '+escapeHtml(p.brand)+'</div>':'')+(p.description?'<div class="muted">'+escapeHtml(p.description)+'</div>':'')+variantHtml+'</article>'
  };
 
- const categoryOrder=new Map(state.categories.map((item,index)=>[item.id,index]));
- const groups=new Map();
+ const productsHost=$('#products');
+ productsHost.classList.toggle('category-products-grid',Boolean(cat));
  if(cat){
-  // In a selected category, keep every matching descendant product in this category view.
-  // Do not regroup it under a parent row (which made subcategory results look absent).
-  groups.set(cat,{category:getCategory(cat),products:[...list]});
+  // A selected category is a dedicated catalog page: show products as a normal responsive grid.
+  // Horizontal category strips are reserved for the storefront home view only.
+  list.sort((a,b)=>b._searchScore-a._searchScore);
+  productsHost.innerHTML=list.map(renderProductCard).join('');
  }else{
+  const categoryOrder=new Map(state.categories.map((item,index)=>[item.id,index]));
+  const groups=new Map();
   list.forEach(product=>{
    const category=product.category||null;
    const parent=category?.parentId?getCategory(category.parentId):null;
@@ -350,18 +353,18 @@ function renderProducts(){
    if(!groups.has(key))groups.set(key,{category:rowCategory,products:[]});
    groups.get(key).products.push(product);
   });
+  const orderedGroups=[...groups.entries()].sort((a,b)=>{
+   if(a[0]==='__uncategorized__')return 1;
+   if(b[0]==='__uncategorized__')return -1;
+   return (categoryOrder.get(a[0])??Number.MAX_SAFE_INTEGER)-(categoryOrder.get(b[0])??Number.MAX_SAFE_INTEGER);
+  });
+  productsHost.innerHTML=orderedGroups.map(([categoryId,group])=>{
+   const products=group.products;
+   products.sort((a,b)=>b._searchScore-a._searchScore);
+   const title=group.category?.name||'سایر محصولات';
+   return '<section class="product-category-row" aria-label="محصولات '+escapeHtml(title)+'"><div class="product-category-heading"><h3>'+escapeHtml(title)+'</h3><span>'+moneyCount(products.length)+' کالا</span></div><div class="product-category-track">'+products.map(renderProductCard).join('')+'</div></section>';
+  }).join('');
  }
- const orderedGroups=[...groups.entries()].sort((a,b)=>{
-  if(a[0]==='__uncategorized__')return 1;
-  if(b[0]==='__uncategorized__')return -1;
-  return (categoryOrder.get(a[0])??Number.MAX_SAFE_INTEGER)-(categoryOrder.get(b[0])??Number.MAX_SAFE_INTEGER);
- });
- $('#products').innerHTML=orderedGroups.map(([categoryId,group])=>{
-  const products=group.products;
-  products.sort((a,b)=>b._searchScore-a._searchScore);
-  const title=group.category?.name||'سایر محصولات';
-  return '<section class="product-category-row" aria-label="محصولات '+escapeHtml(title)+'"><div class="product-category-heading"><h3>'+escapeHtml(title)+'</h3><span>'+moneyCount(products.length)+' کالا</span></div><div class="product-category-track">'+products.map(renderProductCard).join('')+'</div></section>';
- }).join('');
  if(!list.length)setMessage('محصولی با این جست‌وجو پیدا نشد.');else setMessage('',false);
 }
 function renderCustomBasketBuilder(){
