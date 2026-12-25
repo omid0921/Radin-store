@@ -191,9 +191,11 @@ test("partnership entry and category tiles have a photographic storefront treatm
     "تجهیزات شبکه، نظارتی و تولید محتوا", "مودم", "تجهیزات شبکه", "اکسس پوینت", "تجهیزات فیبر نوری",
     "قطعات و سخت افزار کامپیوتر", "ایرپاد و هندزفری گردنی", "پاور بانک", "هندزفری سیم دار",
     "لوازم جانبی کامپیوتر", "کابل ها", "کابل vga", "کابل برق", "هدست گیمینگ",
-    "پلی استیشن (playstation)", "کنسول های بازی کلاسیک و چند کاره",
+    "کنسول های بازی کلاسیک و چند کاره",
     "سایر لوازم جانبی لپ تاپ", "قطعات و لوازم تعمیراتی لپ تاپ"
   ]) assert.ok(app.includes(categoryName), `Missing requested category photo rule: ${categoryName}`);
+  assert.ok(app.includes("پاور\\\\s*بانک"), "Power-bank photo rule is present");
+  assert.ok(app.includes("پلی استیشن \\\\(playstation\\\\)"), "PlayStation photo rule is present");
   assert.ok(styles.includes(".partnership-top-link"));
   assert.ok(styles.includes(".category-tile"));
   assert.ok(styles.includes(".category-icon img"));
