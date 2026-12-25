@@ -634,23 +634,34 @@ function renderComboBaskets(){
  const host=document.getElementById('comboBaskets');if(!host)return;
  const rows=state.comboBaskets.filter(b=>Number(b.availableQuantity)>0&&Number(b.finalPrice)>0);
  const folders=Array.isArray(state.comboBasketFolders)?state.comboBasketFolders:[];
- if(!folders.length&&!rows.length){
-  host.innerHTML='<div class="combo-baskets-empty"><span class="combo-empty-icon">🧺</span><strong>سبدهای آماده رادین در حال آماده‌سازی‌اند</strong><p>به‌زودی ترکیب‌های کاربردی با تخفیف ویژه در همین بخش قرار می‌گیرند.</p></div>';
-  host.classList.remove('hidden');return;
- }
+ const collections=[{"key":"family","name":"همراه خانواده","icon":"🏡","tag":"EVERYDAY LIVING","desc":"ترکیب‌های کاربردی برای خانه، خانواده و استفاده روزمره.","theme":"family"},{"key":"power","name":"شارژ و انرژی","icon":"⚡","tag":"POWER & GO","desc":"برای شارژ مطمئن‌تر و همراهی در خانه، محل کار و سفر.","theme":"power"},{"key":"audio","name":"موسیقی و سرگرمی","icon":"🎧","tag":"SOUND & PLAY","desc":"انتخاب‌هایی برای شنیدن، تماشا و لذت بردن از لحظه‌ها.","theme":"audio"},{"key":"value","name":"اقتصادی","icon":"✦","tag":"SMART VALUE","desc":"ترکیب‌های خوش‌قیمت با تمرکز بر نیاز واقعی و ارزش خرید.","theme":"value"},{"key":"gift","name":"هدیه","icon":"🎁","tag":"GIFT EDITION","desc":"پیشنهادهایی خوش‌سلیقه برای هدیه دادن و خوشحال کردن.","theme":"gift"},{"key":"wholesale","name":"همکاری عمده","icon":"🤝","tag":"BUSINESS SELECT","desc":"انتخاب‌های گروهی برای فروشگاه‌ها و همکاران بازار.","theme":"wholesale"},{"key":"workspace","name":"کامپیوتر و میزکار","icon":"⌨️","tag":"DESK & WORK","desc":"لوازم مکمل برای میزکاری مرتب‌تر و تجربه بهتر رایانه.","theme":"workspace"},{"key":"gaming","name":"گیمینگ کامپیوتر","icon":"🎮","tag":"PC GAMING","desc":"ترکیب‌های مخصوص بازی، کنترل بهتر و فضای گیمینگ.","theme":"gaming"},{"key":"console","name":"لوازم جانبی کنسول","icon":"🕹️","tag":"CONSOLE LIFE","desc":"لوازم مکمل برای نگهداری و لذت بیشتر از کنسول بازی.","theme":"console"}];
+ const collectionCards=collections.map(group=>{
+  const related=rows.filter(b=>b.collectionKey===group.key);
+  return '<article class="combo-collection-card combo-collection-'+group.theme+'">'+
+   '<div class="combo-collection-art"><span class="combo-collection-orbit"></span><span class="combo-collection-icon" aria-hidden="true">'+group.icon+'</span><small>'+group.tag+'</small></div>'+
+   '<div class="combo-collection-copy"><h3>'+group.name+'</h3><p>'+group.desc+'</p><span class="combo-collection-count">'+(related.length?moneyCount(related.length)+' ترکیب آماده':'مجموعه در حال تکمیل')+'</span></div>'+
+  '</article>';
+ }).join('');
  const roots=folders.filter(folder=>!folder.parentId);
- const sections=roots.map(root=>{
+ const directory=roots.map(root=>{
   const children=folders.filter(folder=>folder.parentId===root.id);
   const rootRows=rows.filter(b=>b.folderId===root.id);
-  const childSections=children.map(child=>{
+  const childTiles=children.map(child=>{
    const childRows=rows.filter(b=>b.folderId===child.id);
-   return '<section class="combo-subfolder" style="margin:12px 0;padding:10px;border:1px solid #eee4d8;border-radius:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>'+escapeHtml(child.name)+'</strong><span class="muted">'+moneyCount(childRows.length)+' سبد</span></div>'+(childRows.length?'<div class="grid">'+childRows.map(renderComboBasketCard).join('')+'</div>':'<p class="muted" style="margin:6px 0 0;font-size:12px">سبدهای این بخش به‌زودی تکمیل می‌شوند.</p>')+'</section>';
+   return '<article class="combo-folder-tile"><div class="combo-folder-tile-head"><div><span class="combo-folder-kicker">زیرمجموعه</span><h4>'+escapeHtml(child.name)+'</h4></div><span class="combo-folder-count">'+moneyCount(childRows.length)+' سبد</span></div>'+
+    (childRows.length?'<div class="combo-folder-baskets">'+childRows.map(renderComboBasketCard).join('')+'</div>':'<p class="combo-folder-empty">ترکیب‌های این بخش به‌زودی معرفی می‌شوند.</p>')+'</article>';
   }).join('');
-  return '<section class="combo-folder" style="margin:16px 0;padding:14px;border:1px solid #e8dfd3;border-radius:16px"><h3>'+escapeHtml(root.icon||'🧺')+' '+escapeHtml(root.name)+'</h3>'+(rootRows.length?'<div class="grid">'+rootRows.map(renderComboBasketCard).join('')+'</div>':'')+childSections+'</section>';
+  return '<section class="combo-root-section"><div class="combo-root-heading"><span class="combo-root-icon">'+escapeHtml(root.icon||'✦')+'</span><div><span class="combo-folder-kicker">مجموعه دسته‌بندی</span><h3>'+escapeHtml(root.name)+'</h3><p>زیرمجموعه‌ها را یک‌جا ببین و راحت‌تر انتخاب کن.</p></div><span class="combo-root-count">'+moneyCount(children.length)+' زیرمجموعه</span></div>'+
+   (rootRows.length?'<div class="combo-root-baskets">'+rootRows.map(renderComboBasketCard).join('')+'</div>':'')+
+   '<div class="combo-folder-grid">'+(childTiles||'<p class="combo-folder-empty">زیرمجموعه‌ای برای این بخش ثبت نشده است.</p>')+'</div></section>';
  }).join('');
  const assigned=new Set(folders.map(folder=>folder.id));
  const unassigned=rows.filter(b=>!b.folderId||!assigned.has(b.folderId));
- host.innerHTML=sections+(unassigned.length?'<section class="combo-folder" style="margin:16px 0"><h3>سایر سبدها</h3><div class="grid">'+unassigned.map(renderComboBasketCard).join('')+'</div></section>':'');
+ host.innerHTML='<div class="combo-world-intro"><span class="eyebrow">RADIN CURATED COLLECTIONS</span><h2>دنیای انتخاب‌های رادین</h2><p>نه مسیر متفاوت برای کشف ترکیب‌های کاربردی؛ از نیازهای روزمره تا میزکار و بازی. هر مجموعه با سلیقه‌ای مستقل، در خانواده‌ای یکپارچه.</p><div class="combo-world-note"><span>✦</span> ترکیب‌های واقعی، انتخاب‌های روشن و خرید مطمئن</div></div>'+
+  '<div class="combo-collection-grid">'+collectionCards+'</div>'+
+  '<div class="combo-directory-heading"><span class="eyebrow">EXPLORE BY CATEGORY</span><h3>دسته‌بندی سبدها</h3><p>همه بخش‌ها و زیرمجموعه‌ها را بدون مسیرهای تو در تو مرور کن.</p></div>'+
+  '<div class="combo-root-list">'+directory+'</div>'+
+  (unassigned.length?'<section class="combo-unassigned"><h3>سبدهای دیگر</h3><div class="combo-root-baskets">'+unassigned.map(renderComboBasketCard).join('')+'</div></section>':'');
  host.classList.remove('hidden');
 }
 function getCartStock(id){
