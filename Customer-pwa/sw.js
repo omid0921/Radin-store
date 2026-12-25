@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v111-playstation-model-leaf-photos';
+const CACHE = 'radin-customer-v112-category-photo-name-normalization';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
