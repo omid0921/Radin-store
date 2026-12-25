@@ -634,11 +634,26 @@ function renderComboBaskets(){
  const host=document.getElementById('comboBaskets');if(!host)return;
  const rows=state.comboBaskets.filter(b=>Number(b.availableQuantity)>0&&Number(b.finalPrice)>0);
  const folders=Array.isArray(state.comboBasketFolders)?state.comboBasketFolders:[];
- const collections=[{"key":"family","name":"همراه خانواده","icon":"🏡","tag":"EVERYDAY LIVING","desc":"ترکیب‌های کاربردی برای خانه، خانواده و استفاده روزمره.","theme":"family"},{"key":"power","name":"شارژ و انرژی","icon":"⚡","tag":"POWER & GO","desc":"برای شارژ مطمئن‌تر و همراهی در خانه، محل کار و سفر.","theme":"power"},{"key":"audio","name":"موسیقی و سرگرمی","icon":"🎧","tag":"SOUND & PLAY","desc":"انتخاب‌هایی برای شنیدن، تماشا و لذت بردن از لحظه‌ها.","theme":"audio"},{"key":"value","name":"اقتصادی","icon":"✦","tag":"SMART VALUE","desc":"ترکیب‌های خوش‌قیمت با تمرکز بر نیاز واقعی و ارزش خرید.","theme":"value"},{"key":"gift","name":"هدیه","icon":"🎁","tag":"GIFT EDITION","desc":"پیشنهادهایی خوش‌سلیقه برای هدیه دادن و خوشحال کردن.","theme":"gift"},{"key":"wholesale","name":"همکاری عمده","icon":"🤝","tag":"BUSINESS SELECT","desc":"انتخاب‌های گروهی برای فروشگاه‌ها و همکاران بازار.","theme":"wholesale"},{"key":"workspace","name":"کامپیوتر و میزکار","icon":"⌨️","tag":"DESK & WORK","desc":"لوازم مکمل برای میزکاری مرتب‌تر و تجربه بهتر رایانه.","theme":"workspace"},{"key":"gaming","name":"گیمینگ کامپیوتر","icon":"🎮","tag":"PC GAMING","desc":"ترکیب‌های مخصوص بازی، کنترل بهتر و فضای گیمینگ.","theme":"gaming"},{"key":"console","name":"لوازم جانبی کنسول","icon":"🕹️","tag":"CONSOLE LIFE","desc":"لوازم مکمل برای نگهداری و لذت بیشتر از کنسول بازی.","theme":"console"}];
+ const collections=[
+  {key:"family",name:"همراه خانواده",tag:"EVERYDAY LIVING",desc:"ترکیب‌های دوست‌داشتنی برای خانه، همراهی و استفاده روزمره.",theme:"family",photos:["موبایل","اسپیکر","ساعت هوشمند"]},
+  {key:"power",name:"شارژ و انرژی",tag:"POWER & GO",desc:"شارژر، کابل و انرژی همراه؛ آماده برای هر روز و هر مسیر.",theme:"power",photos:["پاور بانک","شارژر و آداپتور","کابل"]},
+  {key:"audio",name:"موسیقی و سرگرمی",tag:"SOUND & PLAY",desc:"از شنیدن موسیقی تا لحظه‌های سرگرمی با انتخاب‌های صوتی.",theme:"audio",photos:["اسپیکر","ایرپاد و هندزفری گردنی","هدفون و هدست گیمینگ"]},
+  {key:"value",name:"اقتصادی",tag:"SMART VALUE",desc:"لوازم کاربردی و خوش‌قیمت؛ انتخاب هوشمندانه برای نیازهای روزانه.",theme:"value",photos:["کابل","هندزفری سیم دار","هولدر"]},
+  {key:"gift",name:"هدیه",tag:"GIFT EDITION",desc:"چند انتخاب دیجیتال خوش‌سلیقه برای هدیه‌هایی به‌یادماندنی.",theme:"gift",photos:["ساعت هوشمند","اسپیکر","ایرپاد و هندزفری گردنی"]},
+  {key:"wholesale",name:"همکاری عمده",tag:"BUSINESS SELECT",desc:"اقلام پرکاربرد و مکمل برای خریدهای گروهی و همکاری فروشگاهی.",theme:"wholesale",photos:["شارژر و آداپتور","کابل","فلش و مموری"]},
+  {key:"workspace",name:"کامپیوتر و میزکار",tag:"DESK & WORK",desc:"ابزارهای کاربردی برای میزکاری مرتب‌تر و تجربه بهتر رایانه.",theme:"workspace",photos:["کیبورد","ماوس","کول پد"]},
+  {key:"gaming",name:"گیمینگ کامپیوتر",tag:"PC GAMING",desc:"تجهیزات بازی برای کنترل دقیق‌تر و فضای گیمینگ جذاب‌تر.",theme:"gaming",photos:["هدفون و هدست گیمینگ","ماوس","کیبورد"]},
+  {key:"console",name:"لوازم جانبی کنسول",tag:"CONSOLE LIFE",desc:"لوازم مکمل برای بازی راحت‌تر، نگهداری و تجربه بهتر کنسول.",theme:"console",photos:["لوازم جانبی کنسول","هدفون و هدست گیمینگ","دسته بازی"]}
+ ];
  const collectionCards=collections.map(group=>{
   const related=rows.filter(b=>b.collectionKey===group.key);
+  const photos=group.photos.map((name,index)=>({name,url:categoryPhoto(name),index}));
   return '<article class="combo-collection-card combo-collection-'+group.theme+'">'+
-   '<div class="combo-collection-art"><span class="combo-collection-orbit"></span><span class="combo-collection-icon" aria-hidden="true">'+group.icon+'</span><small>'+group.tag+'</small></div>'+
+   '<div class="combo-collection-art combo-collection-photo-art" role="img" aria-label="چیدمان تصویری محصولات مجموعه '+group.name+'">'+
+    '<div class="combo-collection-photo-main"><img src="'+escapeHtml(photos[0].url)+'" alt="'+escapeHtml(photos[0].name)+'" loading="lazy" decoding="async"></div>'+
+    '<div class="combo-collection-photo-side"><img src="'+escapeHtml(photos[1].url)+'" alt="'+escapeHtml(photos[1].name)+'" loading="lazy" decoding="async"><img src="'+escapeHtml(photos[2].url)+'" alt="'+escapeHtml(photos[2].name)+'" loading="lazy" decoding="async"></div>'+
+    '<span class="combo-collection-photo-shade"></span><small>'+group.tag+'</small>'+
+   '</div>'+
    '<div class="combo-collection-copy"><h3>'+group.name+'</h3><p>'+group.desc+'</p><span class="combo-collection-count">'+(related.length?moneyCount(related.length)+' ترکیب آماده':'مجموعه در حال تکمیل')+'</span></div>'+
   '</article>';
  }).join('');
