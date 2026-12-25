@@ -381,7 +381,7 @@ function categoryPhoto(name=''){
  // Dedicated photographs for the four nested Nintendo console categories.
  const nintendoModelLeafPhotos=[
   [/^سایر مدل های نینتندو$/,'https://www.nintendoverkaufen.de/assets/verkoop/img/tiles/consoles-gameboy.png'],
-  [/^نینتندو سوییچ \(Nintendo Switch\)$/,'https://www.maxidespensa.com.gt/consola-nintendo-switch/p'],
+  [/^نینتندو سوییچ \(Nintendo Switch\)$/,'https://walmartgt.vtexassets.com/arquivos/ids/899274/consola-nintendo-switch-neon-blue-and-red-0045496590093.webp?v=638969238071500000'],
   [/^نینتندو سوییچ OLED$/,'https://cdn.tehnoezh.ua/0/0/0/9/4/8/7/8/000094878_545_545.jpeg'],
   [/^نینتندو سوییچ لایت$/,'https://www.gamers-stop.com/cdn/shop/products/PhotoGrid_Plus_1607217444019_1200x.jpg?v=1671056883']
  ];
