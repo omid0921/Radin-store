@@ -258,6 +258,22 @@ function categoryPhoto(name=''){
  ];
  const laptopAccessoryMatch=laptopAccessoryPhotos.find(([pattern])=>pattern.test(value));
  if(laptopAccessoryMatch)return laptopAccessoryMatch[1];
+ // Dedicated photographs for console and gaming accessories.
+ const consoleAccessoryPhotos=[
+  [/^باتری و باتری شارژی دسته بازی$/,'https://atzeste.com/cdn/shop/files/9_f81b35f1-bec6-4330-8d5c-a959bb5f618a.jpg?v=1756971906&width=1946'],
+  [/^برچسب و اسکین کنسول$/,'https://i5.walmartimages.com/asr/ad48f57b-366f-47e2-8846-57de69e582a1.8c1add74ab817e85a351fea81d6ac9da.jpeg?odnBg=FFFFFF&odnHeight=612&odnWidth=612'],
+  [/^دسته بازی$/,'https://store.sony.com.sg/cdn/shop/products/Dualsense5ControllerMain_7ae1a872-b217-4cda-911e-634a7a439ad4_grande.png?v=1754994577'],
+  [/^سایر لوازم جانبی کنسول$/,'https://resources.claroshop.com/medios-plazavip/mkt/641b36e91bbd4_asesoriosjpg.jpg'],
+  [/^محافظ روکش دسته بازی$/,'https://i5.walmartimages.com/seo/PlayVital-Pure-Series-Dockable-Model-Anti-Slip-Silicone-Cover-Skin-ps5-Controller-Soft-Rubber-Grip-Case-ps5-Wireless-Controller-Fits-Charging-Station_d375535c-ca72-4a8b-866a-2541be0178f6.a2cd410a8533e3c9e10f72e6e4501247.jpeg?odnBg=FFFFFF&odnHeight=573&odnWidth=573'],
+  [/^محافظ صفحه کنسول$/,'https://www.pbtech.com/pacific/imgprod/G/A/GAMLEN120663__1.jpg'],
+  [/^هدست گیمینگ$/,'https://img.danawa.com/prod_img/500000/920/785/img/5785920_1.jpg?_v=20230518162544&shrink=360%3A360'],
+  [/^پایه شارژر دسته$/,'https://i5.walmartimages.com/asr/382789e2-bf88-4e19-93b0-a40f89dd6903.81102b6ea9e67d61b8aa4149bf9aab3b.jpeg'],
+  [/^پایه نگهدارنده کنسول$/,'https://cdn.shoepping.at/medias/sys_master/cloud-images-1710-21068400/h56/haa/15387872886814/600Wx600H-246423-3/sony-vertical-stand-fuer-playstation-5-vertikaler-standfuss-1702487778359-345.jpeg'],
+  [/^کابل و شارژر کنسول$/,'https://a.allegroimg.com/original/11ab81/6023bfdf4263be4fa090a104bfe2/ZASILACZ-LADOWARKA-KABEL-USB-C-do-Konsoli-Nintedo-Switch-2-6A'],
+  [/^کیف و کاور کنسول$/,'https://www.proshop.dk/Images/915x900/3114024_65ca904bb495.jpg']
+ ];
+ const consoleAccessoryMatch=consoleAccessoryPhotos.find(([pattern])=>pattern.test(value));
+ if(consoleAccessoryMatch)return consoleAccessoryMatch[1];
  // Other storefront categories retain their existing photo rules.
  if(/^تجهیزات تولید محتوا و استریم$/.test(value))return 'https://cloudfront-us-east-1.images.arcpublishing.com/metroworldnews/HVMWRIUMKZAITHWFF3BS65PZ4Y.jpg';
  if(/^تجهیزات دزدگیر و اعلام سرقت$/.test(value))return 'https://image.made-in-china.com/2f0j00bldzHSNKGcuJ/Ldc-Screentouch-Keypad-Wired-Wireless-GSM-Burgular-Alarm-System.jpg';
