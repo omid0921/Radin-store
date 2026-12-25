@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v109-xbox-model-leaf-photos';
+const CACHE = 'radin-customer-v110-nintendo-model-leaf-photos';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [

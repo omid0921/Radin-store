@@ -378,6 +378,15 @@ function categoryPhoto(name=''){
  ];
  const xboxModelLeafMatch=xboxModelLeafPhotos.find(([pattern])=>pattern.test(value));
  if(xboxModelLeafMatch)return xboxModelLeafMatch[1];
+ // Dedicated photographs for the four nested Nintendo console categories.
+ const nintendoModelLeafPhotos=[
+  [/^سایر مدل های نینتندو$/,'https://www.nintendoverkaufen.de/assets/verkoop/img/tiles/consoles-gameboy.png'],
+  [/^نینتندو سوییچ \(Nintendo Switch\)$/,'https://walmartgt.vtexassets.com/arquivos/ids/899274/consola-nintendo-switch-neon-blue-and-red-0045496590093.webp?v=638969238071500000'],
+  [/^نینتندو سوییچ OLED$/,'https://cdn.tehnoezh.ua/0/0/0/9/4/8/7/8/000094878_545_545.jpeg'],
+  [/^نینتندو سوییچ لایت$/,'https://www.gamers-stop.com/cdn/shop/products/PhotoGrid_Plus_1607217444019_1200x.jpg?v=1671056883']
+ ];
+ const nintendoModelLeafMatch=nintendoModelLeafPhotos.find(([pattern])=>pattern.test(value));
+ if(nintendoModelLeafMatch)return nintendoModelLeafMatch[1];
  // Dedicated hero photograph for the combined networking, surveillance and content-creation category.
  if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://www.masquevideo.com/img/cms/menu/KIT_PTZ-EXTREMEISO.jpg';
  // Other storefront categories retain their existing photo rules.
