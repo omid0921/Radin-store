@@ -237,6 +237,27 @@ function categoryPhoto(name=''){
  ];
  const pcAccessoryMatch=pcAccessoryPhotos.find(([pattern])=>pattern.test(value));
  if(pcAccessoryMatch)return pcAccessoryMatch[1];
+ // Dedicated, distinct photographs for laptop and laptop-accessory subcategories.
+ const laptopAccessoryPhotos=[
+  [/^آداپتور و تبدیل‌های لپ‌تاپ$/,'https://3mk.global/wp-content/uploads/2024/11/3mk-HARDY-Laptop-Power-Adapter-65W-1.jpg'],
+  [/^باتری لپ‌تاپ$/,'https://cdn.subtel.it/913056-cellonic-al10a31-batteria-packard-bell-dot-se-1.jpg'],
+  [/^داک و هاب لپ‌تاپ$/,'https://ikrorwxhnoknjn5p-static.micyjz.com/cloud/lpBplKkrjlSRilrkirnrjl/1.jpg'],
+  [/^رم لپ‌تاپ \(Laptop RAM\)$/,'https://uquid.net/01/kf/H460b4cf46bae45e8ae19ee20b0a063696/DDR4-4GB-8GB-16GB-32GB-RAM-2133MHZ-2400MHZ-2666MHz-for-NOTEBOOK-PC4-17000S-PC4-25600S-SO.jpg'],
+  [/^سایر لوازم جانبی لپ‌تاپ$/,'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=85'],
+  [/^شارژر لپ‌تاپ$/,'https://aluratek.com/cdn/shop/files/aluratek-universal-65W-power-adapter-Main-min.jpg?v=1755292341&width=1200'],
+  [/^صفحه‌نمایش و LCD لپ‌تاپ$/,'https://down-my.img.susercontent.com/file/646409ead3953670bd0c7cfda7e7e689'],
+  [/^فن و سیستم خنک‌کننده لپ‌تاپ$/,'https://laptophaidang.com/pic/news/images/thay-quat-tan-nhiet-laptop%281%29.jpg'],
+  [/^قطعات و لوازم تعمیراتی لپ‌تاپ$/,'https://www.aks.ua/images/categories/2190.webp'],
+  [/^لپ‌تاپ$/,'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=85'],
+  [/^محافظ صفحه و بدنه لپ‌تاپ$/,'https://img.alicdn.com/bao/uploaded/i2/2212295955652/O1CN01AjU8ql1rcfLW03y4t_%21%210-item_pic.jpg'],
+  [/^هارد و حافظه SSD لپ‌تاپ$/,'https://cdn.mwave.com.au/images/400/kingston_nv3_1tb_pcie_40_nvme_m2_2280_ssd_snv3s1000g_ac78131_38016.jpg'],
+  [/^پایه و استند لپ‌تاپ$/,'https://desky.com/cdn/shop/products/Desky-Height-Adjustable-Laptop-Riser-for-desk_be1ba1f6-7e61-46d9-9719-0e9ac51170e9_750x.jpg?v=1750824692'],
+  [/^کول‌پد لپ‌تاپ$/,'https://sl-dev-s3.s3.amazonaws.com/product/seb8e1c706026416f985c4204e39f0194d-1762859155823.webp'],
+  [/^کیبورد و تاچ‌پد لپ‌تاپ$/,'https://guide-images.cdn.ifixit.com/igi/IJaCF4gpqaVSQLKH.medium'],
+  [/^کیف و کوله لپ‌تاپ$/,'https://media.brandinnovation.co.za/stores/feed-library/Amrod/BG-SC-360-B-GY-0/bg-sc-360-b-gy-03-no-logo_1024x1024.jpg?height=1026%3Fwidth%3D1000&height=800&width=1026']
+ ];
+ const laptopAccessoryMatch=laptopAccessoryPhotos.find(([pattern])=>pattern.test(value));
+ if(laptopAccessoryMatch)return laptopAccessoryMatch[1];
  // Other storefront categories retain their existing photo rules.
  if(/^تجهیزات تولید محتوا و استریم$/.test(value))return 'https://cloudfront-us-east-1.images.arcpublishing.com/metroworldnews/HVMWRIUMKZAITHWFF3BS65PZ4Y.jpg';
  if(/^تجهیزات دزدگیر و اعلام سرقت$/.test(value))return 'https://image.made-in-china.com/2f0j00bldzHSNKGcuJ/Ldc-Screentouch-Keypad-Wired-Wireless-GSM-Burgular-Alarm-System.jpg';
