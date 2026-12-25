@@ -647,12 +647,17 @@ function renderComboBaskets(){
  ];
  const collectionCards=collections.map(group=>{
   const related=rows.filter(b=>b.collectionKey===group.key);
-  const photos=group.photos.map((name,index)=>({name,url:categoryPhoto(name),index}));
+  const seen=new Set();
+  const productPhotos=related.flatMap(b=>Array.isArray(b.items)?b.items:[])
+   .filter(item=>item.imageUrl&&/^https:\/\//i.test(item.imageUrl))
+   .filter(item=>{const key=String(item.imageUrl).split('?')[0];if(seen.has(key))return false;seen.add(key);return true;})
+   .slice(0,3);
+  const photoMarkup=productPhotos.length
+   ?'<div class="combo-collection-real-photos '+(productPhotos.length===1?'is-single':productPhotos.length===2?'is-pair':'is-trio')+'">'+productPhotos.map((item,index)=>'<div class="combo-collection-real-photo"><img src="'+escapeHtml(item.imageUrl)+'" alt="'+escapeHtml(item.productName||'محصول واقعی این مجموعه')+'" loading="lazy" decoding="async"></div>').join('')+'</div>'
+   :'<div class="combo-collection-photo-pending"><span class="combo-collection-pending-mark" aria-hidden="true">R</span><strong>تصاویر اختصاصی این مجموعه</strong><small>پس از ثبت سبدهای واقعی نمایش داده می‌شوند</small></div>';
   return '<article class="combo-collection-card combo-collection-'+group.theme+'">'+
-   '<div class="combo-collection-art combo-collection-photo-art" role="img" aria-label="چیدمان تصویری محصولات مجموعه '+group.name+'">'+
-    '<div class="combo-collection-photo-main"><img src="'+escapeHtml(photos[0].url)+'" alt="'+escapeHtml(photos[0].name)+'" loading="lazy" decoding="async"></div>'+
-    '<div class="combo-collection-photo-side"><img src="'+escapeHtml(photos[1].url)+'" alt="'+escapeHtml(photos[1].name)+'" loading="lazy" decoding="async"><img src="'+escapeHtml(photos[2].url)+'" alt="'+escapeHtml(photos[2].name)+'" loading="lazy" decoding="async"></div>'+
-    '<span class="combo-collection-photo-shade"></span><small>'+group.tag+'</small>'+
+   '<div class="combo-collection-art combo-collection-photo-art" aria-label="تصاویر محصولات واقعی مجموعه '+group.name+'">'+
+    photoMarkup+'<span class="combo-collection-photo-shade"></span><small>'+group.tag+'</small>'+
    '</div>'+
    '<div class="combo-collection-copy"><h3>'+group.name+'</h3><p>'+group.desc+'</p><span class="combo-collection-count">'+(related.length?moneyCount(related.length)+' ترکیب آماده':'مجموعه در حال تکمیل')+'</span></div>'+
   '</article>';
