@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s);
 const money = value => window.RadinLocale.formatMoney(value);
-const state = { products: [], categories: [], comboBaskets: [], comboBasketFolders: [], customBasketSettings: { enabled: false }, customBasketSelections: [], cart: JSON.parse(localStorage.getItem('radin-cart') || '[]'), categoryViewId: null, checkoutAddresses: [], storeCreditBalance: 0n, referralCreditBalance: 0n, wholesalePermissions: { cashWholesale: false, creditWholesale: false }, selectedPaymentMethod: 'STANDARD', chequeMonths: 1 };
+const state = { products: [], categories: [], comboBaskets: [], comboBasketFolders: [], customBasketSettings: { enabled: true }, customBasketSelections: [], cart: JSON.parse(localStorage.getItem('radin-cart') || '[]'), categoryViewId: null, checkoutAddresses: [], storeCreditBalance: 0n, referralCreditBalance: 0n, wholesalePermissions: { cashWholesale: false, creditWholesale: false }, selectedPaymentMethod: 'STANDARD', chequeMonths: 1 };
 const apiBase = (window.RADIN_CONFIG?.API_BASE_URL || '').replace(/\/$/, '');
 function setMessage(text, show=true){ $('#message').textContent=text; $('#message').classList.toggle('hidden',!show); }
 function updateCartBadge(){ $('#cartCount').textContent=moneyCount(state.cart.reduce((n,x)=>n+(x.type==='custom'?(x.items||[]).reduce((a,i)=>a+i.quantity,0):x.qty),0)); }
@@ -61,7 +61,7 @@ async function loadData(){
    state.pricingType='RETAIL';
    state.wholesalePermissions={cashWholesale:false,creditWholesale:false};
    state.selectedPaymentMethod='STANDARD';
-   state.customBasketSettings={enabled:false};
+   state.customBasketSettings={enabled:true};
    showCatalog(saved.categories,saved.products,Array.isArray(saved.comboBaskets)?saved.comboBaskets:[],Array.isArray(saved.comboBasketFolders)?saved.comboBasketFolders:[]);
    const date=saved.savedAt?window.RadinLocale.formatDateTime(saved.savedAt):'نامشخص';
    $('#apiStatus').textContent='نمایش نسخه ذخیره‌شده؛ آفلاین';
@@ -84,7 +84,7 @@ async function loadData(){
    fetchApiGet(apiBase+'/public/custom-basket-settings').catch(()=>null),
    fetchApiGet(apiBase+'/public/combo-basket-folders').catch(()=>null)
   ]);
-  state.customBasketSettings=customBasketResponse?.ok?await customBasketResponse.json():{enabled:false};
+  state.customBasketSettings=customBasketResponse?.ok?await customBasketResponse.json():{enabled:true};
 
   if(!categoryResponse?.ok||!publicResponse?.ok)throw new Error('دریافت ویترین عمومی ناموفق بود');
   const categories=await categoryResponse.json();
