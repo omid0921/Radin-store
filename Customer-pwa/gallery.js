@@ -69,10 +69,7 @@
     const product = state.products.find(p => String(p.id) === String(productId));
     if (!product) return;
 
-    images = [...new Set([
-      product.imageUrl,
-      ...(Array.isArray(product.images) ? product.images : [])
-    ].filter(Boolean))].slice(0, 5);
+    images = productGalleryImages(product);
 
     if (!images.length) return;
 

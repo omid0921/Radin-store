@@ -227,6 +227,8 @@ function renderCategories(){
 }
 function openCategory(id){
  state.categoryViewId=id||null;
+ // A previous search must not silently hide products after entering a category.
+ $('#search').value='';
  $('#categoryFilter').value=state.categoryViewId||'';
  renderCategories();renderProducts();
 }
@@ -300,6 +302,14 @@ function scoreProductSearch(product, query){
   if (allText.includes(normalizeSearchText(query))) score += 12;
   return score + matched * 2;
 }
+function productGalleryImages(product){
+ const primary=typeof product?.imageUrl==='string'?product.imageUrl.trim():'';
+ const brand=String(product?.brand||'').trim().toLocaleLowerCase('en');
+ // AKO13/AE13 has a verified primary photo; its secondary gallery entries are not yet verified.
+ const isAkoModel=brand==='ako'||/ako-ae13-white\.png/i.test(primary);
+ const candidates=isAkoModel?[primary]:[primary,...(Array.isArray(product?.images)?product.images:[])];
+ return [...new Set(candidates.filter(url=>typeof url==='string').map(url=>url.trim()).filter(Boolean))].slice(0,5);
+}
 function renderProducts(){
  const q=normalizeSearchText($('#search').value);
  const cat=state.categoryViewId;
@@ -311,7 +321,7 @@ function renderProducts(){
   .filter(p=>!q||p._searchScore>0);
 
  const renderProductCard=p=>{
-  const images=[...new Set([p.imageUrl,...(Array.isArray(p.images)?p.images:[])].filter(Boolean))].slice(0,5);
+  const images=productGalleryImages(p);
   const imageHtml=images.length?'<button type="button" class="product-gallery-open" data-gallery-product="'+escapeHtml(p.id)+'" aria-label="مشاهده تصاویر '+escapeHtml(p.name)+'"><img class="product-image" src="'+escapeHtml(images[0])+'" alt="'+escapeHtml(p.name)+'" loading="lazy">'+(images.length>1?'<span class="gallery-image-count">'+images.length+' تصویر</span>':'')+'</button>':'';
   const variantHtml=p.variants.map(v=>{
    const inStock=Number(v.stockQuantity)>0;
@@ -326,16 +336,21 @@ function renderProducts(){
 
  const categoryOrder=new Map(state.categories.map((item,index)=>[item.id,index]));
  const groups=new Map();
- list.forEach(product=>{
-  const category=product.category||null;
-  const parent=category?.parentId?getCategory(category.parentId):null;
-  // Categories at depth 3 are grouped into their depth-2 family (e.g. all USB/Lightning cables under "کابل").
-  // Depth-2 families such as "هندزفری سیم دار" and "هدفون و هدست گیمینگ" remain separate rows.
-  const rowCategory=parent?.parentId?parent:category;
-  const key=rowCategory?.id||'__uncategorized__';
-  if(!groups.has(key))groups.set(key,{category:rowCategory,products:[]});
-  groups.get(key).products.push(product);
- });
+ if(cat){
+  // In a selected category, keep every matching descendant product in this category view.
+  // Do not regroup it under a parent row (which made subcategory results look absent).
+  groups.set(cat,{category:getCategory(cat),products:[...list]});
+ }else{
+  list.forEach(product=>{
+   const category=product.category||null;
+   const parent=category?.parentId?getCategory(category.parentId):null;
+   // On the storefront home view, group depth-3 categories into their depth-2 family.
+   const rowCategory=parent?.parentId?parent:category;
+   const key=rowCategory?.id||'__uncategorized__';
+   if(!groups.has(key))groups.set(key,{category:rowCategory,products:[]});
+   groups.get(key).products.push(product);
+  });
+ }
  const orderedGroups=[...groups.entries()].sort((a,b)=>{
   if(a[0]==='__uncategorized__')return 1;
   if(b[0]==='__uncategorized__')return -1;
