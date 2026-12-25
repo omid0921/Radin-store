@@ -2927,3 +2927,12 @@ body:has(.login-screen) #app{
  .radin-return-card{padding:11px}
  .radin-return-heading{align-items:flex-start}
 }
+
+
+/* Product management actions */
+.product-card-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #eee4d6}
+.product-card-actions .btn{min-height:42px}
+.product-active-state{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#edf7ef;color:#287a3d;font-size:11px;font-weight:700}
+.product-active-state.inactive{background:#f4eeee;color:#9b3939}
+.product-card-actions .btn.danger{background:#fff1ed;color:#a33e25;border:1px solid #f1c8bb}
+@media(max-width:650px){.product-card-actions{display:grid;grid-template-columns:1fr 1fr}.product-card-actions .product-active-state{grid-column:1/-1;justify-self:start}.product-card-actions .btn{width:100%;padding:10px 8px;font-size:12px}}
