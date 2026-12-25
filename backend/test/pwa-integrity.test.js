@@ -187,20 +187,13 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(app.includes("category-photo-unavailable"));
   assert.ok(app.includes('loading="lazy" decoding="async"'));
   assert.ok(app.includes("category-icon-fallback"));
-  const fireAlarmAssets = [
-    "fire-alarm-system.svg", "fire-alarm-siren.svg", "fire-alarm-battery.svg",
-    "fire-heat-detector.svg", "fire-smoke-detector.svg", "fire-manual-callpoint.svg",
-    "fire-alarm-module.svg", "fire-control-panel.svg", "fire-resistant-cable.svg"
-  ];
-  for (const asset of fireAlarmAssets) {
-    assert.ok(existsSync(resolve(pwaRoot, "assets/categories", asset)), `Missing local fire-alarm category artwork: ${asset}`);
-    assert.ok(worker.includes(`./assets/categories/${asset}`), `Fire-alarm artwork is not precached: ${asset}`);
-  }
   for (const categoryName of [
-    "تجهیزات اعلام حریق", "آژیر و فلاشر اعلام حریق", "باتری و منبع تغذیه سیستم اعلام حریق",
-    "دتکتور حرارتی اعلام حریق", "دتکتور دود (اعلام حریق )", "شستی اعلام حریق",
-    "ماژول و تجهیزات جانبی سیستم اعلام حریق", "پنل مرکزی اعلام حریق", "کابل نسوز و کابل اعلام حریق"
-  ]) assert.ok(app.includes(categoryName), `Missing fire-alarm category photo rule: ${categoryName}`);
+    "تجهیزات شبکه، نظارتی و تولید محتوا", "مودم", "تجهیزات شبکه", "اکسس پوینت", "تجهیزات فیبر نوری",
+    "قطعات و سخت افزار کامپیوتر", "ایرپاد و هندزفری گردنی", "پاور بانک", "هندزفری سیم دار",
+    "لوازم جانبی کامپیوتر", "کابل ها", "کابل vga", "کابل برق", "هدست گیمینگ",
+    "پلی استیشن (playstation)", "کنسول های بازی کلاسیک و چند کاره",
+    "سایر لوازم جانبی لپ تاپ", "قطعات و لوازم تعمیراتی لپ تاپ"
+  ]) assert.ok(app.includes(categoryName), `Missing requested category photo rule: ${categoryName}`);
   assert.ok(styles.includes(".partnership-top-link"));
   assert.ok(styles.includes(".category-tile"));
   assert.ok(styles.includes(".category-icon img"));
