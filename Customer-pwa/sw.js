@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v117-local-fire-alarm-category-art';
+const CACHE = 'radin-customer-v116-category-photo-exact-match-audit';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -38,15 +38,6 @@ const CORE = [
   "./assets/club/guide-cable.svg",
   "./assets/club/guide-battery.svg",
   "./assets/club/guide-audio.svg",
-  "./assets/categories/fire-alarm-system.svg",
-  "./assets/categories/fire-alarm-siren.svg",
-  "./assets/categories/fire-alarm-battery.svg",
-  "./assets/categories/fire-heat-detector.svg",
-  "./assets/categories/fire-smoke-detector.svg",
-  "./assets/categories/fire-manual-callpoint.svg",
-  "./assets/categories/fire-alarm-module.svg",
-  "./assets/categories/fire-control-panel.svg",
-  "./assets/categories/fire-resistant-cable.svg",
   "./club-content.js"
 ];
 
