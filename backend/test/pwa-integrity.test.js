@@ -237,7 +237,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-basket-image-grid"));
   assert.ok(styles.includes(".combo-basket-image-grid.is-many"));
   assert.ok(styles.includes(".combo-basket-image-tile"));
-  assert.ok(worker.includes("radin-customer-v119-combo-basket-mosaic"));
+  assert.ok(worker.includes("radin-customer-v120-custom-basket-enabled"));
 });
 
 
