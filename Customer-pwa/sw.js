@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v92-category-products-first';
+const CACHE = 'radin-customer-v93-multi-product-variants';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
