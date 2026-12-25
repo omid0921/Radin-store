@@ -300,10 +300,10 @@ function categoryPhoto(name=''){
  // Dedicated hero photograph for the combined networking, surveillance and content-creation category.
  if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://www.masquevideo.com/img/cms/menu/KIT_PTZ-EXTREMEISO.jpg';
  // Other storefront categories retain their existing photo rules.
- if(/^تجهیزات تولید محتوا و استریم$/.test(value))return 'https://cloudfront-us-east-1.images.arcpublishing.com/metroworldnews/HVMWRIUMKZAITHWFF3BS65PZ4Y.jpg';
- if(/^تجهیزات دزدگیر و اعلام سرقت$/.test(value))return 'https://image.made-in-china.com/2f0j00bldzHSNKGcuJ/Ldc-Screentouch-Keypad-Wired-Wireless-GSM-Burgular-Alarm-System.jpg';
- if(/^تجهیزات شبکه$/.test(value))return 'https://www.optocare.se/images/Optocare-fiber-tele-och-datanat-installation-fiberoptik-testinstrument-matprotokoll-netverksinstallation-prestanda-datanatverk.webp';
- if(/^مودم$/.test(value))return 'https://teknoklik.com/images/product/tp-link/2668/tp-link-archer-vr600-ac2100-1733mbps-5ghz-300mbps-24ghz-wi-fi-vdsladsl-modem-router_1000x1000_WMYPQIBGRT.jpg';
+ if(/^تجهیزات تولید محتوا و استریم$/.test(value))return 'https://ai-tool.ai/blog/img/how-to-start-a-youtube-channel.png';
+ if(/^تجهیزات دزدگیر و اعلام سرقت$/.test(value))return 'https://seguritechnology.com/img/sistemas%20de%20alarma.webp';
+ if(/^تجهیزات شبکه$/.test(value))return 'https://static.wixstatic.com/media/3adbca_ced48f500ae8443b9c443e2e8a9b36db~mv2.png/v1/fill/w_654%2Ch_524%2Cal_c%2Clg_1%2Cq_85%2Cenc_avif%2Cquality_auto/3adbca_ced48f500ae8443b9c443e2e8a9b36db~mv2.png';
+ if(/^مودم$/.test(value))return 'https://static.tp-link.com/upload/image-line/overview_03_normal_20221213023541h.jpg';
  if(/تجهیزات شبکه|شبکه|مودم|روتر|اینترنت/.test(value))return 'https://cdn.mtscdn.ru/upload/images/letniy-vybor-routerov-10.png/resize/960x960/';
  if(/تجهیزات نظارتی|نظارتی|امنیتی|دوربین|مداربسته/.test(value))return 'https://images.unsplash.com/photo-1715869618915-a7bf6608d4c3?auto=format&fit=crop&w=720&q=84';
  if(/لوازم\s*جانبی\s*(?:کنسول|گیم)|لوازم\s*(?:کنسول|گیم)|جانبی\s*(?:کنسول|گیم)|کنترلر|دسته بازی|هدست گیم|پایه شارژ/.test(value))return 'https://images.unsplash.com/photo-1789530012404-ae9d6285fc3e?auto=format&fit=crop&w=720&q=84';
