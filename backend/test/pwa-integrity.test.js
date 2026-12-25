@@ -229,7 +229,8 @@ test("customer-built basket selection is enabled for every in-stock product vari
   assert.ok(app.includes("customBasketSettings: { enabled: true }"));
   assert.ok(app.includes("state.customBasketSettings={enabled:true};"));
   assert.ok(app.includes("const customButton=state.customBasketSettings.enabled"));
-  assert.ok(app.includes("data-custom-select=\'"));
+  assert.ok(app.includes('data-custom-select="'));
+
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
   assert.ok(worker.includes("radin-customer-v120-custom-basket-enabled"));
