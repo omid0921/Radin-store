@@ -342,6 +342,19 @@ function categoryPhoto(name=''){
  ];
  const mobileCableLeafMatch=mobileCableLeafPhotos.find(([pattern])=>pattern.test(value));
  if(mobileCableLeafMatch)return mobileCableLeafMatch[1];
+ // Dedicated photographs for the eight nested computer battery categories.
+ const pcBatteryLeafPhotos=[
+  [/^باتری UPS$/,'https://media.adeo.com/mkp/c88ffeecef90c6c5caa5714ea98ab176/media.jpeg?fit=bounds&format=jpg&height=3000&quality=80&width=3000'],
+  [/^باتری سکه‌ای$/,'https://http2.mlstatic.com/D_NQ_NP_625799-MLA31356153153_072019-O.webp'],
+  [/^باتری شارژی$/,'https://www.soundtek.com.ar/static/img_productos/4204_2.webp'],
+  [/^باتری قلمی$/,'https://sayisik.com.tr/cdn/shop/files/WhatsAppGorsel2025-11-22saat13.10.57_e70d07cf.jpg?v=1763813734&width=1066'],
+  [/^باتری ماوس و کیبورد$/,'https://www.akyga.com/default/images/news/akyga-battery/FOTO1%20Akyga%20Battery%20batteries%20powering%20a%20wireless%20mouse.jpg'],
+  [/^باتری نیم‌قلمی$/,'https://cdn.abicart.com/shop/images/221104969-origpic-4697a2/ws75/126175/art75/h4969/HBBLR03GMAAA-im1.png'],
+  [/^باتری کتابی$/,'https://www.guitarwarehouse.co.uk/cdn/shop/files/s-l1600_700x700.jpg?v=1682436291'],
+  [/^شارژر باتری$/,'https://scale.coolshop-cdn.com/product-media.coolshop-cdn.com/23U7NX/faf24f9aaf02448387cec0a5848aa89e.png/f/gp-recyko-everyday-battery-charger-b441-usb-dock-d451-incl-4-x-aa-2100-mah-batteries.png']
+ ];
+ const pcBatteryLeafMatch=pcBatteryLeafPhotos.find(([pattern])=>pattern.test(value));
+ if(pcBatteryLeafMatch)return pcBatteryLeafMatch[1];
  // Dedicated hero photograph for the combined networking, surveillance and content-creation category.
  if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://www.masquevideo.com/img/cms/menu/KIT_PTZ-EXTREMEISO.jpg';
  // Other storefront categories retain their existing photo rules.
