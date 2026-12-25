@@ -221,3 +221,21 @@ test("storefront category counts include all active products and zero-stock prod
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
 });
+
+
+test("ready-made basket cards show a composite image for every component", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const styles = readFileSync(resolve(pwaRoot, "styles.css"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  assert.ok(app.includes("function renderComboBasketImage(b)"));
+  assert.ok(app.includes("const components=Array.isArray(b.items)?b.items:[]"));
+  assert.ok(app.includes("components.map(item=>"));
+  assert.ok(app.includes("item.imageUrl"));
+  assert.ok(app.includes("combo-basket-image-tile"));
+  assert.ok(app.includes("combo-basket-tile-name"));
+  assert.ok(app.includes("combo-basket-image-grid"));
+  assert.ok(styles.includes(".combo-basket-image-grid"));
+  assert.ok(styles.includes(".combo-basket-image-grid.is-many"));
+  assert.ok(styles.includes(".combo-basket-image-tile"));
+  assert.ok(worker.includes("radin-customer-v119-combo-basket-mosaic"));
+});
