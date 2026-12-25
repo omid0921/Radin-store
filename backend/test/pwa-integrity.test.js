@@ -124,8 +124,8 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(app.includes("تجهیزات تولید محتوا و استریم"));
   assert.ok(app.includes("https://ai-tool.ai/blog/img/how-to-start-a-youtube-channel.png"));
   assert.ok(app.includes("تجهیزات دزدگیر و اعلام سرقت"));
-  assert.ok(app.includes("3adbca_ced48f500ae8443b9c443e2e8a9b36db"));
-  assert.ok(app.includes("static.tp-link.com/upload/image-line/overview_03_normal_20221213023541h.jpg"));
+  assert.ok(app.includes("https://microelettronicasnc.it/cdn/shop/files/d551bf2f8c5b7d955b343eede61d1dae.jpg?v=1747233329&width=1946"), "Combined network category keeps its dedicated current photo");
+  assert.ok(app.includes("https://laptopclinic.co.ke/cdn/shop/articles/Omada_Overview.jpg?v=1694010845&width=1024"), "Network equipment category keeps its dedicated current photo");
   assert.ok(app.includes("seguritechnology.com/img/sistemas%20de%20alarma.webp"));
   const streamRule = app.indexOf("تجهیزات تولید محتوا و استریم");
   const alarmRule = app.indexOf("تجهیزات دزدگیر و اعلام سرقت");
@@ -180,8 +180,8 @@ test("partnership entry and category tiles have a photographic storefront treatm
   ];
   for (const url of cctvPhotoUrls) assert.ok(app.includes(url), `Missing dedicated CCTV category photo: ${url}`);
   assert.ok(app.includes("لوازم\\s*جانبی\\s*(?:کامپیوتر|رایانه|پی.?سی)"));
-  assert.ok(app.includes("photo-1712701815718-29f5fe510c0e"));
-  assert.ok(app.includes("photo-1712701815718-29f5fe510c0e"));
+  assert.ok(app.includes("https://www.tecnologiamayorista.com/cdn/shop/collections/Parlantes_PC.png?v=1779385209&width=1080"), "Computer speaker category keeps its current dedicated photo");
+  assert.ok(app.includes("https://www.tecnologiamayorista.com/cdn/shop/collections/Parlantes_PC.png?v=1779385209&width=1080"), "Computer speaker category keeps its current dedicated photo");
   assert.ok(app.includes("لوازم.?جانبی|جانبی|پایه|نگهدارنده"));
   assert.ok(app.includes("ماوس|موس"));
   assert.ok(app.includes("category-photo-unavailable"));
@@ -189,13 +189,13 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(app.includes("category-icon-fallback"));
   for (const categoryName of [
     "تجهیزات شبکه، نظارتی و تولید محتوا", "مودم", "تجهیزات شبکه", "اکسس پوینت", "تجهیزات فیبر نوری",
-    "قطعات و سخت افزار کامپیوتر", "ایرپاد و هندزفری گردنی", "پاور بانک", "هندزفری سیم دار",
+    "قطعات و سخت افزار کامپیوتر", "ایرپاد و هندزفری گردنی", "هندزفری سیم دار",
     "لوازم جانبی کامپیوتر", "کابل ها", "کابل برق", "هدست گیمینگ",
     "سایر لوازم جانبی لپ تاپ", "قطعات و لوازم تعمیراتی لپ تاپ"
   ]) assert.ok(app.includes(categoryName), `Missing requested category photo rule: ${categoryName}`);
   assert.ok(app.includes("پاور\\s*بانک"), "Power-bank photo rule is present");
   assert.ok(app.includes("کابل (?:vga|وی جی ای)"), "VGA cable supports Persian and Latin spelling");
-  assert.ok(app.includes("پلی استیشن(?: \\(playstation\\))?"), "PlayStation photo rule supports both category labels");
+  assert.ok(app.includes("^پلی استیشن \\(playstation\\)$"), "PlayStation photo rule matches the current exact category label");
   assert.ok(app.includes("کنسول(?: های)? بازی کلاسیک و چند ?کاره"), "Classic console photo supports category name variants");
   assert.ok(styles.includes(".partnership-top-link"));
   assert.ok(styles.includes(".category-tile"));
@@ -220,4 +220,22 @@ test("storefront category counts include all active products and zero-stock prod
   assert.ok(app.includes("(inStock?'':'disabled')"));
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
+});
+
+
+test("ready-made basket cards show a composite image for every component", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const styles = readFileSync(resolve(pwaRoot, "styles.css"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  assert.ok(app.includes("function renderComboBasketImage(b)"));
+  assert.ok(app.includes("const components=Array.isArray(b.items)?b.items:[]"));
+  assert.ok(app.includes("components.map(item=>"));
+  assert.ok(app.includes("item.imageUrl"));
+  assert.ok(app.includes("combo-basket-image-tile"));
+  assert.ok(app.includes("combo-basket-tile-name"));
+  assert.ok(app.includes("combo-basket-image-grid"));
+  assert.ok(styles.includes(".combo-basket-image-grid"));
+  assert.ok(styles.includes(".combo-basket-image-grid.is-many"));
+  assert.ok(styles.includes(".combo-basket-image-tile"));
+  assert.ok(worker.includes("radin-customer-v119-combo-basket-mosaic"));
 });

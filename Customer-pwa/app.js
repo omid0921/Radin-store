@@ -296,7 +296,6 @@ function categoryPhoto(name=''){
  ];
  const networkAccessoryMatch=networkAccessoryPhotos.find(([pattern])=>pattern.test(value));
  if(networkAccessoryMatch)return networkAccessoryMatch[1];
- if(/^تجهیزات شبکه$/.test(value))return 'https://laptopclinic.co.ke/cdn/shop/articles/Omada_Overview.jpg?v=1694010845&width=1024';
  // Dedicated photographs for the fifteen security-alarm subcategories.
  const securityAlarmPhotos=[
   [/^آژیر و بلندگوی دزدگیر اماکن$/,'https://www.easyalarm.it/cdn/shop/files/StreetSirenAjaxSystemperEasyAlarmbianca.png?v=1739229975'],
@@ -397,7 +396,7 @@ function categoryPhoto(name=''){
  const mainCategoryHeroMatch=mainCategoryHeroPhotos.find(([pattern])=>pattern.test(value));
  if(mainCategoryHeroMatch)return mainCategoryHeroMatch[1];
  // Dedicated hero photograph for the combined networking, surveillance and content-creation category.
- if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://laptopclinic.co.ke/cdn/shop/articles/Omada_Overview.jpg?v=1694010845&width=1024';
+ if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://microelettronicasnc.it/cdn/shop/files/d551bf2f8c5b7d955b343eede61d1dae.jpg?v=1747233329&width=1946';
  // Other storefront categories retain their existing photo rules.
  if(/^تجهیزات تولید محتوا و استریم$/.test(value))return 'https://ai-tool.ai/blog/img/how-to-start-a-youtube-channel.png';
  if(/^تجهیزات دزدگیر و اعلام سرقت$/.test(value))return 'https://seguritechnology.com/img/sistemas%20de%20alarma.webp';
@@ -607,9 +606,28 @@ function renderCustomBasketBuilder(){
  (details.length?'<div class="custom-basket-selected">'+details.map(item=>'<div class="custom-basket-row"><div><strong>'+escapeHtml(item.title)+'</strong><small>'+money(item.price)+' برای هر عدد</small></div><div class="qty"><button type="button" data-custom-dec="'+escapeHtml(item.variantId)+'" '+(item.quantity<=1?'disabled':'')+'>−</button><span>'+moneyCount(item.quantity)+'</span><button type="button" data-custom-inc="'+escapeHtml(item.variantId)+'" '+(item.quantity>=Math.min(10,item.stock)?'disabled':'')+'>+</button><button type="button" data-custom-remove="'+escapeHtml(item.variantId)+'">حذف</button></div></div>').join('')+'</div>':'<p class="muted">از کارت کالاها، گزینه «انتخاب سبدی» را بزن تا مدل‌ها اینجا اضافه شوند.</p>')+
  '<div class="custom-basket-footer"><span>تخفیف نهایی بر اساس سود واقعی و در سرور محاسبه می‌شود؛ قیمت این بخش فعلاً برآوردی است.</span><button type="button" class="add" data-custom-add-cart '+(selected.length<5?'disabled':'')+'>افزودن سبد انتخابی به سبد خرید</button></div>';
 }
+function renderComboBasketImage(b){
+ const components=Array.isArray(b.items)?b.items:[];
+ if(components.length){
+  const layoutClass=components.length>=5?'is-many':'is-pair';
+  const tiles=components.map(item=>{
+   const name=String(item.productName||'کالای سبد');
+   const variant=String(item.variantTitle||'');
+   const alt=name+(variant?'، '+variant:'');
+   const photo=item.imageUrl
+    ?'<img src="'+escapeHtml(item.imageUrl)+'" alt="'+escapeHtml(alt)+'" loading="lazy" decoding="async">'
+    :'<span class="combo-basket-tile-placeholder" aria-hidden="true">🛍️</span>';
+   return '<div class="combo-basket-image-tile"><div class="combo-basket-tile-photo">'+photo+'</div><span class="combo-basket-tile-name">'+escapeHtml(name)+'</span><small>× '+moneyCount(item.quantity)+'</small></div>';
+  }).join('');
+  return '<div class="combo-basket-image-grid '+layoutClass+'" aria-label="تصویر ترکیبی اقلام سبد '+escapeHtml(b.title)+'">'+tiles+'</div>';
+ }
+ return b.imageUrl
+  ?'<img class="product-image combo-basket-image" src="'+escapeHtml(b.imageUrl)+'" alt="'+escapeHtml(b.title)+'" loading="lazy" decoding="async">'
+  :'<div class="combo-basket-image-placeholder">🛍️</div>';
+}
 function renderComboBasketCard(b){
- const image=b.imageUrl?'<img class="product-image combo-basket-image" src="'+escapeHtml(b.imageUrl)+'" alt="'+escapeHtml(b.title)+'" loading="lazy">':'<div class="combo-basket-image-placeholder">🛍️</div>';
- const items=b.items.map(i=>'<li>'+escapeHtml(i.productName)+' · '+escapeHtml(i.variantTitle)+' <span>× '+moneyCount(i.quantity)+'</span></li>').join('');
+ const image=renderComboBasketImage(b);
+ const items=(Array.isArray(b.items)?b.items:[]).map(i=>'<li>'+escapeHtml(i.productName)+' · '+escapeHtml(i.variantTitle)+' <span>× '+moneyCount(i.quantity)+'</span></li>').join('');
  return '<article class="product combo-basket-card">'+image+'<div class="eyebrow">پیشنهاد ویژه رادین</div><h3>'+escapeHtml(b.title)+'</h3>'+(b.description?'<p class="combo-basket-description">'+escapeHtml(b.description)+'</p>':'')+'<ul class="combo-basket-items">'+items+'</ul><div class="combo-basket-price-row"><span>قیمت اجزا</span><del>'+money(b.subtotal)+'</del></div><div class="combo-basket-price-row combo-basket-final"><span>قیمت نهایی سبد</span><strong>'+money(b.finalPrice)+'</strong></div><div class="stock">ظرفیت فعلی: '+moneyCount(b.availableQuantity)+' سبد</div><button type="button" class="add" data-add-combo="'+escapeHtml(b.id)+'">افزودن سبد به خرید</button></article>';
 }
 function renderComboBaskets(){
