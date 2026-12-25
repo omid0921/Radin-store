@@ -306,7 +306,7 @@ function productGalleryImages(product){
  const primary=typeof product?.imageUrl==='string'?product.imageUrl.trim():'';
  const brand=String(product?.brand||'').trim().toLocaleLowerCase('en');
  // AKO13/AE13 has a verified primary photo; its secondary gallery entries are not yet verified.
- const isAkoModel=brand==='ako'||/ako-ae13-white\\.png/i.test(primary);
+ const isAkoModel=brand==='ako'||/ako-ae13-white\.png/i.test(primary);
  const candidates=isAkoModel?[primary]:[primary,...(Array.isArray(product?.images)?product.images:[])];
  return [...new Set(candidates.filter(url=>typeof url==='string').map(url=>url.trim()).filter(Boolean))].slice(0,5);
 }
