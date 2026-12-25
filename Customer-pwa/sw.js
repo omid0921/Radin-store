@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v96-airpods-neckband-category-image';
+const CACHE = 'radin-customer-v97-pc-accessory-category-photos';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
