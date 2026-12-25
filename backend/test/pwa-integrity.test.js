@@ -243,10 +243,15 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(app.includes("کامپیوتر و میزکار"));
   assert.ok(app.includes("لوازم جانبی کنسول"));
   assert.ok(app.includes("combo-collection-grid"));
+  assert.ok(app.includes("combo-collection-photo-main"));
+  assert.ok(app.includes("combo-collection-photo-side"));
+  assert.ok(!app.includes("combo-collection-icon"));
   assert.ok(app.includes("combo-folder-grid"));
   assert.ok(styles.includes(".combo-collection-card"));
+  assert.ok(styles.includes(".combo-collection-photo-art"));
+  assert.ok(styles.includes(".combo-collection-photo-main img"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v121-curated-basket-world"));
+  assert.ok(worker.includes("radin-customer-v122-photo-led-collections"));
 });
 
 
@@ -260,5 +265,5 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v121-curated-basket-world"));
+  assert.ok(worker.includes("radin-customer-v122-photo-led-collections"));
 });
