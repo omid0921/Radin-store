@@ -129,6 +129,16 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(app.includes("photo-1789530012404-ae9d6285fc3e"));
   assert.ok(app.includes("photo-1586745370973-343d1ba81ed2"), "Computer accessories keep their dedicated photo");
   assert.ok(app.includes("photo-1752832902114-825ca9c530d7"), "Mobile accessories keep their dedicated photo");
+  const mobileAccessoryBlock = app.match(/const mobileAccessoryPhotos=\\[([\\s\\S]*?)\\n \\];/)?.[1] || "";
+  const mobileAccessoryPhotoUrls = [...mobileAccessoryBlock.matchAll(/'https:\\/\\/[^']+'/g)].map(match => match[0]);
+  assert.equal(mobileAccessoryPhotoUrls.length, 12, "All 12 mobile-accessory subcategories have dedicated photos");
+  assert.equal(new Set(mobileAccessoryPhotoUrls).size, 12, "Mobile-accessory photo URLs must be unique");
+  for (const categoryPattern of [
+    "^اسپیکر$", "^اکسسوری و لوازم (?:تزئینی|تزیینی)$", "^ایرپاد و هندزفری گردنی$",
+    "^سایر لوازم جانبی$", "^شارژر و (?:آداپتور|اداپتور|ادابتور)$", "^فلش و مموری$",
+    "^قاب و گلس$", "^هدفون و هدست گیمینگ$", "^هندزفری سیم دار$", "^هولدر$",
+    "^پاور (?:بانک|یانک)$", "^کابل$"
+  ]) assert.ok(mobileAccessoryBlock.includes(categoryPattern), `Missing mobile-accessory category rule: ${categoryPattern}`);
   assert.ok(app.includes("Consoles-playstation-new"), "Console category keeps its dedicated photo");
   assert.ok(app.includes("photo-1566476927456-446189d7b1ca"), "Laptop category keeps its dedicated photo");
   const cctvPhotoUrls = [
@@ -166,7 +176,7 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(styles.includes(".category-icon img"));
   assert.ok(styles.includes("min-height:184px!important"));
   assert.ok(styles.includes(".category-photo-unavailable"));
-  assert.ok(worker.includes("radin-customer-v93-multi-product-variants"));
+  assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
   assert.ok(worker.includes("./radin-partnership-category-showcase.css"));
 });
 
@@ -183,5 +193,5 @@ test("storefront category counts include all active products and zero-stock prod
   assert.ok(app.includes("(inStock?'موجودی: '+moneyCount(v.stockQuantity)+' عدد':'ناموجود — موجودی: ۰ عدد')"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  assert.ok(worker.includes("radin-customer-v93-multi-product-variants"));
+  assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
 });
