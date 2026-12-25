@@ -159,33 +159,50 @@ function categoryPhoto(name=''){
  // Dedicated product photographs for all 19 CCTV subcategories.
  // Keep these exact-name matches ahead of broader category fallbacks.
  const cctvPhotos=[
-  [/^تجهیزات ups و برق اضطراری دوربین مدار بسته$/,'https://cdn.dedeman.ro/media/catalog/product/1/0/1094080_1.jpg'],
-  [/^تجهیزات انتقال تصویر دوربین مدار بسته$/,'https://images.nexusapp.co/assets/91/70/92/9799834.jpg'],
-  [/^تجهیزات بی سیم انتقال تصویر دوربین مدار بسته$/,'https://ueevii.com/cdn/shop/files/453_94447462-87a3-4969-ad9e-b3139b9c255f.jpg?v=1748311440'],
+  [/^تجهیزات ups و برق اضطراری دوربین مدار\s*بسته$/,'https://cdn.dedeman.ro/media/catalog/product/1/0/1094080_1.jpg'],
+  [/^تجهیزات انتقال تصویر دوربین مدار\s*بسته$/,'https://images.nexusapp.co/assets/91/70/92/9799834.jpg'],
+  [/^تجهیزات بی سیم انتقال تصویر دوربین مدار\s*بسته$/,'https://ueevii.com/cdn/shop/files/453_94447462-87a3-4969-ad9e-b3139b9c255f.jpg?v=1748311440'],
   [/^تجهیزات کنترل دسترسی و ورود و خروج$/,'https://www.montersi.pl/118206-medium_default/ds-k1t502-terminal-kontroli-dostepu-.jpg'],
-  [/^تستر و ابزار تست دوربین مدار بسته$/,'https://imgaz.staticbg.com/thumb/large/oaupload/banggood/images/AC/0A/e67d8d2b-e79b-49a5-8751-9126dbbdaed2.jpg.webp'],
-  [/^جعبه تقسیم و باکس اتصالات دوربین مدار بسته$/,'https://oossxx.com/cdn/shop/files/3_7441f905-2e14-4ea8-ac16-717c00d596d2.jpg?v=1723094352'],
-  [/^دستگاه ضبط \( dvr\)$/,'https://www.sannce.de/cdn/shop/files/DN81BRV2.1.jpg?v=1722493321'],
-  [/^دستگاه ضبط \( nvr\)$/,'https://assets.umart.com.au/newsite/images/202309/source_img/Network-Video-Recorders-TP-Link-VIGI-NVR1008H-8P-8-Channel-PoE-Network-Video-Recorder-3.webp'],
-  [/^دوربین مدار بسته$/,'https://images.unsplash.com/photo-1715869618915-a7bf6608d4c3?auto=format&fit=crop&w=720&q=84'],
-  [/^رک و تجهیزات نصب سیستم دوربین مدار بسته$/,'https://down-ph.img.susercontent.com/file/ph-11134207-7r991-lxl5pl4gp1epda'],
-  [/^سوییچ poe دوربین مدار بسته$/,'https://toko.nale.co.id/wp-content/uploads/2024/09/DS-3E1510P-EI-M.jpg'],
-  [/^مانیتور و نمایشگر سیستم دوربین مدار بسته$/,'https://cpcireland.farnell.com/productimages/large/en_GB/SR11448-40.jpg'],
-  [/^منبع تغذیه دوربین مدار بسته$/,'https://tritekexpress.com/cdn/shop/products/DB-12VDC-9-10A__55580.1562949974.1280.1280.jpg?v=1705604965'],
-  [/^میکروفون و تجهیزات ضبط صدای دوربین مدار بسته$/,'https://image.made-in-china.com/202f0j00dDWUFJYElNqv/Wdm-Specialize-Ultraclear-Original-Sound-Low-Noise-Processing-CCTV-Monitor-Sound-Pickup.webp'],
-  [/^هارد مخصوص دوربین مدار بسته$/,'https://cdn11.bigcommerce.com/s-zbabt7ht4y/images/stencil/590x590/products/54425/85544/WD101PURZ__72987.1705581085.jpg?c=2'],
-  [/^پایه و براکت نصب دوربین مدار بسته$/,'https://m.media-amazon.com/images/I/21-amotRnbS._AC_US1000_.jpg'],
+  [/^تستر و ابزار تست دوربین مدار\s*بسته$/,'https://imgaz.staticbg.com/thumb/large/oaupload/banggood/images/AC/0A/e67d8d2b-e79b-49a5-8751-9126dbbdaed2.jpg.webp'],
+  [/^جعبه تقسیم و باکس اتصالات دوربین مدار\s*بسته$/,'https://oossxx.com/cdn/shop/files/3_7441f905-2e14-4ea8-ac16-717c00d596d2.jpg?v=1723094352'],
+  [/^دستگاه ضبط \( ?dvr\)$/,'https://www.sannce.de/cdn/shop/files/DN81BRV2.1.jpg?v=1722493321'],
+  [/^دستگاه ضبط \( ?nvr\)$/,'https://assets.umart.com.au/newsite/images/202309/source_img/Network-Video-Recorders-TP-Link-VIGI-NVR1008H-8P-8-Channel-PoE-Network-Video-Recorder-3.webp'],
+  [/^دوربین مدار\s*بسته$/,'https://images.unsplash.com/photo-1715869618915-a7bf6608d4c3?auto=format&fit=crop&w=720&q=84'],
+  [/^رک و تجهیزات نصب سیستم دوربین مدار\s*بسته$/,'https://down-ph.img.susercontent.com/file/ph-11134207-7r991-lxl5pl4gp1epda'],
+  [/^سو(?:ییچ|ئیچ) poe دوربین مدار\s*بسته$/,'https://toko.nale.co.id/wp-content/uploads/2024/09/DS-3E1510P-EI-M.jpg'],
+  [/^مانیتور و نمایشگر سیستم دوربین مدار\s*بسته$/,'https://cpcireland.farnell.com/productimages/large/en_GB/SR11448-40.jpg'],
+  [/^منبع تغذیه دوربین مدار\s*بسته$/,'https://tritekexpress.com/cdn/shop/products/DB-12VDC-9-10A__55580.1562949974.1280.1280.jpg?v=1705604965'],
+  [/^میکروفون و تجهیزات ضبط صدای دوربین مدار\s*بسته$/,'https://image.made-in-china.com/202f0j00dDWUFJYElNqv/Wdm-Specialize-Ultraclear-Original-Sound-Low-Noise-Processing-CCTV-Monitor-Sound-Pickup.webp'],
+  [/^هارد مخصوص دوربین مدار\s*بسته$/,'https://cdn11.bigcommerce.com/s-zbabt7ht4y/images/stencil/590x590/products/54425/85544/WD101PURZ__72987.1705581085.jpg?c=2'],
+  [/^پایه و براکت نصب دوربین مدار\s*بسته$/,'https://m.media-amazon.com/images/I/21-amotRnbS._AC_US1000_.jpg'],
   [/^کابل و اتصالات$/,'https://www.kenable.co.uk/media/catalog/product/9/7/97680_3471.jpg'],
-  [/^کاور و محفظه محافظ دوربین مدار بسته$/,'https://down-id.img.susercontent.com/file/sg-11134201-7repe-m2nes7sbdn9ice'],
+  [/^کاور و محفظه محافظ دوربین مدار\s*بسته$/,'https://down-id.img.susercontent.com/file/sg-11134201-7repe-m2nes7sbdn9ice'],
   [/^کیبورد و ماوس مخصوص دستگاه dvr و nvr$/,'https://cdn11.bigcommerce.com/s-xzfjt4oy/images/stencil/1280x1280/products/13541/113574/HardwarePartImage__70438.1726156390.jpg?c=2']
  ];
  const matched=cctvPhotos.find(([pattern])=>pattern.test(value));
  if(matched)return matched[1];
+ // Dedicated, distinct photos for the 12 existing mobile-accessory subcategories.
+ const mobileAccessoryPhotos=[
+  [/^اسپیکر$/,'https://i5.walmartimages.com/seo/onn-Small-Rugged-Portable-Bluetooth-Speaker-Cobalt_f55b0ff2-d83c-476d-8453-a74c765e896d.c37e2fcb86648bc4c4e4dedd814e94a4.jpeg'],
+  [/^اکسسوری و لوازم تزئینی$/,'https://stat.ameba.jp/user_images/20260408/12/rakutensale-12/ba/b7/p/o0620041315769193498.png'],
+  [/^ایرپاد و هندزفری گردنی$/,'https://www.mivi.in/cdn/shop/files/A25Collar1-Black.png?v=1710584835&width=1445'],
+  [/^سایر لوازم جانبی$/,'https://www.5core.com/cdn/shop/collections/Mobile_Accessories_20_items.jpg?v=1766432346'],
+  [/^شارژر و (?:اداپتور|آداپتور)$/,'https://www.avetic.fr/5731-large_default/59122-chargeur-rapide-usb-c-20w-blanc-puce-ic.jpg'],
+  [/^فلش و مموری$/,'https://cdn.asi.do/9x1z0zhvytucn3w6u38h4n7fmj81'],
+  [/^قاب و گلس$/,'https://image.qwenlm.ai/public_source/30d0b7c6-2f2a-4fff-95df-55ef01b2df97/12aab5e32-1b6d-4cd7-a68c-c9ef5948a8e3.png'],
+  [/^هدفون و هدست گیمینگ$/,'https://images.tcdn.com.br/img/img_prod/670412/headset_gamer_havit_gamenote_h659d_rgb_preto_4065_1_e66415693d6116319c1c22455f216a40.jpg'],
+  [/^هندزفری سیم دار$/,'https://s.f.kz/prod/3374/3373314_1000.jpg'],
+  [/^هولدر$/,'https://down-br.img.susercontent.com/file/sg-11134201-8261e-mli2x0pkjxfpc0'],
+  [/^پاور\s*بانک$/,'https://erdshop.com/cdn/shop/files/PB-20KE_White_1.webp?v=1779281429'],
+  [/^کابل$/,'https://cdn.idealo.com/folder/Product/205222/1/205222179/s1_produktbild_max/xiaomi-bhr4422gl-mi-usb-a-to-usb-c-1m-white.jpg']
+ ];
+ const mobileAccessoryMatch=mobileAccessoryPhotos.find(([pattern])=>pattern.test(value));
+ if(mobileAccessoryMatch)return mobileAccessoryMatch[1];
  // Bright, dedicated photographs for the computer-hardware subcategories.
  // Exact category-name matches prevent every PC subcategory from sharing one generic image.
  const pcHardwarePhotos=[
   [/^حافظه ssd$/,'https://cdn.mwave.com.au/images/400/kingston_nv3_1tb_pcie_40_nvme_m2_2280_ssd_snv3s1000g_ac78131_38016.jpg'],
-  [/^خنک کننده پردازنده cpu$/,'https://files.pccasegear.com/images/1588893739-BK006-thb.jpg'],
+  [/^خنک کننده پردازنده(?: \(cpu cooler\)| cpu cooler| cpu)?$/,'https://files.pccasegear.com/images/1588893739-BK006-thb.jpg'],
   [/^درایو نوری(?: کامپیوتر)?$/,'https://images.tcdn.com.br/img/img_prod/833676/gravador_dvd_z_907_1_249e57b1f0fb9a875ef5db941c47af1a.jpg'],
   [/^رم کامپیوتر$/,'https://dcdn-us.mitiendanube.com/stores/002/134/471/products/memoria-ram-ddr4-8gb-3200mhz-kingston-sin-disipador-kvr32n22s8l-8-foto-2-951353e0fcf9af236b17043978979132-1024-1024.webp'],
   [/^سایر قطعات سخت افزاری$/,'https://cdn.mujnody.cz/user/ilevne-cz/category/268eActKCT1763810746.png'],
