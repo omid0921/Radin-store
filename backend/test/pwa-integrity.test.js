@@ -111,7 +111,7 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.equal(new Set(categoryPhotoUrls).size, categoryPhotoUrls.length, "Category photo URLs must be unique");
   assert.ok(app.includes("تجهیزات شبکه|شبکه|مودم|روتر|اینترنت"));
   assert.ok(app.includes("تجهیزات تولید محتوا و استریم"));
-  assert.ok(app.includes("https://cloudfront-us-east-1.images.arcpublishing.com/metroworldnews/HVMWRIUMKZAITHWFF3BS65PZ4Y.jpg"));
+  assert.ok(app.includes("https://ai-tool.ai/blog/img/how-to-start-a-youtube-channel.png"));
   assert.ok(app.includes("تجهیزات دزدگیر و اعلام سرقت"));
   assert.ok(app.includes("Optocare-fiber-tele-och-datanat-installation"));
   assert.ok(app.includes("tp-link-archer-vr600"));
