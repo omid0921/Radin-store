@@ -239,22 +239,22 @@ function categoryPhoto(name=''){
  if(pcAccessoryMatch)return pcAccessoryMatch[1];
  // Dedicated, distinct photographs for laptop and laptop-accessory subcategories.
  const laptopAccessoryPhotos=[
-  [/^آداپتور و تبدیل‌های لپ‌تاپ$/,'https://3mk.global/pub/media/description/upload/img-products/ergonode/hardy%C2%AE-laptop-power-adapter-65w-3-2-m-black-ecom.jpg'],
-  [/^باتری لپ‌تاپ$/,'https://cdn.subtel.it/913056-cellonic-al10a31-batteria-packard-bell-dot-se-it-1.jpg?class=pdpmain'],
-  [/^داک و هاب لپ‌تاپ$/,'https://ikrorwxhnoknjn5p-static.micyjz.com/cloud/lpBplKkrjlSRilrkirnrjl/1.jpg'],
-  [/^رم لپ‌تاپ \(Laptop RAM\)$/,'https://uquid.net/01/kf/H460b4cf46bae45e8ae19ee20b0a063696/DDR4-4GB-8GB-16GB-32GB-RAM-2133MHZ-2400MHZ-2666MHz-for-NOTEBOOK-PC4-17000S-PC4-25600S-SO.jpg'],
-  [/^سایر لوازم جانبی لپ‌تاپ$/,'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=85'],
-  [/^شارژر لپ‌تاپ$/,'https://aluratek.com/cdn/shop/files/aluratek-universal-65W-power-adapter-Main-min.jpg?v=1755292341&width=1200'],
-  [/^صفحه‌نمایش و LCD لپ‌تاپ$/,'https://down-my.img.susercontent.com/file/646409ead3953670bd0c7cfda7e7e689'],
-  [/^فن و سیستم خنک‌کننده لپ‌تاپ$/,'https://laptophaidang.com/pic/news/images/thay-quat-tan-nhiet-laptop%281%29.jpg'],
-  [/^قطعات و لوازم تعمیراتی لپ‌تاپ$/,'https://www.aks.ua/images/categories/2190.webp'],
-  [/^لپ‌تاپ$/,'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=85'],
-  [/^محافظ صفحه و بدنه لپ‌تاپ$/,'https://img.alicdn.com/bao/uploaded/i2/2212295955652/O1CN01AjU8ql1rcfLW03y4t_%21%210-item_pic.jpg'],
-  [/^هارد و حافظه SSD لپ‌تاپ$/,'https://cdn.mwave.com.au/images/400/kingston_nv3_1tb_pcie_40_nvme_m2_2280_ssd_snv3s1000g_ac78131_38016.jpg'],
-  [/^پایه و استند لپ‌تاپ$/,'https://desky.com/cdn/shop/products/Desky-Height-Adjustable-Laptop-Riser-for-desk_be1ba1f6-7e61-46d9-9719-0e9ac51170e9_750x.jpg?v=1750824692'],
-  [/^کول‌پد لپ‌تاپ$/,'https://sl-dev-s3.s3.amazonaws.com/product/seb8e1c706026416f985c4204e39f0194d-1762859155823.webp'],
-  [/^کیبورد و تاچ‌پد لپ‌تاپ$/,'https://guide-images.cdn.ifixit.com/igi/IJaCF4gpqaVSQLKH.medium'],
-  [/^کیف و کوله لپ‌تاپ$/,'https://media.brandinnovation.co.za/stores/feed-library/Amrod/BG-SC-360-B-GY-0/bg-sc-360-b-gy-03-no-logo_1024x1024.jpg?height=1026%3Fwidth%3D1000&height=800&width=1026']
+  [/^آداپتور و تبدیل های لپ تاپ$/,'https://3mk.global/pub/media/description/upload/img-products/ergonode/hardy%C2%AE-laptop-power-adapter-65w-3-2-m-black-ecom.jpg'],
+  [/^باتری لپ تاپ$/,'https://cdn.subtel.it/913056-cellonic-al10a31-batteria-packard-bell-dot-se-it-1.jpg?class=pdpmain'],
+  [/^داک و هاب لپ تاپ$/,'https://ikrorwxhnoknjn5p-static.micyjz.com/cloud/lpBplKkrjlSRilrkirnrjl/1.jpg'],
+  [/^رم لپ تاپ \(laptop ram\)$/,'https://uquid.net/01/kf/H460b4cf46bae45e8ae19ee20b0a063696/DDR4-4GB-8GB-16GB-32GB-RAM-2133MHZ-2400MHZ-2666MHz-for-NOTEBOOK-PC4-17000S-PC4-25600S-SO.jpg'],
+  [/^سایر لوازم جانبی لپ تاپ$/,'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=85'],
+  [/^شارژر لپ تاپ$/,'https://aluratek.com/cdn/shop/files/aluratek-universal-65W-power-adapter-Main-min.jpg?v=1755292341&width=1200'],
+  [/^صفحه نمایش و lcd لپ تاپ$/,'https://down-my.img.susercontent.com/file/646409ead3953670bd0c7cfda7e7e689'],
+  [/^فن و سیستم خنک کننده لپ تاپ$/,'https://laptophaidang.com/pic/news/images/thay-quat-tan-nhiet-laptop%281%29.jpg'],
+  [/^قطعات و لوازم تعمیراتی لپ تاپ$/,'https://www.aks.ua/images/categories/2190.webp'],
+  [/^لپ تاپ$/,'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=85'],
+  [/^محافظ صفحه و بدنه لپ تاپ$/,'https://img.alicdn.com/bao/uploaded/i2/2212295955652/O1CN01AjU8ql1rcfLW03y4t_%21%210-item_pic.jpg'],
+  [/^هارد و حافظه ssd لپ تاپ$/,'https://cdn.mwave.com.au/images/400/kingston_nv3_1tb_pcie_40_nvme_m2_2280_ssd_snv3s1000g_ac78131_38016.jpg'],
+  [/^پایه و استند لپ تاپ$/,'https://desky.com/cdn/shop/products/Desky-Height-Adjustable-Laptop-Riser-for-desk_be1ba1f6-7e61-46d9-9719-0e9ac51170e9_750x.jpg?v=1750824692'],
+  [/^کول پد لپ تاپ$/,'https://sl-dev-s3.s3.amazonaws.com/product/seb8e1c706026416f985c4204e39f0194d-1762859155823.webp'],
+  [/^کیبورد و تاچ پد لپ تاپ$/,'https://guide-images.cdn.ifixit.com/igi/IJaCF4gpqaVSQLKH.medium'],
+  [/^کیف و کوله لپ تاپ$/,'https://media.brandinnovation.co.za/stores/feed-library/Amrod/BG-SC-360-B-GY-0/bg-sc-360-b-gy-03-no-logo_1024x1024.jpg?height=1026%3Fwidth%3D1000&height=800&width=1026']
  ];
  const laptopAccessoryMatch=laptopAccessoryPhotos.find(([pattern])=>pattern.test(value));
  if(laptopAccessoryMatch)return laptopAccessoryMatch[1];
@@ -276,7 +276,7 @@ function categoryPhoto(name=''){
  if(consoleAccessoryMatch)return consoleAccessoryMatch[1];
  // Dedicated photographs for the five main console categories.
  const gameConsolePhotos=[
-  [/^ایکس باکس$/,'https://cdn.grupoelcorteingles.es/SGFM/dctm/MEDIA03/202009/21/00194482000018____5__1200x1200.jpg?height=1200&impolicy=Resize&width=1200'],
+  [/^ایکس باکس$/,'https://i0.wp.com/gameshorizon.com/wp-content/uploads/2023/08/Xbox-through-the-ages-scaled.jpeg'],
   [/^سایر کنسول ها$/,'https://new-gameplus.com/cdn/shop/collections/5d5ab0e5-886f-4bd1-8d7a-954fc717e4f1.png?v=1779333355'],
   [/^نینتندو \(nintendo\)$/,'https://static3.nordic.pictures/4918713-thickbox_default/nintendo-switch-red-blue-splatoon-2.jpg'],
   [/^پلی استیشن \(playstation\)$/,'https://sellconnectug.com/wp-content/uploads/2023/12/playstation-5-console-ps5.jpg'],
