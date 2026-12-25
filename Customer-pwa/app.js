@@ -193,7 +193,7 @@ function categoryPhoto(name=''){
   [/^هدفون و هدست گیمینگ$/,'https://images.tcdn.com.br/img/img_prod/670412/headset_gamer_havit_gamenote_h659d_rgb_preto_4065_1_e66415693d6116319c1c22455f216a40.jpg'],
   [/^هندزفری سیم دار$/,'https://s.f.kz/prod/3374/3373314_1000.jpg'],
   [/^هولدر$/,'https://down-br.img.susercontent.com/file/sg-11134201-8261e-mli2x0pkjxfpc0'],
-  [/^پاور\\s*بانک$/,'https://erdshop.com/cdn/shop/files/PB-20KE_White_1.webp?v=1779281429'],
+  [/^پاور\s*بانک$/,'https://erdshop.com/cdn/shop/files/PB-20KE_White_1.webp?v=1779281429'],
   [/^کابل$/,'https://cdn.idealo.com/folder/Product/205222/1/205222179/s1_produktbild_max/xiaomi-bhr4422gl-mi-usb-a-to-usb-c-1m-white.jpg']
  ];
  const mobileAccessoryMatch=mobileAccessoryPhotos.find(([pattern])=>pattern.test(value));
@@ -202,7 +202,7 @@ function categoryPhoto(name=''){
  // Exact category-name matches prevent every PC subcategory from sharing one generic image.
  const pcHardwarePhotos=[
   [/^حافظه ssd$/,'https://cdn.mwave.com.au/images/400/kingston_nv3_1tb_pcie_40_nvme_m2_2280_ssd_snv3s1000g_ac78131_38016.jpg'],
-  [/^خنک کننده پردازنده(?: \\(cpu cooler\\)| cpu cooler| cpu)?$/,'https://files.pccasegear.com/images/1588893739-BK006-thb.jpg'],
+  [/^خنک کننده پردازنده(?: \(cpu cooler\)| cpu cooler| cpu)?$/,'https://files.pccasegear.com/images/1588893739-BK006-thb.jpg'],
   [/^درایو نوری(?: کامپیوتر)?$/,'https://images.tcdn.com.br/img/img_prod/833676/gravador_dvd_z_907_1_249e57b1f0fb9a875ef5db941c47af1a.jpg'],
   [/^رم کامپیوتر$/,'https://dcdn-us.mitiendanube.com/stores/002/134/471/products/memoria-ram-ddr4-8gb-3200mhz-kingston-sin-disipador-kvr32n22s8l-8-foto-2-951353e0fcf9af236b17043978979132-1024-1024.webp'],
   [/^سایر قطعات سخت افزاری$/,'https://cdn.mujnody.cz/user/ilevne-cz/category/268eActKCT1763810746.png'],
