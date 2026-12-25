@@ -165,7 +165,7 @@ function categoryPhoto(name=''){
   [/^تجهیزات کنترل دسترسی و ورود و خروج$/,'https://www.montersi.pl/118206-medium_default/ds-k1t502-terminal-kontroli-dostepu-.jpg'],
   [/^تستر و ابزار تست دوربین مدار بسته$/,'https://imgaz.staticbg.com/thumb/large/oaupload/banggood/images/AC/0A/e67d8d2b-e79b-49a5-8751-9126dbbdaed2.jpg.webp'],
   [/^جعبه تقسیم و باکس اتصالات دوربین مدار بسته$/,'https://oossxx.com/cdn/shop/files/3_7441f905-2e14-4ea8-ac16-717c00d596d2.jpg?v=1723094352'],
-  [/^دستگاه ضبط \( dvr\)$/,'https://areaillumina.com/media/catalog/product/cache/1/image/9df78eab33525d08d6e5fb8d27136e95/d/v/dvr_16_canali_ds-7216hvi_1600x1600_2_1.jpg'],
+  [/^دستگاه ضبط \( dvr\)$/,'https://www.sannce.de/cdn/shop/files/DN81BRV2.1.jpg?v=1722493321'],
   [/^دستگاه ضبط \( nvr\)$/,'https://assets.umart.com.au/newsite/images/202309/source_img/Network-Video-Recorders-TP-Link-VIGI-NVR1008H-8P-8-Channel-PoE-Network-Video-Recorder-3.webp'],
   [/^دوربین مدار بسته$/,'https://images.unsplash.com/photo-1715869618915-a7bf6608d4c3?auto=format&fit=crop&w=720&q=84'],
   [/^رک و تجهیزات نصب سیستم دوربین مدار بسته$/,'https://down-ph.img.susercontent.com/file/ph-11134207-7r991-lxl5pl4gp1epda'],
@@ -210,9 +210,12 @@ function renderCategories(){
  $('#categoryBreadcrumb').innerHTML='<button type="button" data-category-root>همه دسته‌ها</button>'+ (crumbs?'<span>‹</span>'+crumbs:'');
  $('#categoryBack').classList.toggle('hidden',!state.categoryViewId);
  host.innerHTML=items.map(x=>{
-  const count=getChildren(x.id).length;
+  const branch=getCategoryBranchIds(x.id);
+  const count=state.products.filter(p=>branch.has(p.category?.id)).length;
+  const childCount=getChildren(x.id).length;
   const photo=categoryPhoto(x.name);
-  return '<button type="button" class="category-tile" data-category-open="'+escapeHtml(x.id)+'"><span class="category-icon"><img src="'+photo+'" alt="" loading="lazy" decoding="async"><span class="category-icon-fallback">'+categoryIcon(x.name)+'</span></span><span class="category-tile-name">'+escapeHtml(x.name)+'</span><span class="category-tile-meta">'+(count?'مشاهده '+moneyCount(count)+' زیر‌دسته':'مشاهده محصولات')+'</span><span class="category-arrow">←</span></button>';
+  const meta=moneyCount(count)+' کالا'+(childCount?' · '+moneyCount(childCount)+' زیر‌دسته':'');
+  return '<button type="button" class="category-tile" data-category-open="'+escapeHtml(x.id)+'"><span class="category-icon"><img src="'+photo+'" alt="" loading="lazy" decoding="async"><span class="category-icon-fallback">'+categoryIcon(x.name)+'</span></span><span class="category-tile-name">'+escapeHtml(x.name)+'</span><span class="category-tile-meta">'+meta+'</span><span class="category-arrow">←</span></button>';
  }).join('');
  host.querySelectorAll('.category-icon img').forEach(img=>{
   img.addEventListener('error',()=>{
@@ -302,7 +305,7 @@ function renderProducts(){
  const cat=state.categoryViewId;
  const branch=getCategoryBranchIds(cat);
  const list=state.products
-  .filter(p=>Array.isArray(p.variants)&&p.variants.some(v=>Number(v.stockQuantity)>0))
+  .filter(p=>Array.isArray(p.variants)&&p.variants.length>0)
   .filter(p=>!cat||branch.has(p.category?.id))
   .map(p=>({...p,_searchScore:scoreProductSearch(p,q)}))
   .filter(p=>!q||p._searchScore>0);
@@ -310,7 +313,15 @@ function renderProducts(){
  const renderProductCard=p=>{
   const images=[...new Set([p.imageUrl,...(Array.isArray(p.images)?p.images:[])].filter(Boolean))].slice(0,5);
   const imageHtml=images.length?'<button type="button" class="product-gallery-open" data-gallery-product="'+escapeHtml(p.id)+'" aria-label="مشاهده تصاویر '+escapeHtml(p.name)+'"><img class="product-image" src="'+escapeHtml(images[0])+'" alt="'+escapeHtml(p.name)+'" loading="lazy">'+(images.length>1?'<span class="gallery-image-count">'+images.length+' تصویر</span>':'')+'</button>':'';
-  return '<article class="product">'+imageHtml+'<div class="muted">'+escapeHtml(p.category?.name||'محصول')+'</div><h3><button type="button" class="product-title-open" data-detail-product="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</button></h3>'+(p.brand?'<div class="brand-name">برند: '+escapeHtml(p.brand)+'</div>':'')+(p.description?'<div class="muted">'+escapeHtml(p.description)+'</div>':'')+p.variants.filter(v=>Number(v.stockQuantity)>0).map(v=>'<div class="variant"><div><div>'+escapeHtml(v.title)+'</div><div class="price">'+money(getVariantDisplayPrice(v,1))+'</div><div class="stock">'+(v.stockQuantity>0?'موجود':'ناموجود')+'</div></div><div class="variant-actions"><button class="add" data-add="'+escapeHtml(v.id)+'" '+(v.stockQuantity<1?'disabled':'')+'>افزودن</button>'+(state.customBasketSettings.enabled?'<button type="button" class="custom-select-button" data-custom-select="'+escapeHtml(v.id)+'">'+(state.customBasketSelections.some(x=>x.variantId===v.id)?'حذف از انتخاب':'انتخاب سبدی')+'</button>':'')+'</div></div>').join('')+'</article>';
+  const variantHtml=p.variants.map(v=>{
+   const inStock=Number(v.stockQuantity)>0;
+   const addButton='<button class="add" data-add="'+escapeHtml(v.id)+'" '+(inStock?'':'disabled')+'>افزودن</button>';
+   const customButton=state.customBasketSettings.enabled
+    ?'<button type="button" class="custom-select-button" data-custom-select="'+escapeHtml(v.id)+'" '+(inStock?'':'disabled')+'>'+(state.customBasketSelections.some(x=>x.variantId===v.id)?'حذف از انتخاب':'انتخاب سبدی')+'</button>'
+    :'';
+   return '<div class="variant"><div><div>'+escapeHtml(v.title)+'</div><div class="price">'+money(getVariantDisplayPrice(v,1))+'</div><div class="stock">'+(inStock?'موجود':'ناموجود')+'</div></div><div class="variant-actions">'+addButton+customButton+'</div></div>';
+  }).join('');
+  return '<article class="product">'+imageHtml+'<div class="muted">'+escapeHtml(p.category?.name||'محصول')+'</div><h3><button type="button" class="product-title-open" data-detail-product="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</button></h3>'+(p.brand?'<div class="brand-name">برند: '+escapeHtml(p.brand)+'</div>':'')+(p.description?'<div class="muted">'+escapeHtml(p.description)+'</div>':'')+variantHtml+'</article>'
  };
 
  const categoryOrder=new Map(state.categories.map((item,index)=>[item.id,index]));
