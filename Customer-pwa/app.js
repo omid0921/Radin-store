@@ -274,6 +274,16 @@ function categoryPhoto(name=''){
  ];
  const consoleAccessoryMatch=consoleAccessoryPhotos.find(([pattern])=>pattern.test(value));
  if(consoleAccessoryMatch)return consoleAccessoryMatch[1];
+ // Dedicated photographs for the five main console categories.
+ const gameConsolePhotos=[
+  [/^ایکس باکس$/,'https://cdn.grupoelcorteingles.es/SGFM/dctm/MEDIA03/202009/21/00194482000018____5__1200x1200.jpg?height=1200&impolicy=Resize&width=1200'],
+  [/^سایر کنسول ها$/,'https://new-gameplus.com/cdn/shop/collections/5d5ab0e5-886f-4bd1-8d7a-954fc717e4f1.png?v=1779333355'],
+  [/^نینتندو \(nintendo\)$/,'https://static3.nordic.pictures/4918713-thickbox_default/nintendo-switch-red-blue-splatoon-2.jpg'],
+  [/^پلی استیشن \(playstation\)$/,'https://sellconnectug.com/wp-content/uploads/2023/12/playstation-5-console-ps5.jpg'],
+  [/^کنسول های بازی کلاسیک و چند کاره$/,'https://s.libertaddigital.com/2022/02/25/consola-retro-cuskedye-clasico-family.jpg']
+ ];
+ const gameConsoleMatch=gameConsolePhotos.find(([pattern])=>pattern.test(value));
+ if(gameConsoleMatch)return gameConsoleMatch[1];
  // Other storefront categories retain their existing photo rules.
  if(/^تجهیزات تولید محتوا و استریم$/.test(value))return 'https://cloudfront-us-east-1.images.arcpublishing.com/metroworldnews/HVMWRIUMKZAITHWFF3BS65PZ4Y.jpg';
  if(/^تجهیزات دزدگیر و اعلام سرقت$/.test(value))return 'https://image.made-in-china.com/2f0j00bldzHSNKGcuJ/Ldc-Screentouch-Keypad-Wired-Wireless-GSM-Burgular-Alarm-System.jpg';
