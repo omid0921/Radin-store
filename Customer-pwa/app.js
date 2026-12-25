@@ -218,6 +218,25 @@ function categoryPhoto(name=''){
  ];
  const pcHardwareMatch=pcHardwarePhotos.find(([pattern])=>pattern.test(value));
  if(pcHardwareMatch)return pcHardwareMatch[1];
+ // Dedicated, distinct photographs for the computer-accessory subcategories.
+ const pcAccessoryPhotos=[
+  [/^اسپیکر کامپیوتر$/,'https://www.tecnologiamayorista.com/cdn/shop/collections/Parlantes_PC.png?v=1779385209&width=1080'],
+  [/^باتری و شارژر باتری$/,'https://www.gmcellgroup.com/uploads/643065112.jpg'],
+  [/^تبدیل‌ها و مبدل‌ها$/,'https://c1.neweggimages.com/productimage/nb640/V462D2403040V3SPV58.jpg'],
+  [/^تجهیزات بلوتوث و وای‌فای$/,'https://shop.r10s.jp/pcastore/cabinet/usb/10003579_01.jpg'],
+  [/^سایر لوازم جانبی کامپیوتر$/,'https://supplyingdepot.com/cdn/shop/collections/technology-supplies.png?v=1765319711&width=1500'],
+  [/^فن و خنک‌کننده$/,'https://i5-mx.walmartimages.com/mg/gm/3pp/asr/e1f8d9ed-df17-4258-b555-13b1be668daa.960716c29ee3f06b93171fe82fac00d7.jpeg?odnBg=ffffff&odnHeight=2000&odnWidth=2000'],
+  [/^لوازم جانبی کیس$/,'https://www.overclockers.ua/case/vinga-black-widow/04-vinga-black-widow.jpg'],
+  [/^ماوس$/,'https://www.logitech.com/content/dam/logitech/en/products/mice/m280/2024-update/gallery/m280-wireless-mouse-top-view-black-gallery-01.png'],
+  [/^هاب USB$/,'https://www.aok-top.com/data/watermark/20220919/63281f583988c.jpg'],
+  [/^پاور$/,'https://www.fsplifestyle.com/upload/Hydro_GT_Pro/s05_psu.png'],
+  [/^کابل‌ها$/,'https://www.friendcomputers.com/images/products/cables2.jpg'],
+  [/^کارت خوان$/,'https://de.uniaccessories.com/cdn/shop/products/pixel-or-usb-a-to-sdmicrosd-card-reader-or-uhs-i-or-uni-1_57323a76-5bc2-4908-b175-96f9aacd66c6_1024x1024.jpg?v=1664272589'],
+  [/^کول‌پد$/,'https://www.uniqkart.in/cdn/shop/products/610900116A-1.jpg?v=1695701821&width=1445'],
+  [/^کیبورد$/,'https://gladstonehifi.com/cdn/shop/files/laser-5-in-1-wireless-keyboard-mouse-headset-webcam-combo-2567-1100x1100.jpg?v=1707181735']
+ ];
+ const pcAccessoryMatch=pcAccessoryPhotos.find(([pattern])=>pattern.test(value));
+ if(pcAccessoryMatch)return pcAccessoryMatch[1];
  // Other storefront categories retain their existing photo rules.
  if(/^تجهیزات تولید محتوا و استریم$/.test(value))return 'https://cloudfront-us-east-1.images.arcpublishing.com/metroworldnews/HVMWRIUMKZAITHWFF3BS65PZ4Y.jpg';
  if(/^تجهیزات دزدگیر و اعلام سرقت$/.test(value))return 'https://image.made-in-china.com/2f0j00bldzHSNKGcuJ/Ldc-Screentouch-Keypad-Wired-Wireless-GSM-Burgular-Alarm-System.jpg';
