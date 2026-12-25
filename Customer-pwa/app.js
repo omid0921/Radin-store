@@ -322,7 +322,7 @@ function categoryPhoto(name=''){
   [/^آژیر و فلاشر اعلام حریق$/,'./assets/categories/fire-alarm-siren.svg'],
   [/^باتری و منبع تغذیه سیستم اعلام حریق$/,'./assets/categories/fire-alarm-battery.svg'],
   [/^دتکتور حرارتی اعلام حریق$/,'./assets/categories/fire-heat-detector.svg'],
-  [/^دتکتور دود \\(اعلام حریق \\)$/,'./assets/categories/fire-smoke-detector.svg'],
+  [/^دتکتور دود \(اعلام حریق \)$/,'./assets/categories/fire-smoke-detector.svg'],
   [/^شستی اعلام حریق$/,'./assets/categories/fire-manual-callpoint.svg'],
   [/^ماژول و تجهیزات جانبی سیستم اعلام حریق$/,'./assets/categories/fire-alarm-module.svg'],
   [/^پنل مرکزی اعلام حریق$/,'./assets/categories/fire-control-panel.svg'],
