@@ -87,7 +87,7 @@ test("combo basket folders have persistent hierarchy, API validation, and migrat
   assert.match(admin, /comboFolderId/);
   assert.match(storefront, /\/public\/combo-basket-folders/);
   assert.match(storefront, /state\.comboBasketFolders/);
-  assert.match(storefront, /combo-subfolder/);
+  assert.match(storefront, /combo-folder-tile/);
   assert.match(migration, /CREATE TABLE "ComboBasketFolder"/);
   assert.match(migration, /ON DELETE SET NULL/);
   assert.equal((migration.match(/\('folder-/g) || []).length, 36);
