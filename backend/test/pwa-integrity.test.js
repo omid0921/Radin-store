@@ -111,9 +111,9 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.equal(new Set(categoryPhotoUrls).size, categoryPhotoUrls.length, "Category photo URLs must be unique");
   const normalizeCategoryPhotoName = name => String(name).toLocaleLowerCase("fa")
     .replace(/[يى]/g, "ی").replace(/ك/g, "ک")
-    .replace(/[\\u200c\\u200f\\u200e]/g, " ")
-    .replace(/\\s+/g, " ").trim();
-  const dedicatedPhotoRules = [...photoFunction.matchAll(/\\[\\/((?:\\\\.|[^/])+)\\/,'https?:\\/\\/[^']+'\\]/g)]
+    .replace(/[\u200c\u200f\u200e]/g, " ")
+    .replace(/\s+/g, " ").trim();
+  const dedicatedPhotoRules = [...photoFunction.matchAll(/\[\/((?:\\.|[^/])+)\/,'https?:\/\/[^']+'\]/g)]
     .map(match => new RegExp(match[1]));
   for (const name of ["تجهیزات بلوتوث و وای‌فای", "مادربرد", "کابل‌ها"]) {
     const normalized = normalizeCategoryPhotoName(name);
