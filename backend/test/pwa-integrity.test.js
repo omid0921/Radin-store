@@ -166,7 +166,7 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(styles.includes(".category-icon img"));
   assert.ok(styles.includes("min-height:184px!important"));
   assert.ok(styles.includes(".category-photo-unavailable"));
-  assert.ok(worker.includes("radin-customer-v92-category-products-first"));
+  assert.ok(worker.includes("radin-customer-v93-multi-product-variants"));
   assert.ok(worker.includes("./radin-partnership-category-showcase.css"));
 });
 
@@ -180,8 +180,8 @@ test("storefront category counts include all active products and zero-stock prod
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("const inStock=Number(v.stockQuantity)>0;"));
   assert.ok(app.includes("const addButton="));
-  assert.ok(app.includes("(inStock?'موجود':'ناموجود')"));
+  assert.ok(app.includes("(inStock?'موجودی: '+moneyCount(v.stockQuantity)+' عدد':'ناموجود — موجودی: ۰ عدد')"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  assert.ok(worker.includes("radin-customer-v92-category-products-first"));
+  assert.ok(worker.includes("radin-customer-v93-multi-product-variants"));
 });

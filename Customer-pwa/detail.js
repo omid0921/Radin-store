@@ -59,16 +59,16 @@
           ${p.description ? `<p class="detail-description">${escapeHtml(p.description)}</p>` : ''}
 
           <h3>انتخاب نوع محصول</h3>
-          ${(p.variants || []).filter(x => Number(x.stockQuantity) > 0).map(x => `
+          ${(p.variants || []).map(x => `
             <div class="detail-variant ${x.id === variantId ? 'selected' : ''}">
               <div>
                 <strong>${escapeHtml(x.title)}</strong>
                 <div class="price">${money(x.displayPrice ?? x.retailPrice)}</div>
-                <div class="detail-stock">${Number(x.stockQuantity) > 0 ? 'موجود' : 'ناموجود'}</div>
+                <div class="detail-stock">${Number(x.stockQuantity) > 0 ? 'موجودی: ' + moneyCount(x.stockQuantity) + ' عدد' : 'ناموجود — موجودی: ۰ عدد'}</div>
       ${x.warrantyEnabled ? '<div class="muted">ضمانت: '+escapeHtml(x.warrantyMonths ? x.warrantyMonths+' ماه' : 'مدت نامشخص')+(x.warrantyTerms ? ' — '+escapeHtml(x.warrantyTerms) : '')+'</div>' : '<div class="muted">فاقد ضمانت</div>'}
               </div>
-              <button type="button" class="detail-select" data-detail-variant="${escapeHtml(x.id)}">
-                ${x.id === variantId ? 'انتخاب شده' : 'انتخاب'}
+              <button type="button" class="detail-select" data-detail-variant="${escapeHtml(x.id)}" ${Number(x.stockQuantity)>0 ? "" : "disabled"}>
+                ${x.id === variantId ? 'انتخاب شده' : Number(x.stockQuantity)>0 ? 'انتخاب' : 'ناموجود'}
               </button>
             </div>`).join('')}
 
@@ -79,7 +79,7 @@
               <strong>${moneyCount(quantity)}</strong>
               <button type="button" data-detail-minus ${quantity <= 1 ? 'disabled' : ''}>−</button>
             </div>
-            <div class="detail-stock">موجودی قابل سفارش: ${moneyCount(stock)}</div>
+            <div class="detail-stock">موجودی قابل سفارش برای این تنوع: ${moneyCount(stock)} عدد</div>
             <button type="button" class="detail-add" data-detail-add ${stock < 1 ? 'disabled' : ''}>
               افزودن به سبد خرید
             </button>` : '<p class="muted">این محصول تنوع فعالی ندارد.</p>'}
