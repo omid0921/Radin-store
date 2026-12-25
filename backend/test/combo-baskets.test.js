@@ -87,8 +87,29 @@ test("combo basket folders have persistent hierarchy, API validation, and migrat
   assert.match(admin, /comboFolderId/);
   assert.match(storefront, /\/public\/combo-basket-folders/);
   assert.match(storefront, /state\.comboBasketFolders/);
-  assert.match(storefront, /combo-subfolder/);
+  assert.match(storefront, /combo-folder-tile/);
   assert.match(migration, /CREATE TABLE "ComboBasketFolder"/);
   assert.match(migration, /ON DELETE SET NULL/);
   assert.equal((migration.match(/\('folder-/g) || []).length, 36);
+});
+
+ 
+test("curated basket collection is persisted, returned to customers, and independent from folder assignment", async () => {
+ const [schema,server,admin,storefront]=await Promise.all([
+  readFile(new URL("../prisma/schema.prisma",import.meta.url),"utf8"),
+  readFile(new URL("../src/server.js",import.meta.url),"utf8"),
+  readFile(new URL("../../Customer-pwa/admin/admin/app.js",import.meta.url),"utf8"),
+  readFile(new URL("../../Customer-pwa/app.js",import.meta.url),"utf8")
+ ]);
+ assert.match(schema,/collectionKey String\?/);
+ assert.match(server,/collectionKey: z\.enum\(\["family","power","audio","value","gift","wholesale","workspace","gaming","console"\]\)/);
+ assert.match(server,/collectionKey: basket\.collectionKey \|\| null/);
+ assert.match(server,/collectionKey: data\.collectionKey \|\| null/);
+ assert.match(server,/collectionKey: data\.collectionKey/);
+ assert.match(server,/images: true, isActive: true/);
+ assert.match(server,/v\.product\.images\?\.find/);
+ assert.match(admin,/id="comboCollectionKey"/);
+ assert.match(admin,/collectionKey:document\.getElementById\("comboCollectionKey"\)\.value\|\|null/);
+ assert.match(storefront,/combo-collection-basket-section/);
+ assert.match(storefront,/b\.collectionKey===group\.key/);
 });

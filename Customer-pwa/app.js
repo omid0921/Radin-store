@@ -659,8 +659,13 @@ function renderComboBaskets(){
    '<div class="combo-collection-art combo-collection-photo-art" aria-label="تصاویر محصولات واقعی مجموعه '+group.name+'">'+
     photoMarkup+'<span class="combo-collection-photo-shade"></span><small>'+group.tag+'</small>'+
    '</div>'+
-   '<div class="combo-collection-copy"><h3>'+group.name+'</h3><p>'+group.desc+'</p><span class="combo-collection-count">'+(related.length?moneyCount(related.length)+' ترکیب آماده':'مجموعه در حال تکمیل')+'</span></div>'+
+   '<div class="combo-collection-copy"><h3>'+group.name+'</h3><p>'+group.desc+'</p><span class="combo-collection-count">'+(related.length?moneyCount(related.length)+' ترکیب آماده':'مجموعه در حال تکمیل')+'</span><a class="combo-collection-open" href="#combo-collection-'+group.key+'">مشاهده سبدهای این مجموعه</a></div>'+
   '</article>';
+ }).join('');
+ const collectionSections=collections.map(group=>{
+  const related=rows.filter(b=>b.collectionKey===group.key);
+  return '<section class="combo-collection-basket-section" id="combo-collection-'+group.key+'"><div class="combo-collection-basket-heading"><span>'+group.tag+'</span><h3>'+group.name+'</h3><p>سبدهای واقعی متصل به این مجموعه</p></div>'+
+   (related.length?'<div class="combo-root-baskets">'+related.map(renderComboBasketCard).join('')+'</div>':'<p class="combo-folder-empty">هنوز سبد واقعی به این مجموعه متصل نشده است؛ پس از ثبت سبد در مدیریت، اینجا نمایش داده می‌شود.</p>')+'</section>';
  }).join('');
  const roots=folders.filter(folder=>!folder.parentId);
  const directory=roots.map(root=>{
@@ -676,9 +681,9 @@ function renderComboBaskets(){
    '<div class="combo-folder-grid">'+(childTiles||'<p class="combo-folder-empty">زیرمجموعه‌ای برای این بخش ثبت نشده است.</p>')+'</div></section>';
  }).join('');
  const assigned=new Set(folders.map(folder=>folder.id));
- const unassigned=rows.filter(b=>!b.folderId||!assigned.has(b.folderId));
+ const unassigned=rows.filter(b=>!b.collectionKey&&(!b.folderId||!assigned.has(b.folderId)));
  host.innerHTML='<div class="combo-world-intro"><span class="eyebrow">RADIN CURATED COLLECTIONS</span><h2>دنیای انتخاب‌های رادین</h2><p>نه مسیر متفاوت برای کشف ترکیب‌های کاربردی؛ از نیازهای روزمره تا میزکار و بازی. هر مجموعه با سلیقه‌ای مستقل، در خانواده‌ای یکپارچه.</p><div class="combo-world-note"><span>✦</span> ترکیب‌های واقعی، انتخاب‌های روشن و خرید مطمئن</div></div>'+
-  '<div class="combo-collection-grid">'+collectionCards+'</div>'+
+  '<div class="combo-collection-grid">'+collectionCards+'</div>'+collectionSections+
   '<div class="combo-directory-heading"><span class="eyebrow">EXPLORE BY CATEGORY</span><h3>دسته‌بندی سبدها</h3><p>همه بخش‌ها و زیرمجموعه‌ها را بدون مسیرهای تو در تو مرور کن.</p></div>'+
   '<div class="combo-root-list">'+directory+'</div>'+
   (unassigned.length?'<section class="combo-unassigned"><h3>سبدهای دیگر</h3><div class="combo-root-baskets">'+unassigned.map(renderComboBasketCard).join('')+'</div></section>':'');
