@@ -239,3 +239,17 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-basket-image-tile"));
   assert.ok(worker.includes("radin-customer-v119-combo-basket-mosaic"));
 });
+
+
+test("customer-built basket selection is enabled for every in-stock product variant", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  assert.ok(app.includes("customBasketSettings: { enabled: true }"));
+  assert.ok(app.includes("state.customBasketSettings={enabled:true};"));
+  assert.ok(app.includes("const customButton=state.customBasketSettings.enabled"));
+  assert.ok(app.includes('data-custom-select="'));
+
+  assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
+  assert.ok(app.includes("(inStock?'':'disabled')"));
+  assert.ok(worker.includes("radin-customer-v120-custom-basket-enabled"));
+});
