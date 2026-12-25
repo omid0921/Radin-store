@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v118-category-photo-refresh';
+const CACHE = 'radin-customer-v119-combo-basket-mosaic';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
