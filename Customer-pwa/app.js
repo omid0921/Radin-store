@@ -203,7 +203,7 @@ function categoryPhoto(name=''){
  const pcHardwarePhotos=[
   [/^حافظه ssd$/,'https://cdn.mwave.com.au/images/400/kingston_nv3_1tb_pcie_40_nvme_m2_2280_ssd_snv3s1000g_ac78131_38016.jpg'],
   [/^خنک کننده پردازنده(?: \(cpu cooler\)| cpu cooler| cpu)?$/,'https://files.pccasegear.com/images/1588893739-BK006-thb.jpg'],
-  [/^درایو نوری(?: کامپیوتر)?$/,'https://images.tcdn.com.br/img/img_prod/833676/gravador_dvd_z_907_1_249e57b1f0fb9a875ef5db941c47af1a.jpg'],
+  [/^درایو نوری(?: کامپیوتر| dvd writer)?$/,'https://images.tcdn.com.br/img/img_prod/833676/gravador_dvd_z_907_1_249e57b1f0fb9a875ef5db941c47af1a.jpg'],
   [/^رم کامپیوتر$/,'https://dcdn-us.mitiendanube.com/stores/002/134/471/products/memoria-ram-ddr4-8gb-3200mhz-kingston-sin-disipador-kvr32n22s8l-8-foto-2-951353e0fcf9af236b17043978979132-1024-1024.webp'],
   [/^سایر قطعات سخت افزاری$/,'https://cdn.mujnody.cz/user/ilevne-cz/category/268eActKCT1763810746.png'],
   [/^مادربورد$/,'https://images.unsplash.com/photo-1712701815718-29f5fe510c0e?auto=format&fit=crop&w=720&q=84'],
@@ -212,7 +212,7 @@ function categoryPhoto(name=''){
   [/^پردازنده cpu$/,'https://images.harlander.com/upload/noname/marken_pc_cpu/1000x1000_1.jpg'],
   [/^کارت شبکه$/,'https://www.cablexa.com/image/cache/catalog/NA/NIC-9202CT-800x800.jpg'],
   [/^کارت صدا$/,'https://cdn.store-factory.com/www.kalea-informatique.com/content/product_11944379hd.jpg?v=1771606071'],
-  [/^کارت کپچر(?: کامپیوتر)?$/,'https://i5.walmartimages.com/asr/ae6af2e5-d5cc-4743-975c-35af8c5d33c0.2d12f1eb07be5dadf1b5aa7ae9a03164.jpeg?odnBg=FFFFFF&odnHeight=768&odnWidth=768'],
+  [/^کارت کپچر(?: کامپیوتر| capture card)?$/,'https://i5.walmartimages.com/asr/ae6af2e5-d5cc-4743-975c-35af8c5d33c0.2d12f1eb07be5dadf1b5aa7ae9a03164.jpeg?odnBg=FFFFFF&odnHeight=768&odnWidth=768'],
   [/^کارت گرافیک$/,'https://images.tcdn.com.br/img/img_prod/487288/placa_de_video_pny_nvidia_geforce_rtx_3050_verto_dual_fan_8gb_gddr6_dlss_ray_tracing_vcg30518dfbpb1_10431_2_2206a1faff24777a1e8e991be916b6ff.jpg'],
   [/^کیس کامپیوتر$/,'https://pcbox.vtexassets.com/arquivos/ids/1021983/FD-CA-CORE-1100-BL_IMG_DEF.jpg?v=638485018092500000']
  ];
@@ -222,17 +222,17 @@ function categoryPhoto(name=''){
  const pcAccessoryPhotos=[
   [/^اسپیکر کامپیوتر$/,'https://www.tecnologiamayorista.com/cdn/shop/collections/Parlantes_PC.png?v=1779385209&width=1080'],
   [/^باتری و شارژر باتری$/,'https://www.gmcellgroup.com/uploads/643065112.jpg'],
-  [/^تبدیل‌ها و مبدل‌ها$/,'https://c1.neweggimages.com/productimage/nb640/V462D2403040V3SPV58.jpg'],
+  [/^تبدیل ها و مبدل ها$/,'https://c1.neweggimages.com/productimage/nb640/V462D2403040V3SPV58.jpg'],
   [/^تجهیزات بلوتوث و وای‌فای$/,'https://shop.r10s.jp/pcastore/cabinet/usb/10003579_01.jpg'],
   [/^سایر لوازم جانبی کامپیوتر$/,'https://supplyingdepot.com/cdn/shop/collections/technology-supplies.png?v=1765319711&width=1500'],
-  [/^فن و خنک‌کننده$/,'https://i5-mx.walmartimages.com/mg/gm/3pp/asr/e1f8d9ed-df17-4258-b555-13b1be668daa.960716c29ee3f06b93171fe82fac00d7.jpeg?odnBg=ffffff&odnHeight=2000&odnWidth=2000'],
+  [/^فن و خنک کننده$/,'https://i5-mx.walmartimages.com/mg/gm/3pp/asr/e1f8d9ed-df17-4258-b555-13b1be668daa.960716c29ee3f06b93171fe82fac00d7.jpeg?odnBg=ffffff&odnHeight=2000&odnWidth=2000'],
   [/^لوازم جانبی کیس$/,'https://www.overclockers.ua/case/vinga-black-widow/04-vinga-black-widow.jpg'],
   [/^ماوس$/,'https://www.logitech.com/content/dam/logitech/en/products/mice/m280/2024-update/gallery/m280-wireless-mouse-top-view-black-gallery-01.png'],
-  [/^هاب USB$/,'https://www.aok-top.com/data/watermark/20220919/63281f583988c.jpg'],
+  [/^هاب usb$/,'https://www.aok-top.com/data/watermark/20220919/63281f583988c.jpg'],
   [/^پاور$/,'https://www.fsplifestyle.com/upload/Hydro_GT_Pro/s05_psu.png'],
   [/^کابل‌ها$/,'https://www.friendcomputers.com/images/products/cables2.jpg'],
   [/^کارت خوان$/,'https://de.uniaccessories.com/cdn/shop/products/pixel-or-usb-a-to-sdmicrosd-card-reader-or-uhs-i-or-uni-1_57323a76-5bc2-4908-b175-96f9aacd66c6_1024x1024.jpg?v=1664272589'],
-  [/^کول‌پد$/,'https://www.uniqkart.in/cdn/shop/products/610900116A-1.jpg?v=1695701821&width=1445'],
+  [/^کول پد$/,'https://www.uniqkart.in/cdn/shop/products/610900116A-1.jpg?v=1695701821&width=1445'],
   [/^کیبورد$/,'https://gladstonehifi.com/cdn/shop/files/laser-5-in-1-wireless-keyboard-mouse-headset-webcam-combo-2567-1100x1100.jpg?v=1707181735']
  ];
  const pcAccessoryMatch=pcAccessoryPhotos.find(([pattern])=>pattern.test(value));
@@ -409,6 +409,8 @@ function categoryPhoto(name=''){
  ];
  const mainCategoryHeroMatch=mainCategoryHeroPhotos.find(([pattern])=>pattern.test(value));
  if(mainCategoryHeroMatch)return mainCategoryHeroMatch[1];
+ // Dedicated hero photograph for the nested fire-detection category.
+ if(/^تجهیزات اعلام حریق$/.test(value))return 'https://cdn1.npcdn.net/images/5c14c2dad57807caf2521d00ca8430c0_1732504259.webp?from=jpeg&md5id=5657a4a1f4bb5cc4b95d6e17b6ac6d62&new_height=1000&new_width=1000&type=9&w=1732069122';
  // Dedicated hero photograph for the combined networking, surveillance and content-creation category.
  if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://www.masquevideo.com/img/cms/menu/KIT_PTZ-EXTREMEISO.jpg';
  // Other storefront categories retain their existing photo rules.
