@@ -330,6 +330,18 @@ function categoryPhoto(name=''){
  ];
  const fireAlarmMatch=fireAlarmPhotos.find(([pattern])=>pattern.test(value));
  if(fireAlarmMatch)return fireAlarmMatch[1];
+ // Dedicated photographs for nested mobile wired-earphone and cable categories.
+ const mobileCableLeafPhotos=[
+  [/^هندزفری آیفون$/,'https://thumb.pccomponentes.com/w-530-530/articles/1077/10773972/2899-cool-auriculares-stereo-con-micro-para-iphone-blancos-comprar.jpg'],
+  [/^هندزفری تایپ‌سی$/,'https://www.puro.it/cdn/shop/files/PUIPHF34USBCWHI_PAN_1.jpg?v=1728033584&width=1600'],
+  [/^کابل آیفون$/,'https://www.staples.ca/cdn/shop/products/1f9187e32cd6fe7484ed55a2a0015cfd046c3278_square985711_1_1000x.jpg?v=1770364084'],
+  [/^کابل اندروید$/,'https://shop.lripl.com/cdn/shop/files/2_40d65002-5035-47b8-9550-2bc7616ae4a0.jpg?v=1719659486&width=1000'],
+  [/^کابل تایپ‌سی$/,'https://www.cdiscount.com/pdt2/7/5/5/1/700x700/boo3665329043755/rw/cable-usb-type-c-pour-xiaomi-12-12-pro-11-11i.jpg'],
+  [/^کابل تایپ‌سی به آیفون$/,'https://bizweb.dktcdn.net/100/066/174/products/cap-sac-nhanh-iphone-type-c-sang-lightning-1-jpeg.jpg?v=1603869604317'],
+  [/^کابل دوسر تایپ‌سی$/,'https://www.belkin.com/dw/image/v2/BGBH_PRD/on/demandware.static/-/Sites-master-product-catalog-blk/default/dwe387186a/images/hi-res/a/10b0177c689709d8_CAB004bt2MBK_BoostCharge_Braided_USB-C_to_USB-C_EVN1.jpg?sfrm=png']
+ ];
+ const mobileCableLeafMatch=mobileCableLeafPhotos.find(([pattern])=>pattern.test(value));
+ if(mobileCableLeafMatch)return mobileCableLeafMatch[1];
  // Dedicated hero photograph for the combined networking, surveillance and content-creation category.
  if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://www.masquevideo.com/img/cms/menu/KIT_PTZ-EXTREMEISO.jpg';
  // Other storefront categories retain their existing photo rules.
