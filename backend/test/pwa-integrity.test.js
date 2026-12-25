@@ -124,8 +124,8 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(app.includes("تجهیزات تولید محتوا و استریم"));
   assert.ok(app.includes("https://ai-tool.ai/blog/img/how-to-start-a-youtube-channel.png"));
   assert.ok(app.includes("تجهیزات دزدگیر و اعلام سرقت"));
-  assert.ok(app.includes("3adbca_ced48f500ae8443b9c443e2e8a9b36db"));
-  assert.ok(app.includes("static.tp-link.com/upload/image-line/overview_03_normal_20221213023541h.jpg"));
+  assert.ok(app.includes("https://microelettronicasnc.it/cdn/shop/files/d551bf2f8c5b7d955b343eede61d1dae.jpg?v=1747233329&width=1946"), "Combined network category keeps its dedicated current photo");
+  assert.ok(app.includes("https://laptopclinic.co.ke/cdn/shop/articles/Omada_Overview.jpg?v=1694010845&width=1024"), "Network equipment category keeps its dedicated current photo");
   assert.ok(app.includes("seguritechnology.com/img/sistemas%20de%20alarma.webp"));
   const streamRule = app.indexOf("تجهیزات تولید محتوا و استریم");
   const alarmRule = app.indexOf("تجهیزات دزدگیر و اعلام سرقت");
