@@ -180,7 +180,7 @@ test("partnership entry and category tiles have a photographic storefront treatm
   ];
   for (const url of cctvPhotoUrls) assert.ok(app.includes(url), `Missing dedicated CCTV category photo: ${url}`);
   assert.ok(app.includes("لوازم\\s*جانبی\\s*(?:کامپیوتر|رایانه|پی.?سی)"));
-  assert.ok(app.includes("photo-1712701815718-29f5fe510c0e"));
+  assert.ok(app.includes("https://www.tecnologiamayorista.com/cdn/shop/collections/Parlantes_PC.png?v=1779385209&width=1080"), "Computer speaker category keeps its current dedicated photo");
   assert.ok(app.includes("photo-1712701815718-29f5fe510c0e"));
   assert.ok(app.includes("لوازم.?جانبی|جانبی|پایه|نگهدارنده"));
   assert.ok(app.includes("ماوس|موس"));
@@ -195,7 +195,7 @@ test("partnership entry and category tiles have a photographic storefront treatm
   ]) assert.ok(app.includes(categoryName), `Missing requested category photo rule: ${categoryName}`);
   assert.ok(app.includes("پاور\\s*بانک"), "Power-bank photo rule is present");
   assert.ok(app.includes("کابل (?:vga|وی جی ای)"), "VGA cable supports Persian and Latin spelling");
-  assert.ok(app.includes("پلی استیشن(?: \\(playstation\\))?"), "PlayStation photo rule supports both category labels");
+  assert.ok(app.includes("^پلی استیشن \\(playstation\\)$"), "PlayStation photo rule matches the current exact category label");
   assert.ok(app.includes("کنسول(?: های)? بازی کلاسیک و چند ?کاره"), "Classic console photo supports category name variants");
   assert.ok(styles.includes(".partnership-top-link"));
   assert.ok(styles.includes(".category-tile"));
