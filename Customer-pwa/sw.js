@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v112-category-photo-name-normalization';
+const CACHE = 'radin-customer-v113-main-category-hero-photos';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [

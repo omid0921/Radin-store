@@ -397,6 +397,18 @@ function categoryPhoto(name=''){
  ];
  const playstationModelLeafMatch=playstationModelLeafPhotos.find(([pattern])=>pattern.test(value));
  if(playstationModelLeafMatch)return playstationModelLeafMatch[1];
+ // Dedicated hero photographs for the remaining seven top-level storefront categories.
+ const mainCategoryHeroPhotos=[
+  [/^تجهیزات نظارتی و دوربین مداربسته$/,'https://www.denrama.net/img/services/instalasi-cctv.png'],
+  [/^قطعات و سخت افزار کامپیوتر$/,'https://capital.lv/media/magefan_blog/Datoru_komponentes.png'],
+  [/^لوازم جانبی موبایل$/,'https://imiapower.com/wp-content/uploads/What-are-the-most-popular-phone-accessories-in-2025.webp'],
+  [/^لوازم جانبی کامپیوتر$/,'https://cot-linestore.com/cdn/shop/collections/computer.png?v=1763820023'],
+  [/^لوازم جانبی کنسول بازی$/,'https://www.shop-justforgames.com/cdn/shop/files/station-de-charge-ps5-et-casque-integre-stealth-stealth-160916.png?v=1745854723'],
+  [/^لپ تاپ و لوازم جانبی$/,'https://media.ldlc.com/r1600/ld/products/00/06/38/10/LD0006381042.jpg'],
+  [/^کنسول بازی$/,'https://binarytribelectronics.com/cdn/shop/collections/Untitled_design_56.png?v=1709063551']
+ ];
+ const mainCategoryHeroMatch=mainCategoryHeroPhotos.find(([pattern])=>pattern.test(value));
+ if(mainCategoryHeroMatch)return mainCategoryHeroMatch[1];
  // Dedicated hero photograph for the combined networking, surveillance and content-creation category.
  if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://www.masquevideo.com/img/cms/menu/KIT_PTZ-EXTREMEISO.jpg';
  // Other storefront categories retain their existing photo rules.
