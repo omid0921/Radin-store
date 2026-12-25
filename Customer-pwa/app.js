@@ -297,6 +297,26 @@ function categoryPhoto(name=''){
  const networkAccessoryMatch=networkAccessoryPhotos.find(([pattern])=>pattern.test(value));
  if(networkAccessoryMatch)return networkAccessoryMatch[1];
  if(/^تجهیزات شبکه$/.test(value))return 'https://tritechno.ru/image/cache/catalog/blog-article/028/kak-vybrat-setevoe-oborudovanie-dlja-malogo-ofisa-do-20-chelovek-1030x600-resize.jpg';
+ // Dedicated photographs for the fifteen security-alarm subcategories.
+ const securityAlarmPhotos=[
+  [/^آژیر و بلندگوی دزدگیر اماکن$/,'https://www.easyalarm.it/cdn/shop/files/StreetSirenAjaxSystemperEasyAlarmbianca.png?v=1739229975'],
+  [/^باتری و منبع تغذیه دزدگیر اماکن$/,'https://www.nzteco.co.nz/wp-content/uploads/2024/09/PS90B_PSU_Open_2-1.jpg'],
+  [/^تجهیزات اعلام حریق و هشدار صوتی و نوری$/,'https://www.hochikieurope.com/casestudies/HFP%20ESP%20Group.png'],
+  [/^تجهیزات بی‌سیم و توسعه‌دهنده دزدگیر$/,'https://youget.pt/112326-large_default/signal-expander-ajax-rex-black-aj-rex-b.jpg'],
+  [/^تجهیزات حفاظتی و جانبی دزدگیر اماکن$/,'https://www.emimikos.gr/images/D/ABI-WR433_L2.jpg'],
+  [/^تجهیزات کنترل و مدیریت هوشمند دزدگیر$/,'https://www.expert4house.com/11297-large_default/tuya-smart-wifi-relay-module-4ch.jpg'],
+  [/^تلفن‌کننده و ماژول سیم‌کارتی دزدگیر$/,'https://www.arelzaman.com/image/cache/catalog/AKSESUARLAR/gd-17-550x550.jpg'],
+  [/^ریموت کنترل دزدگیر اماکن$/,'https://media3.pro34.fr/44920-ebay_large_default/telecommande-pb-403r-alarme-focus-meian-868-mhz-systeme-securite-connecte-6-fonctions-controle-piloter-canaux-domotique-detresse.jpg'],
+  [/^سنسور دود و اعلام حریق$/,'https://img.archiexpo.fr/images_ae/photo-g/18-1521371.jpg'],
+  [/^سنسور مگنتی درب و پنجره دزدگیر$/,'https://www.linkshop.gr/images/detailed/45/d254f100-16fc-4d36-bd61-2cb7d46b5a41.Gif'],
+  [/^سنسور نشت گاز$/,'https://image.made-in-china.com/2f0j00msDhbVMzpAqN/24V-220V-LPG-Gas-Leakage-Detector-for-Kitchen.jpg'],
+  [/^شستی اعلام خطر و دکمه اضطراری دزدگیر$/,'https://platincdn.com/2439/pictures/thumb/500X-500X-UXGSP81354_yhguvmgyym4320231623_dahua_ard811.png'],
+  [/^پنل مرکزی دزدگیر اماکن$/,'https://www.electrical2go.co.uk/media/catalog/product/p/r/premier_elite_64-w_live.jpg'],
+  [/^چشمی حرکتی دزدگیر \(PIR\)$/,'https://image.made-in-china.com/202f0j00wothUVczIGRY/Home-Security-Indoor-Motion-Sensors-Detector-Alarm-Human-PIR.webp'],
+  [/^کاور و جعبه محافظ پنل دزدگیر$/,'https://lib.pulsar.pl/img/produkty/AWO171EMT_1.png']
+ ];
+ const securityAlarmMatch=securityAlarmPhotos.find(([pattern])=>pattern.test(value));
+ if(securityAlarmMatch)return securityAlarmMatch[1];
  // Dedicated hero photograph for the combined networking, surveillance and content-creation category.
  if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://www.masquevideo.com/img/cms/menu/KIT_PTZ-EXTREMEISO.jpg';
  // Other storefront categories retain their existing photo rules.
