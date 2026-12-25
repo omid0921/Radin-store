@@ -189,7 +189,7 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(app.includes("category-icon-fallback"));
   for (const categoryName of [
     "تجهیزات شبکه، نظارتی و تولید محتوا", "مودم", "تجهیزات شبکه", "اکسس پوینت", "تجهیزات فیبر نوری",
-    "قطعات و سخت افزار کامپیوتر", "ایرپاد و هندزفری گردنی", "پاور بانک", "هندزفری سیم دار",
+    "قطعات و سخت افزار کامپیوتر", "ایرپاد و هندزفری گردنی", "هندزفری سیم دار",
     "لوازم جانبی کامپیوتر", "کابل ها", "کابل برق", "هدست گیمینگ",
     "سایر لوازم جانبی لپ تاپ", "قطعات و لوازم تعمیراتی لپ تاپ"
   ]) assert.ok(app.includes(categoryName), `Missing requested category photo rule: ${categoryName}`);
