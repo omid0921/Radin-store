@@ -185,15 +185,15 @@ function categoryPhoto(name=''){
  const mobileAccessoryPhotos=[
   [/^اسپیکر$/,'https://i5.walmartimages.com/seo/onn-Small-Rugged-Portable-Bluetooth-Speaker-Cobalt_f55b0ff2-d83c-476d-8453-a74c765e896d.c37e2fcb86648bc4c4e4dedd814e94a4.jpeg'],
   [/^اکسسوری و لوازم تزئینی$/,'https://stat.ameba.jp/user_images/20260408/12/rakutensale-12/ba/b7/p/o0620041315769193498.png'],
-  [/^ایرپاد و هندزفری گردنی$/,'https://www.mivi.in/cdn/shop/files/A25Collar1-White.png?v=1710584834&width=1946'],
+  [/^ایرپاد و هندزفری گردنی$/,'https://m.media-amazon.com/images/I/51whrVXqGIL.jpg'],
   [/^سایر لوازم جانبی$/,'https://www.5core.com/cdn/shop/collections/Mobile_Accessories_20_items.jpg?v=1766432346'],
   [/^شارژر و (?:اداپتور|آداپتور)$/,'https://www.avetic.fr/5731-large_default/59122-chargeur-rapide-usb-c-20w-blanc-puce-ic.jpg'],
   [/^فلش و مموری$/,'https://cdn.asi.do/9x1z0zhvytucn3w6u38h4n7fmj81'],
   [/^قاب و گلس$/,'https://image.qwenlm.ai/public_source/30d0b7c6-2f2a-4fff-95df-55ef01b2df97/12aab5e32-1b6d-4cd7-a68c-c9ef5948a8e3.png'],
-  [/^هدفون و هدست گیمینگ$/,'https://images.tcdn.com.br/img/img_prod/670412/headset_gamer_havit_gamenote_h659d_rgb_preto_4065_1_e66415693d6116319c1c22455f216a40.jpg'],
-  [/^هندزفری سیم دار$/,'https://s.f.kz/prod/3374/3373314_1000.jpg'],
+  [/^هدفون و هدست گیمینگ$/,'https://redragonjordan.com/cdn/shop/files/4_3d1d1040-fd39-45ed-8558-d7aae910f484.png?v=1726934516&width=600'],
+  [/^هندزفری سیم دار$/,'https://www.ijoyroom.com/cdn/shop/files/sku1_1f0b2e06-f2c5-44af-a089-3af04d3feb95_1800x1800.jpg?v=1683539813'],
   [/^هولدر$/,'https://down-br.img.susercontent.com/file/sg-11134201-8261e-mli2x0pkjxfpc0'],
-  [/^پاور\s*بانک$/,'https://erdshop.com/cdn/shop/files/PB-20KE_White_1.webp?v=1779281429'],
+  [/^پاور\s*بانک$/,'https://www.giftexpress.ro/md/prod/baterie-externa-10000mah-1-15123-1824057099.jpg'],
   [/^کابل$/,'https://cdn.idealo.com/folder/Product/205222/1/205222179/s1_produktbild_max/xiaomi-bhr4422gl-mi-usb-a-to-usb-c-1m-white.jpg']
  ];
  const mobileAccessoryMatch=mobileAccessoryPhotos.find(([pattern])=>pattern.test(value));
@@ -206,14 +206,14 @@ function categoryPhoto(name=''){
   [/^درایو نوری(?: کامپیوتر| dvd writer)?$/,'https://images.tcdn.com.br/img/img_prod/833676/gravador_dvd_z_907_1_249e57b1f0fb9a875ef5db941c47af1a.jpg'],
   [/^رم کامپیوتر$/,'https://dcdn-us.mitiendanube.com/stores/002/134/471/products/memoria-ram-ddr4-8gb-3200mhz-kingston-sin-disipador-kvr32n22s8l-8-foto-2-951353e0fcf9af236b17043978979132-1024-1024.webp'],
   [/^سایر قطعات سخت افزاری$/,'https://cdn.mujnody.cz/user/ilevne-cz/category/268eActKCT1763810746.png'],
-  [/^مادرب(?:رد|ورد)$/,'https://images.unsplash.com/photo-1712701815718-29f5fe510c0e?auto=format&fit=crop&w=720&q=84'],
+  [/^مادرب(?:رد|ورد)$/,'https://njcomputerstt.com/cdn/shop/collections/360x360-pc-parts.png?v=1776197376'],
   [/^منبع تغذیه(?: کامپیوتر)?$/,'https://market-odessa.com.ua/upload/iblock/517/kein5kg0jtlhoquradw4ocq5dwhrbtff/2611_1.png'],
   [/^هارد hdd$/,'https://ueeshop.ly200-cdn.com/u_file/UPAT/UPAT228/2508/photo/1a3a0d00e8.png'],
   [/^پردازنده cpu$/,'https://images.harlander.com/upload/noname/marken_pc_cpu/1000x1000_1.jpg'],
   [/^کارت شبکه$/,'https://www.cablexa.com/image/cache/catalog/NA/NIC-9202CT-800x800.jpg'],
   [/^کارت صدا$/,'https://cdn.store-factory.com/www.kalea-informatique.com/content/product_11944379hd.jpg?v=1771606071'],
   [/^کارت کپچر(?: کامپیوتر| capture card)?$/,'https://i5.walmartimages.com/asr/ae6af2e5-d5cc-4743-975c-35af8c5d33c0.2d12f1eb07be5dadf1b5aa7ae9a03164.jpeg?odnBg=FFFFFF&odnHeight=768&odnWidth=768'],
-  [/^کارت گرافیک$/,'https://images.tcdn.com.br/img/img_prod/487288/placa_de_video_pny_nvidia_geforce_rtx_3050_verto_dual_fan_8gb_gddr6_dlss_ray_tracing_vcg30518dfbpb1_10431_2_2206a1faff24777a1e8e991be916b6ff.jpg'],
+  [/^کارت گرافیک$/,'https://njcomputerstt.com/cdn/shop/collections/360x360-pc-parts.png?v=1776197376'],
   [/^کیس کامپیوتر$/,'https://pcbox.vtexassets.com/arquivos/ids/1021983/FD-CA-CORE-1100-BL_IMG_DEF.jpg?v=638485018092500000']
  ];
  const pcHardwareMatch=pcHardwarePhotos.find(([pattern])=>pattern.test(value));
@@ -224,13 +224,13 @@ function categoryPhoto(name=''){
   [/^باتری و شارژر باتری$/,'https://www.gmcellgroup.com/uploads/643065112.jpg'],
   [/^تبدیل ها و مبدل ها$/,'https://c1.neweggimages.com/productimage/nb640/V462D2403040V3SPV58.jpg'],
   [/^تجهیزات بلوتوث و وای فای$/,'https://shop.r10s.jp/pcastore/cabinet/usb/10003579_01.jpg'],
-  [/^سایر لوازم جانبی کامپیوتر$/,'https://supplyingdepot.com/cdn/shop/collections/technology-supplies.png?v=1765319711&width=1500'],
+  [/^سایر لوازم جانبی کامپیوتر$/,'https://techstreetcol.com/cdn/shop/collections/modern-tech-peripherals-collection-banner-mechanical-keyboard-with-rgb-lighting-wireless-mouse-usb-drives-webcam-laptop-stand-clean-minimalist-desk-setup-professional-photography-whit_1200x1200.png?v=1756602198'],
   [/^فن و خنک کننده$/,'https://i5-mx.walmartimages.com/mg/gm/3pp/asr/e1f8d9ed-df17-4258-b555-13b1be668daa.960716c29ee3f06b93171fe82fac00d7.jpeg?odnBg=ffffff&odnHeight=2000&odnWidth=2000'],
   [/^لوازم جانبی کیس$/,'https://www.overclockers.ua/case/vinga-black-widow/04-vinga-black-widow.jpg'],
   [/^ماوس$/,'https://www.logitech.com/content/dam/logitech/en/products/mice/m280/2024-update/gallery/m280-wireless-mouse-top-view-black-gallery-01.png'],
   [/^هاب usb$/,'https://www.aok-top.com/data/watermark/20220919/63281f583988c.jpg'],
   [/^پاور$/,'https://www.fsplifestyle.com/upload/Hydro_GT_Pro/s05_psu.png'],
-  [/^کابل ها$/,'https://www.friendcomputers.com/images/products/cables2.jpg'],
+  [/^کابل ها$/,'https://omax.ro/cdn/shop/collections/cabluri_video.webp?v=1778506915&width=2048'],
   [/^کارت خوان$/,'https://de.uniaccessories.com/cdn/shop/products/pixel-or-usb-a-to-sdmicrosd-card-reader-or-uhs-i-or-uni-1_57323a76-5bc2-4908-b175-96f9aacd66c6_1024x1024.jpg?v=1664272589'],
   [/^کول پد$/,'https://www.uniqkart.in/cdn/shop/products/610900116A-1.jpg?v=1695701821&width=1445'],
   [/^کیبورد$/,'https://gladstonehifi.com/cdn/shop/files/laser-5-in-1-wireless-keyboard-mouse-headset-webcam-combo-2567-1100x1100.jpg?v=1707181735']
@@ -243,11 +243,11 @@ function categoryPhoto(name=''){
   [/^باتری لپ تاپ$/,'https://cdn.subtel.it/913056-cellonic-al10a31-batteria-packard-bell-dot-se-it-1.jpg?class=pdpmain'],
   [/^داک و هاب لپ تاپ$/,'https://ikrorwxhnoknjn5p-static.micyjz.com/cloud/lpBplKkrjlSRilrkirnrjl/1.jpg'],
   [/^رم لپ تاپ \(laptop ram\)$/,'https://uquid.net/01/kf/H460b4cf46bae45e8ae19ee20b0a063696/DDR4-4GB-8GB-16GB-32GB-RAM-2133MHZ-2400MHZ-2666MHz-for-NOTEBOOK-PC4-17000S-PC4-25600S-SO.jpg'],
-  [/^سایر لوازم جانبی لپ تاپ$/,'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=85'],
+  [/^سایر لوازم جانبی لپ تاپ$/,'https://techstreetcol.com/cdn/shop/collections/modern-tech-peripherals-collection-banner-mechanical-keyboard-with-rgb-lighting-wireless-mouse-usb-drives-webcam-laptop-stand-clean-minimalist-desk-setup-professional-photography-whit_1200x1200.png?v=1756602198'],
   [/^شارژر لپ تاپ$/,'https://aluratek.com/cdn/shop/files/aluratek-universal-65W-power-adapter-Main-min.jpg?v=1755292341&width=1200'],
   [/^صفحه نمایش و lcd لپ تاپ$/,'https://down-my.img.susercontent.com/file/646409ead3953670bd0c7cfda7e7e689'],
   [/^فن و سیستم خنک کننده لپ تاپ$/,'https://laptophaidang.com/pic/news/images/thay-quat-tan-nhiet-laptop%281%29.jpg'],
-  [/^قطعات و لوازم تعمیراتی لپ تاپ$/,'https://www.aks.ua/images/categories/2190.webp'],
+  [/^قطعات و لوازم تعمیراتی لپ تاپ$/,'https://kesscomputers.com/cdn/shop/files/HTB1ll8BnRUSMeJjy1zkq6yWmpXab_450x.jpg?v=1622590579'],
   [/^لپ تاپ$/,'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=85'],
   [/^محافظ صفحه و بدنه لپ تاپ$/,'https://img.alicdn.com/bao/uploaded/i2/2212295955652/O1CN01AjU8ql1rcfLW03y4t_%21%210-item_pic.jpg'],
   [/^هارد و حافظه ssd لپ تاپ$/,'https://img.overclockers.co.uk/images/STO-CRU-03048/012a88a2d1d3d852db42b668d95b3dd7.jpg'],
@@ -266,7 +266,7 @@ function categoryPhoto(name=''){
   [/^سایر لوازم جانبی کنسول$/,'https://resources.claroshop.com/medios-plazavip/mkt/641b36e91bbd4_asesoriosjpg.jpg'],
   [/^محافظ روکش دسته بازی$/,'https://i5.walmartimages.com/seo/PlayVital-Pure-Series-Dockable-Model-Anti-Slip-Silicone-Cover-Skin-ps5-Controller-Soft-Rubber-Grip-Case-ps5-Wireless-Controller-Fits-Charging-Station_d375535c-ca72-4a8b-866a-2541be0178f6.a2cd410a8533e3c9e10f72e6e4501247.jpeg?odnBg=FFFFFF&odnHeight=573&odnWidth=573'],
   [/^محافظ صفحه کنسول$/,'https://www.pbtech.com/pacific/imgprod/G/A/GAMLEN120663__1.jpg'],
-  [/^هدست گیمینگ$/,'https://img.danawa.com/prod_img/500000/920/785/img/5785920_1.jpg?_v=20230518162544&shrink=360%3A360'],
+  [/^هدست گیمینگ$/,'https://redragonjordan.com/cdn/shop/files/4_3d1d1040-fd39-45ed-8558-d7aae910f484.png?v=1726934516&width=600'],
   [/^پایه شارژر دسته$/,'https://i5.walmartimages.com/asr/382789e2-bf88-4e19-93b0-a40f89dd6903.81102b6ea9e67d61b8aa4149bf9aab3b.jpeg'],
   [/^پایه نگهدارنده کنسول$/,'https://cdn.shoepping.at/medias/sys_master/cloud-images-1710-21068400/h56/haa/15387872886814/600Wx600H-246423-3/sony-vertical-stand-fuer-playstation-5-vertikaler-standfuss-1702487778359-345.jpeg'],
   [/^کابل و شارژر کنسول$/,'https://a.allegroimg.com/original/11ab81/6023bfdf4263be4fa090a104bfe2/ZASILACZ-LADOWARKA-KABEL-USB-C-do-Konsoli-Nintedo-Switch-2-6A'],
@@ -279,15 +279,15 @@ function categoryPhoto(name=''){
   [/^ایکس باکس$/,'https://i0.wp.com/gameshorizon.com/wp-content/uploads/2023/08/Xbox-through-the-ages-scaled.jpeg'],
   [/^سایر کنسول ها$/,'https://new-gameplus.com/cdn/shop/collections/5d5ab0e5-886f-4bd1-8d7a-954fc717e4f1.png?v=1779333355'],
   [/^نینتندو \(nintendo\)$/,'https://static3.nordic.pictures/4918713-thickbox_default/nintendo-switch-red-blue-splatoon-2.jpg'],
-  [/^پلی استیشن \(playstation\)$/,'https://sellconnectug.com/wp-content/uploads/2023/12/playstation-5-console-ps5.jpg'],
-  [/^کنسول های بازی کلاسیک و چند کاره$/,'https://s.libertaddigital.com/2022/02/25/consola-retro-cuskedye-clasico-family.jpg']
+  [/^پلی استیشن \(playstation\)$/,'https://images.tcdn.com.br/img/img_prod/798481/console_sony_playstation_5_standard_409_4_17f1c9f366830ea0e9ca3ea1d08da9ca.jpg'],
+  [/^کنسول(?: های)? بازی کلاسیک و چند ?کاره$/,'https://media.s-bol.com/m9J2mJowrkDn/wpRz3yr/1200x1153.jpg']
  ];
  const gameConsoleMatch=gameConsolePhotos.find(([pattern])=>pattern.test(value));
  if(gameConsoleMatch)return gameConsoleMatch[1];
  // Dedicated photographs for networking equipment and its seven subcategories.
  const networkAccessoryPhotos=[
-  [/^اکسس پوینت$/,'https://static.tp-link.com/3-01_1478657905694U.jpg'],
-  [/^تجهیزات فیبر نوری$/,'https://img.myipadbox.com/sec/product_l/TBD06040003.jpg'],
+  [/^اکسس پوینت$/,'https://www.kabeltechnika.pl/datcb/big/14131_3.jpg'],
+  [/^تجهیزات فیبر نوری$/,'https://image.made-in-china.com/2f0j00sgtolruJhHcb/Fibre-FTTH-Terminal-Box-Fiber-Optic-Joint-Splice-Closure-Joint-Box-16core-IP68-Outdoor-Optical-Distribution-CTO-Nap-Box.jpg'],
   [/^تجهیزات پسیو شبکه$/,'https://media.startech.com/cms/products/gallery_large/c6panelutp241u.bom.jpg'],
   [/^تقویت کننده وای فای$/,'https://lecgriffith.com.au/cdn/shop/products/TPEXRE305.jpg?v=1584952741'],
   [/^روتر$/,'https://microelettronicasnc.it/cdn/shop/files/d551bf2f8c5b7d955b343eede61d1dae.jpg?v=1747233329&width=1946'],
@@ -296,7 +296,7 @@ function categoryPhoto(name=''){
  ];
  const networkAccessoryMatch=networkAccessoryPhotos.find(([pattern])=>pattern.test(value));
  if(networkAccessoryMatch)return networkAccessoryMatch[1];
- if(/^تجهیزات شبکه$/.test(value))return 'https://tritechno.ru/image/cache/catalog/blog-article/028/kak-vybrat-setevoe-oborudovanie-dlja-malogo-ofisa-do-20-chelovek-1030x600-resize.jpg';
+ if(/^تجهیزات شبکه$/.test(value))return 'https://laptopclinic.co.ke/cdn/shop/articles/Omada_Overview.jpg?v=1694010845&width=1024';
  // Dedicated photographs for the fifteen security-alarm subcategories.
  const securityAlarmPhotos=[
   [/^آژیر و بلندگوی دزدگیر اماکن$/,'https://www.easyalarm.it/cdn/shop/files/StreetSirenAjaxSystemperEasyAlarmbianca.png?v=1739229975'],
@@ -317,19 +317,6 @@ function categoryPhoto(name=''){
  ];
  const securityAlarmMatch=securityAlarmPhotos.find(([pattern])=>pattern.test(value));
  if(securityAlarmMatch)return securityAlarmMatch[1];
- // Dedicated photographs for the eight fire-alarm subcategories.
- const fireAlarmPhotos=[
-  [/^آژیر و فلاشر اعلام حریق$/,'./assets/categories/fire-alarm-siren.svg'],
-  [/^باتری و منبع تغذیه سیستم اعلام حریق$/,'./assets/categories/fire-alarm-battery.svg'],
-  [/^دتکتور حرارتی اعلام حریق$/,'./assets/categories/fire-heat-detector.svg'],
-  [/^دتکتور دود \(اعلام حریق \)$/,'./assets/categories/fire-smoke-detector.svg'],
-  [/^شستی اعلام حریق$/,'./assets/categories/fire-manual-callpoint.svg'],
-  [/^ماژول و تجهیزات جانبی سیستم اعلام حریق$/,'./assets/categories/fire-alarm-module.svg'],
-  [/^پنل مرکزی اعلام حریق$/,'./assets/categories/fire-control-panel.svg'],
-  [/^کابل نسوز و کابل اعلام حریق$/,'./assets/categories/fire-resistant-cable.svg']
- ];
- const fireAlarmMatch=fireAlarmPhotos.find(([pattern])=>pattern.test(value));
- if(fireAlarmMatch)return fireAlarmMatch[1];
  // Dedicated photographs for nested mobile wired-earphone and cable categories.
  const mobileCableLeafPhotos=[
   [/^هندزفری آیفون$/,'https://thumb.pccomponentes.com/w-530-530/articles/1077/10773972/2899-cool-auriculares-stereo-con-micro-para-iphone-blancos-comprar.jpg'],
@@ -361,8 +348,8 @@ function categoryPhoto(name=''){
   [/^کابل displayport$/,'https://media.startech.com/cms/products/gallery_large/dp14mm1m.b.jpg'],
   [/^کابل hdmi$/,'https://cdn.shopify.com/s/files/1/0774/9297/7976/files/HDMI.jpg?v=1740910620'],
   [/^کابل usb$/,'https://www.hb-digital.de/media/image/product/9224/lg/05-m-usb-20-kabel-usb-a-stecker-auf-micro-usb.jpg'],
-  [/^کابل vga$/,'https://images0.kabum.com.br/produtos/fotos/sync_mirakl/306360/Cabo-Vga-10m-Monitor-Lcd-Pc-Tv-Projetor-Blindado-10-Metros_1643142491_gg.jpg'],
-  [/^کابل برق$/,'https://gigatron.rs/_next/image?q=50&url=https%3A%2F%2Fbackend.gigatron.rs%2Fmedia%2Fcatalog%2Fproduct%2Fcache%2Fd62e1a0582bf7257bddc609f302ce89c%2F6%2F9%2F6922794779341.jpg&w=3840'],
+  [/^کابل (?:vga|وی جی ای)$/,'https://down-ph.img.susercontent.com/file/be3a58fdd7681623e56c8219d4a9e6d2'],
+  [/^کابل برق$/,'https://ro.hama.com/bilder/00029/abx/00029934abx.png'],
   [/^کابل شبکه$/,'https://media.startech.com/cms/products/gallery_large/n6lpatch10mbk.main.jpg'],
   [/^کابل صدا$/,'https://static-01.daraz.com.bd/p/132856ebd9c2522730e37c542c957462.jpg'],
   [/^کابل پرینتر$/,'https://i5.walmartimages.com/seo/FASPKOW-6ft-USB-PC-Cable-Cord-For-Autel-MaxiSYS-Diagnostic-Scanner-MS906-MS908-MaxiSYS-Pro-MS908P-MaxiDAS-DS708_3e51bed7-b23e-42c5-b0c0-cf77880b880c.5ca2db70790aef70ac6afcaa63201bee.jpeg']
@@ -400,24 +387,22 @@ function categoryPhoto(name=''){
  // Dedicated hero photographs for the remaining seven top-level storefront categories.
  const mainCategoryHeroPhotos=[
   [/^تجهیزات نظارتی و دوربین مداربسته$/,'https://www.denrama.net/img/services/instalasi-cctv.png'],
-  [/^قطعات و سخت افزار کامپیوتر$/,'https://capital.lv/media/magefan_blog/Datoru_komponentes.png'],
+  [/^قطعات و سخت افزار کامپیوتر$/,'https://njcomputerstt.com/cdn/shop/collections/360x360-pc-parts.png?v=1776197376'],
   [/^لوازم جانبی موبایل$/,'https://imiapower.com/wp-content/uploads/What-are-the-most-popular-phone-accessories-in-2025.webp'],
-  [/^لوازم جانبی کامپیوتر$/,'https://cot-linestore.com/cdn/shop/collections/computer.png?v=1763820023'],
+  [/^لوازم جانبی کامپیوتر$/,'https://techstreetcol.com/cdn/shop/collections/modern-tech-peripherals-collection-banner-mechanical-keyboard-with-rgb-lighting-wireless-mouse-usb-drives-webcam-laptop-stand-clean-minimalist-desk-setup-professional-photography-whit_1200x1200.png?v=1756602198'],
   [/^لوازم جانبی کنسول بازی$/,'https://www.shop-justforgames.com/cdn/shop/files/station-de-charge-ps5-et-casque-integre-stealth-stealth-160916.png?v=1745854723'],
   [/^لپ تاپ و لوازم جانبی$/,'https://media.ldlc.com/r1600/ld/products/00/06/38/10/LD0006381042.jpg'],
   [/^کنسول بازی$/,'https://binarytribelectronics.com/cdn/shop/collections/Untitled_design_56.png?v=1709063551']
  ];
  const mainCategoryHeroMatch=mainCategoryHeroPhotos.find(([pattern])=>pattern.test(value));
  if(mainCategoryHeroMatch)return mainCategoryHeroMatch[1];
- // Dedicated hero photograph for the nested fire-detection category.
- if(/^تجهیزات اعلام حریق$/.test(value))return './assets/categories/fire-alarm-system.svg';
  // Dedicated hero photograph for the combined networking, surveillance and content-creation category.
- if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://www.masquevideo.com/img/cms/menu/KIT_PTZ-EXTREMEISO.jpg';
+ if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://laptopclinic.co.ke/cdn/shop/articles/Omada_Overview.jpg?v=1694010845&width=1024';
  // Other storefront categories retain their existing photo rules.
  if(/^تجهیزات تولید محتوا و استریم$/.test(value))return 'https://ai-tool.ai/blog/img/how-to-start-a-youtube-channel.png';
  if(/^تجهیزات دزدگیر و اعلام سرقت$/.test(value))return 'https://seguritechnology.com/img/sistemas%20de%20alarma.webp';
- if(/^تجهیزات شبکه$/.test(value))return 'https://static.wixstatic.com/media/3adbca_ced48f500ae8443b9c443e2e8a9b36db~mv2.png/v1/fill/w_654%2Ch_524%2Cal_c%2Clg_1%2Cq_85%2Cenc_avif%2Cquality_auto/3adbca_ced48f500ae8443b9c443e2e8a9b36db~mv2.png';
- if(/^مودم$/.test(value))return 'https://static.tp-link.com/upload/image-line/overview_03_normal_20221213023541h.jpg';
+ if(/^تجهیزات شبکه$/.test(value))return 'https://laptopclinic.co.ke/cdn/shop/articles/Omada_Overview.jpg?v=1694010845&width=1024';
+ if(/^مودم$/.test(value))return 'https://cdn03.ciceksepeti.com/cicek/kcm47342261-1/XL/airties-5650-v2-300mbps-wi-fi-vdsl2-adsl2-fiber-modem-router-kcm47342261-1-3f0a00919d9e4b8d93bae7c777fa94a4.jpg';
  if(/تجهیزات شبکه|شبکه|مودم|روتر|اینترنت/.test(value))return 'https://cdn.mtscdn.ru/upload/images/letniy-vybor-routerov-10.png/resize/960x960/';
  if(/تجهیزات نظارتی|نظارتی|امنیتی|دوربین|مداربسته/.test(value))return 'https://images.unsplash.com/photo-1715869618915-a7bf6608d4c3?auto=format&fit=crop&w=720&q=84';
  if(/لوازم\s*جانبی\s*(?:کنسول|گیم)|لوازم\s*(?:کنسول|گیم)|جانبی\s*(?:کنسول|گیم)|کنترلر|دسته بازی|هدست گیم|پایه شارژ/.test(value))return 'https://images.unsplash.com/photo-1789530012404-ae9d6285fc3e?auto=format&fit=crop&w=720&q=84';
@@ -426,7 +411,7 @@ function categoryPhoto(name=''){
  if(/لوازم\s*جانبی\s*(?:موبایل|گوشی)|لوازم\s*(?:موبایل|گوشی)|جانبی\s*(?:موبایل|گوشی)|کاور|قاب گوشی|محافظ صفحه|گلس/.test(value))return 'https://images.unsplash.com/photo-1752832902114-825ca9c530d7?auto=format&fit=crop&w=720&q=84';
  if(/کنسول|پلی.?استیشن|ایکس.?باکس|نینتندو/.test(value))return 'https://media.currys.biz/i/currysprod/Consoles-playstation-new?%24q-large%24=&fmt=auto';
  if(/لپ.?تاپ|نوت.?بوک/.test(value))return 'https://images.unsplash.com/photo-1566476927456-446189d7b1ca?auto=format&fit=crop&w=720&q=84';
- if(/قطعات|سخت.?افزار|مادربرد|گرافیک|پردازنده|رم کامپیوتر|کیبورد|ماوس|موس/.test(value))return 'https://images.unsplash.com/photo-1712701815718-29f5fe510c0e?auto=format&fit=crop&w=720&q=84';
+ if(/قطعات|سخت.?افزار|مادربرد|گرافیک|پردازنده|رم کامپیوتر|کیبورد|ماوس|موس/.test(value))return 'https://njcomputerstt.com/cdn/shop/collections/360x360-pc-parts.png?v=1776197376';
  if(/موبایل|گوشی|تلفن/.test(value))return 'https://images.unsplash.com/photo-1511704049327-0c3f6b6f2d2b?auto=format&fit=crop&w=720&q=84';
  if(/صدا|هدفون|هندزفری|اسپیکر|هدست|بلوتوث/.test(value))return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=720&q=84';
  if(/کابل|شارژر|برق|باتری|پاوربانک|آداپتور/.test(value))return 'https://images.unsplash.com/photo-1609592806596-b43bada2f4b4?auto=format&fit=crop&w=720&q=84';
