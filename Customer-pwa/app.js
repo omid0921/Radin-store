@@ -239,11 +239,11 @@ function categoryPhoto(name=''){
  if(pcAccessoryMatch)return pcAccessoryMatch[1];
  // Dedicated, distinct photographs for laptop and laptop-accessory subcategories.
  const laptopAccessoryPhotos=[
-  [/^آداپتور و تبدیل‌های لپ‌تاپ$/,'https://3mk.global/wp-content/uploads/2024/11/3mk-HARDY-Laptop-Power-Adapter-65W-1.jpg'],
-  [/^باتری لپ‌تاپ$/,'https://cdn.subtel.it/913056-cellonic-al10a31-batteria-packard-bell-dot-se-1.jpg'],
+  [/^آداپتور و تبدیل‌های لپ‌تاپ$/,'https://3mk.global/pub/media/description/upload/img-products/ergonode/hardy%C2%AE-laptop-power-adapter-65w-3-2-m-black-ecom.jpg'],
+  [/^باتری لپ‌تاپ$/,'https://cdn.subtel.it/913056-cellonic-al10a31-batteria-packard-bell-dot-se-it-1.jpg?class=pdpmain'],
   [/^داک و هاب لپ‌تاپ$/,'https://ikrorwxhnoknjn5p-static.micyjz.com/cloud/lpBplKkrjlSRilrkirnrjl/1.jpg'],
   [/^رم لپ‌تاپ \(Laptop RAM\)$/,'https://uquid.net/01/kf/H460b4cf46bae45e8ae19ee20b0a063696/DDR4-4GB-8GB-16GB-32GB-RAM-2133MHZ-2400MHZ-2666MHz-for-NOTEBOOK-PC4-17000S-PC4-25600S-SO.jpg'],
-  [/^سایر لوازم جانبی لپ‌تاپ$/,'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=85'],
+  [/^سایر لوازم جانبی لپ‌تاپ$/,'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=85'],
   [/^شارژر لپ‌تاپ$/,'https://aluratek.com/cdn/shop/files/aluratek-universal-65W-power-adapter-Main-min.jpg?v=1755292341&width=1200'],
   [/^صفحه‌نمایش و LCD لپ‌تاپ$/,'https://down-my.img.susercontent.com/file/646409ead3953670bd0c7cfda7e7e689'],
   [/^فن و سیستم خنک‌کننده لپ‌تاپ$/,'https://laptophaidang.com/pic/news/images/thay-quat-tan-nhiet-laptop%281%29.jpg'],
