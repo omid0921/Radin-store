@@ -673,6 +673,15 @@ async function updateProductDetails(productId, variantId, product, variant, form
     purchasePrice: number("purchasePrice"),
     minimumStock: number("minimumStock")
   };
+  const stockQuantity = number("stockQuantity");
+  const currentStock = Number(form.dataset.currentStock);
+  const stockAdjustmentReason = String(values.get("stockAdjustmentReason") || "").trim();
+  if (!Number.isSafeInteger(currentStock) || currentStock < 0) {
+    throw new Error("موجودی فعلی معتبر نیست؛ فهرست محصولات را تازه‌سازی کن.");
+  }
+  if (stockQuantity !== currentStock && stockAdjustmentReason.length < 3) {
+    throw new Error("برای اصلاح موجودی، علت را حداقل با ۳ حرف وارد کن.");
+  }
   if (!variantData.title) throw new Error("عنوان تنوع الزامی است.");
 
   await api("/admin/products/" + encodeURIComponent(productId), {
@@ -683,6 +692,16 @@ async function updateProductDetails(productId, variantId, product, variant, form
     method: "PATCH",
     body: JSON.stringify(variantData)
   });
+  if (stockQuantity !== currentStock) {
+    await api("/admin/variants/" + encodeURIComponent(variantId) + "/stock-movements", {
+      method: "POST",
+      body: JSON.stringify({
+        type: "ADJUSTMENT",
+        quantity: stockQuantity,
+        reason: stockAdjustmentReason
+      })
+    });
+  }
 }
 
 async function loadProducts(){
@@ -774,7 +793,7 @@ function folderIcon(name) {
 <h3>ویرایش مشخصات محصول و تنوع‌ها</h3>
 <div class="product-edit-forms">
 ${(p.variants||[]).map(v=>`
-<form class="product-edit-form" data-edit-product-form data-product-id="${esc(p.id)}" data-variant-id="${esc(v.id)}">
+<form class="product-edit-form" data-edit-product-form data-product-id="${esc(p.id)}" data-variant-id="${esc(v.id)}" data-current-stock="${esc(v.stockQuantity??0)}">
 <strong>مشخصات محصول</strong>
 <label class="field">نام محصول<input name="name" required maxlength="180" value="${esc(p.name)}"></label>
 <label class="field">برند<input name="brand" maxlength="120" value="${esc(p.brand||"")}"></label>
@@ -842,6 +861,8 @@ ${(p.variants||[]).map(v=>`
 </label>
 <p class="muted">تغییر این موارد فقط روی فروش‌های بعدی اثر دارد؛ اطلاعات سفارش‌های قبلی محفوظ می‌ماند.</p>
 </section>
+<label class="field">موجودی نهایی این تنوع<input name="stockQuantity" type="number" min="0" step="1" required value="${esc(v.stockQuantity??0)}"></label>
+<label class="field">علت اصلاح موجودی<input name="stockAdjustmentReason" maxlength="300" minlength="3" required value="اصلاح موجودی از فرم ویرایش محصول"></label>
 <label class="field">حداقل موجودی برای هشدار<input name="minimumStock" type="number" min="0" step="1" required value="${esc(v.minimumStock??3)}"></label>
 <section class="radin-stock-movement-panel" data-stock-panel="${esc(v.id)}" data-reserved="${esc(v.reservedQuantity||0)}">
   <h4>گردش و کنترل موجودی</h4>
