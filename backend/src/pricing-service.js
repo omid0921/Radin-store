@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   wholesaleDiscountEnabled: false,
   wholesaleDiscountType: "PERCENT",
   wholesaleDiscountValue: 0n,
-  customBasketEnabled: false,
+  customBasketEnabled: true,
   customBasketProfitShareBps: 1750
 });
 
