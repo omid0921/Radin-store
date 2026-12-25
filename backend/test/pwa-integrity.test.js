@@ -140,7 +140,7 @@ test("partnership entry and category tiles have a photographic storefront treatm
     "^پاور\\s*بانک$", "^کابل$"
   ]) assert.ok(mobileAccessoryBlock.includes(categoryPattern), `Missing mobile-accessory category rule: ${categoryPattern}`);
   assert.ok(app.includes("^خنک کننده پردازنده(?: \\(cpu cooler\\)| cpu cooler| cpu)?$"), "PC cooler photo matches corrected category spelling");
-  assert.ok(app.includes("^سو(?:ییچ|ئیچ) poe دوربین مدار بسته$"), "CCTV switch photo matches corrected category spelling");
+  assert.ok(app.includes("^سو(?:ییچ|ئیچ) poe دوربین مدار\\s*بسته$"), "CCTV switch photo matches corrected category spelling");
   assert.ok(app.includes("مدار\\s*بسته"), "CCTV photos match the normalized مداربسته spelling");
   assert.ok(app.includes("^دستگاه ضبط \\( ?dvr\\)$"), "DVR photo matches normalized spacing");
   assert.ok(app.includes("^دستگاه ضبط \\( ?nvr\\)$"), "NVR photo matches normalized spacing");
