@@ -129,6 +129,16 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(app.includes("photo-1789530012404-ae9d6285fc3e"));
   assert.ok(app.includes("photo-1586745370973-343d1ba81ed2"), "Computer accessories keep their dedicated photo");
   assert.ok(app.includes("photo-1752832902114-825ca9c530d7"), "Mobile accessories keep their dedicated photo");
+  const mobileAccessoryBlock = app.match(/const mobileAccessoryPhotos=\\[([\\s\\S]*?)\\n \\];/)?.[1] || "";
+  const mobileAccessoryPhotoUrls = [...mobileAccessoryBlock.matchAll(/'(https:\\/\\/[^']+)'/g)].map(match => match[1]);
+  assert.equal(mobileAccessoryPhotoUrls.length, 12, "All 12 mobile-accessory subcategories have dedicated photos");
+  assert.equal(new Set(mobileAccessoryPhotoUrls).size, 12, "Mobile-accessory photo URLs must be unique");
+  for (const categoryPattern of [
+    "^اسپیکر$", "^اکسسوری و لوازم تزئینی$", "^ایرپاد و هندزفری گردنی$",
+    "^سایر لوازم جانبی$", "^شارژر و (?:اداپتور|آداپتور)$", "^فلش و مموری$",
+    "^قاب و گلس$", "^هدفون و هدست گیمینگ$", "^هندزفری سیم دار$", "^هولدر$",
+    "^پاور بانک$", "^کابل$"
+  ]) assert.ok(mobileAccessoryBlock.includes(categoryPattern), `Missing mobile-accessory category rule: ${categoryPattern}`);
   assert.ok(app.includes("Consoles-playstation-new"), "Console category keeps its dedicated photo");
   assert.ok(app.includes("photo-1566476927456-446189d7b1ca"), "Laptop category keeps its dedicated photo");
   const cctvPhotoUrls = [
