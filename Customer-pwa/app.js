@@ -369,6 +369,15 @@ function categoryPhoto(name=''){
  ];
  const pcCableLeafMatch=pcCableLeafPhotos.find(([pattern])=>pattern.test(value));
  if(pcCableLeafMatch)return pcCableLeafMatch[1];
+ // Dedicated photographs for the four nested Xbox console models.
+ const xboxModelLeafPhotos=[
+  [/^ایکس‌باکس 360 \(Xbox 360\)$/,'https://phonefact.ca/cdn/shop/files/XBox_360.jpg?v=1730412256'],
+  [/^ایکس‌باکس سری S \(Xbox Series S\)$/,'https://assets.xboxservices.com/assets/92/29/9229d987-5159-4ff9-aa2d-17ae117234f1.png?n=389964_Hero-Gallery-0_C1_857x676.png'],
+  [/^ایکس‌باکس سری X \(Xbox Series X\)$/,'https://cdn.grupoelcorteingles.es/SGFM/dctm/MEDIA03/202009/21/00194482000018____5__1200x1200.jpg?height=1200&impolicy=Resize&width=1200'],
+  [/^ایکس‌باکس وان \(Xbox One\)$/,'https://resources.claroshop.com/medios-plazavip/s2/10487/1478559/5ef67e015e745-cec46180-8344-451e-ba5c-4a9c95e94b73-1600x1600.jpg?qlty=75&scale=500']
+ ];
+ const xboxModelLeafMatch=xboxModelLeafPhotos.find(([pattern])=>pattern.test(value));
+ if(xboxModelLeafMatch)return xboxModelLeafMatch[1];
  // Dedicated hero photograph for the combined networking, surveillance and content-creation category.
  if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://www.masquevideo.com/img/cms/menu/KIT_PTZ-EXTREMEISO.jpg';
  // Other storefront categories retain their existing photo rules.
