@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v113-main-category-hero-photos';
+const CACHE = 'radin-customer-v114-complete-category-photo-matches';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
