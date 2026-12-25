@@ -297,6 +297,8 @@ function categoryPhoto(name=''){
  const networkAccessoryMatch=networkAccessoryPhotos.find(([pattern])=>pattern.test(value));
  if(networkAccessoryMatch)return networkAccessoryMatch[1];
  if(/^تجهیزات شبکه$/.test(value))return 'https://tritechno.ru/image/cache/catalog/blog-article/028/kak-vybrat-setevoe-oborudovanie-dlja-malogo-ofisa-do-20-chelovek-1030x600-resize.jpg';
+ // Dedicated hero photograph for the combined networking, surveillance and content-creation category.
+ if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://www.masquevideo.com/img/cms/menu/KIT_PTZ-EXTREMEISO.jpg';
  // Other storefront categories retain their existing photo rules.
  if(/^تجهیزات تولید محتوا و استریم$/.test(value))return 'https://cloudfront-us-east-1.images.arcpublishing.com/metroworldnews/HVMWRIUMKZAITHWFF3BS65PZ4Y.jpg';
  if(/^تجهیزات دزدگیر و اعلام سرقت$/.test(value))return 'https://image.made-in-china.com/2f0j00bldzHSNKGcuJ/Ldc-Screentouch-Keypad-Wired-Wireless-GSM-Burgular-Alarm-System.jpg';
