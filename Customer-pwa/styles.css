@@ -2856,3 +2856,26 @@ body.club-active main{background:#f5f7f4!important;min-height:100vh}
 .combo-unassigned h3{color:#44372d}
 @media(max-width:760px){.combo-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.combo-collection-art{height:105px}.combo-collection-copy{padding:11px}.combo-collection-copy h3{font-size:12px}.combo-collection-copy p{font-size:10px;min-height:55px}.combo-root-section{padding:12px}.combo-folder-grid{grid-template-columns:1fr;gap:8px}}
 @media(max-width:420px){.combo-baskets-section{padding:14px 11px;border-radius:19px}.combo-collection-grid{gap:8px}.combo-collection-art{height:94px}.combo-collection-icon{width:58px;height:58px;font-size:29px}.combo-collection-copy p{min-height:64px;font-size:9px}.combo-folder-baskets,.combo-root-baskets{grid-template-columns:1fr}.combo-root-count{font-size:9px}}
+
+
+/* RADIN — photo-led curated collections: three real product photographs per collection. */
+.combo-collection-photo-art{height:184px!important;display:grid!important;grid-template-columns:1.28fr .82fr!important;gap:5px!important;padding:7px!important;background:linear-gradient(145deg,#fff8ee,#f1e4d4)!important}
+.combo-collection-photo-art:before,.combo-collection-photo-art:after{display:none!important}
+.combo-collection-photo-main,.combo-collection-photo-side{min-width:0;min-height:0;overflow:hidden;border-radius:13px;background:#fff;box-shadow:0 7px 18px rgba(48,35,23,.12)}
+.combo-collection-photo-main img,.combo-collection-photo-side img{display:block;width:100%;height:100%;object-fit:cover}
+.combo-collection-photo-side{display:grid;grid-template-rows:1fr 1fr;gap:5px;background:transparent;box-shadow:none}
+.combo-collection-photo-side img{min-height:0;border-radius:11px;background:#fff;box-shadow:0 5px 13px rgba(48,35,23,.10)}
+.combo-collection-photo-shade{position:absolute;inset:7px;border-radius:13px;pointer-events:none;background:linear-gradient(180deg,rgba(35,25,17,.18),transparent 30%,transparent 72%,rgba(35,25,17,.08))}
+.combo-collection-photo-art small{top:13px!important;right:14px!important;padding:5px 8px;border:1px solid rgba(255,255,255,.55);border-radius:20px;background:rgba(255,250,242,.84);color:#67472d!important;font-size:8px!important;letter-spacing:1.1px;backdrop-filter:blur(8px)}
+.combo-collection-copy{padding:13px 15px 15px}
+.combo-collection-family .combo-collection-photo-art{background:linear-gradient(145deg,#f7e7d4,#fffaf1)!important}
+.combo-collection-power .combo-collection-photo-art{background:linear-gradient(145deg,#f5d9b8,#fff8ec)!important}
+.combo-collection-audio .combo-collection-photo-art{background:linear-gradient(145deg,#dce8e7,#f8fbf8)!important}
+.combo-collection-value .combo-collection-photo-art{background:linear-gradient(145deg,#e9e1d0,#fffaf0)!important}
+.combo-collection-gift .combo-collection-photo-art{background:linear-gradient(145deg,#f2d8d2,#fff8f4)!important}
+.combo-collection-wholesale .combo-collection-photo-art{background:linear-gradient(145deg,#dce8df,#f7fbf7)!important}
+.combo-collection-workspace .combo-collection-photo-art{background:linear-gradient(145deg,#dce2e9,#f8faff)!important}
+.combo-collection-gaming .combo-collection-photo-art{background:linear-gradient(145deg,#dcd9ee,#faf9ff)!important}
+.combo-collection-console .combo-collection-photo-art{background:linear-gradient(145deg,#ead8d5,#fff8f6)!important}
+@media(max-width:760px){.combo-collection-photo-art{height:145px!important;padding:5px!important;gap:4px!important}.combo-collection-photo-main,.combo-collection-photo-side img{border-radius:10px}.combo-collection-photo-side{gap:4px}.combo-collection-photo-shade{inset:5px}}
+@media(max-width:420px){.combo-collection-photo-art{height:132px!important}.combo-collection-photo-art small{font-size:7px!important;padding:4px 6px}}
