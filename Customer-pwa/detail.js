@@ -32,10 +32,7 @@
     const p = getProduct();
     if (!p) return;
 
-    const images = [...new Set([
-      p.imageUrl,
-      ...(Array.isArray(p.images) ? p.images : [])
-    ].filter(Boolean))].slice(0, 5);
+    const images = productGalleryImages(p);
 
     const v = getVariant();
     const stock = availableStock(v);
