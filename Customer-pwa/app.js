@@ -302,6 +302,14 @@ function scoreProductSearch(product, query){
   if (allText.includes(normalizeSearchText(query))) score += 12;
   return score + matched * 2;
 }
+function productGalleryImages(product){
+ const primary=typeof product?.imageUrl==='string'?product.imageUrl.trim():'';
+ const brand=String(product?.brand||'').trim().toLocaleLowerCase('en');
+ // AKO13/AE13 has a verified primary photo; its secondary gallery entries are not yet verified.
+ const isAkoModel=brand==='ako'||/ako-ae13-white\\.png/i.test(primary);
+ const candidates=isAkoModel?[primary]:[primary,...(Array.isArray(product?.images)?product.images:[])];
+ return [...new Set(candidates.filter(url=>typeof url==='string').map(url=>url.trim()).filter(Boolean))].slice(0,5);
+}
 function renderProducts(){
  const q=normalizeSearchText($('#search').value);
  const cat=state.categoryViewId;
@@ -313,7 +321,7 @@ function renderProducts(){
   .filter(p=>!q||p._searchScore>0);
 
  const renderProductCard=p=>{
-  const images=[...new Set([p.imageUrl,...(Array.isArray(p.images)?p.images:[])].filter(Boolean))].slice(0,5);
+  const images=productGalleryImages(p);
   const imageHtml=images.length?'<button type="button" class="product-gallery-open" data-gallery-product="'+escapeHtml(p.id)+'" aria-label="مشاهده تصاویر '+escapeHtml(p.name)+'"><img class="product-image" src="'+escapeHtml(images[0])+'" alt="'+escapeHtml(p.name)+'" loading="lazy">'+(images.length>1?'<span class="gallery-image-count">'+images.length+' تصویر</span>':'')+'</button>':'';
   const variantHtml=p.variants.map(v=>{
    const inStock=Number(v.stockQuantity)>0;
