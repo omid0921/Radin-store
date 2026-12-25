@@ -137,8 +137,10 @@ test("partnership entry and category tiles have a photographic storefront treatm
     "^اسپیکر$", "^اکسسوری و لوازم تزئینی$", "^ایرپاد و هندزفری گردنی$",
     "^سایر لوازم جانبی$", "^شارژر و (?:اداپتور|آداپتور)$", "^فلش و مموری$",
     "^قاب و گلس$", "^هدفون و هدست گیمینگ$", "^هندزفری سیم دار$", "^هولدر$",
-    "^پاور بانک$", "^کابل$"
+    "^پاور\\s*بانک$", "^کابل$"
   ]) assert.ok(mobileAccessoryBlock.includes(categoryPattern), `Missing mobile-accessory category rule: ${categoryPattern}`);
+  assert.ok(app.includes("^خنک کننده پردازنده(?: \\(cpu cooler\\)| cpu cooler| cpu)?$"), "PC cooler photo matches corrected category spelling");
+  assert.ok(app.includes("^سو(?:ییچ|ئیچ) poe دوربین مدار بسته$"), "CCTV switch photo matches corrected category spelling");
   assert.ok(app.includes("Consoles-playstation-new"), "Console category keeps its dedicated photo");
   assert.ok(app.includes("photo-1566476927456-446189d7b1ca"), "Laptop category keeps its dedicated photo");
   const cctvPhotoUrls = [
