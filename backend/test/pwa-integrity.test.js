@@ -221,3 +221,16 @@ test("storefront category counts include all active products and zero-stock prod
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
 });
+
+
+test("customer-built basket selection is enabled for every in-stock product variant", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  assert.ok(app.includes("customBasketSettings: { enabled: true }"));
+  assert.ok(app.includes("state.customBasketSettings={enabled:true};"));
+  assert.ok(app.includes("const customButton=state.customBasketSettings.enabled"));
+  assert.ok(app.includes("data-custom-select=\'"));
+  assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
+  assert.ok(app.includes("(inStock?'':'disabled')"));
+  assert.ok(worker.includes("radin-customer-v120-custom-basket-enabled"));
+});
