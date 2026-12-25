@@ -2879,3 +2879,20 @@ body.club-active main{background:#f5f7f4!important;min-height:100vh}
 .combo-collection-console .combo-collection-photo-art{background:linear-gradient(145deg,#ead8d5,#fff8f6)!important}
 @media(max-width:760px){.combo-collection-photo-art{height:145px!important;padding:5px!important;gap:4px!important}.combo-collection-photo-main,.combo-collection-photo-side img{border-radius:10px}.combo-collection-photo-side{gap:4px}.combo-collection-photo-shade{inset:5px}}
 @media(max-width:420px){.combo-collection-photo-art{height:132px!important}.combo-collection-photo-art small{font-size:7px!important;padding:4px 6px}}
+
+
+/* Curated collections: use only real product photos belonging to real baskets. */
+.combo-collection-photo-art{height:clamp(150px,22vw,210px);display:block;background:linear-gradient(145deg,#fff8ef,#f7e9d8)}
+.combo-collection-real-photos{position:absolute;inset:0;display:grid;gap:8px;padding:12px;align-items:center;justify-items:center}
+.combo-collection-real-photos.is-single{grid-template-columns:1fr}
+.combo-collection-real-photos.is-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.combo-collection-real-photos.is-trio{grid-template-columns:1.15fr .85fr;grid-template-rows:repeat(2,minmax(0,1fr))}
+.combo-collection-real-photo{position:relative;z-index:1;display:grid;place-items:center;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;border:1px solid rgba(226,211,194,.72);border-radius:14px;background:rgba(255,255,255,.94);box-shadow:0 7px 18px rgba(74,54,34,.08)}
+.combo-collection-real-photos.is-trio .combo-collection-real-photo:first-child{grid-row:1 / span 2}
+.combo-collection-real-photo img{display:block;width:100%;height:100%;max-height:190px;object-fit:contain;padding:7px}
+.combo-collection-photo-pending{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;text-align:center;background:radial-gradient(circle at 50% 20%,rgba(255,255,255,.96),rgba(255,248,238,.78) 65%,rgba(245,224,202,.72))}
+.combo-collection-pending-mark{display:grid;place-items:center;width:44px;height:44px;border:1px solid #e8c9a9;border-radius:15px;background:#fff;color:#bd6a2c;font-family:Georgia,serif;font-size:27px;font-weight:700;box-shadow:0 5px 16px rgba(128,83,43,.08)}
+.combo-collection-photo-pending strong{color:#594638;font-size:13px;font-weight:850}
+.combo-collection-photo-pending small{position:static!important;color:#907968!important;font-size:10px!important;font-weight:600!important;letter-spacing:0!important}
+.combo-collection-photo-shade{pointer-events:none}
+@media(max-width:620px){.combo-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.combo-collection-photo-art{height:142px}.combo-collection-copy{padding:11px 12px 13px}.combo-collection-copy h3{font-size:13px}.combo-collection-copy p{font-size:11px;line-height:1.8}}
