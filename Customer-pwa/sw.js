@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v104-security-alarm-subcategory-photos';
+const CACHE = 'radin-customer-v105-fire-alarm-subcategory-photos';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
