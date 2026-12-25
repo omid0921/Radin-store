@@ -109,6 +109,17 @@ test("partnership entry and category tiles have a photographic storefront treatm
   const categoryPhotoUrls = [...photoFunction.matchAll(/return '(https:\/\/[^']+)'/g)].map(match => match[1]);
   assert.ok(categoryPhotoUrls.length >= 13, "Each product family should have a dedicated photo");
   assert.equal(new Set(categoryPhotoUrls).size, categoryPhotoUrls.length, "Category photo URLs must be unique");
+  const normalizeCategoryPhotoName = name => String(name).toLocaleLowerCase("fa")
+    .replace(/[يى]/g, "ی").replace(/ك/g, "ک")
+    .replace(/[\u200c\u200f\u200e]/g, " ")
+    .replace(/\s+/g, " ").trim();
+  const dedicatedPhotoRules = [...photoFunction.matchAll(/\[\/((?:\\.|[^/])+)\/,'https?:\/\/[^']+'\]/g)]
+    .map(match => new RegExp(match[1]));
+  for (const name of ["تجهیزات بلوتوث و وای‌فای", "مادربرد", "کابل‌ها"]) {
+    const normalized = normalizeCategoryPhotoName(name);
+    assert.ok(dedicatedPhotoRules.some(pattern => pattern.test(normalized)),
+      `Missing exact category photo mapping for production category: ${name}`);
+  }
   assert.ok(app.includes("تجهیزات شبکه|شبکه|مودم|روتر|اینترنت"));
   assert.ok(app.includes("تجهیزات تولید محتوا و استریم"));
   assert.ok(app.includes("https://ai-tool.ai/blog/img/how-to-start-a-youtube-channel.png"));
