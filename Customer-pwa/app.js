@@ -387,6 +387,16 @@ function categoryPhoto(name=''){
  ];
  const nintendoModelLeafMatch=nintendoModelLeafPhotos.find(([pattern])=>pattern.test(value));
  if(nintendoModelLeafMatch)return nintendoModelLeafMatch[1];
+ // Dedicated photographs for the five nested PlayStation console models.
+ const playstationModelLeafPhotos=[
+  [/^پلی‌استیشن 1 \(PS1\)$/,'https://d2j6dbq0eux0bg.cloudfront.net/images/17412255/products/786301884/5225481327.jpg'],
+  [/^پلی‌استیشن 2 \(PS2\)$/,'https://epicpanda.dk/images/Playstation%202%20-%20Slim%20-%20Sort%20-%20Konsol%20-%20SNR%20FC7559640%20%28B%20Grade%29%20%28Genbrug%29%20%282%29_270651341-p.jpg'],
+  [/^پلی‌استیشن 3 \(PS3\)$/,'https://uzhhorod.lvivservice.com.ua/image/cache/catalog/tovaty/office/remont/ps/ps3-800x800.jpg'],
+  [/^پلی‌استیشن 4 \(PS4\)$/,'https://media.gamestop.com/i/gamestop/10114375/Sony-PlayStation-4-500GB-Console-Black?fmt=auto&h=768&w=768'],
+  [/^پلی‌استیشن 5 \(PS5\)$/,'https://store.sony.co.nz/on/demandware.static/-/Sites-sony-master-catalog/default/dw1b537bbb/images/PLAYSTATION5W/PLAYSTATION5W.png']
+ ];
+ const playstationModelLeafMatch=playstationModelLeafPhotos.find(([pattern])=>pattern.test(value));
+ if(playstationModelLeafMatch)return playstationModelLeafMatch[1];
  // Dedicated hero photograph for the combined networking, surveillance and content-creation category.
  if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://www.masquevideo.com/img/cms/menu/KIT_PTZ-EXTREMEISO.jpg';
  // Other storefront categories retain their existing photo rules.
