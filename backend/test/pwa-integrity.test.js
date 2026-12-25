@@ -127,6 +127,10 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(app.includes("لوازم\\s*جانبی\\s*(?:کنسول|گیم)"));
   assert.ok(app.includes("لوازم\\s*جانبی\\s*(?:موبایل|گوشی)"));
   assert.ok(app.includes("photo-1789530012404-ae9d6285fc3e"));
+  assert.ok(app.includes("photo-1586745370973-343d1ba81ed2"), "Computer accessories keep their dedicated photo");
+  assert.ok(app.includes("photo-1752832902114-825ca9c530d7"), "Mobile accessories keep their dedicated photo");
+  assert.ok(app.includes("Consoles-playstation-new"), "Console category keeps its dedicated photo");
+  assert.ok(app.includes("photo-1566476927456-446189d7b1ca"), "Laptop category keeps its dedicated photo");
   const cctvPhotoUrls = [
     "https://cdn.dedeman.ro/media/catalog/product/1/0/1094080_1.jpg",
     "https://images.nexusapp.co/assets/91/70/92/9799834.jpg",
@@ -162,7 +166,7 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(styles.includes(".category-icon img"));
   assert.ok(styles.includes("min-height:184px!important"));
   assert.ok(styles.includes(".category-photo-unavailable"));
-  assert.ok(worker.includes("radin-customer-v90-category-gallery-fix"));
+  assert.ok(worker.includes("radin-customer-v91-main-category-photo-restore"));
   assert.ok(worker.includes("./radin-partnership-category-showcase.css"));
 });
 
@@ -179,5 +183,5 @@ test("storefront category counts include all active products and zero-stock prod
   assert.ok(app.includes("(inStock?'موجود':'ناموجود')"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  assert.ok(worker.includes("radin-customer-v90-category-gallery-fix"));
+  assert.ok(worker.includes("radin-customer-v91-main-category-photo-restore"));
 });

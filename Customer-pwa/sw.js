@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v90-category-gallery-fix';
+const CACHE = 'radin-customer-v91-main-category-photo-restore';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
