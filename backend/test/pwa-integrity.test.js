@@ -244,7 +244,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(app.includes("کامپیوتر و میزکار"));
   assert.ok(app.includes("لوازم جانبی کنسول"));
   assert.ok(app.includes("combo-collection-grid"));
-  const collectionUrls = [...app.matchAll(/key:"(family|power|audio|value|gift|wholesale|workspace|gaming|console)"[\\s\\S]*?image:"(https:\\/\\/images\\.pexels\\.com\\/photos\\/[^"]+)"/g)];
+  const collectionUrls = [...app.matchAll(/key:"(family|power|audio|value|gift|wholesale|workspace|gaming|console)"[^}]*image:"(https:\/\/images\.pexels\.com\/photos\/[^"]+)"/g)];
   assert.equal(collectionUrls.length, 9, "All nine curated collections need a photographic asset");
   assert.equal(new Set(collectionUrls.map(match=>match[1])).size, 9, "Each collection key must appear once");
   assert.equal(new Set(collectionUrls.map(match=>match[2])).size, 9, "Each collection needs a distinct photograph");
@@ -255,6 +255,7 @@ test("ready-made basket cards show a composite image for every component", () =>
     "photos/9794719/pexels-photo-9794719.jpeg",
     "photos/28846853/pexels-photo-28846853.jpeg"
   ]) assert.ok(html.includes("images.pexels.com/"+file), "Homepage slide missing photographic asset: "+file);
+  assert.ok(worker.includes("./radin-2026-photo-editorial.css"));
   assert.ok(app.includes("combo-collection-image-frame"));
   assert.ok(app.includes("combo-collection-image"));
   assert.ok(app.includes("combo-collection-image-fallback"));
