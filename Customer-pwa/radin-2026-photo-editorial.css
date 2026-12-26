@@ -329,3 +329,14 @@ button,a{ -webkit-tap-highlight-color:transparent }
  .combo-collection-photo-art{height:158px!important}
  .combo-collection-copy{padding:12px!important}
 }
+
+
+/* CABLE FAMILY — remove the oversized blank image band without changing image assets. */
+.product-category-row[aria-label*="کابل"] .product-gallery-open .product-image,
+.product-category-row[aria-label*="هندزفری"] .product-gallery-open .product-image{
+ height:142px!important;max-height:142px!important;padding:0!important;object-fit:cover!important;object-position:center center!important;background:#fff!important;
+}
+@media(max-width:700px){
+ .product-category-row[aria-label*="کابل"] .product-gallery-open .product-image,
+ .product-category-row[aria-label*="هندزفری"] .product-gallery-open .product-image{height:126px!important;max-height:126px!important}
+}
