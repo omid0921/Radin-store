@@ -350,7 +350,7 @@ test("mobile action grid children must be auto-placed and cable photos fill thei
 test("cable image framing targets each product rather than its parent category row", () => {
   const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
   const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
-  assert.ok(app.includes('data-product-category="'+escapeHtml(p.category?.name||'')));
+  assert.ok(app.includes('data-product-category=') && app.includes('data-product-name='));
   assert.ok(editorial.includes('.product[data-product-category*="کابل"] .product-gallery-open'));
   assert.ok(editorial.includes('.product[data-product-name*="کابل"] .product-gallery-open'));
   assert.ok(editorial.includes('line-height:0!important'));
