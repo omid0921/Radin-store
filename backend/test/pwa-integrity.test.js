@@ -243,8 +243,13 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(app.includes("کامپیوتر و میزکار"));
   assert.ok(app.includes("لوازم جانبی کنسول"));
   assert.ok(app.includes("combo-collection-grid"));
-  assert.ok(app.includes("combo-collection-real-photos"));
-  assert.ok(app.includes("combo-collection-photo-pending"));
+  for (const key of ["family","power","audio","value","gift","wholesale","workspace","gaming","console"]) {
+    assert.ok(app.includes('image:"./assets/collections/'+key+'.webp"'));
+  }
+  assert.ok(app.includes("combo-collection-image-frame"));
+  assert.ok(app.includes("combo-collection-image"));
+  assert.ok(app.includes("combo-collection-image-fallback"));
+  assert.ok(!app.includes("const productPhotos=related.flatMap"));
   assert.ok(app.includes("combo-collection-basket-section"));
   assert.ok(app.includes("item.imageUrl"));
   assert.ok(!app.includes("const photos=group.photos.map((name,index)=>({name,url:categoryPhoto(name),index}));"));
@@ -252,8 +257,9 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(app.includes("combo-folder-grid"));
   assert.ok(styles.includes(".combo-collection-card"));
   assert.ok(styles.includes(".combo-collection-photo-art"));
-  assert.ok(styles.includes(".combo-collection-real-photo img"));
-  assert.ok(styles.includes(".combo-collection-photo-pending"));
+  assert.ok(styles.includes(".combo-collection-image-frame"));
+  assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
+  assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
   assert.ok(worker.includes("radin-customer-v124-independent-basket-collections"));
 });
