@@ -217,6 +217,25 @@ test("partnership entry and category tiles have a photographic storefront treatm
 });
 
 
+test("mobile quick-action icons stay visible and category navigation tolerates numeric or string IDs", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  for (const id of ["installBtn", "accountOpen", "cartOpen"]) {
+    const button = html.match(new RegExp('<button[^>]*id="' + id + '"[^>]*>([\\s\\S]*?)</button>'));
+    assert.ok(button, "Missing quick action: " + id);
+    assert.match(button[1], /<svg[^>]*stroke="currentColor"/, "Quick-action icon needs an explicit visible stroke: " + id);
+  }
+  assert.ok(app.includes("$('#installBtn').classList.remove('hidden')"));
+  assert.ok(app.includes("String(x.id)===target"));
+  assert.ok(app.includes("String(x.parentId??'')===parent"));
+  assert.ok(app.includes("branch.has(String(p.category?.id))"));
+  assert.ok(editorial.includes('.product-category-row[aria-label*="کابل"] .product-gallery-open .product-image'));
+  assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
+  assert.ok(worker.includes("radin-customer-v129-header-category-navigation-cable-fix"));
+});
+
 test("storefront category counts include all active products and zero-stock products remain visible", () => {
   const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
   assert.ok(app.includes("const count=state.products.filter(p=>branch.has(p.category?.id)).length;"));
