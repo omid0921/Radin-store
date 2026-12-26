@@ -677,9 +677,10 @@ button,a{ -webkit-tap-highlight-color:transparent }
 .radin-feature-copy{
   position:absolute!important;
   z-index:1!important;
-  top:50%!important;
+  top:48%!important;
   right:20px!important;
-  left:19px!important;
+  left:auto!important;
+  width:46%!important;
   display:flex!important;
   flex-direction:column!important;
   align-items:flex-start!important;
@@ -751,7 +752,8 @@ button,a{ -webkit-tap-highlight-color:transparent }
   }
   .radin-feature-copy{
     right:15px!important;
-    left:13px!important;
+    left:auto!important;
+    width:47%!important;
     gap:7px!important;
   }
   .radin-feature-copy strong{font-size:17px!important}
@@ -765,7 +767,7 @@ button,a{ -webkit-tap-highlight-color:transparent }
 }
 @media(max-width:390px){
   .radin-feature-link{min-height:150px!important}
-  .radin-feature-copy{right:13px!important;left:10px!important}
+  .radin-feature-copy{right:13px!important;left:auto!important;width:49%!important}
   .radin-feature-copy strong{font-size:15px!important}
   .radin-feature-copy small{font-size:11px!important}
 }
