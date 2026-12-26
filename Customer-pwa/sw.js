@@ -1,5 +1,5 @@
-const CACHE = 'radin-customer-v132-mobile-header-cable-recovery';
-const RUNTIME = 'radin-customer-runtime-v30';
+const CACHE = 'radin-customer-v133-cable-product-card-targeting';
+const RUNTIME = 'radin-customer-runtime-v31';
 
 const CORE = [
   './',

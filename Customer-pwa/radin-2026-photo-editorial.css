@@ -370,3 +370,34 @@ button,a{ -webkit-tap-highlight-color:transparent }
  .product-category-row[aria-label*="کابل"] .product-gallery-open .product-image,
  .product-category-row[aria-label*="هندزفری"] .product-gallery-open .product-image{height:108px!important;max-height:108px!important}
 }
+
+
+/* RADIN CABLE CARD TARGETING v133:
+   Product strips are grouped under their parent category, so target the product's own category/name,
+   not the parent row aria-label. Preserve the existing image URLs and remove the empty button frame. */
+.product[data-product-category*="کابل"] .product-gallery-open,
+.product[data-product-category*="هندزفری"] .product-gallery-open,
+.product[data-product-name*="کابل"] .product-gallery-open,
+.product[data-product-name*="هندزفری"] .product-gallery-open{
+ display:block!important;width:100%!important;height:118px!important;min-height:118px!important;max-height:118px!important;
+ padding:0!important;margin:0 0 2px!important;border:0!important;line-height:0!important;
+ overflow:hidden!important;box-sizing:border-box!important;background:transparent!important;
+}
+.product[data-product-category*="کابل"] .product-gallery-open .product-image,
+.product[data-product-category*="هندزفری"] .product-gallery-open .product-image,
+.product[data-product-name*="کابل"] .product-gallery-open .product-image,
+.product[data-product-name*="هندزفری"] .product-gallery-open .product-image{
+ display:block!important;width:100%!important;height:118px!important;min-height:118px!important;max-height:118px!important;
+ padding:0!important;margin:0!important;object-fit:cover!important;object-position:center 42%!important;
+ border:0!important;border-radius:12px!important;background:transparent!important;
+}
+@media(max-width:700px){
+ .product[data-product-category*="کابل"] .product-gallery-open,
+ .product[data-product-category*="هندزفری"] .product-gallery-open,
+ .product[data-product-name*="کابل"] .product-gallery-open,
+ .product[data-product-name*="هندزفری"] .product-gallery-open{height:108px!important;min-height:108px!important;max-height:108px!important}
+ .product[data-product-category*="کابل"] .product-gallery-open .product-image,
+ .product[data-product-category*="هندزفری"] .product-gallery-open .product-image,
+ .product[data-product-name*="کابل"] .product-gallery-open .product-image,
+ .product[data-product-name*="هندزفری"] .product-gallery-open .product-image{height:108px!important;min-height:108px!important;max-height:108px!important}
+}
