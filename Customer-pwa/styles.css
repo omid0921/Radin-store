@@ -3570,3 +3570,93 @@ body.club-active main{background:#f5f7f4!important;min-height:100vh}
   #radinPartnership .radin-partnership-sticker,#radinPartnership .radin-partnership-sticker-spark{animation:none!important}
   #radinPartnership .radin-partnership-card,#radinPartnership .radin-partnership-button{transition:none!important}
 }
+
+
+/* RADIN — signature contact finale */
+#radinContact.radin-contact{position:relative;isolation:isolate;overflow:hidden;margin:clamp(38px,5vw,68px) auto 0;padding:clamp(18px,3vw,34px);width:min(1220px,calc(100% - 28px));border:1px solid #e8cdb0;border-radius:32px;background:radial-gradient(ellipse at 4% 4%,rgba(255,255,255,.98),transparent 30%),radial-gradient(ellipse at 94% 12%,rgba(242,190,139,.28),transparent 32%),radial-gradient(ellipse at 82% 100%,rgba(207,222,197,.35),transparent 36%),linear-gradient(135deg,#fffaf3,#fff2e4 54%,#f6f7ee);box-shadow:0 24px 60px rgba(87,61,38,.12),inset 0 1px 0 #fff}
+#radinContact:before{content:"";position:absolute;z-index:-1;top:-180px;right:-110px;width:390px;height:390px;border:1px solid rgba(187,133,78,.19);border-radius:50%;box-shadow:0 0 0 24px rgba(255,255,255,.2),0 0 0 54px rgba(187,133,78,.06),0 0 0 86px rgba(255,255,255,.16);pointer-events:none}
+#radinContact:after{content:"✦";position:absolute;z-index:-1;left:25px;bottom:15px;color:rgba(193,128,70,.15);font-size:76px;pointer-events:none}
+#radinContact .radin-contact-inner{display:block;position:relative;padding:0;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none}
+#radinContact .radin-contact-hero{position:relative;isolation:isolate;overflow:hidden;margin:0 0 20px;padding:clamp(28px,4vw,48px) clamp(18px,4vw,42px) 25px;border:1px solid #ead3b9;border-radius:26px;text-align:center;background:radial-gradient(circle at 50% 0,rgba(255,255,255,.98),transparent 48%),linear-gradient(115deg,#fff 0%,#fff5e9 58%,#f8ead8 100%);box-shadow:0 13px 32px rgba(94,66,42,.08),inset 0 1px 0 #fff}
+#radinContact .radin-contact-eyebrow{display:inline-flex;padding:7px 15px;border:1px solid #f0d7bc;border-radius:30px;background:#fff;color:#a95f32;font-size:12px;font-weight:950}
+#radinContact .radin-contact-hero h2{margin:11px 0 7px;color:#38291f;font-size:clamp(27px,4vw,43px);font-weight:1000;line-height:1.5;letter-spacing:-.7px}
+#radinContact .radin-contact-hero h2 span{display:inline-block;color:#d76f45;animation:radinContactHeart 1.8s ease-in-out infinite}
+#radinContact .radin-contact-hero>p{max-width:680px;margin:0 auto;color:#756251;font-size:clamp(13px,1.4vw,15px);font-weight:650;line-height:2.1}
+#radinContact .radin-contact-slogan{position:relative;right:auto;bottom:auto;display:inline-flex;margin-top:15px;padding:7px 14px;border:1px solid #edd8bd;border-radius:30px;background:rgba(255,255,255,.78);color:#9c704b;font-size:11px;font-weight:900}
+#radinContact .radin-contact-sticker{position:absolute;top:17px;left:20px;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:142px;min-height:91px;padding:12px;border:1px solid #fff;border-radius:20px;background:linear-gradient(145deg,#fff,#fff3e4 70%,#f2d9bd);color:#99572d;box-shadow:0 10px 24px rgba(123,76,39,.14),inset 0 1px 0 #fff;transform:rotate(-7deg);animation:radinContactFloat 3.7s ease-in-out infinite}
+#radinContact .radin-contact-sticker:before{content:"";position:absolute;inset:5px;border:1px dashed rgba(190,126,72,.38);border-radius:15px;pointer-events:none}
+#radinContact .radin-contact-sticker-star{color:#d98b4b;font-size:21px;line-height:1;animation:radinContactSpark 2.3s ease-in-out infinite}
+#radinContact .radin-contact-sticker strong{margin-top:5px;font-size:11px;font-weight:1000;white-space:nowrap}
+#radinContact .radin-contact-sticker small{margin-top:2px;color:#b38b67;font-size:8px;font-weight:950;letter-spacing:1.2px}
+#radinContact .radin-contact-orbit{position:absolute;z-index:-1;right:50%;bottom:-98px;width:230px;height:150px;transform:translateX(50%);border:1px solid rgba(209,157,103,.17);border-radius:50%;pointer-events:none}
+#radinContact .radin-contact-orbit:before,#radinContact .radin-contact-orbit:after{content:"";position:absolute;inset:12px -18px;border:1px solid rgba(209,157,103,.13);border-radius:50%}
+#radinContact .radin-contact-orbit:after{inset:28px -34px}
+#radinContact .radin-contact-orbit i{position:absolute;top:22px;left:22px;width:7px;height:7px;border-radius:50%;background:#e2a56d;box-shadow:0 0 12px rgba(226,165,109,.65)}
+#radinContact .radin-contact-orbit i:nth-child(2){top:auto;left:auto;right:30px;bottom:25px;width:5px;height:5px;background:#a5b99b}
+#radinContact .radin-contact-orbit i:nth-child(3){top:48px;left:auto;right:5px;width:4px;height:4px}
+@keyframes radinContactFloat{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-7px) rotate(-4deg)}}
+@keyframes radinContactSpark{0%,100%{transform:scale(.88) rotate(0);opacity:.78}50%{transform:scale(1.2) rotate(18deg);opacity:1}}
+@keyframes radinContactHeart{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+#radinContact .radin-contact-main{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:18px;align-items:stretch}
+#radinContact .radin-contact-info{display:grid;gap:12px}
+#radinContact .radin-contact-info-card{display:flex;align-items:flex-start;gap:14px;min-width:0;margin:0;padding:19px;border:1px solid #eadbca;border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(255,250,243,.94));box-shadow:0 8px 22px rgba(86,65,43,.055),inset 0 1px 0 #fff}
+#radinContact .radin-contact-info-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border:1px solid #f0d9bf;border-radius:15px;background:linear-gradient(145deg,#fff7eb,#f5dfc5);color:#bb7040}
+#radinContact .radin-contact-info-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#radinContact .radin-contact-info-card>div{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:5px}
+#radinContact .radin-contact-label{color:#a86a3e;font-size:10px;font-weight:900}
+#radinContact .radin-contact-info-card strong{color:#3e3025;font-size:15px;font-weight:1000}
+#radinContact .radin-contact-info-card p{margin:0;color:#6d5e50;font-size:12px;font-weight:650;line-height:1.95}
+#radinContact .radin-contact-info-card a{color:#a85c2c;font-size:12px;font-weight:950;text-decoration:none}
+#radinContact .radin-contact-info-card a:hover{text-decoration:underline}
+#radinContact .radin-contact-info-card small{color:#897a68;font-size:10px;line-height:1.8}
+#radinContact .radin-contact-phone{font-size:20px!important;font-weight:1000;letter-spacing:1px}
+#radinContact .radin-contact-connect{padding:20px;border:1px solid #e3d9c8;border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(248,249,240,.94));box-shadow:0 10px 26px rgba(76,80,54,.065),inset 0 1px 0 #fff}
+#radinContact .radin-contact-connect-heading>span{color:#a96b3d;font-size:11px;font-weight:950}
+#radinContact .radin-contact-connect-heading h3{margin:5px 0;color:#354337;font-size:clamp(17px,2vw,22px);font-weight:1000;line-height:1.6}
+#radinContact .radin-contact-connect-heading p{margin:0 0 14px;color:#78806f;font-size:11px;line-height:1.8}
+#radinContact .radin-contact-socials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#radinContact .radin-social-card{display:flex;align-items:center;gap:10px;min-width:0;min-height:68px;padding:10px;border:1px solid #e9e3d9;border-radius:16px;background:rgba(255,255,255,.92);color:#4b4035;text-decoration:none;box-shadow:0 5px 13px rgba(70,58,43,.045);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+#radinContact .radin-social-card:hover{transform:translateY(-3px);border-color:#d8c3a9;box-shadow:0 10px 20px rgba(70,58,43,.09)}
+#radinContact .radin-social-logo{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:14px;background:#eee;color:#fff;font-size:20px;font-weight:1000}
+#radinContact .radin-social-logo svg{width:25px;height:25px;fill:currentColor}
+#radinContact .radin-social-card>span:nth-child(2){display:flex;flex-direction:column;min-width:0;gap:3px}
+#radinContact .radin-social-card strong{color:#3f352b;font-size:12px;font-weight:1000}
+#radinContact .radin-social-card small{overflow:hidden;color:#847767;font-size:9px;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:right}
+#radinContact .radin-social-card>i{margin-right:auto;color:#b18b67;font-size:14px;font-style:normal}
+#radinContact .radin-social-whatsapp .radin-social-logo{background:#25a85a}
+#radinContact .radin-social-bale .radin-social-logo{background:linear-gradient(145deg,#31a9dd,#167ebd)}
+#radinContact .radin-social-eitaa .radin-social-logo{background:linear-gradient(145deg,#ef8d35,#d76b28)}
+#radinContact .radin-social-telegram .radin-social-logo{background:linear-gradient(145deg,#45b8e9,#168ac4)}
+#radinContact .radin-social-rubika .radin-social-logo{background:linear-gradient(145deg,#a16be1,#7041bd)}
+#radinContact .radin-contact-bottom{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:18px;padding:17px 19px;border:1px solid #e9d2b7;border-radius:19px;background:linear-gradient(105deg,#fff8eb,#fff 70%);box-shadow:0 7px 18px rgba(91,66,41,.05)}
+#radinContact .radin-contact-bottom-note{display:flex;flex-direction:column;gap:4px}
+#radinContact .radin-contact-bottom-note>span{color:#d88b4b;font-size:18px}
+#radinContact .radin-contact-bottom-note strong{color:#51402f;font-size:13px;font-weight:1000}
+#radinContact .radin-contact-bottom-note small{color:#897967;font-size:10px;line-height:1.9}
+#radinContact .radin-contact-action{min-width:180px;min-height:47px;border:1px solid #cf7b43;border-radius:14px;background:linear-gradient(110deg,#e98743,#c85e27);color:#fff;font-size:12px;font-weight:950;box-shadow:0 7px 16px rgba(190,91,35,.18)}
+#radinContact .radin-contact-signature{margin-top:17px;padding-top:14px;border-top:1px solid rgba(190,151,111,.25);color:#9b7859;text-align:center;font-size:11px;font-weight:900}
+#radinContact .radin-contact-signature span{color:#d8794d}
+@media(max-width:760px){
+ #radinContact.radin-contact{width:calc(100% - 18px);margin-top:30px;padding:12px;border-radius:23px}
+ #radinContact .radin-contact-hero{padding:18px 13px 20px;border-radius:19px}
+ #radinContact .radin-contact-sticker{position:relative;top:auto;left:auto;width:max-content;min-width:0;min-height:0;flex-direction:row;gap:7px;margin:0 auto 10px;padding:8px 13px;border-radius:30px;transform:none}
+ #radinContact .radin-contact-sticker-star{font-size:15px}
+ #radinContact .radin-contact-sticker strong{margin:0;font-size:10px}
+ #radinContact .radin-contact-sticker small{display:none}
+ #radinContact .radin-contact-hero h2{font-size:25px}
+ #radinContact .radin-contact-hero>p{font-size:12px}
+ #radinContact .radin-contact-main{grid-template-columns:1fr;gap:12px}
+ #radinContact .radin-contact-info{gap:9px}
+ #radinContact .radin-contact-info-card{padding:14px;border-radius:17px}
+ #radinContact .radin-contact-connect{padding:15px;border-radius:18px}
+ #radinContact .radin-contact-socials{gap:8px}
+ #radinContact .radin-social-card{min-height:62px;padding:8px;gap:8px}
+ #radinContact .radin-social-logo{flex-basis:37px;width:37px;height:37px;border-radius:12px}
+ #radinContact .radin-social-card strong{font-size:11px}
+ #radinContact .radin-social-card small{font-size:8px}
+ #radinContact .radin-contact-bottom{align-items:stretch;flex-direction:column;padding:14px}
+ #radinContact .radin-contact-action{width:100%;min-width:0}
+ #radinContact .radin-contact-signature{font-size:10px}
+}
+@media(max-width:380px){#radinContact .radin-contact-socials{grid-template-columns:1fr}#radinContact .radin-contact-hero h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){#radinContact .radin-contact-sticker,#radinContact .radin-contact-sticker-star,#radinContact .radin-contact-hero h2 span{animation:none!important}#radinContact .radin-social-card,#radinContact .radin-contact-action{transition:none!important}}
