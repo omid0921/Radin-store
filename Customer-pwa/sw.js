@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v127-photoreal-editorial-home';
+const CACHE = 'radin-customer-v128-header-category-photo-fix';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
