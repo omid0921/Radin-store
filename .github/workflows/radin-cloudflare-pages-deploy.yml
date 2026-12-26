@@ -66,19 +66,24 @@ jobs:
 
       - name: Verify the production domain serves the deployed PWA
         env:
-          EXPECTED_CACHE: radin-customer-v129-header-category-navigation-cable-fix
+          EXPECTED_CACHE: radin-customer-v130-live-category-and-cable-frame-fix
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
-            if curl --silent --show-error --fail \
-              "https://radin-store.pages.dev/sw.js?radin_verify=$GITHUB_SHA" \
-              --output /tmp/radin-production-sw.js; then
-              if grep -Fq "$EXPECTED_CACHE" /tmp/radin-production-sw.js; then
-                echo "Production domain serves $EXPECTED_CACHE."
+            if curl --silent --show-error --fail "https://radin-store.pages.dev/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-sw.js &&
+               curl --silent --show-error --fail "https://radin-store.pages.dev/?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-index.html &&
+               curl --silent --show-error --fail "https://radin-store.pages.dev/radin-2026-photo-editorial.css?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-editorial.css &&
+               curl --silent --show-error --fail "https://radin-store.pages.dev/app.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-app.js; then
+              if grep -Fq "$EXPECTED_CACHE" /tmp/radin-production-sw.js &&
+                 grep -Fq 'radin-2026-photo-editorial.css' /tmp/radin-production-index.html &&
+                 grep -Fq 'min-height:126px!important;max-height:126px!important' /tmp/radin-production-editorial.css &&
+                 grep -Fq "tile.addEventListener('click',()=>openCategory(tile.getAttribute('data-category-open')))" /tmp/radin-production-app.js &&
+                 grep -Fq "customBasketSection.parentNode.insertBefore(productsShowcase,customBasketSection)" /tmp/radin-production-app.js; then
+                echo "Production domain serves the expected service worker, homepage stylesheet, cable-frame fix, and direct category navigation code."
                 exit 0
               fi
             fi
-            echo "Production domain has not served the expected service worker yet (attempt $attempt/8)."
+            echo "Production assets are not all updated yet (attempt $attempt/8)."
             sleep 10
           done
-          echo "::error::Cloudflare deploy finished, but the production domain did not serve the expected PWA cache version."
+          echo "::error::Cloudflare deploy finished, but one or more production PWA assets did not match the expected release."
           exit 1

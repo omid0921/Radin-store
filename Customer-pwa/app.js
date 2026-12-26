@@ -466,6 +466,11 @@ function renderCategories(){
   const meta=moneyCount(count)+' کالا'+(childCount?' · '+moneyCount(childCount)+' زیر‌دسته':'');
   return '<button type="button" class="category-tile" data-category-open="'+escapeHtml(x.id)+'"><span class="category-icon"><img src="'+photo+'" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.style.display=\u0027grid\u0027"><span class="category-icon-fallback">'+categoryIcon(x.name)+'</span></span><span class="category-tile-name">'+escapeHtml(x.name)+'</span><span class="category-tile-meta">'+meta+'</span><span class="category-arrow">←</span></button>';
  }).join('');
+ // Bind each rendered tile directly as well as keeping native button semantics.
+ // This avoids relying on delegated bubbling through nested image/fallback layers.
+ host.querySelectorAll('[data-category-open]').forEach(tile=>{
+  tile.addEventListener('click',()=>openCategory(tile.getAttribute('data-category-open')));
+ });
  host.querySelectorAll('.category-icon img').forEach(img=>{
   img.addEventListener('error',()=>{
    img.hidden=true;
@@ -477,14 +482,17 @@ function renderCategories(){
 function openCategory(id){
  state.categoryViewId=id||null;
  const productsHost=$('#products');
+ const productsShowcase=productsHost?.closest('.radin-products-showcase');
  const customBasketSection=$('#customBasketSection');
  const comboBasketsSection=$('#comboBasketsSection');
  if(state.categoryViewId){
-  // On category pages, show matching products before promotional basket sections.
-  productsHost?.parentNode?.insertBefore(productsHost,customBasketSection);
- }else if(comboBasketsSection?.parentNode){
-  // Keep the home page's promotional sections before the grouped product strips.
-  comboBasketsSection.parentNode.insertBefore(productsHost,comboBasketsSection.nextSibling);
+  // Move the complete showcase section: productsHost itself is nested one level deeper.
+  if(productsShowcase&&customBasketSection?.parentNode){
+   customBasketSection.parentNode.insertBefore(productsShowcase,customBasketSection);
+  }
+ }else if(comboBasketsSection?.parentNode&&productsShowcase){
+  // Return the complete showcase after the ready-made baskets on the home view.
+  comboBasketsSection.parentNode.insertBefore(productsShowcase,comboBasketsSection.nextSibling);
  }
  // A previous search must not silently hide products after entering a category.
  $('#search').value='';
@@ -945,7 +953,7 @@ if(voiceSearchButton){
 }
 
 $('#categoryFilter').addEventListener('change',e=>openCategory(e.target.value));
-$('#categoryTiles').addEventListener('click',e=>{const t=e.target.closest('[data-category-open]');if(t)openCategory(t.dataset.categoryOpen);});
+// Category tile clicks are bound directly when renderCategories creates each button.
 $('#categoryBreadcrumb').addEventListener('click',e=>{if(e.target.closest('[data-category-root]'))openCategory(null);const p=e.target.closest('[data-category-path]');if(p)openCategory(p.dataset.categoryPath);});
 $('#categoryBack').addEventListener('click',()=>{const c=getCategory(state.categoryViewId);openCategory(c?.parentId||null);});
 $('#cartOpen').onclick=()=>{openCart(true);loadCheckoutAddresses();loadCustomerStoreCredit();};$('#cartClose').onclick=$('#overlay').onclick=()=>openCart(false);

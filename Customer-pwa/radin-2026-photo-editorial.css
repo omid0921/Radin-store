@@ -331,12 +331,21 @@ button,a{ -webkit-tap-highlight-color:transparent }
 }
 
 
-/* CABLE FAMILY — remove the oversized blank image band without changing image assets. */
+/* CABLE FAMILY — reduce the image frame itself, not only the img inside it.
+   Keep the existing product image assets and show the complete product without cropping. */
+.product-category-row[aria-label*="کابل"] .product-gallery-open,
+.product-category-row[aria-label*="هندزفری"] .product-gallery-open{
+ height:142px!important;min-height:142px!important;max-height:142px!important;
+ padding:6px!important;margin-bottom:2px!important;box-sizing:border-box!important;
+}
 .product-category-row[aria-label*="کابل"] .product-gallery-open .product-image,
 .product-category-row[aria-label*="هندزفری"] .product-gallery-open .product-image{
- height:142px!important;max-height:142px!important;padding:0!important;object-fit:cover!important;object-position:center center!important;background:#fff!important;
+ width:100%!important;height:100%!important;max-height:100%!important;padding:0!important;
+ object-fit:contain!important;object-position:center!important;background:#fff!important;
 }
 @media(max-width:700px){
- .product-category-row[aria-label*="کابل"] .product-gallery-open .product-image,
- .product-category-row[aria-label*="هندزفری"] .product-gallery-open .product-image{height:126px!important;max-height:126px!important}
+ .product-category-row[aria-label*="کابل"] .product-gallery-open,
+ .product-category-row[aria-label*="هندزفری"] .product-gallery-open{
+  height:126px!important;min-height:126px!important;max-height:126px!important;
+ }
 }

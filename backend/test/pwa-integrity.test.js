@@ -228,12 +228,20 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
     assert.match(button[1], /<svg[^>]*stroke="currentColor"/, "Quick-action icon needs an explicit visible stroke: " + id);
   }
   assert.ok(app.includes("$('#installBtn').classList.remove('hidden')"));
+  assert.ok(app.includes("tile.addEventListener('click',()=>openCategory(tile.getAttribute('data-category-open')))"));
+  assert.ok(app.includes("const productsShowcase=productsHost?.closest('.radin-products-showcase')"));
+  assert.ok(app.includes("customBasketSection.parentNode.insertBefore(productsShowcase,customBasketSection)"));
+  assert.ok(app.includes("comboBasketsSection.parentNode.insertBefore(productsShowcase,comboBasketsSection.nextSibling)"));
+  assert.ok(!app.includes("productsHost?.parentNode?.insertBefore(productsHost,customBasketSection)"));
   assert.ok(app.includes("String(x.id)===target"));
   assert.ok(app.includes("String(x.parentId??'')===parent"));
   assert.ok(app.includes("branch.has(String(p.category?.id))"));
+  assert.ok(editorial.includes('.product-category-row[aria-label*="کابل"] .product-gallery-open'));
   assert.ok(editorial.includes('.product-category-row[aria-label*="کابل"] .product-gallery-open .product-image'));
+  assert.ok(editorial.includes('min-height:126px!important;max-height:126px!important'));
+  assert.ok(editorial.includes('object-fit:contain!important'));
   assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
-  assert.ok(worker.includes("radin-customer-v129-header-category-navigation-cable-fix"));
+  assert.ok(worker.includes("radin-customer-v130-live-category-and-cable-frame-fix"));
 });
 
 test("storefront category counts include all active products and zero-stock products remain visible", () => {
@@ -300,7 +308,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v129-header-category-navigation-cable-fix"));
+  assert.ok(worker.includes("radin-customer-v130-live-category-and-cable-frame-fix"));
 });
 
 
@@ -314,5 +322,5 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v129-header-category-navigation-cable-fix"));
+  assert.ok(worker.includes("radin-customer-v130-live-category-and-cable-frame-fix"));
 });
