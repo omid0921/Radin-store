@@ -928,6 +928,7 @@ $('#search').addEventListener('input',renderProducts);
 const voiceSearchButton=$('#voiceSearch');
 if(voiceSearchButton){
  const voiceSearchStatus=$('#voiceSearchStatus');
+ const searchInput=$('#search');
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  let voiceRecognition=null;
  const setVoiceState=(state,message)=>{
@@ -937,6 +938,13 @@ if(voiceSearchButton){
   voiceSearchButton.querySelector('span').textContent=state==='listening'?'در حال شنیدن…':'جست‌وجوی صوتی';
   voiceSearchButton.setAttribute('aria-label',state==='listening'?'میکروفون فعال است':'شروع جست‌وجوی صوتی');
   voiceSearchStatus.textContent=message;
+ };
+ const applyVoiceTranscript=(transcript,isFinal)=>{
+  const clean=transcript.trim();
+  if(!clean)return;
+  searchInput.value=clean;
+  searchInput.dispatchEvent(new Event('input',{bubbles:true}));
+  setVoiceState('listening',isFinal?'عبارت کامل شد؛ نتایج جست‌وجو به‌روز شد.':'در حال تشخیص گفتار و جست‌وجوی زنده…');
  };
  if(!SpeechRecognition){
   voiceSearchButton.addEventListener('click',()=>{
@@ -949,17 +957,20 @@ if(voiceSearchButton){
    const recognition=new SpeechRecognition();
    voiceRecognition=recognition;
    recognition.lang='fa-IR';
-   recognition.interimResults=false;
+   recognition.interimResults=true;
    recognition.maxAlternatives=1;
    recognition.continuous=false;
-   recognition.onstart=()=>setVoiceState('listening','دارم گوش می‌دهم؛ نام کالا یا برند را بگو.');
+   recognition.onstart=()=>setVoiceState('listening','میکروفون فقط هنگام این جست‌وجو فعاله؛ نام کالا یا برند رو بگو.');
    recognition.onresult=event=>{
-    const transcript=event.results?.[0]?.[0]?.transcript?.trim();
-    if(transcript){
-     $('#search').value=transcript;
-     $('#search').dispatchEvent(new Event('input',{bubbles:true}));
-     setVoiceState('ready','این عبارت جست‌وجو شد: «'+transcript+'»');
+    let transcript='';
+    let isFinal=false;
+    for(let i=0;i<event.results.length;i++){
+     const result=event.results[i];
+     const part=result?.[0]?.transcript||'';
+     if(part)transcript+=(transcript?' ':'')+part;
+     if(result.isFinal)isFinal=true;
     }
+    applyVoiceTranscript(transcript,isFinal);
    };
    recognition.onerror=event=>{
     const messages={
@@ -967,7 +978,7 @@ if(voiceSearchButton){
      'service-not-allowed':'سرویس تشخیص گفتار در دسترس نیست.',
      'no-speech':'صدایی دریافت نشد؛ دوباره امتحان کن.',
      'audio-capture':'میکروفون در دسترس نیست؛ اتصال آن را بررسی کن.',
-     'network':'ارتباط سرویس تشخیص گفتار برقرار نشد؛ جست‌وجوی نوشتاری همچنان فعال است.'
+     'network':'ارتباط سرویس تشخیص گفتار برقرار نشد؛ جست‌وجوی نوشتاری همچنان فعاله.'
     };
     setVoiceState('error',messages[event.error]||'تشخیص صدا انجام نشد؛ دوباره تلاش کن یا عبارت را تایپ کن.');
    };
