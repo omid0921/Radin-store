@@ -238,7 +238,7 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
 
 test("storefront category counts include all active products and zero-stock products remain visible", () => {
   const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
-  assert.ok(app.includes("const count=state.products.filter(p=>branch.has(p.category?.id)).length;"));
+  assert.ok(app.includes("const count=state.products.filter(p=>branch.has(String(p.category?.id))).length;"));
   assert.ok(app.includes("const meta=moneyCount(count)+' کالا'"));
   assert.ok(app.includes(".filter(p=>Array.isArray(p.variants)&&p.variants.length>0)"));
   assert.ok(!app.includes("variants.some(v=>Number(v.stockQuantity)>0)"));
@@ -300,7 +300,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v128-header-category-photo-fix"));
+  assert.ok(worker.includes("radin-customer-v129-header-category-navigation-cable-fix"));
 });
 
 
@@ -314,5 +314,5 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v128-header-category-photo-fix"));
+  assert.ok(worker.includes("radin-customer-v129-header-category-navigation-cable-fix"));
 });
