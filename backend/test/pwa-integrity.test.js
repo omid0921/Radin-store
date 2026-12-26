@@ -228,12 +228,16 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
     assert.match(button[1], /<svg[^>]*stroke="currentColor"/, "Quick-action icon needs an explicit visible stroke: " + id);
   }
   assert.ok(app.includes("$('#installBtn').classList.remove('hidden')"));
+  assert.ok(app.includes("tile.addEventListener('click',()=>openCategory(tile.getAttribute('data-category-open')))"));
   assert.ok(app.includes("String(x.id)===target"));
   assert.ok(app.includes("String(x.parentId??'')===parent"));
   assert.ok(app.includes("branch.has(String(p.category?.id))"));
+  assert.ok(editorial.includes('.product-category-row[aria-label*="کابل"] .product-gallery-open'));
   assert.ok(editorial.includes('.product-category-row[aria-label*="کابل"] .product-gallery-open .product-image'));
+  assert.ok(editorial.includes('min-height:126px!important;max-height:126px!important'));
+  assert.ok(editorial.includes('object-fit:contain!important'));
   assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
-  assert.ok(worker.includes("radin-customer-v129-header-category-navigation-cable-fix"));
+  assert.ok(worker.includes("radin-customer-v130-live-category-and-cable-frame-fix"));
 });
 
 test("storefront category counts include all active products and zero-stock products remain visible", () => {
