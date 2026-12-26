@@ -1,5 +1,5 @@
-const CACHE = 'radin-customer-v130-live-category-and-cable-frame-fix';
-const RUNTIME = 'radin-customer-runtime-v28';
+const CACHE = 'radin-customer-v131-forced-fresh-assets';
+const RUNTIME = 'radin-customer-runtime-v29';
 
 const CORE = [
   './',
@@ -78,11 +78,11 @@ self.addEventListener('activate', event => {
   })());
 });
 
-async function fetchWithTimeout(request) {
+async function fetchWithTimeout(request, options = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 6000);
   try {
-    return await fetch(request, { signal: controller.signal });
+    return await fetch(request, { ...options, signal: controller.signal });
   } finally {
     clearTimeout(timeout);
   }
@@ -127,7 +127,7 @@ self.addEventListener('fetch', event => {
     const cache = await caches.open(navigation ? CACHE : RUNTIME);
 
     try {
-      const response = await fetchWithTimeout(request);
+      const response = await fetchWithTimeout(request, { cache: 'reload' });
 
       if (
         response &&

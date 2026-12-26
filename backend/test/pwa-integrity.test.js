@@ -229,6 +229,12 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   }
   assert.ok(app.includes("$('#installBtn').classList.remove('hidden')"));
   assert.ok(app.includes("tile.addEventListener('click',()=>openCategory(tile.getAttribute('data-category-open')))"));
+  assert.ok(app.includes("navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})"));
+  assert.ok(app.includes('.then(registration=>registration.update())'));
+  assert.ok(app.includes("navigator.serviceWorker.addEventListener('controllerchange'"));
+  assert.ok(worker.includes("const RUNTIME = 'radin-customer-runtime-v29';"));
+  assert.ok(worker.includes("fetchWithTimeout(request, { cache: 'reload' })"));
+  assert.ok(worker.includes('...options, signal: controller.signal'));
   assert.ok(app.includes("const productsShowcase=productsHost?.closest('.radin-products-showcase')"));
   assert.ok(app.includes("customBasketSection.parentNode.insertBefore(productsShowcase,customBasketSection)"));
   assert.ok(app.includes("comboBasketsSection.parentNode.insertBefore(productsShowcase,comboBasketsSection.nextSibling)"));
@@ -241,7 +247,7 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(editorial.includes('min-height:126px!important;max-height:126px!important'));
   assert.ok(editorial.includes('object-fit:contain!important'));
   assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
-  assert.ok(worker.includes("radin-customer-v130-live-category-and-cable-frame-fix"));
+  assert.ok(worker.includes("radin-customer-v131-forced-fresh-assets"));
 });
 
 test("storefront category counts include all active products and zero-stock products remain visible", () => {
@@ -308,7 +314,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v130-live-category-and-cable-frame-fix"));
+  assert.ok(worker.includes("radin-customer-v131-forced-fresh-assets"));
 });
 
 
@@ -322,5 +328,5 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v130-live-category-and-cable-frame-fix"));
+  assert.ok(worker.includes("radin-customer-v131-forced-fresh-assets"));
 });

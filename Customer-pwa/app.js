@@ -1177,5 +1177,15 @@ $('#checkoutForm').addEventListener('submit', async e => {
 });
 
 let installPrompt;$('#installBtn').classList.remove('hidden');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('#installBtn').classList.remove('hidden');});$('#installBtn').onclick=async()=>{if(!installPrompt){alert('برای نصب رادین، از منوی مرورگر گزینه «افزودن به صفحه اصلی» یا «نصب برنامه» را انتخاب کن.');return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('#installBtn').classList.remove('hidden');};
-if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+ let controllerReloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(controllerReloaded)return;
+  controllerReloaded=true;
+  window.location.reload();
+ });
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+  .then(registration=>registration.update())
+  .catch(()=>{});
+}
 updateCartBadge();renderCart();loadData();renderStoreCreditPreview();if(window.RadinCustomerAuth?.getToken())loadCustomerStoreCredit();
