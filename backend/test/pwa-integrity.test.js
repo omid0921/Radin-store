@@ -247,7 +247,25 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(editorial.includes('min-height:126px!important;max-height:126px!important'));
   assert.ok(editorial.includes('object-fit:contain!important'));
   assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
-  assert.ok(worker.includes("radin-customer-v135-homepage-photo-panels"));
+  assert.ok(worker.includes("radin-customer-v137-search-voice-refinement"));
+});
+
+
+test("homepage voice search performs live Persian product search with clear permission feedback", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  const styles = readFileSync(resolve(pwaRoot, "radin-search-refinement.css"), "utf8");
+  assert.match(html, /id="voiceSearch"[^>]*aria-label="شروع جست‌وجوی صوتی"/);
+  assert.match(html, /id="voiceSearchStatus" role="status" aria-live="polite"/);
+  assert.ok(html.includes("radin-search-refinement.css?v=137"));
+  assert.ok(app.includes("recognition.lang='fa-IR'"));
+  assert.ok(app.includes("recognition.interimResults=true"));
+  assert.ok(app.includes("searchInput.dispatchEvent(new Event('input',{bubbles:true}))"));
+  assert.ok(app.includes("'not-allowed':'اجازهٔ میکروفون داده نشد"));
+  assert.ok(app.includes("recognition.continuous=false"));
+  assert.ok(worker.includes("'./radin-search-refinement.css'"));
+  assert.ok(styles.includes(".radin-voice-search.is-listening"));
 });
 
 test("storefront category counts include all active products and zero-stock products remain visible", () => {
@@ -314,7 +332,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v135-homepage-photo-panels"));
+  assert.ok(worker.includes("radin-customer-v137-search-voice-refinement"));
 });
 
 
@@ -328,7 +346,7 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v135-homepage-photo-panels"));
+  assert.ok(worker.includes("radin-customer-v137-search-voice-refinement"));
 });
 
 
@@ -342,7 +360,7 @@ test("mobile action grid children must be auto-placed and cable photos fill thei
   assert.ok(html.includes('>.topbar-actions>button#accountOpen span'));
   assert.ok(editorial.includes("/* RADIN CABLE PHOTO FILL RECOVERY v132"));
   assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
-  assert.ok(worker.includes("radin-customer-v135-homepage-photo-panels"));
+  assert.ok(worker.includes("radin-customer-v137-search-voice-refinement"));
   assert.ok(worker.includes("radin-customer-runtime-v31"));
 });
 
