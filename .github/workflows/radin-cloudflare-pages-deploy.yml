@@ -67,7 +67,7 @@ jobs:
 
       - name: Verify the production domain serves the deployed PWA
         env:
-          EXPECTED_CACHE: radin-customer-v138-custom-basket-spacing
+          EXPECTED_CACHE: radin-customer-v139-combo-folder-photo-cards
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
             if curl --silent --show-error --fail "https://radin-store.pages.dev/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-sw.js &&
