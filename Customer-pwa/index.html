@@ -117,7 +117,31 @@
 
 </style>
 <link rel="stylesheet" href="radin-visual-redesign.css">
-  <link rel="stylesheet" href="radin-2026-photo-editorial.css">
+  <link rel="stylesheet" href="radin-2026-photo-editorial.css?v=132">
+
+<style id="radin-mobile-header-grid-recovery">
+/* RADIN MOBILE HEADER GRID RECOVERY v132: keep the action buttons inside their own grid instead of assigning parent-grid areas. */
+:root{--radin-recovery-ink:#382d23;--radin-recovery-accent:#c96d35;--radin-recovery-paper:#fffaf3}
+body{background:radial-gradient(ellipse at 8% 5%,rgba(226,194,153,.22),transparent 34rem),linear-gradient(180deg,#fffdf9 0%,#f7f2e9 52%,#fffdfa 100%)!important;color:var(--radin-recovery-ink)}
+main{width:min(1360px,100%)!important;max-width:1360px!important;margin-inline:auto!important}
+.radin-carousel{overflow:hidden!important;border:1px solid rgba(201,157,111,.38)!important;border-radius:28px!important;box-shadow:0 22px 54px rgba(57,39,24,.15)!important}
+.radin-catalog-head,.radin-search-panel,.category-section,.radin-products-showcase,.combo-baskets-section{border:1px solid #e8ded2!important;border-radius:24px!important;box-shadow:0 12px 30px rgba(65,48,30,.065)!important}
+.product-category-row{border:1px solid #e9dfd3!important;border-radius:20px!important;background:#fff!important;box-shadow:0 8px 22px rgba(55,42,29,.05)!important}
+header.radin-site-header .brand-mark{width:78px!important;height:78px!important;flex-basis:78px!important}
+header.radin-site-header .topbar-actions>button{visibility:visible!important;opacity:1!important}
+@media(max-width:700px){
+ header.radin-site-header{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"brand" "actions" "partner"!important;gap:11px!important;overflow:visible!important}
+ header.radin-site-header>.brand{grid-area:brand!important;justify-self:center!important}
+ header.radin-site-header>.brand .brand-mark{width:84px!important;height:84px!important;flex-basis:84px!important}
+ header.radin-site-header>.topbar-actions{grid-area:actions!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;gap:8px!important;width:100%!important;min-width:0!important;visibility:visible!important;opacity:1!important;overflow:visible!important}
+ header.radin-site-header>.topbar-actions>button#installBtn,header.radin-site-header>.topbar-actions>button#accountOpen,header.radin-site-header>.topbar-actions>button#cartOpen{grid-area:auto!important;display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;min-width:0!important;width:100%!important;min-height:72px!important;height:auto!important;max-height:none!important;padding:9px 3px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;overflow:visible!important;border:1px solid #eadfd1!important;border-radius:15px!important;background:linear-gradient(145deg,#fff 0%,#fff8ef 100%)!important;color:#493b2d!important;box-shadow:0 7px 18px rgba(104,72,42,.09)!important;font-size:11px!important;line-height:1.35!important;white-space:normal!important}
+ header.radin-site-header>.topbar-actions>button#installBtn span,header.radin-site-header>.topbar-actions>button#accountOpen span,header.radin-site-header>.topbar-actions>button#cartOpen span{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important;color:inherit!important;font-size:11px!important;font-weight:900!important;line-height:1.4!important}
+ header.radin-site-header>.topbar-actions>button svg{display:block!important;visibility:visible!important;width:25px!important;height:25px!important;flex:0 0 25px!important;stroke:currentColor!important;fill:none!important}
+ header.radin-site-header .partnership-top-link{grid-area:partner!important;display:flex!important;visibility:visible!important;min-height:48px!important;width:100%!important}
+ .radin-carousel{border-radius:20px!important}
+}
+@media(max-width:390px){header.radin-site-header>.topbar-actions>button#installBtn,header.radin-site-header>.topbar-actions>button#accountOpen,header.radin-site-header>.topbar-actions>button#cartOpen{min-height:68px!important;font-size:10px!important}}
+</style>
 </head>
 <body>
 <header class="topbar radin-site-header">
