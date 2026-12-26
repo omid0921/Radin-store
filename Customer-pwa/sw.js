@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v125-radin-homepage-atmosphere';
+const CACHE = 'radin-customer-v126-radin-original-collection-and-home-art';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -8,6 +8,19 @@ const CORE = [
   './radin-photo-banners.css',
   './radin-visual-redesign.css',
   './assets/radin-homepage-atmosphere.svg',
+  './assets/collections/family.svg',
+  './assets/collections/power.svg',
+  './assets/collections/audio.svg',
+  './assets/collections/value.svg',
+  './assets/collections/gift.svg',
+  './assets/collections/wholesale.svg',
+  './assets/collections/workspace.svg',
+  './assets/collections/gaming.svg',
+  './assets/collections/console.svg',
+  './assets/banners/radin-home-main.svg',
+  './assets/banners/radin-home-bundles.svg',
+  './assets/banners/radin-home-club.svg',
+  './assets/banners/radin-home-partners.svg',
   './mobile-layout-correction.css',
   './radin-brand-identity.css',
   './radin-bottom-navigation.css',
