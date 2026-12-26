@@ -665,7 +665,8 @@ function renderComboBasketImage(b){
 }
 
 function comboFolderPhoto(folder={}){
- // Thirty distinct, free-to-use Pexels product photographs; one carefully matched image per folder.\n const photos={
+ // Thirty distinct, free-to-use Pexels product photographs; one carefully matched image per folder.
+ const photos={
   "mobile-cases":"https://images.pexels.com/photos/33061128/pexels-photo-33061128.jpeg?auto=compress&cs=tinysrgb&w=900",
   "mobile-screen":"https://images.pexels.com/photos/7742507/pexels-photo-7742507.jpeg?auto=compress&cs=tinysrgb&w=900",
   "mobile-power":"https://images.pexels.com/photos/5208781/pexels-photo-5208781.jpeg?auto=compress&cs=tinysrgb&w=900",
