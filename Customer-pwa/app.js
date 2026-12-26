@@ -687,7 +687,7 @@ function comboFolderPhoto(folder={}){
   "pc-cable":"https://images.pexels.com/photos/7742589/pexels-photo-7742589.jpeg?auto=compress&cs=tinysrgb&w=900",
   "pc-desk":"https://images.pexels.com/photos/31018745/pexels-photo-31018745.jpeg?auto=compress&cs=tinysrgb&w=900",
   "audio-earbuds":"https://images.pexels.com/photos/33242924/pexels-photo-33242924.jpeg?auto=compress&cs=tinysrgb&w=900",
-  "audio-headphones":"https://images.pexels.com/photos/18542243/pexels-photo-18542243.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "audio-headphones":"https://images.pexels.com/photos/13106282/pexels-photo-13106282.jpeg?auto=compress&cs=tinysrgb&w=900",
   "audio-speaker":"https://images.pexels.com/photos/13658001/pexels-photo-13658001.jpeg?auto=compress&cs=tinysrgb&w=900",
   "audio-watch":"https://images.pexels.com/photos/12007330/pexels-photo-12007330.jpeg?auto=compress&cs=tinysrgb&w=900",
   "audio-accessories":"https://images.pexels.com/photos/19154544/pexels-photo-19154544.jpeg?auto=compress&cs=tinysrgb&w=900",
