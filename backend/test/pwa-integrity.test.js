@@ -227,6 +227,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
   const styles = readFileSync(resolve(pwaRoot, "styles.css"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   assert.ok(app.includes("function renderComboBasketImage(b)"));
   assert.ok(app.includes("const components=Array.isArray(b.items)?b.items:[]"));
   assert.ok(app.includes("components.map(item=>"));
