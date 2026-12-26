@@ -664,6 +664,19 @@ function renderComboBasketImage(b){
   :'<div class="combo-basket-image-placeholder">🛍️</div>';
 }
 
+
+function comboRootPhoto(folder={}){
+ const photos={
+  mobile:"https://images.pexels.com/photos/4032362/pexels-photo-4032362.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  laptop:"https://images.pexels.com/photos/15372902/pexels-photo-15372902.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  console:"https://images.pexels.com/photos/12718841/pexels-photo-12718841.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  pc:"https://images.pexels.com/photos/30469969/pexels-photo-30469969.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  audio:"https://images.pexels.com/photos/8420319/pexels-photo-8420319.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  wholesale:"https://images.pexels.com/photos/4004228/pexels-photo-4004228.jpeg?auto=compress&cs=tinysrgb&w=1200"
+ };
+ return photos[String(folder.slug||"")]||"";
+}
+
 function comboFolderPhoto(folder={}){
  // Thirty distinct, free-to-use Pexels product photographs; one carefully matched image per folder.
  const photos={
@@ -749,7 +762,8 @@ function renderComboBaskets(){
    return '<article class="combo-folder-tile"><div class="combo-folder-photo"><img src="'+escapeHtml(photo)+'" alt="تصویر '+escapeHtml(child.name)+'" loading="lazy" decoding="async" onerror="this.hidden=true;this.parentElement.classList.add(\'combo-folder-photo-failed\')"><span class="combo-folder-photo-fallback" aria-hidden="true">'+escapeHtml(child.icon||'✦')+'</span><span class="combo-folder-photo-label">RADIN SELECT</span></div><div class="combo-folder-tile-head"><div><span class="combo-folder-kicker">زیرمجموعه</span><h4>'+escapeHtml(child.name)+'</h4></div><span class="combo-folder-count">'+moneyCount(childRows.length)+' سبد</span></div>'+
     (childRows.length?'<div class="combo-folder-baskets">'+childRows.map(renderComboBasketCard).join('')+'</div>':'<p class="combo-folder-empty">ترکیب‌های این بخش به‌زودی معرفی می‌شوند.</p>')+'</article>';
   }).join('');
-  return '<section class="combo-root-section"><div class="combo-root-heading"><span class="combo-root-icon">'+escapeHtml(root.icon||'✦')+'</span><div><span class="combo-folder-kicker">مجموعه دسته‌بندی</span><h3>'+escapeHtml(root.name)+'</h3><p>زیرمجموعه‌ها را یک‌جا ببین و راحت‌تر انتخاب کن.</p></div><span class="combo-root-count">'+moneyCount(children.length)+' زیرمجموعه</span></div>'+
+  const rootPhoto=comboRootPhoto(root);
+  return '<section class="combo-root-section"><div class="combo-root-heading"><div class="combo-root-photo"><img src="'+escapeHtml(rootPhoto)+'" alt="تصویر محصولات '+escapeHtml(root.name)+'" loading="lazy" decoding="async" onerror="this.hidden=true;this.parentElement.classList.add(\'combo-root-photo-failed\')"><span class="combo-root-photo-fallback" aria-hidden="true">'+escapeHtml(root.icon||'✦')+'</span><span class="combo-root-photo-label">RADIN COLLECTION</span></div><div class="combo-root-heading-copy"><span class="combo-folder-kicker">مجموعه دسته‌بندی</span><h3>'+escapeHtml(root.name)+'</h3><p>زیرمجموعه‌ها را یک‌جا ببین و راحت‌تر انتخاب کن.</p><span class="combo-root-count">'+moneyCount(children.length)+' زیرمجموعه</span></div></div>'+
    (rootRows.length?'<div class="combo-root-baskets">'+rootRows.map(renderComboBasketCard).join('')+'</div>':'')+
    '<div class="combo-folder-grid">'+(childTiles||'<p class="combo-folder-empty">زیرمجموعه‌ای برای این بخش ثبت نشده است.</p>')+'</div></section>';
  }).join('');

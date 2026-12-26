@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v139-combo-folder-photo-cards';
+const CACHE = 'radin-customer-v140-combo-root-category-photos';
 const RUNTIME = 'radin-customer-runtime-v31';
 
 const CORE = [
