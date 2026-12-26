@@ -163,16 +163,16 @@ function categoryPhoto(name=''){
   [/^تجهیزات انتقال تصویر دوربین مدار\s*بسته$/,'https://images.nexusapp.co/assets/91/70/92/9799834.jpg'],
   [/^تجهیزات بی سیم انتقال تصویر دوربین مدار\s*بسته$/,'https://ueevii.com/cdn/shop/files/453_94447462-87a3-4969-ad9e-b3139b9c255f.jpg?v=1748311440'],
   [/^تجهیزات کنترل دسترسی و ورود و خروج$/,'https://www.montersi.pl/118206-medium_default/ds-k1t502-terminal-kontroli-dostepu-.jpg'],
-  [/^تستر و ابزار تست دوربین مدار\s*بسته$/,'https://imgaz.staticbg.com/thumb/large/oaupload/banggood/images/AC/0A/e67d8d2b-e79b-49a5-8751-9126dbbdaed2.jpg.svg'],
+  [/^تستر و ابزار تست دوربین مدار\s*بسته$/,'https://imgaz.staticbg.com/thumb/large/oaupload/banggood/images/AC/0A/e67d8d2b-e79b-49a5-8751-9126dbbdaed2.jpg.webp'],
   [/^جعبه تقسیم و باکس اتصالات دوربین مدار\s*بسته$/,'https://oossxx.com/cdn/shop/files/3_7441f905-2e14-4ea8-ac16-717c00d596d2.jpg?v=1723094352'],
   [/^دستگاه ضبط \( ?dvr\)$/,'https://www.sannce.de/cdn/shop/files/DN81BRV2.1.jpg?v=1722493321'],
-  [/^دستگاه ضبط \( ?nvr\)$/,'https://assets.umart.com.au/newsite/images/202309/source_img/Network-Video-Recorders-TP-Link-VIGI-NVR1008H-8P-8-Channel-PoE-Network-Video-Recorder-3.svg'],
+  [/^دستگاه ضبط \( ?nvr\)$/,'https://assets.umart.com.au/newsite/images/202309/source_img/Network-Video-Recorders-TP-Link-VIGI-NVR1008H-8P-8-Channel-PoE-Network-Video-Recorder-3.webp'],
   [/^دوربین مدار\s*بسته$/,'https://images.unsplash.com/photo-1715869618915-a7bf6608d4c3?auto=format&fit=crop&w=720&q=84'],
   [/^رک و تجهیزات نصب سیستم دوربین مدار\s*بسته$/,'https://down-ph.img.susercontent.com/file/ph-11134207-7r991-lxl5pl4gp1epda'],
   [/^سو(?:ییچ|ئیچ) poe دوربین مدار\s*بسته$/,'https://toko.nale.co.id/wp-content/uploads/2024/09/DS-3E1510P-EI-M.jpg'],
   [/^مانیتور و نمایشگر سیستم دوربین مدار\s*بسته$/,'https://cpcireland.farnell.com/productimages/large/en_GB/SR11448-40.jpg'],
   [/^منبع تغذیه دوربین مدار\s*بسته$/,'https://tritekexpress.com/cdn/shop/products/DB-12VDC-9-10A__55580.1562949974.1280.1280.jpg?v=1705604965'],
-  [/^میکروفون و تجهیزات ضبط صدای دوربین مدار\s*بسته$/,'https://image.made-in-china.com/202f0j00dDWUFJYElNqv/Wdm-Specialize-Ultraclear-Original-Sound-Low-Noise-Processing-CCTV-Monitor-Sound-Pickup.svg'],
+  [/^میکروفون و تجهیزات ضبط صدای دوربین مدار\s*بسته$/,'https://image.made-in-china.com/202f0j00dDWUFJYElNqv/Wdm-Specialize-Ultraclear-Original-Sound-Low-Noise-Processing-CCTV-Monitor-Sound-Pickup.webp'],
   [/^هارد مخصوص دوربین مدار\s*بسته$/,'https://cdn11.bigcommerce.com/s-zbabt7ht4y/images/stencil/590x590/products/54425/85544/WD101PURZ__72987.1705581085.jpg?c=2'],
   [/^پایه و براکت نصب دوربین مدار\s*بسته$/,'https://m.media-amazon.com/images/I/21-amotRnbS._AC_US1000_.jpg'],
   [/^کابل و اتصالات$/,'https://www.kenable.co.uk/media/catalog/product/9/7/97680_3471.jpg'],
@@ -204,7 +204,7 @@ function categoryPhoto(name=''){
   [/^حافظه ssd$/,'https://cdn.mwave.com.au/images/400/kingston_nv3_1tb_pcie_40_nvme_m2_2280_ssd_snv3s1000g_ac78131_38016.jpg'],
   [/^خنک کننده پردازنده(?: \(cpu cooler\)| cpu cooler| cpu)?$/,'https://files.pccasegear.com/images/1588893739-BK006-thb.jpg'],
   [/^درایو نوری(?: کامپیوتر| dvd writer)?$/,'https://images.tcdn.com.br/img/img_prod/833676/gravador_dvd_z_907_1_249e57b1f0fb9a875ef5db941c47af1a.jpg'],
-  [/^رم کامپیوتر$/,'https://dcdn-us.mitiendanube.com/stores/002/134/471/products/memoria-ram-ddr4-8gb-3200mhz-kingston-sin-disipador-kvr32n22s8l-8-foto-2-951353e0fcf9af236b17043978979132-1024-1024.svg'],
+  [/^رم کامپیوتر$/,'https://dcdn-us.mitiendanube.com/stores/002/134/471/products/memoria-ram-ddr4-8gb-3200mhz-kingston-sin-disipador-kvr32n22s8l-8-foto-2-951353e0fcf9af236b17043978979132-1024-1024.webp'],
   [/^سایر قطعات سخت افزاری$/,'https://cdn.mujnody.cz/user/ilevne-cz/category/268eActKCT1763810746.png'],
   [/^مادرب(?:رد|ورد)$/,'https://njcomputerstt.com/cdn/shop/collections/360x360-pc-parts.png?v=1776197376'],
   [/^منبع تغذیه(?: کامپیوتر)?$/,'https://market-odessa.com.ua/upload/iblock/517/kein5kg0jtlhoquradw4ocq5dwhrbtff/2611_1.png'],
@@ -230,7 +230,7 @@ function categoryPhoto(name=''){
   [/^ماوس$/,'https://www.logitech.com/content/dam/logitech/en/products/mice/m280/2024-update/gallery/m280-wireless-mouse-top-view-black-gallery-01.png'],
   [/^هاب usb$/,'https://www.aok-top.com/data/watermark/20220919/63281f583988c.jpg'],
   [/^پاور$/,'https://www.fsplifestyle.com/upload/Hydro_GT_Pro/s05_psu.png'],
-  [/^کابل ها$/,'https://omax.ro/cdn/shop/collections/cabluri_video.svg?v=1778506915&width=2048'],
+  [/^کابل ها$/,'https://omax.ro/cdn/shop/collections/cabluri_video.webp?v=1778506915&width=2048'],
   [/^کارت خوان$/,'https://de.uniaccessories.com/cdn/shop/products/pixel-or-usb-a-to-sdmicrosd-card-reader-or-uhs-i-or-uni-1_57323a76-5bc2-4908-b175-96f9aacd66c6_1024x1024.jpg?v=1664272589'],
   [/^کول پد$/,'https://www.uniqkart.in/cdn/shop/products/610900116A-1.jpg?v=1695701821&width=1445'],
   [/^کیبورد$/,'https://gladstonehifi.com/cdn/shop/files/laser-5-in-1-wireless-keyboard-mouse-headset-webcam-combo-2567-1100x1100.jpg?v=1707181735']
@@ -252,7 +252,7 @@ function categoryPhoto(name=''){
   [/^محافظ صفحه و بدنه لپ تاپ$/,'https://img.alicdn.com/bao/uploaded/i2/2212295955652/O1CN01AjU8ql1rcfLW03y4t_%21%210-item_pic.jpg'],
   [/^هارد و حافظه ssd لپ تاپ$/,'https://img.overclockers.co.uk/images/STO-CRU-03048/012a88a2d1d3d852db42b668d95b3dd7.jpg'],
   [/^پایه و استند لپ تاپ$/,'https://desky.com/cdn/shop/products/Desky-Height-Adjustable-Laptop-Riser-for-desk_be1ba1f6-7e61-46d9-9719-0e9ac51170e9_750x.jpg?v=1750824692'],
-  [/^کول پد لپ تاپ$/,'https://sl-dev-s3.s3.amazonaws.com/product/seb8e1c706026416f985c4204e39f0194d-1762859155823.svg'],
+  [/^کول پد لپ تاپ$/,'https://sl-dev-s3.s3.amazonaws.com/product/seb8e1c706026416f985c4204e39f0194d-1762859155823.webp'],
   [/^کیبورد و تاچ پد لپ تاپ$/,'https://guide-images.cdn.ifixit.com/igi/IJaCF4gpqaVSQLKH.medium'],
   [/^کیف و کوله لپ تاپ$/,'https://media.brandinnovation.co.za/stores/feed-library/Amrod/BG-SC-360-B-GY-0/bg-sc-360-b-gy-03-no-logo_1024x1024.jpg?height=1026%3Fwidth%3D1000&height=800&width=1026']
  ];
@@ -292,7 +292,7 @@ function categoryPhoto(name=''){
   [/^تقویت کننده وای فای$/,'https://lecgriffith.com.au/cdn/shop/products/TPEXRE305.jpg?v=1584952741'],
   [/^روتر$/,'https://microelettronicasnc.it/cdn/shop/files/d551bf2f8c5b7d955b343eede61d1dae.jpg?v=1747233329&width=1946'],
   [/^سوئیچ شبکه \(network switch\)$/,'https://intellinetnetwork.eu/cdn/shop/files/24-port-gigabit-ethernet-switch-561273-1_eb11c32a-46a8-458a-a7d0-ad20893dae0d.jpg?v=1773188181&width=1206'],
-  [/^کابل و سوکت شبکه$/,'https://assets.umart.com.au/newsite/images/202101/source_img/57830_G_1609932875445.svg']
+  [/^کابل و سوکت شبکه$/,'https://assets.umart.com.au/newsite/images/202101/source_img/57830_G_1609932875445.webp']
  ];
  const networkAccessoryMatch=networkAccessoryPhotos.find(([pattern])=>pattern.test(value));
  if(networkAccessoryMatch)return networkAccessoryMatch[1];
@@ -311,7 +311,7 @@ function categoryPhoto(name=''){
   [/^سنسور نشت گاز$/,'https://image.made-in-china.com/2f0j00msDhbVMzpAqN/24V-220V-LPG-Gas-Leakage-Detector-for-Kitchen.jpg'],
   [/^شستی اعلام خطر و دکمه اضطراری دزدگیر$/,'https://platincdn.com/2439/pictures/thumb/500X-500X-UXGSP81354_yhguvmgyym4320231623_dahua_ard811.png'],
   [/^پنل مرکزی دزدگیر اماکن$/,'https://www.electrical2go.co.uk/media/catalog/product/p/r/premier_elite_64-w_live.jpg'],
-  [/^چشمی حرکتی دزدگیر \(pir\)$/,'https://image.made-in-china.com/202f0j00wothUVczIGRY/Home-Security-Indoor-Motion-Sensors-Detector-Alarm-Human-PIR.svg'],
+  [/^چشمی حرکتی دزدگیر \(pir\)$/,'https://image.made-in-china.com/202f0j00wothUVczIGRY/Home-Security-Indoor-Motion-Sensors-Detector-Alarm-Human-PIR.webp'],
   [/^کاور و جعبه محافظ پنل دزدگیر$/,'https://lib.pulsar.pl/img/produkty/AWO171EMT_1.png']
  ];
  const securityAlarmMatch=securityAlarmPhotos.find(([pattern])=>pattern.test(value));
@@ -331,8 +331,8 @@ function categoryPhoto(name=''){
  // Dedicated photographs for the eight nested computer battery categories.
  const pcBatteryLeafPhotos=[
   [/^باتری ups$/,'https://media.adeo.com/mkp/c88ffeecef90c6c5caa5714ea98ab176/media.jpeg?fit=bounds&format=jpg&height=3000&quality=80&width=3000'],
-  [/^باتری سکه ای$/,'https://http2.mlstatic.com/D_NQ_NP_625799-MLA31356153153_072019-O.svg'],
-  [/^باتری شارژی$/,'https://www.soundtek.com.ar/static/img_productos/4204_2.svg'],
+  [/^باتری سکه ای$/,'https://http2.mlstatic.com/D_NQ_NP_625799-MLA31356153153_072019-O.webp'],
+  [/^باتری شارژی$/,'https://www.soundtek.com.ar/static/img_productos/4204_2.webp'],
   [/^باتری قلمی$/,'https://sayisik.com.tr/cdn/shop/files/WhatsAppGorsel2025-11-22saat13.10.57_e70d07cf.jpg?v=1763813734&width=1066'],
   [/^باتری ماوس و کیبورد$/,'https://www.akyga.com/default/images/news/akyga-battery/FOTO1%20Akyga%20Battery%20batteries%20powering%20a%20wireless%20mouse.jpg'],
   [/^باتری نیم قلمی$/,'https://cdn.abicart.com/shop/images/221104969-origpic-4697a2/ws75/126175/art75/h4969/HBBLR03GMAAA-im1.png'],
@@ -367,7 +367,7 @@ function categoryPhoto(name=''){
  // Dedicated photographs for the four nested Nintendo console categories.
  const nintendoModelLeafPhotos=[
   [/^سایر مدل های نینتندو$/,'https://www.nintendoverkaufen.de/assets/verkoop/img/tiles/consoles-gameboy.png'],
-  [/^نینتندو سوییچ \(nintendo switch\)$/,'https://walmartgt.vtexassets.com/arquivos/ids/899274/consola-nintendo-switch-neon-blue-and-red-0045496590093.svg?v=638969238071500000'],
+  [/^نینتندو سوییچ \(nintendo switch\)$/,'https://walmartgt.vtexassets.com/arquivos/ids/899274/consola-nintendo-switch-neon-blue-and-red-0045496590093.webp?v=638969238071500000'],
   [/^نینتندو سوییچ oled$/,'https://cdn.tehnoezh.ua/0/0/0/9/4/8/7/8/000094878_545_545.jpeg'],
   [/^نینتندو سوییچ لایت$/,'https://www.gamers-stop.com/cdn/shop/products/PhotoGrid_Plus_1607217444019_1200x.jpg?v=1671056883']
  ];
@@ -387,7 +387,7 @@ function categoryPhoto(name=''){
  const mainCategoryHeroPhotos=[
   [/^تجهیزات نظارتی و دوربین مداربسته$/,'https://www.denrama.net/img/services/instalasi-cctv.png'],
   [/^قطعات و سخت افزار کامپیوتر$/,'https://njcomputerstt.com/cdn/shop/collections/360x360-pc-parts.png?v=1776197376'],
-  [/^لوازم جانبی موبایل$/,'https://imiapower.com/wp-content/uploads/What-are-the-most-popular-phone-accessories-in-2025.svg'],
+  [/^لوازم جانبی موبایل$/,'https://imiapower.com/wp-content/uploads/What-are-the-most-popular-phone-accessories-in-2025.webp'],
   [/^لوازم جانبی کامپیوتر$/,'https://techstreetcol.com/cdn/shop/collections/modern-tech-peripherals-collection-banner-mechanical-keyboard-with-rgb-lighting-wireless-mouse-usb-drives-webcam-laptop-stand-clean-minimalist-desk-setup-professional-photography-whit_1200x1200.png?v=1756602198'],
   [/^لوازم جانبی کنسول بازی$/,'https://www.shop-justforgames.com/cdn/shop/files/station-de-charge-ps5-et-casque-integre-stealth-stealth-160916.png?v=1745854723'],
   [/^لپ تاپ و لوازم جانبی$/,'https://media.ldlc.com/r1600/ld/products/00/06/38/10/LD0006381042.jpg'],
@@ -399,7 +399,7 @@ function categoryPhoto(name=''){
  if(/^تجهیزات شبکه، نظارتی و تولید محتوا$/.test(value))return 'https://microelettronicasnc.it/cdn/shop/files/d551bf2f8c5b7d955b343eede61d1dae.jpg?v=1747233329&width=1946';
  // Other storefront categories retain their existing photo rules.
  if(/^تجهیزات تولید محتوا و استریم$/.test(value))return 'https://ai-tool.ai/blog/img/how-to-start-a-youtube-channel.png';
- if(/^تجهیزات دزدگیر و اعلام سرقت$/.test(value))return 'https://seguritechnology.com/img/sistemas%20de%20alarma.svg';
+ if(/^تجهیزات دزدگیر و اعلام سرقت$/.test(value))return 'https://seguritechnology.com/img/sistemas%20de%20alarma.webp';
  if(/^تجهیزات شبکه$/.test(value))return 'https://laptopclinic.co.ke/cdn/shop/articles/Omada_Overview.jpg?v=1694010845&width=1024';
  if(/^مودم$/.test(value))return 'https://cdn03.ciceksepeti.com/cicek/kcm47342261-1/XL/airties-5650-v2-300mbps-wi-fi-vdsl2-adsl2-fiber-modem-router-kcm47342261-1-3f0a00919d9e4b8d93bae7c777fa94a4.jpg';
  if(/تجهیزات شبکه|شبکه|مودم|روتر|اینترنت/.test(value))return 'https://cdn.mtscdn.ru/upload/images/letniy-vybor-routerov-10.png/resize/960x960/';
