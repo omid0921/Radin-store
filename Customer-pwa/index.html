@@ -67,7 +67,7 @@
   }
   </script>
   <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="storefront-redesign.css"><link rel="stylesheet" href="storefront-experience.css"><link rel="stylesheet" href="radin-photo-banners.css"><link rel="stylesheet" href="mobile-layout-correction.css"><link rel="stylesheet" href="radin-brand-identity.css"><link rel="stylesheet" href="radin-bottom-navigation.css"><link rel="stylesheet" href="radin-header-refinement.css"><link rel="stylesheet" href="live-monitor-refinement.css"><link rel="stylesheet" href="radin-catalog-showcase.css"><link rel="stylesheet" href="club-image-fallbacks.css"> <link rel="stylesheet" href="radin-partnership-category-showcase.css"><title>رادین | فروشگاه آنلاین</title>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="storefront-redesign.css"><link rel="stylesheet" href="storefront-experience.css"><link rel="stylesheet" href="radin-photo-banners.css"><link rel="stylesheet" href="mobile-layout-correction.css"><link rel="stylesheet" href="radin-brand-identity.css"><link rel="stylesheet" href="radin-bottom-navigation.css"><link rel="stylesheet" href="radin-header-refinement.css"><link rel="stylesheet" href="live-monitor-refinement.css"><link rel="stylesheet" href="radin-catalog-showcase.css"><link rel="stylesheet" href="club-image-fallbacks.css"> <link rel="stylesheet" href="radin-partnership-category-showcase.css"><link rel="stylesheet" href="radin-homepage-journey.css"><title>رادین | فروشگاه آنلاین</title>
 <style>
 /* Mobile header: three always-visible, equal-width touch targets above the brand. */
 @media(max-width:700px){
@@ -170,13 +170,6 @@
     </div>
   </div>
 </section>
-<section id="radinLiveMonitor" class="radin-live-monitor hidden" aria-label="تازه‌های فروشگاه و باشگاه رادین">
-  <div class="radin-monitor-heading"><div><span class="eyebrow">رادین در جریان</span><h2>نبض تازه رادین</h2><p>محصولات موجود، سبدهای آماده و مطالب تازه باشگاه</p></div>
-    <div class="radin-monitor-controls"><span id="radinMonitorStatus" aria-live="polite">در حال دریافت اطلاعات…</span><button id="radinMonitorPrev" type="button" aria-label="مورد قبلی">‹</button><button id="radinMonitorNext" type="button" aria-label="مورد بعدی">›</button></div>
-  </div>
-  <div class="radin-monitor-viewport"><div id="radinMonitorTrack" class="radin-monitor-track"></div></div>
-  <div id="radinMonitorDots" class="radin-monitor-dots" aria-label="انتخاب مورد"></div>
-</section>
 <section class="catalog-head radin-catalog-head" id="catalog" aria-label="ویترین رادین">
   <div class="radin-catalog-title">
     <span class="eyebrow">دنیای انتخاب‌های هوشمندانه</span>
@@ -203,6 +196,16 @@
     <div class="status radin-catalog-status" id="apiStatus">در حال اتصال…</div>
   </div>
 </section>
+<section id="radinSearchPanel" class="radin-search-panel" aria-label="جست‌وجوی محصولات رادین">
+  <div class="radin-search-intro">
+    <span class="eyebrow">پیدا کردن انتخاب درست، ساده‌تر از همیشه</span>
+    <h2>دنبال چی می‌گردی؟</h2>
+    <p>نام کالا، مدل یا برند دلخواهت را جست‌وجو کن یا از دسته‌بندی‌ها شروع کن.</p>
+  </div>
+  <div class="toolbar radin-home-search"><input id="search" type="search" placeholder="جست‌وجوی نام کالا یا برند…" aria-label="جست‌وجوی محصولات">
+<button type="button" id="voiceSearch" class="btn" title="جست‌وجوی صوتی">🎙️</button><select id="categoryFilter" aria-label="فیلتر دسته‌بندی"><option value="">همه دسته‌ها</option></select></div>
+
+</section>
 <section class="category-section" aria-label="دسته‌بندی محصولات">
   <div class="category-heading">
     <div>
@@ -215,9 +218,23 @@
   <div id="categoryBreadcrumb" class="category-breadcrumb"></div>
   <div id="categoryTiles" class="category-grid"></div>
 </section>
-<div class="toolbar"><input id="search" type="search" placeholder="جست‌وجوی نام کالا یا برند…" aria-label="جست‌وجوی محصولات">
-<button type="button" id="voiceSearch" class="btn" title="جست‌وجوی صوتی">🎙️</button><select id="categoryFilter" aria-label="فیلتر دسته‌بندی"><option value="">همه دسته‌ها</option></select></div>
 <div id="message" class="message">برای مشاهده کالاها، نشانی سرور فروشگاه باید تنظیم شده باشد.</div>
+<section class="radin-products-showcase" aria-label="محصولات فروشگاه رادین">
+  <div class="radin-products-heading">
+    <div><span class="eyebrow">انتخاب‌های رادین</span><h2>محصولات فروشگاه</h2><p>محصولات را ببین، مقایسه کن و با خیال راحت انتخاب کن.</p></div>
+    <a href="#catalog" class="radin-products-back">بازگشت به دسته‌بندی‌ها <span aria-hidden="true">↑</span></a>
+  </div>
+  <section id="products" class="products" aria-live="polite"></section>
+
+
+</section>
+<section id="radinLiveMonitor" class="radin-live-monitor hidden" aria-label="تازه‌های فروشگاه و باشگاه رادین">
+  <div class="radin-monitor-heading"><div><span class="eyebrow">رادین در جریان</span><h2>نبض تازه رادین</h2><p>محصولات موجود، سبدهای آماده و مطالب تازه باشگاه</p></div>
+    <div class="radin-monitor-controls"><span id="radinMonitorStatus" aria-live="polite">در حال دریافت اطلاعات…</span><button id="radinMonitorPrev" type="button" aria-label="مورد قبلی">‹</button><button id="radinMonitorNext" type="button" aria-label="مورد بعدی">›</button></div>
+  </div>
+  <div class="radin-monitor-viewport"><div id="radinMonitorTrack" class="radin-monitor-track"></div></div>
+  <div id="radinMonitorDots" class="radin-monitor-dots" aria-label="انتخاب مورد"></div>
+</section>
 <section id="customBasketSection" class="category-section custom-basket-section hidden" aria-label="سبد انتخابی مشتری">
   <div class="custom-basket-hero">
     <div class="custom-basket-hero-copy">
@@ -241,8 +258,6 @@
   <div id="customBasketBuilder" class="custom-basket-builder"></div>
 </section>
 <section id="comboBasketsSection" class="category-section combo-baskets-section" aria-label="دنیای سبدهای آماده رادین"><div class="category-heading"><div><span class="eyebrow">انتخاب‌هایی فراتر از یک محصول</span><h2>دنیای سبدهای آماده رادین</h2><p>ترکیب‌های فکرشده برای نیازهای واقعی؛ کشف کن، مقایسه کن و انتخاب مطمئن‌تری داشته باش.</p></div></div><div id="comboBaskets" class="combo-world" aria-live="polite"></div></section>
-<section id="products" class="products" aria-live="polite"></section>
-
 <section id="clubPage" class="club-page hidden">
   <div class="club-top">
     <button id="clubBack" type="button" class="club-back">← بازگشت به فروشگاه</button>
