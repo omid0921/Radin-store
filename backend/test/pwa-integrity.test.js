@@ -97,12 +97,13 @@ test("partnership entry and category tiles have a photographic storefront treatm
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
   const styles = readFileSync(resolve(pwaRoot, "radin-partnership-category-showcase.css"), "utf8");
+  const editorialStyles = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   assert.ok(html.includes('class="partnership-top-link"'));
   assert.ok(html.includes("<span>نصب برنامه</span>"));
   assert.ok(html.includes("<span>ثبت‌نام و ورود</span>"));
-  assert.ok(styles.includes(".radin-site-header .topbar-actions>button span"));
-  assert.ok(styles.includes("display:block!important"));
+  assert.ok(editorialStyles.includes(".radin-site-header .topbar-actions>button span"));
+  assert.ok(editorialStyles.includes("display:block!important"));
   assert.ok(html.includes("photos/4195335/pexels-photo-4195335.jpeg"));
   assert.ok(html.includes("photos/11297769/pexels-photo-11297769.jpeg"));
   for (const id of ["25384403","6716692","5349808","20692999","32967534","25526522","4511372","32698507","9709852","17330220","5050305"]) {
