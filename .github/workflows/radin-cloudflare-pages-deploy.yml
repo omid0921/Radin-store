@@ -67,21 +67,25 @@ jobs:
 
       - name: Verify the production domain serves the deployed PWA
         env:
-          EXPECTED_CACHE: radin-customer-v135-homepage-photo-panels
+          EXPECTED_CACHE: radin-customer-v137-search-voice-refinement
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
             if curl --silent --show-error --fail "https://radin-store.pages.dev/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-sw.js &&
                curl --silent --show-error --fail "https://radin-store.pages.dev/?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-index.html &&
                curl --silent --show-error --fail --dump-header /tmp/radin-production-editorial.headers "https://radin-store.pages.dev/radin-2026-photo-editorial.css?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-editorial.css &&
-               curl --silent --show-error --fail "https://radin-store.pages.dev/app.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-app.js; then
+               curl --silent --show-error --fail "https://radin-store.pages.dev/app.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-app.js &&
+               curl --silent --show-error --fail "https://radin-store.pages.dev/radin-search-refinement.css?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-search.css; then
               if grep -Fq "$EXPECTED_CACHE" /tmp/radin-production-sw.js &&
                  grep -Fq 'radin-2026-photo-editorial.css?v=136' /tmp/radin-production-index.html &&
+                 grep -Fq 'radin-search-refinement.css?v=137' /tmp/radin-production-index.html &&
+                 grep -Fq 'radin-voice-search.is-listening' /tmp/radin-production-search.css &&
+                 grep -Fq "recognition.lang='fa-IR'" /tmp/radin-production-app.js &&
              grep -Eiq '^content-type: *text/css' /tmp/radin-production-editorial.headers &&
              grep -Fq 'RADIN MOBILE HEADER GRID RECOVERY v132' /tmp/radin-production-index.html &&
                  grep -Fq 'object-fit:cover!important;object-position:center 42%!important' /tmp/radin-production-editorial.css &&
                  grep -Fq "tile.addEventListener('click',()=>openCategory(tile.getAttribute('data-category-open')))" /tmp/radin-production-app.js &&
                  grep -Fq "customBasketSection.parentNode.insertBefore(productsShowcase,customBasketSection)" /tmp/radin-production-app.js; then
-                echo "Production domain serves the expected service worker, homepage stylesheet, cable-frame fix, and direct category navigation code."
+                echo "Production domain serves the expected service worker, homepage/search styles, Persian voice-search code, cable-frame fix, and direct category navigation code."
                 exit 0
               fi
             fi
