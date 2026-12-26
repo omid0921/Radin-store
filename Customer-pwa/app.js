@@ -156,6 +156,23 @@ function categoryPhoto(name=''){
   .replace(/[يى]/g,'ی').replace(/ك/g,'ک')
   .replace(/[\u200c\u200f\u200e]/g,' ')
   .replace(/\s+/g,' ').trim();
+ // Curated real photographs for the main catalog families. These rules run first so
+ // a failed generic fallback can never make every root category look identical.
+ const categoryHeroPhotos=[
+  [/^تجهیزات نظارتی و دوربین مداربسته$/,'https://images.pexels.com/photos/25384403/pexels-photo-25384403.jpeg?auto=compress&cs=tinysrgb&w=900'],
+  [/^قطعات و سخت افزار کامپیوتر$/,'https://images.pexels.com/photos/6716692/pexels-photo-6716692.jpeg?auto=compress&cs=tinysrgb&w=900'],
+  [/^لوازم جانبی موبایل$/,'https://images.pexels.com/photos/5349808/pexels-photo-5349808.jpeg?auto=compress&cs=tinysrgb&w=900'],
+  [/^لوازم جانبی کامپیوتر$/,'https://images.pexels.com/photos/20692999/pexels-photo-20692999.jpeg?auto=compress&cs=tinysrgb&w=900'],
+  [/^لوازم جانبی کنسول بازی$/,'https://images.pexels.com/photos/32967534/pexels-photo-32967534.jpeg?auto=compress&cs=tinysrgb&w=900'],
+  [/^لپ تاپ و لوازم جانبی$/,'https://images.pexels.com/photos/25526522/pexels-photo-25526522.jpeg?auto=compress&cs=tinysrgb&w=900'],
+  [/^کنسول بازی$/,'https://images.pexels.com/photos/4511372/pexels-photo-4511372.jpeg?auto=compress&cs=tinysrgb&w=900'],
+  [/^تجهیزات شبکه$/,'https://images.pexels.com/photos/32698507/pexels-photo-32698507.jpeg?auto=compress&cs=tinysrgb&w=900'],
+  [/^تجهیزات دزدگیر و اعلام سرقت$/,'https://images.pexels.com/photos/9709852/pexels-photo-9709852.jpeg?auto=compress&cs=tinysrgb&w=900'],
+  [/^تجهیزات تولید محتوا و استریم$/,'https://images.pexels.com/photos/17330220/pexels-photo-17330220.jpeg?auto=compress&cs=tinysrgb&w=900'],
+  [/^تجهیزات شبکه، نظارتی و تولید محتوا$/,'https://images.pexels.com/photos/5050305/pexels-photo-5050305.jpeg?auto=compress&cs=tinysrgb&w=900']
+ ];
+ const categoryHeroMatch=categoryHeroPhotos.find(([pattern])=>pattern.test(value));
+ if(categoryHeroMatch)return categoryHeroMatch[1];
  // Dedicated product photographs for all 19 CCTV subcategories.
  // Keep these exact-name matches ahead of broader category fallbacks.
  const cctvPhotos=[

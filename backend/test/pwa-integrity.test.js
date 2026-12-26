@@ -97,8 +97,18 @@ test("partnership entry and category tiles have a photographic storefront treatm
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
   const styles = readFileSync(resolve(pwaRoot, "radin-partnership-category-showcase.css"), "utf8");
+  const editorialStyles = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   assert.ok(html.includes('class="partnership-top-link"'));
+  assert.ok(html.includes("<span>نصب برنامه</span>"));
+  assert.ok(html.includes("<span>ثبت‌نام و ورود</span>"));
+  assert.ok(editorialStyles.includes(".radin-site-header .topbar-actions>button span"));
+  assert.ok(editorialStyles.includes("display:block!important"));
+  assert.ok(html.includes("photos/4195335/pexels-photo-4195335.jpeg"));
+  assert.ok(html.includes("photos/11297769/pexels-photo-11297769.jpeg"));
+  for (const id of ["25384403","6716692","5349808","20692999","32967534","25526522","4511372","32698507","9709852","17330220","5050305"]) {
+    assert.ok(app.includes("photos/"+id+"/pexels-photo-"+id+".jpeg"), "Missing curated real category photo: "+id);
+  }
   assert.ok(html.includes("همکاری تجاری با رادین"));
   assert.ok(html.includes("ویژه فروشگاه‌ها و همکاران"));
   assert.ok(html.includes("partnership-link-copy"));
@@ -251,9 +261,9 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(!collectionUrls.some(match=>match[2].endsWith(".svg")), "Collection art must be photographic, not vector illustration");
   for (const file of [
     "photos/4032362/pexels-photo-4032362.jpeg",
-    "photos/3921702/pexels-photo-3921702.jpeg",
+    "photos/4195335/pexels-photo-4195335.jpeg",
     "photos/6322654/pexels-photo-6322654.jpeg",
-    "photos/4481529/pexels-photo-4481529.jpeg"
+    "photos/11297769/pexels-photo-11297769.jpeg"
   ]) assert.ok(html.includes("images.pexels.com/"+file), "Homepage slide missing photographic asset: "+file);
   assert.ok(worker.includes("./radin-2026-photo-editorial.css"));
   assert.ok(app.includes("combo-collection-image-frame"));
@@ -271,7 +281,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v127-photoreal-editorial-home"));
+  assert.ok(worker.includes("radin-customer-v128-header-category-photo-fix"));
 });
 
 
@@ -285,5 +295,5 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v127-photoreal-editorial-home"));
+  assert.ok(worker.includes("radin-customer-v128-header-category-photo-fix"));
 });

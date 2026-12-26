@@ -259,3 +259,73 @@ button,a{ -webkit-tap-highlight-color:transparent }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* RADIN HEADER RECOVERY — keep quick actions and their Persian labels visible on phones. */
+@media(max-width:700px){
+ header.radin-site-header{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"brand" "actions" "partner"!important;
+  gap:11px!important;padding:12px 12px 13px!important;
+ }
+ .radin-site-header>.brand{grid-area:brand!important;justify-self:center!important}
+ .radin-site-header .topbar-actions{
+  grid-area:actions!important;display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  width:100%!important;gap:8px!important;
+ }
+ .radin-site-header .topbar-actions>button{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  min-width:0!important;min-height:68px!important;padding:8px 4px!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:6px!important;white-space:normal!important;
+ }
+ .radin-site-header .topbar-actions>button span{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:static!important;width:auto!important;height:auto!important;
+  clip:auto!important;overflow:visible!important;font-size:11px!important;
+  line-height:1.35!important;font-weight:850!important;
+ }
+ .radin-site-header #installBtn svg,.radin-site-header #accountOpen svg,.radin-site-header #cartOpen svg{
+  display:block!important;width:22px!important;height:22px!important;flex:0 0 22px!important;
+ }
+ .radin-site-header #cartOpen{position:relative!important}
+ .radin-site-header .partnership-top-link{grid-area:partner!important}
+}
+@media(max-width:390px){
+ .radin-site-header .topbar-actions>button{min-height:64px!important}
+ .radin-site-header .topbar-actions>button span{font-size:10px!important}
+ .radin-site-header #accountOpen span{display:block!important}
+}
+
+/* Catalog category tiles use real, large photographs rather than tiny decorative icons. */
+.category-tile{
+ min-height:164px!important;padding:12px!important;gap:9px!important;
+ border-radius:17px!important;background:linear-gradient(155deg,#fff 0%,#fffaf4 100%)!important;
+ box-shadow:0 7px 19px rgba(65,48,31,.055)!important;
+}
+.category-icon{
+ width:100%!important;height:94px!important;flex:0 0 94px!important;
+ border-radius:12px!important;background:#f3eee7!important;
+}
+.category-icon img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
+.category-icon-fallback{background:linear-gradient(145deg,#f7eee3,#eee3d5)!important}
+.category-icon-fallback svg{width:29px!important;height:29px!important}
+.category-tile-name{font-size:12px!important;line-height:1.55!important}
+.category-tile-meta{font-size:9px!important}
+@media(max-width:700px){
+ .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .category-tile{min-height:156px!important;padding:10px!important}
+ .category-icon{height:88px!important;flex-basis:88px!important}
+}
+
+/* Curated basket collections: cleaner photographic crops and a calmer card rhythm. */
+.combo-collection-card{overflow:hidden!important;border-radius:20px!important}
+.combo-collection-photo-art{height:224px!important;background:#eee7dd!important}
+.combo-collection-image{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 48%!important}
+.combo-collection-photo-shade{background:linear-gradient(180deg,rgba(25,21,17,.02),transparent 58%,rgba(25,21,17,.18))!important}
+.combo-collection-copy{padding:18px 19px 20px!important}
+@media(max-width:700px){
+ .combo-collection-photo-art{height:158px!important}
+ .combo-collection-copy{padding:12px!important}
+}
