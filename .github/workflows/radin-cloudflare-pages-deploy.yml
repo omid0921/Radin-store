@@ -74,7 +74,7 @@ jobs:
                curl --silent --show-error --fail --dump-header /tmp/radin-production-editorial.headers "https://radin-store.pages.dev/radin-2026-photo-editorial.css?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-editorial.css &&
                curl --silent --show-error --fail "https://radin-store.pages.dev/app.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-app.js; then
               if grep -Fq "$EXPECTED_CACHE" /tmp/radin-production-sw.js &&
-                 grep -Fq 'radin-2026-photo-editorial.css?v=133' /tmp/radin-production-index.html &&
+                 grep -Fq 'radin-2026-photo-editorial.css?v=134' /tmp/radin-production-index.html &&
              grep -Eiq '^content-type: *text/css' /tmp/radin-production-editorial.headers &&
              grep -Fq 'RADIN MOBILE HEADER GRID RECOVERY v132' /tmp/radin-production-index.html &&
                  grep -Fq 'object-fit:cover!important;object-position:center 42%!important' /tmp/radin-production-editorial.css &&
