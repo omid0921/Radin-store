@@ -159,6 +159,7 @@ header.radin-site-header{
 .combo-collection-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
 .combo-collection-card{border:1px solid #e8dfd4!important;border-radius:22px!important;background:#fff!important;box-shadow:0 9px 24px rgba(56,43,29,.065)!important}
 .combo-collection-photo-art{display:block!important;height:210px!important;padding:0!important;background:#f2e9dc!important}
+.combo-collection-photo-art:before,.combo-collection-photo-art:after{display:none!important}
 .combo-collection-image-frame{inset:0!important}
 .combo-collection-image{object-fit:cover!important;object-position:center!important}
 .combo-collection-photo-art>small{top:13px!important;right:13px!important;padding:6px 10px!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:20px!important;background:rgba(35,29,23,.55)!important;color:#fff!important;font-size:9px!important;backdrop-filter:blur(10px)}
