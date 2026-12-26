@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v124-independent-basket-collections';
+const CACHE = 'radin-customer-v125-radin-homepage-atmosphere';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
@@ -6,6 +6,8 @@ const CORE = [
   './index.html',
   './styles.css',
   './radin-photo-banners.css',
+  './radin-visual-redesign.css',
+  './assets/radin-homepage-atmosphere.svg',
   './mobile-layout-correction.css',
   './radin-brand-identity.css',
   './radin-bottom-navigation.css',
