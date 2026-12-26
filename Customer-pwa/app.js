@@ -663,6 +663,44 @@ function renderComboBasketImage(b){
   ?'<img class="product-image combo-basket-image" src="'+escapeHtml(b.imageUrl)+'" alt="'+escapeHtml(b.title)+'" loading="lazy" decoding="async">'
   :'<div class="combo-basket-image-placeholder">🛍️</div>';
 }
+
+function comboFolderPhoto(folder={}){
+ // Thirty distinct, free-to-use Pexels product photographs; one carefully matched image per folder.
+ const photos={
+  "mobile-cases":"https://images.pexels.com/photos/33061128/pexels-photo-33061128.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "mobile-screen":"https://images.pexels.com/photos/7742507/pexels-photo-7742507.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "mobile-power":"https://images.pexels.com/photos/5208781/pexels-photo-5208781.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "mobile-cables":"https://images.pexels.com/photos/30165504/pexels-photo-30165504.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "mobile-holder":"https://images.pexels.com/photos/14899691/pexels-photo-14899691.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "laptop-case":"https://images.pexels.com/photos/21391557/pexels-photo-21391557.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "laptop-cooling":"https://images.pexels.com/photos/4792717/pexels-photo-4792717.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "laptop-mouse":"https://images.pexels.com/photos/20213726/pexels-photo-20213726.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "laptop-hub":"https://images.pexels.com/photos/7742583/pexels-photo-7742583.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "laptop-charger":"https://images.pexels.com/photos/4590395/pexels-photo-4590395.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "console-controller":"https://images.pexels.com/photos/12377483/pexels-photo-12377483.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "console-headset":"https://images.pexels.com/photos/32755766/pexels-photo-32755766.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "console-charge":"https://images.pexels.com/photos/18910365/pexels-photo-18910365.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "console-cable":"https://images.pexels.com/photos/3165335/pexels-photo-3165335.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "console-case":"https://images.pexels.com/photos/3945673/pexels-photo-3945673.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "pc-mouse":"https://images.pexels.com/photos/30265373/pexels-photo-30265373.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "pc-headset":"https://images.pexels.com/photos/27679707/pexels-photo-27679707.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "pc-speaker":"https://images.pexels.com/photos/27559560/pexels-photo-27559560.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "pc-cable":"https://images.pexels.com/photos/7742589/pexels-photo-7742589.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "pc-desk":"https://images.pexels.com/photos/31018745/pexels-photo-31018745.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "audio-earbuds":"https://images.pexels.com/photos/33242924/pexels-photo-33242924.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "audio-headphones":"https://images.pexels.com/photos/13106282/pexels-photo-13106282.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "audio-speaker":"https://images.pexels.com/photos/13658001/pexels-photo-13658001.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "audio-watch":"https://images.pexels.com/photos/12007330/pexels-photo-12007330.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "audio-accessories":"https://images.pexels.com/photos/19154544/pexels-photo-19154544.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "wholesale-value":"https://images.pexels.com/photos/30165506/pexels-photo-30165506.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "wholesale-bestseller":"https://images.pexels.com/photos/25809238/pexels-photo-25809238.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "wholesale-complement":"https://images.pexels.com/photos/27926532/pexels-photo-27926532.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "wholesale-display":"https://images.pexels.com/photos/11297769/pexels-photo-11297769.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "wholesale-restock":"https://images.pexels.com/photos/30536511/pexels-photo-30536511.jpeg?auto=compress&cs=tinysrgb&w=900"
+ };
+ return photos[String(folder.slug||"")]||categoryPhoto(folder.name||"");
+}
+
 function renderComboBasketCard(b){
  const image=renderComboBasketImage(b);
  const items=(Array.isArray(b.items)?b.items:[]).map(i=>'<li>'+escapeHtml(i.productName)+' · '+escapeHtml(i.variantTitle)+' <span>× '+moneyCount(i.quantity)+'</span></li>').join('');
@@ -707,7 +745,8 @@ function renderComboBaskets(){
   const rootRows=rows.filter(b=>b.folderId===root.id);
   const childTiles=children.map(child=>{
    const childRows=rows.filter(b=>b.folderId===child.id);
-   return '<article class="combo-folder-tile"><div class="combo-folder-tile-head"><div><span class="combo-folder-kicker">زیرمجموعه</span><h4>'+escapeHtml(child.name)+'</h4></div><span class="combo-folder-count">'+moneyCount(childRows.length)+' سبد</span></div>'+
+   const photo=comboFolderPhoto(child);
+   return '<article class="combo-folder-tile"><div class="combo-folder-photo"><img src="'+escapeHtml(photo)+'" alt="تصویر '+escapeHtml(child.name)+'" loading="lazy" decoding="async" onerror="this.hidden=true;this.parentElement.classList.add(\'combo-folder-photo-failed\')"><span class="combo-folder-photo-fallback" aria-hidden="true">'+escapeHtml(child.icon||'✦')+'</span><span class="combo-folder-photo-label">RADIN SELECT</span></div><div class="combo-folder-tile-head"><div><span class="combo-folder-kicker">زیرمجموعه</span><h4>'+escapeHtml(child.name)+'</h4></div><span class="combo-folder-count">'+moneyCount(childRows.length)+' سبد</span></div>'+
     (childRows.length?'<div class="combo-folder-baskets">'+childRows.map(renderComboBasketCard).join('')+'</div>':'<p class="combo-folder-empty">ترکیب‌های این بخش به‌زودی معرفی می‌شوند.</p>')+'</article>';
   }).join('');
   return '<section class="combo-root-section"><div class="combo-root-heading"><span class="combo-root-icon">'+escapeHtml(root.icon||'✦')+'</span><div><span class="combo-folder-kicker">مجموعه دسته‌بندی</span><h3>'+escapeHtml(root.name)+'</h3><p>زیرمجموعه‌ها را یک‌جا ببین و راحت‌تر انتخاب کن.</p></div><span class="combo-root-count">'+moneyCount(children.length)+' زیرمجموعه</span></div>'+

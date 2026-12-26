@@ -3688,3 +3688,33 @@ body.club-active main{background:#f5f7f4!important;min-height:100vh}
   .custom-basket-builder{gap:8px;padding:13px 12px 14px}
   .custom-basket-footer{gap:9px;padding-top:8px}
 }
+
+
+/* RADIN v139 — premium photo cards for all 30 combo-basket subfolders. */
+.combo-folder-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.combo-folder-tile{overflow:hidden;padding:0;border:1px solid #eadfd2;border-radius:17px;background:linear-gradient(180deg,#fff 0%,#fffdfa 100%);box-shadow:0 7px 20px rgba(67,48,29,.055);transition:transform .2s ease,box-shadow .2s ease}
+.combo-folder-tile:hover{transform:translateY(-2px);box-shadow:0 12px 25px rgba(67,48,29,.10)}
+.combo-folder-photo{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.62;background:linear-gradient(135deg,#f8ead9,#f4f1eb)}
+.combo-folder-photo:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(36,28,21,.02) 40%,rgba(36,28,21,.34) 100%);pointer-events:none}
+.combo-folder-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .45s ease}
+.combo-folder-tile:hover .combo-folder-photo img{transform:scale(1.045)}
+.combo-folder-photo-label{position:absolute;z-index:2;right:10px;bottom:8px;color:#fff;font-size:8px;font-weight:900;letter-spacing:1.5px;text-shadow:0 1px 5px rgba(0,0,0,.25)}
+.combo-folder-photo-fallback{display:none;position:absolute;inset:0;z-index:0;place-items:center;color:#c47a43;font-size:34px;background:radial-gradient(circle at 50% 35%,#fff 0,#f6eadb 72%)}
+.combo-folder-photo-failed .combo-folder-photo-fallback{display:grid}
+.combo-folder-tile-head{min-height:58px;padding:10px 11px 11px;align-items:center}
+.combo-folder-tile h4{font-size:12px;line-height:1.65}
+.combo-folder-count{padding:4px 7px;border:1px solid #f1e4d7;border-radius:20px;background:#fff8f1;color:#a36c42;font-size:9px}
+.combo-folder-empty{margin:0 10px 10px;padding:7px 9px;font-size:9px}
+@media(max-width:760px){
+ .combo-folder-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .combo-folder-tile{border-radius:14px}
+ .combo-folder-photo{aspect-ratio:1.42}
+ .combo-folder-tile-head{min-height:57px;padding:8px 9px}
+ .combo-folder-tile h4{font-size:11px}
+ .combo-folder-count{font-size:8px;padding:3px 6px}
+}
+@media(max-width:360px){
+ .combo-folder-grid{gap:7px}
+ .combo-folder-tile-head{align-items:flex-start;flex-direction:column;gap:3px}
+ .combo-folder-count{align-self:flex-start}
+}

@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v138-custom-basket-spacing';
+const CACHE = 'radin-customer-v139-combo-folder-photo-cards';
 const RUNTIME = 'radin-customer-runtime-v31';
 
 const CORE = [
