@@ -482,14 +482,17 @@ function renderCategories(){
 function openCategory(id){
  state.categoryViewId=id||null;
  const productsHost=$('#products');
+ const productsShowcase=productsHost?.closest('.radin-products-showcase');
  const customBasketSection=$('#customBasketSection');
  const comboBasketsSection=$('#comboBasketsSection');
  if(state.categoryViewId){
-  // On category pages, show matching products before promotional basket sections.
-  productsHost?.parentNode?.insertBefore(productsHost,customBasketSection);
- }else if(comboBasketsSection?.parentNode){
-  // Keep the home page's promotional sections before the grouped product strips.
-  comboBasketsSection.parentNode.insertBefore(productsHost,comboBasketsSection.nextSibling);
+  // Move the complete showcase section: productsHost itself is nested one level deeper.
+  if(productsShowcase&&customBasketSection?.parentNode){
+   customBasketSection.parentNode.insertBefore(productsShowcase,customBasketSection);
+  }
+ }else if(comboBasketsSection?.parentNode&&productsShowcase){
+  // Return the complete showcase after the ready-made baskets on the home view.
+  comboBasketsSection.parentNode.insertBefore(productsShowcase,comboBasketsSection.nextSibling);
  }
  // A previous search must not silently hide products after entering a category.
  $('#search').value='';
