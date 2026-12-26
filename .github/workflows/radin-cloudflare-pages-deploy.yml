@@ -76,7 +76,8 @@ jobs:
               if grep -Fq "$EXPECTED_CACHE" /tmp/radin-production-sw.js &&
                  grep -Fq 'radin-2026-photo-editorial.css' /tmp/radin-production-index.html &&
                  grep -Fq 'min-height:126px!important;max-height:126px!important' /tmp/radin-production-editorial.css &&
-                 grep -Fq "tile.addEventListener('click',()=>openCategory(tile.getAttribute('data-category-open')))" /tmp/radin-production-app.js; then
+                 grep -Fq "tile.addEventListener('click',()=>openCategory(tile.getAttribute('data-category-open')))" /tmp/radin-production-app.js &&
+                 grep -Fq "customBasketSection.parentNode.insertBefore(productsShowcase,customBasketSection)" /tmp/radin-production-app.js; then
                 echo "Production domain serves the expected service worker, homepage stylesheet, cable-frame fix, and direct category navigation code."
                 exit 0
               fi
