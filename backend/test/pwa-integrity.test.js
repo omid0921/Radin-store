@@ -247,7 +247,7 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(editorial.includes('min-height:126px!important;max-height:126px!important'));
   assert.ok(editorial.includes('object-fit:contain!important'));
   assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
-  assert.ok(worker.includes("radin-customer-v139-combo-folder-photo-cards"));
+  assert.ok(worker.includes("radin-customer-v140-combo-root-category-photos"));
 });
 
 
@@ -326,6 +326,15 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(!app.includes("const photos=group.photos.map((name,index)=>({name,url:categoryPhoto(name),index}));"));
   assert.ok(!app.includes("combo-collection-icon"));
   assert.ok(app.includes("combo-folder-grid"));
+
+  assert.ok(app.includes("function comboRootPhoto(folder={})"));
+  const comboRootPhotoBlock = app.match(/function comboRootPhoto\\(folder=\\{\\}\\)\\{([\\s\\S]*?)\\n\\}/)?.[1] || "";
+  const comboRootPhotoUrls = [...comboRootPhotoBlock.matchAll(/(https:\\/\\/[^"]+\.jpeg\?[^"]*)/g)].map(match=>match[1]);
+  assert.equal(comboRootPhotoUrls.length, 6, "All six root categories need dedicated photos");
+  assert.equal(new Set(comboRootPhotoUrls).size, 6, "Every root category needs a distinct photo");
+  assert.ok(app.includes('class="combo-root-photo"'));
+  assert.ok(styles.includes(".combo-root-photo img"));
+
   assert.ok(app.includes("function comboFolderPhoto(folder={})"));
   const comboFolderPhotoBlock = app.match(/function comboFolderPhoto\(folder=\{\}\)\{([\s\S]*?)\n\}/)?.[1] || "";
   const comboFolderPhotoUrls = [...comboFolderPhotoBlock.matchAll(/^\s*"[a-z-]+":\s*"(https:\/\/[^"]+)"/gm)].map(match=>match[1]);
@@ -341,7 +350,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v139-combo-folder-photo-cards"));
+  assert.ok(worker.includes("radin-customer-v140-combo-root-category-photos"));
 });
 
 
@@ -355,7 +364,7 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v139-combo-folder-photo-cards"));
+  assert.ok(worker.includes("radin-customer-v140-combo-root-category-photos"));
 });
 
 
@@ -369,7 +378,7 @@ test("mobile action grid children must be auto-placed and cable photos fill thei
   assert.ok(html.includes('>.topbar-actions>button#accountOpen span'));
   assert.ok(editorial.includes("/* RADIN CABLE PHOTO FILL RECOVERY v132"));
   assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
-  assert.ok(worker.includes("radin-customer-v139-combo-folder-photo-cards"));
+  assert.ok(worker.includes("radin-customer-v140-combo-root-category-photos"));
   assert.ok(worker.includes("radin-customer-runtime-v31"));
 });
 
