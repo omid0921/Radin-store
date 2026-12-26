@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v129-header-category-navigation-cable-fix';
+const CACHE = 'radin-customer-v130-live-category-and-cable-frame-fix';
 const RUNTIME = 'radin-customer-runtime-v28';
 
 const CORE = [
