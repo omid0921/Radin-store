@@ -126,17 +126,29 @@ async function loadData(){
 }
 function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-function getCategory(id){return state.categories.find(x=>x.id===id);}
-function getChildren(id){return state.categories.filter(x=>(x.parentId||null)===(id||null));}
+function getCategory(id){
+ if(id===null||id===undefined||id==='')return null;
+ const target=String(id);
+ return state.categories.find(x=>String(x.id)===target)||null;
+}
+function getChildren(id){
+ const parent=id===null||id===undefined||id===''?null:String(id);
+ return state.categories.filter(x=>{
+  const candidate=x.parentId===null||x.parentId===undefined||x.parentId===''?null:String(x.parentId);
+  return candidate===parent;
+ });
+}
 function getCategoryBranchIds(id){
  const ids=new Set();
- if(!id)return ids;
+ if(id===null||id===undefined||id==='')return ids;
  function visit(parent){
-  state.categories.filter(x=>x.parentId===parent).forEach(x=>{
-   if(!ids.has(x.id)){ids.add(x.id);visit(x.id);}
+  state.categories.filter(x=>String(x.parentId??'')===parent).forEach(x=>{
+   const child=String(x.id);
+   if(!ids.has(child)){ids.add(child);visit(child);}
   });
  }
- ids.add(id);visit(id);return ids;
+ const root=String(id);
+ ids.add(root);visit(root);return ids;
 }
 function categoryIcon(name=''){
  const svg=body=>'<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+body+'</svg>';
@@ -448,7 +460,7 @@ function renderCategories(){
  $('#categoryBack').classList.toggle('hidden',!state.categoryViewId);
  host.innerHTML=items.map(x=>{
   const branch=getCategoryBranchIds(x.id);
-  const count=state.products.filter(p=>branch.has(p.category?.id)).length;
+  const count=state.products.filter(p=>branch.has(String(p.category?.id))).length;
   const childCount=getChildren(x.id).length;
   const photo=categoryPhoto(x.name);
   const meta=moneyCount(count)+' کالا'+(childCount?' · '+moneyCount(childCount)+' زیر‌دسته':'');
@@ -563,7 +575,7 @@ function renderProducts(){
  const branch=getCategoryBranchIds(cat);
  const list=state.products
   .filter(p=>Array.isArray(p.variants)&&p.variants.length>0)
-  .filter(p=>!cat||branch.has(p.category?.id))
+  .filter(p=>!cat||branch.has(String(p.category?.id)))
   .map(p=>({...p,_searchScore:scoreProductSearch(p,q)}))
   .filter(p=>!q||p._searchScore>0);
 
@@ -1156,6 +1168,6 @@ $('#checkoutForm').addEventListener('submit', async e => {
  finally{button.disabled=false;button.textContent='ثبت درخواست سفارش';}
 });
 
-let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('#installBtn').classList.remove('hidden');});$('#installBtn').onclick=async()=>{if(!installPrompt){alert('برای نصب رادین، از منوی مرورگر گزینه «افزودن به صفحه اصلی» یا «نصب برنامه» را انتخاب کن.');return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('#installBtn').classList.add('hidden');};
+let installPrompt;$('#installBtn').classList.remove('hidden');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('#installBtn').classList.remove('hidden');});$('#installBtn').onclick=async()=>{if(!installPrompt){alert('برای نصب رادین، از منوی مرورگر گزینه «افزودن به صفحه اصلی» یا «نصب برنامه» را انتخاب کن.');return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('#installBtn').classList.remove('hidden');};
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 updateCartBadge();renderCart();loadData();renderStoreCreditPreview();if(window.RadinCustomerAuth?.getToken())loadCustomerStoreCredit();
