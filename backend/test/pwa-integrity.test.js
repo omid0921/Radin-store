@@ -229,6 +229,10 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   }
   assert.ok(app.includes("$('#installBtn').classList.remove('hidden')"));
   assert.ok(app.includes("tile.addEventListener('click',()=>openCategory(tile.getAttribute('data-category-open')))"));
+  assert.ok(app.includes("const productsShowcase=productsHost?.closest('.radin-products-showcase')"));
+  assert.ok(app.includes("customBasketSection.parentNode.insertBefore(productsShowcase,customBasketSection)"));
+  assert.ok(app.includes("comboBasketsSection.parentNode.insertBefore(productsShowcase,comboBasketsSection.nextSibling)"));
+  assert.ok(!app.includes("productsHost?.parentNode?.insertBefore(productsHost,customBasketSection)"));
   assert.ok(app.includes("String(x.id)===target"));
   assert.ok(app.includes("String(x.parentId??'')===parent"));
   assert.ok(app.includes("branch.has(String(p.category?.id))"));
