@@ -1,5 +1,5 @@
 name: Radin Cloudflare Pages Production Deploy
-# Keep the homepage photo-panel release deployable from main.
+# Keep the homepage photo-panel and live voice-search release deployable from main.
 
 on:
   push:
