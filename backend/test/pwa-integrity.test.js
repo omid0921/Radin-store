@@ -331,6 +331,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   const comboFolderPhotoUrls = [...comboFolderPhotoBlock.matchAll(/^\s*"[a-z-]+":\s*"(https:\/\/[^"]+)"/gm)].map(match=>match[1]);
   assert.equal(comboFolderPhotoUrls.length, 30, "All 30 combo-basket subfolders need a dedicated photo");
   assert.equal(new Set(comboFolderPhotoUrls).size, 30, "Every combo-basket subfolder needs a distinct photo");
+  assert.ok(comboFolderPhotoUrls.every(url=>url.includes("images.pexels.com/photos/")), "Subfolder images must use the curated Pexels photo source");
   assert.ok(app.includes('class="combo-folder-photo"'));
   assert.ok(styles.includes(".combo-folder-photo img"));
 
