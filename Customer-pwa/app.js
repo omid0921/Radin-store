@@ -649,7 +649,7 @@ function renderComboBaskets(){
   const related=rows.filter(b=>b.collectionKey===group.key);
   const photoMarkup='<div class="combo-collection-image-frame">'+
    '<img class="combo-collection-image" src="'+escapeHtml(group.image)+'" alt="عکس واقعی محصولات مجموعه '+escapeHtml(group.name)+'" loading="lazy" decoding="async" onerror="this.hidden=true">'+
-   '<div class="combo-collection-image-fallback" aria-hidden="true"><span>RADIN</span><strong>'+group.name+'</strong><small>تصویر اختصاصی این مجموعه</small></div>'+
+   '<div class="combo-collection-image-fallback" aria-hidden="true"><span>RADIN</span><strong>'+group.name+'</strong><small>تصویر محصولات این مجموعه</small></div>'+
   '</div>';
   return '<article class="combo-collection-card combo-collection-'+group.theme+'">'+
    '<div class="combo-collection-art combo-collection-photo-art" aria-label="تصاویر محصولات واقعی مجموعه '+group.name+'">'+
