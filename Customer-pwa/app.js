@@ -635,20 +635,20 @@ function renderComboBaskets(){
  const rows=state.comboBaskets.filter(b=>Number(b.availableQuantity)>0&&Number(b.finalPrice)>0);
  const folders=Array.isArray(state.comboBasketFolders)?state.comboBasketFolders:[];
  const collections=[
-  {key:"family",name:"همراه خانواده",tag:"EVERYDAY LIVING",desc:"ترکیب‌های دوست‌داشتنی برای خانه، همراهی و استفاده روزمره.",theme:"family",image:"./assets/collections/family.svg",photos:["موبایل","اسپیکر","ساعت هوشمند"]},
-  {key:"power",name:"شارژ و انرژی",tag:"POWER & GO",desc:"شارژر، کابل و انرژی همراه؛ آماده برای هر روز و هر مسیر.",theme:"power",image:"./assets/collections/power.svg",photos:["پاور بانک","شارژر و آداپتور","کابل"]},
-  {key:"audio",name:"موسیقی و سرگرمی",tag:"SOUND & PLAY",desc:"از شنیدن موسیقی تا لحظه‌های سرگرمی با انتخاب‌های صوتی.",theme:"audio",image:"./assets/collections/audio.svg",photos:["اسپیکر","ایرپاد و هندزفری گردنی","هدفون و هدست گیمینگ"]},
-  {key:"value",name:"اقتصادی",tag:"SMART VALUE",desc:"لوازم کاربردی و خوش‌قیمت؛ انتخاب هوشمندانه برای نیازهای روزانه.",theme:"value",image:"./assets/collections/value.svg",photos:["کابل","هندزفری سیم دار","هولدر"]},
-  {key:"gift",name:"هدیه",tag:"GIFT EDITION",desc:"چند انتخاب دیجیتال خوش‌سلیقه برای هدیه‌هایی به‌یادماندنی.",theme:"gift",image:"./assets/collections/gift.svg",photos:["ساعت هوشمند","اسپیکر","ایرپاد و هندزفری گردنی"]},
-  {key:"wholesale",name:"همکاری عمده",tag:"BUSINESS SELECT",desc:"اقلام پرکاربرد و مکمل برای خریدهای گروهی و همکاری فروشگاهی.",theme:"wholesale",image:"./assets/collections/wholesale.svg",photos:["شارژر و آداپتور","کابل","فلش و مموری"]},
-  {key:"workspace",name:"کامپیوتر و میزکار",tag:"DESK & WORK",desc:"ابزارهای کاربردی برای میزکاری مرتب‌تر و تجربه بهتر رایانه.",theme:"workspace",image:"./assets/collections/workspace.svg",photos:["کیبورد","ماوس","کول پد"]},
-  {key:"gaming",name:"گیمینگ کامپیوتر",tag:"PC GAMING",desc:"تجهیزات بازی برای کنترل دقیق‌تر و فضای گیمینگ جذاب‌تر.",theme:"gaming",image:"./assets/collections/gaming.svg",photos:["هدفون و هدست گیمینگ","ماوس","کیبورد"]},
-  {key:"console",name:"لوازم جانبی کنسول",tag:"CONSOLE LIFE",desc:"لوازم مکمل برای بازی راحت‌تر، نگهداری و تجربه بهتر کنسول.",theme:"console",image:"./assets/collections/console.svg",photos:["لوازم جانبی کنسول","هدفون و هدست گیمینگ","دسته بازی"]}
+  {key:"family",name:"همراه خانواده",tag:"EVERYDAY LIVING",desc:"ترکیب‌های دوست‌داشتنی برای خانه، همراهی و استفاده روزمره.",theme:"family",image:"https://images.pexels.com/photos/6927559/pexels-photo-6927559.jpeg?auto=compress&cs=tinysrgb&w=1200",photos:["موبایل","اسپیکر","ساعت هوشمند"]},
+  {key:"power",name:"شارژ و انرژی",tag:"POWER & GO",desc:"شارژر، کابل و انرژی همراه؛ آماده برای هر روز و هر مسیر.",theme:"power",image:"https://images.pexels.com/photos/4072683/pexels-photo-4072683.jpeg?auto=compress&cs=tinysrgb&w=1200",photos:["پاور بانک","شارژر و آداپتور","کابل"]},
+  {key:"audio",name:"موسیقی و سرگرمی",tag:"SOUND & PLAY",desc:"از شنیدن موسیقی تا لحظه‌های سرگرمی با انتخاب‌های صوتی.",theme:"audio",image:"https://images.pexels.com/photos/8420319/pexels-photo-8420319.jpeg?auto=compress&cs=tinysrgb&w=1200",photos:["اسپیکر","ایرپاد و هندزفری گردنی","هدفون و هدست گیمینگ"]},
+  {key:"value",name:"اقتصادی",tag:"SMART VALUE",desc:"لوازم کاربردی و خوش‌قیمت؛ انتخاب هوشمندانه برای نیازهای روزانه.",theme:"value",image:"https://images.pexels.com/photos/994870/pexels-photo-994870.jpeg?auto=compress&cs=tinysrgb&w=1200",photos:["کابل","هندزفری سیم دار","هولدر"]},
+  {key:"gift",name:"هدیه",tag:"GIFT EDITION",desc:"چند انتخاب دیجیتال خوش‌سلیقه برای هدیه‌هایی به‌یادماندنی.",theme:"gift",image:"https://images.pexels.com/photos/5208781/pexels-photo-5208781.jpeg?auto=compress&cs=tinysrgb&w=1200",photos:["ساعت هوشمند","اسپیکر","ایرپاد و هندزفری گردنی"]},
+  {key:"wholesale",name:"همکاری عمده",tag:"BUSINESS SELECT",desc:"اقلام پرکاربرد و مکمل برای خریدهای گروهی و همکاری فروشگاهی.",theme:"wholesale",image:"https://images.pexels.com/photos/4004228/pexels-photo-4004228.jpeg?auto=compress&cs=tinysrgb&w=1200",photos:["شارژر و آداپتور","کابل","فلش و مموری"]},
+  {key:"workspace",name:"کامپیوتر و میزکار",tag:"DESK & WORK",desc:"ابزارهای کاربردی برای میزکاری مرتب‌تر و تجربه بهتر رایانه.",theme:"workspace",image:"https://images.pexels.com/photos/15372902/pexels-photo-15372902.jpeg?auto=compress&cs=tinysrgb&w=1200",photos:["کیبورد","ماوس","کول پد"]},
+  {key:"gaming",name:"گیمینگ کامپیوتر",tag:"PC GAMING",desc:"تجهیزات بازی برای کنترل دقیق‌تر و فضای گیمینگ جذاب‌تر.",theme:"gaming",image:"https://images.pexels.com/photos/33888375/pexels-photo-33888375.jpeg?auto=compress&cs=tinysrgb&w=1200",photos:["هدفون و هدست گیمینگ","ماوس","کیبورد"]},
+  {key:"console",name:"لوازم جانبی کنسول",tag:"CONSOLE LIFE",desc:"لوازم مکمل برای بازی راحت‌تر، نگهداری و تجربه بهتر کنسول.",theme:"console",image:"https://images.pexels.com/photos/13189272/pexels-photo-13189272.jpeg?auto=compress&cs=tinysrgb&w=1200",photos:["لوازم جانبی کنسول","هدفون و هدست گیمینگ","دسته بازی"]}
  ];
  const collectionCards=collections.map(group=>{
   const related=rows.filter(b=>b.collectionKey===group.key);
   const photoMarkup='<div class="combo-collection-image-frame">'+
-   '<img class="combo-collection-image" src="'+escapeHtml(group.image)+'" alt="چیدمان اختصاصی محصولات مجموعه '+escapeHtml(group.name)+'" loading="lazy" decoding="async" onerror="this.hidden=true">'+
+   '<img class="combo-collection-image" src="'+escapeHtml(group.image)+'" alt="عکس واقعی محصولات مجموعه '+escapeHtml(group.name)+'" loading="lazy" decoding="async" onerror="this.hidden=true">'+
    '<div class="combo-collection-image-fallback" aria-hidden="true"><span>RADIN</span><strong>'+group.name+'</strong><small>تصویر اختصاصی این مجموعه</small></div>'+
   '</div>';
   return '<article class="combo-collection-card combo-collection-'+group.theme+'">'+
