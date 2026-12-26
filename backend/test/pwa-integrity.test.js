@@ -247,7 +247,7 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(editorial.includes('min-height:126px!important;max-height:126px!important'));
   assert.ok(editorial.includes('object-fit:contain!important'));
   assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
-  assert.ok(worker.includes("radin-customer-v137-search-voice-refinement"));
+  assert.ok(worker.includes("radin-customer-v138-custom-basket-spacing"));
 });
 
 
@@ -332,7 +332,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v137-search-voice-refinement"));
+  assert.ok(worker.includes("radin-customer-v138-custom-basket-spacing"));
 });
 
 
@@ -346,7 +346,7 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v137-search-voice-refinement"));
+  assert.ok(worker.includes("radin-customer-v138-custom-basket-spacing"));
 });
 
 
@@ -360,7 +360,7 @@ test("mobile action grid children must be auto-placed and cable photos fill thei
   assert.ok(html.includes('>.topbar-actions>button#accountOpen span'));
   assert.ok(editorial.includes("/* RADIN CABLE PHOTO FILL RECOVERY v132"));
   assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
-  assert.ok(worker.includes("radin-customer-v137-search-voice-refinement"));
+  assert.ok(worker.includes("radin-customer-v138-custom-basket-spacing"));
   assert.ok(worker.includes("radin-customer-runtime-v31"));
 });
 
