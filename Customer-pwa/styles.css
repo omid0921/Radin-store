@@ -3011,3 +3011,174 @@ body.club-active main{background:#f5f7f4!important;min-height:100vh}
   .combo-collection-copy p{font-size:11.5px;line-height:1.95}
   .combo-collection-open{font-size:10.5px;padding:7px 8px}
 }
+
+
+/* RADIN — expressive custom-basket hero: warm editorial, playful motion, clear steps. */
+.custom-basket-section{
+  position:relative;isolation:isolate;overflow:hidden;
+  margin:26px 0 34px!important;padding:0!important;
+  border:1px solid #efd9c2!important;border-radius:28px!important;
+  background:#fffaf4!important;
+  box-shadow:0 18px 44px rgba(111,70,34,.10),0 3px 9px rgba(111,70,34,.04)!important;
+}
+.custom-basket-hero{
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) 230px;
+  align-items:center;gap:22px;min-height:255px;padding:31px 34px 42px;
+  overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(ellipse at 92% 18%,rgba(255,190,126,.36),transparent 33%),
+    radial-gradient(ellipse at 7% 100%,rgba(244,215,181,.52),transparent 36%),
+    linear-gradient(118deg,#fffdf9 0%,#fff5e9 52%,#ffead7 100%);
+}
+.custom-basket-hero:before{
+  content:"انتخابِ تو";position:absolute;z-index:-1;left:25px;bottom:-28px;
+  color:rgba(182,112,58,.055);font-size:clamp(54px,9vw,112px);
+  font-weight:1000;line-height:1;letter-spacing:-5px;white-space:nowrap;
+  transform:rotate(-7deg);pointer-events:none;
+}
+.custom-basket-hero:after{
+  content:"";position:absolute;inset:12px;border:1px dashed rgba(196,139,91,.25);
+  border-radius:20px;pointer-events:none;z-index:-1;
+}
+.custom-basket-hero-copy{position:relative;z-index:2;min-width:0;max-width:760px}
+.custom-basket-kicker{
+  display:inline-flex;align-items:center;gap:9px;margin:0 0 13px;padding:7px 13px;
+  border:1px solid #f1d2b5;border-radius:30px;background:rgba(255,255,255,.78);
+  color:#a85c27;font-size:12px;font-weight:850;letter-spacing:.05px;
+  box-shadow:0 4px 12px rgba(135,82,39,.06);
+}
+.custom-basket-kicker-dot{
+  width:8px;height:8px;border-radius:50%;background:#ed8a43;
+  box-shadow:0 0 0 4px rgba(237,138,67,.14);animation:customBasketPulse 2s ease-in-out infinite;
+}
+.custom-basket-hero h2{
+  margin:0 0 11px!important;color:#38271c!important;
+  font-size:clamp(25px,3vw,36px)!important;font-weight:1000!important;
+  line-height:1.55!important;letter-spacing:-.7px;
+}
+.custom-basket-hero h2 em{
+  position:relative;display:inline-block;color:#d66e2d;font-style:normal;
+  white-space:nowrap;
+}
+.custom-basket-hero h2 em:after{
+  content:"";position:absolute;right:2px;left:2px;bottom:1px;height:7px;
+  border-radius:100%;background:rgba(239,157,91,.27);transform:rotate(-1.5deg);z-index:-1;
+}
+.custom-basket-intro{
+  max-width:690px;margin:0!important;color:#756354!important;
+  font-size:14px!important;font-weight:550;line-height:2.15!important;
+}
+.custom-basket-steps{
+  display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:19px;
+  color:#76533a;font-size:12px;font-weight:800;
+}
+.custom-basket-steps span{display:inline-flex;align-items:center;gap:7px}
+.custom-basket-steps b{
+  display:grid;place-items:center;width:25px;height:25px;border-radius:50%;
+  background:#fff;border:1px solid #efcfb0;color:#c16a2c;font-size:11px;
+  box-shadow:0 3px 8px rgba(125,77,39,.07);
+}
+.custom-basket-steps i{width:18px;height:1px;background:#e6c6a8}
+.custom-basket-hero-art{
+  position:relative;display:grid;place-items:center;justify-self:center;
+  width:205px;height:190px;isolation:isolate;
+}
+.custom-basket-orbit{
+  position:absolute;border:1px solid rgba(208,137,79,.34);border-radius:50%;
+  transform:rotate(-22deg);
+}
+.custom-basket-orbit-one{width:184px;height:116px;animation:customBasketOrbit 13s linear infinite}
+.custom-basket-orbit-two{width:145px;height:175px;border-style:dashed;animation:customBasketOrbit 18s linear infinite reverse}
+.custom-basket-sticker{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:132px;height:132px;border:5px solid #fff;border-radius:38% 46% 40% 48%;
+  background:linear-gradient(145deg,#f9a65e 0%,#e77c38 54%,#c85b27 100%);
+  color:#fffaf3;text-align:center;transform:rotate(-7deg);
+  box-shadow:0 13px 28px rgba(173,88,36,.25),inset 0 2px 8px rgba(255,255,255,.28);
+  animation:customBasketStickerFloat 3.8s ease-in-out infinite;
+}
+.custom-basket-sticker:before{
+  content:"";position:absolute;inset:7px;border:1px dashed rgba(255,255,255,.58);
+  border-radius:inherit;pointer-events:none;
+}
+.custom-basket-sticker-icon{font-size:28px;line-height:1;margin-bottom:3px;text-shadow:0 2px 4px #8e431f55}
+.custom-basket-sticker strong{font-size:18px;font-weight:1000;line-height:1.25;text-shadow:0 2px 4px #8e431f44}
+.custom-basket-sticker small{margin-top:5px;font-size:7px;font-weight:900;letter-spacing:1.6px;opacity:.88}
+.custom-basket-spark{position:absolute;color:#df8b4b;text-shadow:0 2px 6px #dca06b55}
+.custom-basket-spark-one{top:12px;right:13px;font-size:28px;animation:customBasketTwinkle 2.4s ease-in-out infinite}
+.custom-basket-spark-two{bottom:17px;left:13px;font-size:24px;animation:customBasketTwinkle 3s ease-in-out infinite .6s}
+.custom-basket-art-note{
+  position:absolute;right:0;bottom:5px;padding:6px 11px;border:1px solid #f0d2b7;
+  border-radius:20px;background:#fffaf4;color:#a95d2c;font-size:10px;font-weight:900;
+  box-shadow:0 5px 13px rgba(126,79,43,.08);transform:rotate(4deg);
+}
+.custom-basket-ribbon{
+  position:absolute;right:34px;bottom:0;display:flex;align-items:center;gap:7px;
+  padding:8px 15px;border-radius:13px 13px 0 0;
+  background:#543a2a;color:#fff4e8;font-size:11px;font-weight:800;
+  box-shadow:0 -3px 12px rgba(75,48,30,.08);
+}
+.custom-basket-ribbon span{font-size:13px}
+.custom-basket-builder{
+  position:relative;display:grid;gap:13px;padding:22px 24px 24px;
+  background:linear-gradient(180deg,#fffaf4 0%,#fff 100%);
+}
+.custom-basket-summary{
+  padding:12px 15px;border:1px solid #f0dfcc;border-radius:15px;
+  background:linear-gradient(100deg,#fff 0%,#fff7ed 100%);
+}
+.custom-basket-summary strong{color:#493323;font-size:14px;font-weight:950}
+.custom-basket-summary span{color:#816d5b;font-size:12px}
+.custom-basket-footer{
+  padding-top:12px;border-top:1px dashed #ead7c3;
+}
+.custom-basket-footer span{color:#7b6959;font-size:12px;line-height:1.9}
+.custom-basket-footer .add{
+  min-height:46px;padding:10px 20px;border:0;border-radius:14px;
+  background:linear-gradient(135deg,#e9823e,#c95e28);color:#fff;
+  font-size:13px;font-weight:900;box-shadow:0 7px 17px rgba(196,92,37,.2);
+  transition:transform .2s,box-shadow .2s,filter .2s;
+}
+.custom-basket-footer .add:not(:disabled):hover{transform:translateY(-2px);filter:saturate(1.08);box-shadow:0 10px 22px rgba(196,92,37,.27)}
+.custom-basket-footer .add:disabled{opacity:.48;box-shadow:none}
+@keyframes customBasketPulse{0%,100%{box-shadow:0 0 0 4px rgba(237,138,67,.13)}50%{box-shadow:0 0 0 7px rgba(237,138,67,.04)}}
+@keyframes customBasketStickerFloat{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-7px) rotate(-3deg)}}
+@keyframes customBasketOrbit{to{transform:rotate(338deg)}}
+@keyframes customBasketTwinkle{0%,100%{opacity:.55;transform:scale(.82) rotate(-8deg)}50%{opacity:1;transform:scale(1.18) rotate(12deg)}}
+@media(max-width:760px){
+  .custom-basket-section{margin:20px 0 28px!important;border-radius:22px!important}
+  .custom-basket-hero{grid-template-columns:minmax(0,1fr) 126px;gap:7px;min-height:0;padding:24px 18px 43px}
+  .custom-basket-hero:after{inset:8px;border-radius:16px}
+  .custom-basket-kicker{font-size:10px;padding:6px 9px;margin-bottom:10px}
+  .custom-basket-hero h2{font-size:23px!important;line-height:1.6!important}
+  .custom-basket-intro{font-size:12px!important;line-height:2.05!important}
+  .custom-basket-steps{gap:6px;margin-top:14px;font-size:10px}
+  .custom-basket-steps b{width:22px;height:22px;font-size:10px}
+  .custom-basket-steps i{width:9px}
+  .custom-basket-hero-art{width:126px;height:145px;transform:scale(.82);transform-origin:center}
+  .custom-basket-orbit-one{width:150px;height:95px}
+  .custom-basket-orbit-two{width:118px;height:145px}
+  .custom-basket-sticker{width:112px;height:112px}
+  .custom-basket-sticker strong{font-size:15px}
+  .custom-basket-sticker-icon{font-size:23px}
+  .custom-basket-art-note{right:-8px;bottom:0;font-size:8px;padding:5px 8px}
+  .custom-basket-ribbon{right:18px;font-size:9px;padding:7px 11px}
+  .custom-basket-builder{padding:16px 14px 18px;gap:11px}
+  .custom-basket-summary{align-items:flex-start;flex-direction:column;gap:5px}
+  .custom-basket-summary strong{font-size:13px}
+  .custom-basket-summary span{font-size:11px;line-height:1.8}
+}
+@media(max-width:420px){
+  .custom-basket-hero{grid-template-columns:minmax(0,1fr) 96px;padding:20px 13px 42px;gap:2px}
+  .custom-basket-hero h2{font-size:20px!important}
+  .custom-basket-intro{font-size:11px!important}
+  .custom-basket-hero-art{width:96px;height:125px;transform:scale(.68)}
+  .custom-basket-steps{font-size:9px;gap:4px}
+  .custom-basket-steps i{width:5px}
+  .custom-basket-ribbon{right:13px;font-size:8px}
+  .custom-basket-builder{padding:13px 10px 15px}
+}
+@media(prefers-reduced-motion:reduce){
+  .custom-basket-kicker-dot,.custom-basket-orbit,.custom-basket-sticker,.custom-basket-spark{animation:none!important}
+  .custom-basket-footer .add{transition:none!important}
+}
