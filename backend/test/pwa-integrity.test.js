@@ -247,7 +247,7 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(editorial.includes('min-height:126px!important;max-height:126px!important'));
   assert.ok(editorial.includes('object-fit:contain!important'));
   assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
-  assert.ok(worker.includes("radin-customer-v134-homepage-feature-spotlight"));
+  assert.ok(worker.includes("radin-customer-v135-homepage-photo-panels"));
 });
 
 test("storefront category counts include all active products and zero-stock products remain visible", () => {
@@ -314,7 +314,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v134-homepage-feature-spotlight"));
+  assert.ok(worker.includes("radin-customer-v135-homepage-photo-panels"));
 });
 
 
@@ -328,7 +328,7 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v134-homepage-feature-spotlight"));
+  assert.ok(worker.includes("radin-customer-v135-homepage-photo-panels"));
 });
 
 
@@ -337,12 +337,12 @@ test("mobile action grid children must be auto-placed and cable photos fill thei
   const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   assert.ok(html.includes("RADIN MOBILE HEADER GRID RECOVERY v132"));
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=135'));
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=136'));
   assert.ok(html.includes('grid-area:auto!important'));
   assert.ok(html.includes('>.topbar-actions>button#accountOpen span'));
   assert.ok(editorial.includes("/* RADIN CABLE PHOTO FILL RECOVERY v132"));
   assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
-  assert.ok(worker.includes("radin-customer-v134-homepage-feature-spotlight"));
+  assert.ok(worker.includes("radin-customer-v135-homepage-photo-panels"));
   assert.ok(worker.includes("radin-customer-runtime-v31"));
 });
 
