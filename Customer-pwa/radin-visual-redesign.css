@@ -1,0 +1,150 @@
+/* RADIN VISUAL REDESIGN — a distinct editorial storefront, not a section reorder */
+:root{
+  --radin-ink:#30271f;--radin-muted:#786b5d;--radin-caramel:#a96535;
+  --radin-orange:#dc793b;--radin-cream:#fff8ee;--radin-line:#eadbca;
+}
+body{background:linear-gradient(180deg,#fffaf3 0,#fff 44rem)!important;color:var(--radin-ink)}
+header.radin-site-header{
+  position:relative!important;isolation:isolate;display:grid!important;
+  grid-template-columns:minmax(190px,1fr) auto minmax(220px,.72fr)!important;
+  grid-template-areas:"brand actions partner"!important;align-items:center!important;
+  gap:20px!important;width:min(1320px,calc(100% - 44px))!important;
+  margin:16px auto 0!important;padding:16px 20px!important;
+  border:1px solid rgba(218,194,165,.72)!important;border-radius:25px!important;
+  background:linear-gradient(112deg,rgba(255,255,255,.98),rgba(255,248,238,.96) 58%,rgba(250,239,222,.96))!important;
+  box-shadow:0 14px 38px rgba(77,54,32,.085),inset 0 1px 0 #fff!important;
+  backdrop-filter:blur(16px);
+}
+header.radin-site-header:before{
+  content:"انتخاب هوشمندانه، خرید مطمئن  ✦  همراه همیشگی خریدهای دیجیتال";
+  grid-area:notice;display:none;color:#91643f;font-size:10px;font-weight:800;letter-spacing:.1px;
+}
+.radin-site-header>.brand{grid-area:brand!important;display:flex!important;justify-self:start!important;align-items:center!important;gap:13px!important;min-width:0;text-decoration:none}
+.radin-site-header .brand-mark{width:66px!important;height:66px!important;flex:0 0 66px!important;filter:drop-shadow(0 5px 8px rgba(119,78,43,.13))}
+.radin-site-header .brand>span:last-child{display:flex;flex-direction:column;gap:1px;color:#392d23!important;font-size:31px!important;font-weight:1000!important;line-height:1.15;letter-spacing:-.8px}
+.radin-site-header .brand small{color:#98704c!important;font-size:11px!important;font-weight:850!important;letter-spacing:0!important}
+.radin-site-header .topbar-actions{grid-area:actions!important;display:flex!important;align-items:center!important;gap:9px!important}
+.radin-site-header #installBtn,.radin-site-header #accountOpen,.radin-site-header #cartOpen{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+  min-width:105px!important;min-height:54px!important;padding:10px 13px!important;
+  border:1px solid #eadbca!important;border-radius:16px!important;
+  background:linear-gradient(145deg,#fff 0%,#fff8ef 100%)!important;color:#514131!important;
+  box-shadow:0 5px 15px rgba(86,59,34,.055),inset 0 1px 0 #fff!important;
+  font-size:12px!important;font-weight:900!important;white-space:nowrap!important;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease!important;
+}
+.radin-site-header #installBtn:hover,.radin-site-header #accountOpen:hover,.radin-site-header #cartOpen:hover{
+  transform:translateY(-2px)!important;border-color:#d6ad82!important;box-shadow:0 9px 20px rgba(86,59,34,.1)!important
+}
+.radin-site-header #installBtn svg,.radin-site-header #accountOpen svg,.radin-site-header #cartOpen svg{
+  width:21px!important;height:21px!important;flex:0 0 21px!important;padding:6px!important;
+  border-radius:10px!important;box-sizing:content-box!important;stroke:currentColor!important;fill:none!important
+}
+.radin-site-header #installBtn svg{color:#bd6d36;background:#fff0df}
+.radin-site-header #accountOpen svg{color:#5d806b;background:#eaf3e9}
+.radin-site-header #cartOpen svg{color:#9a7547;background:#f6ead7}
+.radin-site-header #cartOpen{position:relative!important}
+.radin-site-header #cartOpen b{position:static!important;display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#d97737!important;color:#fff;font-size:10px;box-shadow:none!important}
+.radin-site-header .partnership-top-link{
+  grid-area:partner!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:10px!important;justify-self:stretch!important;min-width:0;min-height:58px!important;padding:10px 13px!important;
+  border:1px solid #e8c9a8!important;border-radius:17px!important;
+  background:linear-gradient(115deg,#fff5e7,#f8e6d1)!important;color:#8f552e!important;
+  box-shadow:inset 0 1px 0 #fff,0 5px 15px rgba(125,79,39,.06)!important;text-decoration:none!important
+}
+.radin-site-header .partnership-top-link strong{font-size:12px!important;font-weight:950!important}
+.radin-site-header .partnership-top-link small{display:block;color:#9b7859!important;font-size:9px!important;line-height:1.5}
+.radin-site-header .partnership-top-link svg{width:25px!important;height:25px!important;flex:0 0 25px;color:#b96f3c}
+.radin-site-header .partnership-top-link i{margin-inline-start:auto;font-size:18px;color:#bd7947}
+main{width:min(1320px,100%)!important;max-width:1320px!important;padding-inline:clamp(14px,2.6vw,34px)!important}
+.hero-banner{width:100%!important;margin:20px auto 32px!important}
+.radin-carousel{
+  position:relative;overflow:hidden!important;min-height:430px;border:1px solid rgba(201,157,111,.35)!important;
+  border-radius:32px!important;background:#3c3027!important;
+  box-shadow:0 24px 58px rgba(57,39,24,.18),0 4px 12px rgba(57,39,24,.07)!important
+}
+.radin-slide.radin-photo-slide{min-height:430px!important}
+.radin-photo-slide>img{width:100%;height:100%;min-height:430px;object-fit:cover;transform:scale(1.015);transition:transform 1.1s cubic-bezier(.2,.7,.2,1),filter .7s ease}
+.radin-photo-slide.is-active>img{transform:scale(1);filter:saturate(1.04)}
+.radin-slide-shade{background:linear-gradient(90deg,rgba(23,20,17,.83) 0%,rgba(31,26,21,.66) 36%,rgba(38,30,22,.15) 76%,rgba(38,30,22,.04) 100%)!important}
+.radin-slide-copy{right:clamp(24px,6vw,82px)!important;left:auto!important;bottom:clamp(28px,6vw,66px)!important;top:auto!important;width:min(590px,58%)!important;max-width:590px!important;align-items:flex-start!important;text-align:right!important;gap:12px!important}
+.radin-slide-copy small{color:#f3c99d!important;font-size:11px!important;font-weight:950!important;letter-spacing:1.5px!important}
+.radin-slide-copy strong{max-width:100%;color:#fff!important;font-size:clamp(28px,4vw,51px)!important;font-weight:1000!important;line-height:1.48!important;text-shadow:0 3px 22px rgba(0,0,0,.2)}
+.radin-slide-copy strong em{color:#ffd2a5!important;font-style:normal}
+.radin-slide-copy>span{color:rgba(255,255,255,.88)!important;font-size:clamp(12px,1.35vw,15px)!important;line-height:2!important}
+.radin-slide-copy>b{display:inline-flex!important;align-items:center!important;gap:13px!important;min-height:48px!important;margin-top:8px!important;padding:0 20px!important;border:1px solid rgba(255,255,255,.38)!important;border-radius:14px!important;background:linear-gradient(110deg,#e58b4b,#bf672f)!important;color:#fff!important;font-size:12px!important;font-weight:950!important;box-shadow:0 9px 24px rgba(0,0,0,.18)!important}
+.radin-slide-copy>b i{font-size:18px!important}
+.radin-carousel-arrow{width:44px!important;height:44px!important;border:1px solid rgba(255,255,255,.4)!important;border-radius:15px!important;background:rgba(35,29,23,.34)!important;color:#fff!important;backdrop-filter:blur(10px)}
+.radin-carousel-dots{bottom:19px!important;gap:8px!important}
+.radin-carousel-dots button{width:8px!important;height:8px!important;border:1px solid rgba(255,255,255,.8)!important;background:rgba(255,255,255,.5)!important}
+.radin-carousel-dots button.is-active{width:28px!important;border-radius:10px!important;background:#f3c18d!important}
+.radin-catalog-head,.radin-search-panel,.category-section,.radin-products-showcase{
+  border-color:#eadfd1!important;box-shadow:0 12px 30px rgba(75,54,34,.055)!important
+}
+.radin-catalog-head{border-radius:24px!important;background:linear-gradient(110deg,#fff 0%,#fff8ef 100%)!important}
+.radin-search-panel{border-radius:24px!important;background:radial-gradient(circle at 8% 12%,rgba(223,169,112,.18),transparent 30%),linear-gradient(115deg,#fffefa,#f8f0e5)!important}
+.category-section,.radin-products-showcase{border-radius:24px!important}
+@media(max-width:900px) and (min-width:701px){
+ header.radin-site-header{grid-template-columns:1fr auto!important;grid-template-areas:"brand partner" "actions actions"!important;gap:12px!important}
+ .radin-site-header .topbar-actions{justify-content:stretch!important}
+ .radin-site-header .topbar-actions>button{flex:1 1 0!important}
+ .radin-slide-copy{width:min(560px,68%)!important}
+}
+@media(max-width:700px){
+ header.radin-site-header{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-template-areas:"brand brand brand" "install account cart" "partner partner partner"!important;
+  gap:11px 8px!important;width:calc(100% - 20px)!important;margin:10px auto 0!important;
+  padding:13px 12px 12px!important;border-radius:22px!important
+ }
+ header.radin-site-header:before{display:block;grid-area:notice;display:none}
+ .radin-site-header>.brand{grid-area:brand!important;justify-self:center!important;justify-content:center!important;width:100%!important;padding:2px 0 7px!important;gap:11px!important}
+ .radin-site-header .brand-mark{width:58px!important;height:58px!important;flex-basis:58px!important}
+ .radin-site-header .brand>span:last-child{font-size:27px!important}
+ .radin-site-header .brand small{font-size:10.5px!important}
+ .radin-site-header .topbar-actions{display:contents!important}
+ .radin-site-header #installBtn{grid-area:install!important}
+ .radin-site-header #accountOpen{grid-area:account!important}
+ .radin-site-header #cartOpen{grid-area:cart!important}
+ .radin-site-header #installBtn,.radin-site-header #accountOpen,.radin-site-header #cartOpen{
+  display:flex!important;flex-direction:column!important;gap:5px!important;width:100%!important;min-width:0!important;
+  min-height:68px!important;padding:8px 3px!important;border-radius:15px!important;font-size:10.5px!important
+ }
+ .radin-site-header #installBtn svg,.radin-site-header #accountOpen svg,.radin-site-header #cartOpen svg{
+  width:19px!important;height:19px!important;flex:0 0 19px!important;padding:5px!important
+ }
+ .radin-site-header #cartOpen b{position:absolute!important;top:3px!important;inset-inline-end:5px!important;min-width:18px;height:18px}
+ .radin-site-header .partnership-top-link{grid-area:partner!important;min-height:48px!important;padding:8px 11px!important;border-radius:14px!important}
+ .radin-site-header .partnership-top-link strong{font-size:11px!important}
+ .radin-site-header .partnership-top-link small{font-size:9px!important}
+ main{padding-inline:10px!important}
+ .hero-banner{margin:13px auto 21px!important}
+ .radin-carousel{min-height:360px!important;border-radius:22px!important}
+ .radin-slide.radin-photo-slide,.radin-photo-slide>img{min-height:360px!important}
+ .radin-photo-slide>img{object-position:center!important}
+ .radin-slide-shade{background:linear-gradient(0deg,rgba(22,19,16,.88) 0%,rgba(27,22,18,.66) 42%,rgba(27,22,18,.08) 100%)!important}
+ .radin-slide-copy{right:20px!important;left:20px!important;bottom:35px!important;top:auto!important;width:auto!important;max-width:none!important;gap:8px!important}
+ .radin-slide-copy small{font-size:9px!important;letter-spacing:1px!important}
+ .radin-slide-copy strong{font-size:clamp(23px,6.6vw,31px)!important;line-height:1.55!important}
+ .radin-slide-copy>span{font-size:11px!important;line-height:1.85!important}
+ .radin-slide-copy>b{min-height:42px!important;margin-top:4px!important;padding:0 14px!important;font-size:10.5px!important;border-radius:12px!important}
+ .radin-carousel-arrow{width:34px!important;height:34px!important;border-radius:12px!important}
+ .radin-carousel-arrow.prev{right:9px!important}
+ .radin-carousel-arrow.next{left:9px!important}
+ .radin-carousel-dots{bottom:12px!important}
+ .radin-catalog-head,.radin-search-panel,.category-section,.radin-products-showcase{border-radius:19px!important}
+}
+@media(max-width:390px){
+ header.radin-site-header{width:calc(100% - 14px)!important;padding:11px 9px!important;gap:9px 6px!important}
+ .radin-site-header .brand-mark{width:53px!important;height:53px!important;flex-basis:53px!important}
+ .radin-site-header .brand>span:last-child{font-size:25px!important}
+ .radin-site-header .brand small{font-size:9.5px!important}
+ .radin-site-header #installBtn,.radin-site-header #accountOpen,.radin-site-header #cartOpen{min-height:64px!important;font-size:9.5px!important}
+ .radin-site-header .partnership-top-link small{font-size:8px!important}
+ .radin-carousel,.radin-slide.radin-photo-slide,.radin-photo-slide>img{min-height:340px!important}
+ .radin-slide-copy{right:16px!important;left:16px!important;bottom:31px!important}
+ .radin-slide-copy strong{font-size:23px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .radin-site-header *,.radin-photo-slide>img,.radin-carousel-arrow{transition:none!important}
+}
