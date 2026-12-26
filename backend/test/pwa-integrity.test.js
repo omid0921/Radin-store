@@ -327,8 +327,8 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(!app.includes("combo-collection-icon"));
   assert.ok(app.includes("combo-folder-grid"));
   assert.ok(app.includes("function comboFolderPhoto(folder={})"));
-  const comboFolderPhotoBlock = app.match(/function comboFolderPhoto\\(folder=\\{\\}\\)\\{([\\s\\S]*?)\\n\\}/)?.[1] || "";
-  const comboFolderPhotoUrls = [...comboFolderPhotoBlock.matchAll(/^\\s*"[a-z-]+":\\s*"(https:\\/\\/[^"]+)"/gm)].map(match=>match[1]);
+  const comboFolderPhotoBlock = app.match(/function comboFolderPhoto\(folder=\{\}\)\{([\s\S]*?)\n\}/)?.[1] || "";
+  const comboFolderPhotoUrls = [...comboFolderPhotoBlock.matchAll(/^\s*"[a-z-]+":\s*"(https:\/\/[^"]+)"/gm)].map(match=>match[1]);
   assert.equal(comboFolderPhotoUrls.length, 30, "All 30 combo-basket subfolders need a dedicated photo");
   assert.equal(new Set(comboFolderPhotoUrls).size, 30, "Every combo-basket subfolder needs a distinct photo");
   assert.ok(app.includes('class="combo-folder-photo"'));
