@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v135-homepage-photo-panels';
+const CACHE = 'radin-customer-v137-search-voice-refinement';
 const RUNTIME = 'radin-customer-runtime-v31';
 
 const CORE = [
@@ -8,6 +8,7 @@ const CORE = [
   './radin-photo-banners.css',
   './radin-visual-redesign.css',
   './radin-2026-photo-editorial.css',
+  './radin-search-refinement.css',
   './assets/radin-homepage-atmosphere.svg',
   './mobile-layout-correction.css',
   './radin-brand-identity.css',

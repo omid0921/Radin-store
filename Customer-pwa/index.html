@@ -118,6 +118,7 @@
 </style>
 <link rel="stylesheet" href="radin-visual-redesign.css">
   <link rel="stylesheet" href="radin-2026-photo-editorial.css?v=136">
+  <link rel="stylesheet" href="radin-search-refinement.css?v=137">
 
 <style id="radin-mobile-header-grid-recovery">
 /* RADIN MOBILE HEADER GRID RECOVERY v132: keep the action buttons inside their own grid instead of assigning parent-grid areas. */
@@ -224,12 +225,21 @@ header.radin-site-header .topbar-actions>button{visibility:visible!important;opa
 </section>
 <section id="radinSearchPanel" class="radin-search-panel" aria-label="جست‌وجوی محصولات رادین">
   <div class="radin-search-intro">
-    <span class="eyebrow">پیدا کردن انتخاب درست، ساده‌تر از همیشه</span>
-    <h2>دنبال چی می‌گردی؟</h2>
-    <p>نام کالا، مدل یا برند دلخواهت را جست‌وجو کن یا از دسته‌بندی‌ها شروع کن.</p>
+    <span class="eyebrow">جست‌وجوی هوشمند رادین</span>
+    <h2>چی لازم داری؟</h2>
+    <p>اسم کالا، برند یا مدلش رو بنویس؛ یا با گفتن نامش سریع‌تر پیداش کن.</p>
   </div>
-  <div class="toolbar radin-home-search"><input id="search" type="search" placeholder="جست‌وجوی نام کالا یا برند…" aria-label="جست‌وجوی محصولات">
-<button type="button" id="voiceSearch" class="btn" title="جست‌وجوی صوتی">🎙️</button><select id="categoryFilter" aria-label="فیلتر دسته‌بندی"><option value="">همه دسته‌ها</option></select></div>
+  <div class="radin-search-controls">
+    <div class="toolbar radin-home-search">
+      <input id="search" type="search" placeholder="مثلاً شارژر سامسونگ یا هندزفری…" aria-label="جست‌وجوی محصولات">
+      <button type="button" id="voiceSearch" class="radin-voice-search" title="جست‌وجوی صوتی" aria-label="شروع جست‌وجوی صوتی" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg>
+        <span>جست‌وجوی صوتی</span>
+      </button>
+      <select id="categoryFilter" aria-label="فیلتر دسته‌بندی"><option value="">همه دسته‌ها</option></select>
+    </div>
+    <p class="radin-voice-hint" id="voiceSearchStatus" role="status" aria-live="polite">با انتخاب میکروفون، نام کالا را بگو؛ گفتار به متن جست‌وجو تبدیل می‌شود.</p>
+  </div>
 
 </section>
 <section class="category-section" aria-label="دسته‌بندی محصولات">
