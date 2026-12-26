@@ -287,5 +287,5 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v125-radin-homepage-atmosphere"));
+  assert.ok(worker.includes("radin-customer-v126-radin-original-collection-and-home-art"));
 });
