@@ -466,6 +466,11 @@ function renderCategories(){
   const meta=moneyCount(count)+' کالا'+(childCount?' · '+moneyCount(childCount)+' زیر‌دسته':'');
   return '<button type="button" class="category-tile" data-category-open="'+escapeHtml(x.id)+'"><span class="category-icon"><img src="'+photo+'" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.style.display=\u0027grid\u0027"><span class="category-icon-fallback">'+categoryIcon(x.name)+'</span></span><span class="category-tile-name">'+escapeHtml(x.name)+'</span><span class="category-tile-meta">'+meta+'</span><span class="category-arrow">←</span></button>';
  }).join('');
+ // Bind each rendered tile directly as well as keeping native button semantics.
+ // This avoids relying on delegated bubbling through nested image/fallback layers.
+ host.querySelectorAll('[data-category-open]').forEach(tile=>{
+  tile.addEventListener('click',()=>openCategory(tile.getAttribute('data-category-open')));
+ });
  host.querySelectorAll('.category-icon img').forEach(img=>{
   img.addEventListener('error',()=>{
    img.hidden=true;
@@ -945,7 +950,7 @@ if(voiceSearchButton){
 }
 
 $('#categoryFilter').addEventListener('change',e=>openCategory(e.target.value));
-$('#categoryTiles').addEventListener('click',e=>{const t=e.target.closest('[data-category-open]');if(t)openCategory(t.dataset.categoryOpen);});
+// Category tile clicks are bound directly when renderCategories creates each button.
 $('#categoryBreadcrumb').addEventListener('click',e=>{if(e.target.closest('[data-category-root]'))openCategory(null);const p=e.target.closest('[data-category-path]');if(p)openCategory(p.dataset.categoryPath);});
 $('#categoryBack').addEventListener('click',()=>{const c=getCategory(state.categoryViewId);openCategory(c?.parentId||null);});
 $('#cartOpen').onclick=()=>{openCart(true);loadCheckoutAddresses();loadCustomerStoreCredit();};$('#cartClose').onclick=$('#overlay').onclick=()=>openCart(false);
