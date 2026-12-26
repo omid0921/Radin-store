@@ -927,30 +927,66 @@ $('#search').addEventListener('input',renderProducts);
 
 const voiceSearchButton=$('#voiceSearch');
 if(voiceSearchButton){
- voiceSearchButton.addEventListener('click',()=>{
-  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SpeechRecognition){
-   setMessage('مرورگر شما جست‌وجوی صوتی را پشتیبانی نمی‌کند.');
-   return;
-  }
-  const recognition=new SpeechRecognition();
-  recognition.lang=window.RadinLocale.getProfile().locale;
-  recognition.interimResults=false;
-  recognition.maxAlternatives=1;
-  voiceSearchButton.textContent='در حال شنیدن...';
-  recognition.onresult=event=>{
-   $('#search').value=event.results[0][0].transcript;
-   renderProducts();
-  };
-  recognition.onerror=()=>{
-   setMessage('تشخیص صدا انجام نشد؛ اجازه دسترسی میکروفون را بررسی کنید.');
-  };
-  recognition.onend=()=>{
-   voiceSearchButton.textContent='🎙️';
-  };
-  try{recognition.start();}
-  catch(error){voiceSearchButton.textContent='🎙️';}
- });
+ const voiceSearchStatus=$('#voiceSearchStatus');
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ let voiceRecognition=null;
+ const setVoiceState=(state,message)=>{
+  voiceSearchButton.classList.toggle('is-listening',state==='listening');
+  voiceSearchButton.disabled=state==='listening';
+  voiceSearchButton.setAttribute('aria-pressed',state==='listening'?'true':'false');
+  voiceSearchButton.querySelector('span').textContent=state==='listening'?'در حال شنیدن…':'جست‌وجوی صوتی';
+  voiceSearchButton.setAttribute('aria-label',state==='listening'?'میکروفون فعال است':'شروع جست‌وجوی صوتی');
+  voiceSearchStatus.textContent=message;
+ };
+ if(!SpeechRecognition){
+  voiceSearchButton.addEventListener('click',()=>{
+   setVoiceState('unsupported','جست‌وجوی صوتی در این مرورگر در دسترس نیست؛ می‌توانی عبارت را تایپ کنی.');
+  });
+  voiceSearchButton.title='جست‌وجوی صوتی در این مرورگر پشتیبانی نمی‌شود';
+ }else{
+  voiceSearchButton.addEventListener('click',()=>{
+   if(voiceRecognition)return;
+   const recognition=new SpeechRecognition();
+   voiceRecognition=recognition;
+   recognition.lang='fa-IR';
+   recognition.interimResults=false;
+   recognition.maxAlternatives=1;
+   recognition.continuous=false;
+   recognition.onstart=()=>setVoiceState('listening','دارم گوش می‌دهم؛ نام کالا یا برند را بگو.');
+   recognition.onresult=event=>{
+    const transcript=event.results?.[0]?.[0]?.transcript?.trim();
+    if(transcript){
+     $('#search').value=transcript;
+     $('#search').dispatchEvent(new Event('input',{bubbles:true}));
+     setVoiceState('ready','این عبارت جست‌وجو شد: «'+transcript+'»');
+    }
+   };
+   recognition.onerror=event=>{
+    const messages={
+     'not-allowed':'اجازهٔ میکروفون داده نشد؛ دسترسی میکروفون مرورگر را بررسی کن.',
+     'service-not-allowed':'سرویس تشخیص گفتار در دسترس نیست.',
+     'no-speech':'صدایی دریافت نشد؛ دوباره امتحان کن.',
+     'audio-capture':'میکروفون در دسترس نیست؛ اتصال آن را بررسی کن.',
+     'network':'ارتباط سرویس تشخیص گفتار برقرار نشد؛ جست‌وجوی نوشتاری همچنان فعال است.'
+    };
+    setVoiceState('error',messages[event.error]||'تشخیص صدا انجام نشد؛ دوباره تلاش کن یا عبارت را تایپ کن.');
+   };
+   recognition.onend=()=>{
+    voiceRecognition=null;
+    voiceSearchButton.disabled=false;
+    voiceSearchButton.classList.remove('is-listening');
+    voiceSearchButton.setAttribute('aria-pressed','false');
+    voiceSearchButton.querySelector('span').textContent='جست‌وجوی صوتی';
+    voiceSearchButton.setAttribute('aria-label','شروع جست‌وجوی صوتی');
+   };
+   try{recognition.start();}
+   catch(error){
+    voiceRecognition=null;
+    setVoiceState('error','شروع میکروفون ممکن نشد؛ دوباره تلاش کن.');
+    voiceSearchButton.disabled=false;
+   }
+  });
+ }
 }
 
 $('#categoryFilter').addEventListener('change',e=>openCategory(e.target.value));
