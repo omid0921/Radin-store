@@ -250,7 +250,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.equal(new Set(collectionUrls.map(match=>match[2])).size, 9, "Each collection needs a distinct photograph");
   assert.ok(!collectionUrls.some(match=>match[2].endsWith(".svg")), "Collection art must be photographic, not vector illustration");
   for (const file of [
-    "photos/5208781/pexels-photo-5208781.jpeg",
+    "photos/4032362/pexels-photo-4032362.jpeg",
     "photos/3921702/pexels-photo-3921702.jpeg",
     "photos/6322654/pexels-photo-6322654.jpeg",
     "photos/4481529/pexels-photo-4481529.jpeg"
