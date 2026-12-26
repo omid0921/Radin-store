@@ -227,6 +227,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
   const styles = readFileSync(resolve(pwaRoot, "styles.css"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   assert.ok(app.includes("function renderComboBasketImage(b)"));
   assert.ok(app.includes("const components=Array.isArray(b.items)?b.items:[]"));
   assert.ok(app.includes("components.map(item=>"));
@@ -244,7 +245,18 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(app.includes("لوازم جانبی کنسول"));
   assert.ok(app.includes("combo-collection-grid"));
   for (const key of ["family","power","audio","value","gift","wholesale","workspace","gaming","console"]) {
-    assert.ok(app.includes('image:"./assets/collections/'+key+'.webp"'));
+    assert.ok(app.includes('image:"./assets/collections/'+key+'.svg"'));
+  }
+  for (const key of ["family","power","audio","value","gift","wholesale","workspace","gaming","console"]) {
+    const path = "./assets/collections/"+key+".svg";
+    assertLocalFile(pwaRoot, path, "Radin curated collection artwork");
+    assert.ok(worker.includes("'"+path+"'"), `collection artwork missing from offline cache: ${path}`);
+  }
+  for (const file of ["radin-home-main.svg","radin-home-bundles.svg","radin-home-club.svg","radin-home-partners.svg"]) {
+    const path = "./assets/banners/"+file;
+    assertLocalFile(pwaRoot, path, "Radin homepage hero artwork");
+    assert.ok(html.includes(path), `homepage slide does not use local artwork: ${path}`);
+    assert.ok(worker.includes("'"+path+"'"), `homepage artwork missing from offline cache: ${path}`);
   }
   assert.ok(app.includes("combo-collection-image-frame"));
   assert.ok(app.includes("combo-collection-image"));
@@ -261,7 +273,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v125-radin-homepage-atmosphere"));
+  assert.ok(worker.includes("radin-customer-v126-radin-original-collection-and-home-art"));
 });
 
 
@@ -275,5 +287,5 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v125-radin-homepage-atmosphere"));
+  assert.ok(worker.includes("radin-customer-v126-radin-original-collection-and-home-art"));
 });

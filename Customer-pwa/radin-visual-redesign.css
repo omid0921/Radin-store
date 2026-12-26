@@ -243,3 +243,14 @@ header.radin-site-header>.brand small{
 @media(prefers-reduced-motion:reduce){
   body::before{background-attachment:scroll}
 }
+
+
+/* Original Radin homepage hero artwork: keep editorial copy readable on the dark right field. */
+.radin-slide-shade{
+  background:linear-gradient(270deg,rgba(35,25,19,.84) 0%,rgba(43,31,23,.68) 34%,rgba(43,31,23,.18) 68%,rgba(43,31,23,0) 100%)!important;
+}
+@media(max-width:700px){
+  .radin-slide-shade{
+    background:linear-gradient(0deg,rgba(30,23,18,.88) 0%,rgba(35,27,21,.58) 43%,rgba(35,27,21,.04) 100%)!important;
+  }
+}
