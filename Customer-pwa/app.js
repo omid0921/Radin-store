@@ -663,6 +663,43 @@ function renderComboBasketImage(b){
   ?'<img class="product-image combo-basket-image" src="'+escapeHtml(b.imageUrl)+'" alt="'+escapeHtml(b.title)+'" loading="lazy" decoding="async">'
   :'<div class="combo-basket-image-placeholder">🛍️</div>';
 }
+
+function comboFolderPhoto(folder={}){
+ const photos={
+  "mobile-cases":"https://www.caseland.bg/imagebank/197578276/1000/1000/f_10_0.jpg",
+  "mobile-screen":"https://images.unsplash.com/photo-1752832902114-825ca9c530d7?auto=format&fit=crop&w=900&q=85",
+  "mobile-power":"https://www.avetic.fr/5731-large_default/59122-chargeur-rapide-usb-c-20w-blanc-puce-ic.jpg",
+  "mobile-cables":"https://www.cdiscount.com/pdt2/7/5/5/1/700x700/boo3665329043755/rw/cable-usb-type-c-pour-xiaomi-12-12-pro-11-11i.jpg",
+  "mobile-holder":"https://down-br.img.susercontent.com/file/sg-11134201-8261e-mli2x0pkjxfpc0",
+  "laptop-case":"https://media.brandinnovation.co.za/stores/feed-library/Amrod/BG-SC-360-B-GY-0/bg-sc-360-b-gy-03-no-logo_1024x1024.jpg?height=1026%3Fwidth%3D1000&height=800&width=1026",
+  "laptop-cooling":"https://www.uniqkart.in/cdn/shop/products/610900116A-1.jpg?v=1695701821&width=1445",
+  "laptop-mouse":"https://www.logitech.com/content/dam/logitech/en/products/mice/m280/2024-update/gallery/m280-wireless-mouse-top-view-black-gallery-01.png",
+  "laptop-hub":"https://ikrorwxhnoknjn5p-static.micyjz.com/cloud/lpBplKkrjlSRilrkirnrjl/1.jpg",
+  "laptop-charger":"https://aluratek.com/cdn/shop/files/aluratek-universal-65W-power-adapter-Main-min.jpg?v=1755292341&width=1200",
+  "console-controller":"https://store.sony.com.sg/cdn/shop/products/Dualsense5ControllerMain_7ae1a872-b217-4cda-911e-634a7a439ad4_grande.png?v=1754994577",
+  "console-headset":"https://assets.website-files.com/60e55c6a854b48fc4875f3d4/613621ceec71422b03d69095_Group%204546.png",
+  "console-charge":"https://i5.walmartimages.com/asr/382789e2-bf88-4e19-93b0-a40f89dd6903.81102b6ea9e67d61b8aa4149bf9aab3b.jpeg",
+  "console-cable":"https://a.allegroimg.com/original/11ab81/6023bfdf4263be4fa090a104bfe2/ZASILACZ-LADOWARKA-KABEL-USB-C-do-Konsoli-Nintedo-Switch-2-6A",
+  "console-case":"https://www.proshop.dk/Images/915x900/3114024_65ca904bb495.jpg",
+  "pc-mouse":"https://gladstonehifi.com/cdn/shop/files/laser-5-in-1-wireless-keyboard-mouse-headset-webcam-combo-2567-1100x1100.jpg?v=1707181735",
+  "pc-headset":"https://redragonjordan.com/cdn/shop/files/4_3d1d1040-fd39-45ed-8558-d7aae910f484.png?v=1726934516&width=600",
+  "pc-speaker":"https://www.tecnologiamayorista.com/cdn/shop/collections/Parlantes_PC.png?v=1779385209&width=1080",
+  "pc-cable":"https://omax.ro/cdn/shop/collections/cabluri_video.webp?v=1778506915&width=2048",
+  "pc-desk":"https://www.meetion.com/lifisher-m0/1737358460073-6.jpg",
+  "audio-earbuds":"https://m.media-amazon.com/images/I/51whrVXqGIL.jpg",
+  "audio-headphones":"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85",
+  "audio-speaker":"https://i5.walmartimages.com/seo/onn-Small-Rugged-Portable-Bluetooth-Speaker-Cobalt_f55b0ff2-d83c-476d-8453-a74c765e896d.c37e2fcb86648bc4c4e4dedd814e94a4.jpeg",
+  "audio-watch":"https://mysticcharm.pk/cdn/shop/collections/image2_750x_1347ebea-6f4d-4116-b3eb-8ac407343657.jpg?v=1752776643",
+  "audio-accessories":"https://images.pexels.com/photos/8420319/pexels-photo-8420319.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "wholesale-value":"https://images.pexels.com/photos/994870/pexels-photo-994870.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "wholesale-bestseller":"https://images.pexels.com/photos/4004228/pexels-photo-4004228.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "wholesale-complement":"https://ozphoneworld.com.au/cdn/shop/files/5ec2f3c6-a8c7-4550-9d04-6ddfe82a49e6.png?v=1778632296&width=1800",
+  "wholesale-display":"https://images.pexels.com/photos/5349808/pexels-photo-5349808.jpeg?auto=compress&cs=tinysrgb&w=900",
+  "wholesale-restock":"https://images.pexels.com/photos/5208781/pexels-photo-5208781.jpeg?auto=compress&cs=tinysrgb&w=900"
+ };
+ return photos[String(folder.slug||"")]||categoryPhoto(folder.name||"");
+}
+
 function renderComboBasketCard(b){
  const image=renderComboBasketImage(b);
  const items=(Array.isArray(b.items)?b.items:[]).map(i=>'<li>'+escapeHtml(i.productName)+' · '+escapeHtml(i.variantTitle)+' <span>× '+moneyCount(i.quantity)+'</span></li>').join('');
@@ -707,7 +744,8 @@ function renderComboBaskets(){
   const rootRows=rows.filter(b=>b.folderId===root.id);
   const childTiles=children.map(child=>{
    const childRows=rows.filter(b=>b.folderId===child.id);
-   return '<article class="combo-folder-tile"><div class="combo-folder-tile-head"><div><span class="combo-folder-kicker">زیرمجموعه</span><h4>'+escapeHtml(child.name)+'</h4></div><span class="combo-folder-count">'+moneyCount(childRows.length)+' سبد</span></div>'+
+   const photo=comboFolderPhoto(child);
+   return '<article class="combo-folder-tile"><div class="combo-folder-photo"><img src="'+escapeHtml(photo)+'" alt="تصویر '+escapeHtml(child.name)+'" loading="lazy" decoding="async" onerror="this.hidden=true;this.parentElement.classList.add(\'combo-folder-photo-failed\')"><span class="combo-folder-photo-fallback" aria-hidden="true">'+escapeHtml(child.icon||'✦')+'</span><span class="combo-folder-photo-label">RADIN SELECT</span></div><div class="combo-folder-tile-head"><div><span class="combo-folder-kicker">زیرمجموعه</span><h4>'+escapeHtml(child.name)+'</h4></div><span class="combo-folder-count">'+moneyCount(childRows.length)+' سبد</span></div>'+
     (childRows.length?'<div class="combo-folder-baskets">'+childRows.map(renderComboBasketCard).join('')+'</div>':'<p class="combo-folder-empty">ترکیب‌های این بخش به‌زودی معرفی می‌شوند.</p>')+'</article>';
   }).join('');
   return '<section class="combo-root-section"><div class="combo-root-heading"><span class="combo-root-icon">'+escapeHtml(root.icon||'✦')+'</span><div><span class="combo-folder-kicker">مجموعه دسته‌بندی</span><h3>'+escapeHtml(root.name)+'</h3><p>زیرمجموعه‌ها را یک‌جا ببین و راحت‌تر انتخاب کن.</p></div><span class="combo-root-count">'+moneyCount(children.length)+' زیرمجموعه</span></div>'+
