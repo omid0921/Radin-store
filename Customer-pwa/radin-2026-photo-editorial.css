@@ -401,3 +401,69 @@ button,a{ -webkit-tap-highlight-color:transparent }
  .product[data-product-name*="کابل"] .product-gallery-open .product-image,
  .product[data-product-name*="هندزفری"] .product-gallery-open .product-image{height:108px!important;min-height:108px!important;max-height:108px!important}
 }
+
+
+/* RADIN v134 — keep product variants in one horizontal strip.
+   Variant count must never stretch the shared horizontal product row. */
+.product-category-track{
+  align-items:start!important;
+}
+.product-category-track>.product{
+  height:auto!important;
+  align-self:start!important;
+}
+.product-category-track>.product .product-variants{
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  padding:2px 1px 7px!important;
+  overscroll-behavior-inline:contain!important;
+  scrollbar-width:thin!important;
+  -webkit-overflow-scrolling:touch;
+}
+.product-category-track>.product .product-variants>.variant{
+  flex:0 0 176px!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:space-between!important;
+  gap:7px!important;
+  padding:9px!important;
+  border:1px solid #eee5db!important;
+  border-top:1px solid #eee5db!important;
+  border-radius:12px!important;
+  background:linear-gradient(145deg,#fffdfa,#fff)!important;
+}
+.product-category-track>.product .product-variants>.variant>div:first-child{
+  min-width:0!important;
+  line-height:1.7!important;
+}
+.product-category-track>.product .product-variants .variant-actions{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  gap:5px!important;
+}
+.product-category-track>.product .product-variants .variant-actions button{
+  flex:1 1 0!important;
+  min-width:0!important;
+  min-height:34px!important;
+  padding:6px 4px!important;
+  font-size:10px!important;
+  line-height:1.5!important;
+  white-space:nowrap!important;
+}
+.product-category-track>.product .product-variants .variant-actions .add{
+  margin-top:0!important;
+}
+@media(max-width:700px){
+  .product-category-track>.product .product-variants>.variant{
+    flex-basis:168px!important;
+  }
+}
