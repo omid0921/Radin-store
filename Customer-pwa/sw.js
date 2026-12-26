@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v134-homepage-feature-spotlight';
+const CACHE = 'radin-customer-v135-homepage-photo-panels';
 const RUNTIME = 'radin-customer-runtime-v31';
 
 const CORE = [
