@@ -331,7 +331,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   const comboRootPhotoStart = app.indexOf("function comboRootPhoto(folder={})");
   const comboRootPhotoEnd = app.indexOf("\n}", comboRootPhotoStart);
   const comboRootPhotoBlock = app.slice(comboRootPhotoStart, comboRootPhotoEnd);
-  const comboRootPhotoUrls = comboRootPhotoBlock.match(/https:/g) || [];
+  const comboRootPhotoUrls = comboRootPhotoBlock.match(/"https:[^"]+"/g) || [];
   assert.equal(comboRootPhotoUrls.length, 6, "All six root categories need dedicated photos");
   assert.equal(new Set(comboRootPhotoUrls).size, 6, "Every root category needs a distinct photo");
   assert.ok(app.includes('class="combo-root-photo"'));
