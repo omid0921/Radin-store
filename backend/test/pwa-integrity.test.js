@@ -244,20 +244,17 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(app.includes("کامپیوتر و میزکار"));
   assert.ok(app.includes("لوازم جانبی کنسول"));
   assert.ok(app.includes("combo-collection-grid"));
-  for (const key of ["family","power","audio","value","gift","wholesale","workspace","gaming","console"]) {
-    assert.ok(app.includes('image:"./assets/collections/'+key+'.svg"'));
-  }
-  for (const key of ["family","power","audio","value","gift","wholesale","workspace","gaming","console"]) {
-    const path = "./assets/collections/"+key+".svg";
-    assertLocalFile(pwaRoot, path, "Radin curated collection artwork");
-    assert.ok(worker.includes("'"+path+"'"), `collection artwork missing from offline cache: ${path}`);
-  }
-  for (const file of ["radin-home-main.svg","radin-home-bundles.svg","radin-home-club.svg","radin-home-partners.svg"]) {
-    const path = "./assets/banners/"+file;
-    assertLocalFile(pwaRoot, path, "Radin homepage hero artwork");
-    assert.ok(html.includes(path), `homepage slide does not use local artwork: ${path}`);
-    assert.ok(worker.includes("'"+path+"'"), `homepage artwork missing from offline cache: ${path}`);
-  }
+  const collectionUrls = [...app.matchAll(/key:"(family|power|audio|value|gift|wholesale|workspace|gaming|console)"[\\s\\S]*?image:"(https:\\/\\/images\\.pexels\\.com\\/photos\\/[^"]+)"/g)];
+  assert.equal(collectionUrls.length, 9, "All nine curated collections need a photographic asset");
+  assert.equal(new Set(collectionUrls.map(match=>match[1])).size, 9, "Each collection key must appear once");
+  assert.equal(new Set(collectionUrls.map(match=>match[2])).size, 9, "Each collection needs a distinct photograph");
+  assert.ok(!collectionUrls.some(match=>match[2].endsWith(".svg")), "Collection art must be photographic, not vector illustration");
+  for (const file of [
+    "photos/5208781/pexels-photo-5208781.jpeg",
+    "photos/4004228/pexels-photo-4004228.jpeg",
+    "photos/9794719/pexels-photo-9794719.jpeg",
+    "photos/28846853/pexels-photo-28846853.jpeg"
+  ]) assert.ok(html.includes("images.pexels.com/"+file), "Homepage slide missing photographic asset: "+file);
   assert.ok(app.includes("combo-collection-image-frame"));
   assert.ok(app.includes("combo-collection-image"));
   assert.ok(app.includes("combo-collection-image-fallback"));
@@ -273,7 +270,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v126-radin-original-collection-and-home-art"));
+  assert.ok(worker.includes("radin-customer-v127-photoreal-editorial-home"));
 });
 
 
@@ -287,5 +284,5 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v126-radin-original-collection-and-home-art"));
+  assert.ok(worker.includes("radin-customer-v127-photoreal-editorial-home"));
 });
