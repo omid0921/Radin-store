@@ -261,9 +261,9 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(!collectionUrls.some(match=>match[2].endsWith(".svg")), "Collection art must be photographic, not vector illustration");
   for (const file of [
     "photos/4032362/pexels-photo-4032362.jpeg",
-    "photos/3921702/pexels-photo-3921702.jpeg",
+    "photos/4195335/pexels-photo-4195335.jpeg",
     "photos/6322654/pexels-photo-6322654.jpeg",
-    "photos/4481529/pexels-photo-4481529.jpeg"
+    "photos/11297769/pexels-photo-11297769.jpeg"
   ]) assert.ok(html.includes("images.pexels.com/"+file), "Homepage slide missing photographic asset: "+file);
   assert.ok(worker.includes("./radin-2026-photo-editorial.css"));
   assert.ok(app.includes("combo-collection-image-frame"));
