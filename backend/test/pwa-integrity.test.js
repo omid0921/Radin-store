@@ -337,7 +337,7 @@ test("mobile action grid children must be auto-placed and cable photos fill thei
   const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   assert.ok(html.includes("RADIN MOBILE HEADER GRID RECOVERY v132"));
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=133'));
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=134'));
   assert.ok(html.includes('grid-area:auto!important'));
   assert.ok(html.includes('>.topbar-actions>button#accountOpen span'));
   assert.ok(editorial.includes("/* RADIN CABLE PHOTO FILL RECOVERY v132"));
