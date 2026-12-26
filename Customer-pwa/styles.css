@@ -2926,3 +2926,88 @@ body.club-active main{background:#f5f7f4!important;min-height:100vh}
 .combo-collection-photo-art>small{top:11px!important;right:11px!important;padding:5px 8px;border:1px solid rgba(255,255,255,.7);border-radius:20px;background:rgba(255,250,242,.88);color:#67472d!important;font-size:8px!important;letter-spacing:1px;backdrop-filter:blur(8px)}
 @media(max-width:760px){.combo-collection-photo-art{aspect-ratio:4/3;height:auto!important}}
 @media(max-width:420px){.combo-collection-photo-art{aspect-ratio:4/3;height:auto!important}}
+
+
+/* RADIN — clearer, more polished collection-card copy. */
+.combo-collection-copy{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:0;
+  padding:16px 16px 17px;
+  background:linear-gradient(180deg,#fff 0%,#fffdfa 100%);
+}
+.combo-collection-copy h3{
+  position:relative;
+  margin:0 0 8px;
+  padding-right:11px;
+  color:#34291f;
+  font-size:17px;
+  font-weight:900;
+  line-height:1.75;
+  letter-spacing:-.25px;
+}
+.combo-collection-copy h3:before{
+  content:"";
+  position:absolute;
+  right:0;
+  top:.42em;
+  width:3px;
+  height:1.05em;
+  border-radius:4px;
+  background:linear-gradient(180deg,#f49a50,#d96a22);
+}
+.combo-collection-copy p{
+  min-height:0;
+  margin:0 0 12px;
+  color:#71665c;
+  font-size:13px;
+  font-weight:500;
+  line-height:2.05;
+  text-wrap:pretty;
+}
+.combo-collection-count{
+  align-self:flex-start;
+  margin:0 0 2px;
+  padding:6px 11px;
+  border:1px solid #f4e3d3;
+  border-radius:22px;
+  background:#fff6ed;
+  color:#a95720;
+  font-size:11px;
+  font-weight:800;
+  line-height:1.7;
+}
+.combo-collection-open{
+  min-height:39px;
+  gap:7px;
+  margin-top:11px;
+  padding:8px 13px;
+  border-color:#f0d4bd;
+  border-radius:12px;
+  background:linear-gradient(135deg,#fffaf5,#fff1e5);
+  color:#a9521d;
+  font-size:12px;
+  font-weight:800;
+  line-height:1.8;
+  transition:background .2s,border-color .2s,transform .2s,box-shadow .2s;
+}
+.combo-collection-open:hover{
+  transform:translateY(-1px);
+  border-color:#e9b58e;
+  background:#fff0e2;
+  box-shadow:0 5px 13px rgba(173,96,39,.09);
+}
+@media(max-width:760px){
+  .combo-collection-copy{padding:13px 12px 14px}
+  .combo-collection-copy h3{margin-bottom:7px;font-size:15px;line-height:1.8}
+  .combo-collection-copy p{margin-bottom:10px;font-size:12px;line-height:2}
+  .combo-collection-count{padding:5px 9px;font-size:10px}
+  .combo-collection-open{min-height:37px;margin-top:9px;padding:7px 10px;font-size:11px}
+}
+@media(max-width:420px){
+  .combo-collection-copy{padding:12px 10px 13px}
+  .combo-collection-copy h3{font-size:14px}
+  .combo-collection-copy p{font-size:11.5px;line-height:1.95}
+  .combo-collection-open{font-size:10.5px;padding:7px 8px}
+}
