@@ -146,16 +146,22 @@ test("cart and account drawers support Escape and return keyboard focus", () => 
   assert.ok(account.includes("$('accountClose').focus()"));
 });
 
-test("contact action accurately describes the customer feedback form", () => {
+test("customer contact actions open the correct communication and feedback workflows", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const feedback = readFileSync(resolve(pwaRoot, "club-feedback.js"), "utf8");
   const styles = readFileSync(resolve(pwaRoot, "styles.css"), "utf8");
-  assert.ok(html.includes('data-radin-feedback-open>ثبت پیشنهاد یا پیگیری'));
+  assert.ok(html.includes('href="https://wa.me/989215742196?text=سلام%20رادین"'));
+  assert.ok(html.includes('href="tel:+989215742196">می‌خوام صحبت کنم'));
+  assert.ok(html.includes('data-radin-feedback-category="SUGGESTION">یه پیشنهاد دارم'));
+  assert.ok(html.includes('data-radin-feedback-category="OTHER">می‌خوام نظرم رو بگم'));
+  assert.ok(html.includes('data-radin-feedback-mine>پیگیری درخواست من'));
   assert.ok(!html.includes("گپ با دستیار رادین"));
   assert.ok(!html.includes("نسخه آزمایشی ویترین مشتریان"));
   assert.ok(html.includes("فروشگاه آنلاین موبایل و لوازم دیجیتال"));
-  assert.ok(feedback.includes("data-radin-feedback-open"));
-  assert.ok(styles.includes(".radin-feedback-entry"));
+  assert.ok(feedback.includes("category: button.dataset.radinFeedbackCategory"));
+  assert.ok(feedback.includes('mine: button.hasAttribute("data-radin-feedback-mine")'));
+  assert.ok(feedback.includes('if(options.mine) el("rfMineLoad").click();'));
+  assert.ok(styles.includes(".radin-contact-quick-actions"));
 });
 
 test("storefront declares a canonical URL and baseline browser security headers", () => {
