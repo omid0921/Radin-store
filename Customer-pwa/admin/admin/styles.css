@@ -3101,3 +3101,115 @@ body:has(.login-screen) #app{
 @media(prefers-reduced-motion:reduce){
   .login-panel .btn{transition:none}
 }
+
+
+/* RADIN ADMIN LOGIN — BRANDED HERO ART */
+body:has(.login-screen){
+  min-height:100vh;
+  padding:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow-x:hidden;
+  background:
+    radial-gradient(ellipse at 14% 82%,rgba(224,154,70,.16),transparent 34%),
+    linear-gradient(145deg,#090a0b 0%,#171615 52%,#090a0b 100%);
+}
+body:has(.login-screen)::before,
+body:has(.login-screen)::after{display:none}
+body:has(.login-screen) #app{
+  width:100%;
+  max-width:1080px;
+  margin:0 auto;
+  padding:34px 24px 42px;
+}
+.login-screen{
+  width:100%;
+  min-height:calc(100vh - 76px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:18px 12px 30px;
+}
+.login-visual{
+  width:min(100%,820px);
+  aspect-ratio:1.8 / 1;
+  max-height:390px;
+  background-image:url("./assets/radin-admin-login-hero.webp");
+  background-position:center 48%;
+  background-repeat:no-repeat;
+  background-size:cover;
+  border:1px solid rgba(232,174,91,.58);
+  border-radius:24px 24px 12px 12px;
+  box-shadow:0 16px 55px rgba(0,0,0,.42),0 0 34px rgba(223,155,69,.12);
+}
+.login-panel{
+  position:relative;
+  z-index:1;
+  width:min(100%,460px);
+  margin:-34px auto 0;
+  padding:30px 34px 28px;
+  color:#f8f2e8;
+  text-align:right;
+  background:linear-gradient(145deg,rgba(35,34,31,.985),rgba(15,15,14,.99));
+  border:1px solid rgba(230,177,98,.72);
+  border-radius:22px;
+  box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 5px rgba(225,166,83,.045),inset 0 1px rgba(255,255,255,.07);
+}
+.login-security-mark{
+  width:42px;height:42px;margin:-52px auto 15px;
+  display:grid;place-items:center;
+  border:1px solid rgba(255,199,112,.9);
+  border-radius:50%;
+  color:#21180c;
+  background:linear-gradient(145deg,#ffe1a0,#d98a2e);
+  box-shadow:0 5px 20px rgba(229,158,62,.3);
+  font-size:22px;
+}
+.login-panel h2{
+  margin:0 0 4px;
+  color:#fff8ec;
+  text-align:center;
+  font-size:22px;
+  font-weight:900;
+}
+.login-hint{
+  margin:0 0 21px;
+  color:#cbbda9;
+  text-align:center;
+  font-size:12px;
+}
+.login-panel .field{
+  display:block;
+  margin:15px 0;
+  color:#e7d8c6;
+  font-size:13px;
+  font-weight:700;
+}
+.login-panel input{
+  display:block;width:100%;min-height:53px;margin-top:8px;
+  padding:12px 15px;color:#292722;background:#fffdf8;
+  border:1px solid #d9c9b5;border-radius:12px;
+}
+.login-panel input:focus{border-color:#efa34f;box-shadow:0 0 0 4px rgba(239,163,79,.16)}
+.login-panel .btn{
+  width:100%;min-height:54px;margin:15px 0 5px;
+  border:1px solid #ffc16f;border-radius:13px;
+  background:linear-gradient(110deg,#f8bd68 0%,#e9872e 55%,#ce681f 100%);
+  color:#21170e;font-size:15px;font-weight:900;
+  box-shadow:0 9px 24px rgba(226,126,42,.22);
+}
+.login-panel .btn:hover{background:linear-gradient(110deg,#ffd18b,#f29a45 55%,#df7828);transform:translateY(-2px)}
+.login-panel .message{min-height:27px;color:#ffc27b;text-align:center;line-height:1.9}
+@media(max-width:650px){
+  body:has(.login-screen) #app{padding:12px}
+  .login-screen{min-height:calc(100svh - 24px);padding:10px 5px 24px}
+  .login-visual{width:100%;aspect-ratio:1.8/1;max-height:230px;border-radius:18px 18px 9px 9px;background-position:center}
+  .login-panel{width:min(100%,420px);margin:-22px auto 0;padding:27px 21px 23px;border-radius:19px}
+  .login-security-mark{margin-top:-47px;width:38px;height:38px}
+  .login-panel h2{font-size:19px}
+  .login-hint{font-size:11px;margin-bottom:17px}
+  .login-panel input,.login-panel .btn{min-height:51px}
+}
+@media(prefers-reduced-motion:reduce){.login-panel .btn{transition:none}}
