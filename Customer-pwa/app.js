@@ -740,17 +740,21 @@ function renderComboBaskets(){
    '<img class="combo-collection-image" src="'+escapeHtml(group.image)+'" alt="عکس واقعی محصولات مجموعه '+escapeHtml(group.name)+'" loading="lazy" decoding="async" onerror="this.hidden=true">'+
    '<div class="combo-collection-image-fallback" aria-hidden="true"><span>RADIN</span><strong>'+group.name+'</strong><small>تصویر محصولات این مجموعه</small></div>'+
   '</div>';
+  const collectionAction=related.length
+   ? '<a class="combo-collection-open" href="#combo-collection-'+group.key+'">مشاهده سبدهای این مجموعه</a>'
+   : '<span class="combo-collection-empty-note">سبدهای منتخب این مجموعه به‌زودی معرفی می‌شوند.</span>';
   return '<article class="combo-collection-card combo-collection-'+group.theme+'">'+
    '<div class="combo-collection-art combo-collection-photo-art" aria-label="تصاویر محصولات واقعی مجموعه '+group.name+'">'+
     photoMarkup+'<span class="combo-collection-photo-shade"></span><small>'+group.tag+'</small>'+
    '</div>'+
-   '<div class="combo-collection-copy"><h3>'+group.name+'</h3><p>'+group.desc+'</p><span class="combo-collection-count">'+(related.length?moneyCount(related.length)+' ترکیب آماده':'مجموعه در حال تکمیل')+'</span><a class="combo-collection-open" href="#combo-collection-'+group.key+'">مشاهده سبدهای این مجموعه</a></div>'+
+   '<div class="combo-collection-copy"><h3>'+group.name+'</h3><p>'+group.desc+'</p><span class="combo-collection-count">'+(related.length?moneyCount(related.length)+' ترکیب آماده':'در حال تکمیل')+'</span>'+collectionAction+'</div>'+
   '</article>';
  }).join('');
  const collectionSections=collections.map(group=>{
   const related=rows.filter(b=>b.collectionKey===group.key);
-  return '<section class="combo-collection-basket-section" id="combo-collection-'+group.key+'"><div class="combo-collection-basket-heading"><span>'+group.tag+'</span><h3>'+group.name+'</h3><p>سبدهای واقعی متصل به این مجموعه</p></div>'+
-   (related.length?'<div class="combo-root-baskets">'+related.map(renderComboBasketCard).join('')+'</div>':'<p class="combo-folder-empty">هنوز سبد واقعی به این مجموعه متصل نشده است؛ پس از ثبت سبد در مدیریت، اینجا نمایش داده می‌شود.</p>')+'</section>';
+  if(!related.length)return '';
+  return '<section class="combo-collection-basket-section" id="combo-collection-'+group.key+'"><div class="combo-collection-basket-heading"><span>'+group.tag+'</span><h3>'+group.name+'</h3><p>سبدهای آماده و قابل خرید این مجموعه</p></div>'+
+   '<div class="combo-root-baskets">'+related.map(renderComboBasketCard).join('')+'</div></section>';
  }).join('');
  const roots=folders.filter(folder=>!folder.parentId);
  const directory=roots.map(root=>{
