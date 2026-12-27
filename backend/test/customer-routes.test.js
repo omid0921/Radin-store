@@ -38,7 +38,7 @@ test("OTP request limits persist in PostgreSQL across process restarts", () => {
   assert.match(requestRoute, /prisma\.\$transaction/);
 });
 
-test("OTP request IP limits are shared across API instances through PostgreSQL", () => {
+test("OTP request IP limits are shared across API instances through PostgreSQL", async () => {
   const start = routes.indexOf('router.post("/request-otp"');
   const end = routes.indexOf('router.post("/verify-otp"', start);
   const requestRoute = routes.slice(start, end);
