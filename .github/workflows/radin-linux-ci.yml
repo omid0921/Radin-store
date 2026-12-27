@@ -102,12 +102,17 @@ jobs:
           import { prisma } from "./src/db.js";
           try {
             await prisma.$transaction(async tx => {
-              const rows = await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('radin-club-automation'), hashtext('global')) IS NULL AS lock_result_is_null`;
-              if (typeof rows[0]?.lock_result_is_null !== "boolean") {
+              const queries = [
+                tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('radin-club-automation'), hashtext('global')) IS NULL AS lock_result_is_null`,
+                tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('radin-customer-login-ip'), hashtext('smoke-test')) IS NULL AS lock_result_is_null`,
+                tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('radin-customer-login-otp'), hashtext('smoke-test')) IS NULL AS lock_result_is_null`
+              ];
+              const results = await Promise.all(queries);
+              if (results.some(rows => typeof rows[0]?.lock_result_is_null !== "boolean")) {
                 throw new Error("Advisory lock query did not return a Prisma-supported boolean");
               }
             });
-            console.log("Transaction advisory lock result type passed.");
+            console.log("Transaction advisory lock result types passed.");
           } finally {
             await prisma.$disconnect();
           }
