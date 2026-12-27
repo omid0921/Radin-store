@@ -14,6 +14,8 @@ test("admin order history supports bounded pagination and complete status counts
   assert.notEqual(start, -1);
   assert.ok(route.includes("paginationRequested"));
   assert.ok(route.includes("parsePositiveInteger(req.query.page, 1)"));
+  assert.ok(route.includes("!/^\\d+$/.test(value)"), "pagination parser must accept ordinary decimal digits");
+  assert.ok(!route.includes("!/^\\\\d+$/.test(value)"), "pagination parser must not match a literal backslash-d");
   assert.ok(route.includes("Math.min(100, parsePositiveInteger(req.query.pageSize, 25))"));
   assert.ok(route.includes("skip: (page - 1) * pageSize, take: pageSize"));
   assert.ok(route.includes("prisma.order.count()"));
