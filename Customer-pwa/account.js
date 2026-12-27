@@ -57,24 +57,78 @@
     }
   };
 
+  let otpCountdownInterval = null;
+  let otpCountdownEndsAt = 0;
+  let otpCountdownMobile = '';
+
+  function stopOtpCountdown() {
+    if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+    otpCountdownInterval = null;
+    otpCountdownEndsAt = 0;
+    otpCountdownMobile = '';
+    $('otpCountdown').textContent = '';
+    $('otpCountdown').classList.add('hidden');
+    $('requestOtp').disabled = false;
+  }
+
+  function startOtpCountdown(seconds, mobile) {
+    const duration = Math.max(1, Math.min(900, Math.ceil(Number(seconds) || 60)));
+    if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+    otpCountdownMobile = mobile;
+    otpCountdownEndsAt = Date.now() + duration * 1000;
+    $('requestOtp').disabled = true;
+    $('otpCountdown').classList.remove('hidden');
+
+    const render = () => {
+      const remaining = Math.max(0, Math.ceil((otpCountdownEndsAt - Date.now()) / 1000));
+      if (!remaining) {
+        clearInterval(otpCountdownInterval);
+        otpCountdownInterval = null;
+        otpCountdownEndsAt = 0;
+        otpCountdownMobile = '';
+        $('otpCountdown').textContent = 'اکنون می‌توانی دوباره کد درخواست کنی.';
+        $('requestOtp').disabled = false;
+        return;
+      }
+      const minutes = String(Math.floor(remaining / 60)).padStart(2, '0');
+      const secs = String(remaining % 60).padStart(2, '0');
+      const time = (minutes + ':' + secs).replace(/[0-9]/g, digit => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]);
+      $('otpCountdown').textContent = 'درخواست دوباره کد تا ' + time + ' دیگر فعال می‌شود.';
+    };
+
+    render();
+    otpCountdownInterval = setInterval(render, 250);
+  }
+
   async function requestOtp() {
     const mobile = $('accountMobile').value.trim();
     if (!mobile) return message('شماره موبایل را وارد کن.', true);
 
     $('requestOtp').disabled = true;
+    let receivedResponse = false;
     try {
       const response = await api('/request-otp', {
         method: 'POST',
         body: JSON.stringify({ mobile })
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'ارسال کد انجام نشد.');
+      receivedResponse = true;
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (Number(data.retryAfterSeconds) > 0) {
+          startOtpCountdown(data.retryAfterSeconds, mobile);
+        }
+        throw new Error(data.message || 'ارسال کد انجام نشد.');
+      }
       $('otpSection').classList.remove('hidden');
+      startOtpCountdown(Number(data.retryAfterSeconds) || 60, mobile);
       message(data.message || 'در صورت معتبر بودن شماره، کد ارسال می‌شود.');
     } catch (error) {
-      message(error.message, true);
+      if (!receivedResponse) startOtpCountdown(60, mobile);
+      message(error.message || 'ارتباط با سرور برقرار نشد؛ یک دقیقه دیگر دوباره تلاش کن.', true);
     } finally {
-      $('requestOtp').disabled = false;
+      if (!otpCountdownInterval && Date.now() >= otpCountdownEndsAt) {
+        $('requestOtp').disabled = false;
+      }
     }
   }
 
@@ -648,6 +702,11 @@
   $('accountClose').addEventListener('click', closeAccount);
   $("accountAccountOverlay").addEventListener("click", closeAccount);
   $('requestOtp').addEventListener('click', requestOtp);
+  $('accountMobile').addEventListener('input', () => {
+    if (otpCountdownMobile && $('accountMobile').value.trim() !== otpCountdownMobile) {
+      stopOtpCountdown();
+    }
+  });
   $('verifyOtp').addEventListener('click', verifyOtp);
   $('accountOrders').addEventListener('click', loadOrders);
   $('accountAddresses').addEventListener('click', loadAddresses);

@@ -26,6 +26,8 @@ const router = Router();
 
 const OTP_TTL_MS = 20 * 60 * 1000;
 const OTP_RESEND_MS = 60 * 1000;
+const OTP_RATE_WINDOW_MS = 5 * 60 * 1000;
+const OTP_MAX_REQUESTS_PER_WINDOW = 5;
 const OTP_MAX_ATTEMPTS = 5;
 
 const requestLimiter = new Map();
@@ -69,10 +71,10 @@ router.post("/request-otp", async (req, res, next) => {
 
     const ip = getClientIp(req);
 
-    if (!limitRequest(`ip:${ip}`, 10, 15 * 60 * 1000) ||
-        !limitRequest(`mobile:${mobile}`, 3, 15 * 60 * 1000)) {
+    if (!limitRequest(`ip:${ip}`, 10, 15 * 60 * 1000)) {
       return res.status(429).json({
-        message: "تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید."
+        message: "تعداد درخواست‌ها از این اینترنت بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.",
+        retryAfterSeconds: 15 * 60
       });
     }
 
@@ -86,30 +88,46 @@ router.post("/request-otp", async (req, res, next) => {
       }
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${mobile}), hashtext('radin-customer-login-otp')) IS NULL AS lock_result_is_null`;
 
-      const rateWindowStart = new Date(now.getTime() - 15 * 60 * 1000);
+      const ipWindowStart = new Date(now.getTime() - 15 * 60 * 1000);
       if (ip !== "unknown") {
         const ipRequestCount = await tx.customerOtp.count({
-          where: { requestedIp: ip, purpose: "LOGIN", createdAt: { gt: rateWindowStart } }
+          where: { requestedIp: ip, purpose: "LOGIN", createdAt: { gt: ipWindowStart } }
         });
-        if (ipRequestCount >= 10) return "IP_RATE_LIMIT";
+        if (ipRequestCount >= 10) {
+          return { status: "IP_RATE_LIMIT", retryAfterSeconds: 15 * 60 };
+        }
       }
 
       const recentOtp = await tx.customerOtp.findFirst({
         where: {
           mobile,
           purpose: "LOGIN",
-          createdAt: { gt: new Date(now.getTime() - OTP_RESEND_MS) },
-          consumedAt: null
+          createdAt: { gt: new Date(now.getTime() - OTP_RESEND_MS) }
         },
         orderBy: { createdAt: "desc" }
       });
-      if (recentOtp) return "RESEND_WAIT";
+      if (recentOtp) {
+        return {
+          status: "RESEND_WAIT",
+          retryAfterSeconds: Math.max(1, Math.ceil((recentOtp.createdAt.getTime() + OTP_RESEND_MS - now.getTime()) / 1000))
+        };
+      }
 
+      const mobileWindowStart = new Date(now.getTime() - OTP_RATE_WINDOW_MS);
       const mobileRequestCount = await tx.customerOtp.count({
-        where: { mobile, purpose: "LOGIN", createdAt: { gt: rateWindowStart } }
+        where: { mobile, purpose: "LOGIN", createdAt: { gt: mobileWindowStart } }
       });
 
-      if (mobileRequestCount >= 3) return "RATE_LIMIT";
+      if (mobileRequestCount >= OTP_MAX_REQUESTS_PER_WINDOW) {
+        const latestOtp = await tx.customerOtp.findFirst({
+          where: { mobile, purpose: "LOGIN", createdAt: { gt: mobileWindowStart } },
+          orderBy: { createdAt: "desc" }
+        });
+        return {
+          status: "RATE_LIMIT",
+          retryAfterSeconds: Math.max(1, Math.ceil((latestOtp.createdAt.getTime() + OTP_RATE_WINDOW_MS - now.getTime()) / 1000))
+        };
+      }
 
       await tx.customerOtp.updateMany({
         where: { mobile, purpose: "LOGIN", consumedAt: null },
@@ -127,25 +145,41 @@ router.post("/request-otp", async (req, res, next) => {
         }
       });
 
-      return "CREATED";
+      return {
+        status: "CREATED",
+        requestCount: mobileRequestCount + 1
+      };
     });
 
-    if (requestResult === "RESEND_WAIT") {
+    if (requestResult.status === "RESEND_WAIT") {
       return res.status(429).json({
-        message: "برای دریافت کد جدید کمی صبر کنید."
+        message: "برای دریافت کد جدید کمی صبر کنید.",
+        retryAfterSeconds: requestResult.retryAfterSeconds
       });
     }
-    if (requestResult === "RATE_LIMIT" || requestResult === "IP_RATE_LIMIT") {
+    if (requestResult.status === "RATE_LIMIT") {
       return res.status(429).json({
-        message: "تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید."
+        message: "پنج درخواست اخیر ثبت شده است؛ پنج دقیقه پس از آخرین درخواست دوباره تلاش کنید.",
+        retryAfterSeconds: requestResult.retryAfterSeconds
+      });
+    }
+    if (requestResult.status === "IP_RATE_LIMIT") {
+      return res.status(429).json({
+        message: "تعداد درخواست‌ها از این اینترنت بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.",
+        retryAfterSeconds: requestResult.retryAfterSeconds
       });
     }
 
+    const resendAfterSeconds = requestResult.requestCount >= OTP_MAX_REQUESTS_PER_WINDOW
+      ? OTP_RATE_WINDOW_MS / 1000
+      : OTP_RESEND_MS / 1000;
+
     try {
-      await sendSms(
+      const gatewayMessage = await sendSms(
         `+98${mobile.slice(1)}`,
-        `سلام دوست خوب رادین\nکد ورود شما: ${code}\nاعتبار کد: ۲۰ دقیقه\nرادین؛ انتخاب هوشمندانه، خرید مطمئن`
+        `کد ورود به فروشگاه رادین: ${code}\nاعتبار کد: ۲۰ دقیقه`
       );
+      console.info("[customer-otp] SMS accepted by gateway", { messageId: gatewayMessage.id });
       await prisma.customerOtp.updateMany({
         where: {
           mobile,
@@ -168,11 +202,19 @@ router.post("/request-otp", async (req, res, next) => {
         data: { consumedAt: new Date() }
       });
 
-      throw error;
+      console.error("[customer-otp] SMS gateway delivery failed", {
+        errorName: error?.name || "Error",
+        errorMessage: String(error?.message || "Unknown gateway error").slice(0, 240)
+      });
+      return res.status(502).json({
+        message: "ارسال پیامک از درگاه انجام نشد؛ پس از پایان شمارش‌معکوس دوباره تلاش کن.",
+        retryAfterSeconds: resendAfterSeconds
+      });
     }
 
     return res.json({
-      message: "اگر شماره معتبر باشد، کد تأیید برای آن ارسال می‌شود."
+      message: "اگر شماره معتبر باشد، کد تأیید برای آن ارسال می‌شود.",
+      retryAfterSeconds: resendAfterSeconds
     });
   } catch (error) {
     next(error);

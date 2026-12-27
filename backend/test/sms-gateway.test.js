@@ -44,6 +44,7 @@ test("SMS gateway obtains a token and sends a message without exposing credentia
     const messageBody = JSON.parse(calls[1].options.body);
     assert.deepEqual(messageBody.phoneNumbers, ["+989123456789"]);
     assert.equal(messageBody.textMessage.text, "پیام آزمایشی رادین");
+    assert.equal(messageBody.ttl, 1200);
     assert.equal(calls[1].options.headers.Authorization.includes("test-password"), false);
   } finally {
     globalThis.fetch = oldFetch;
@@ -75,6 +76,49 @@ test("SMS gateway rejects an invalid Iranian recipient before making a request",
     globalThis.fetch = oldFetch;
   }
 });
+
+test("SMS gateway surfaces safe provider rejection details without logging recipient numbers", async () => {
+  const oldFetch = globalThis.fetch;
+  const oldUsername = process.env.SMS_GATEWAY_USERNAME;
+  const oldPassword = process.env.SMS_GATEWAY_PASSWORD;
+  process.env.SMS_GATEWAY_USERNAME = "test-user";
+  process.env.SMS_GATEWAY_PASSWORD = "test-password";
+
+  globalThis.fetch = async url => {
+    if (String(url).endsWith("/auth/token")) {
+      return new Response(JSON.stringify({
+        access_token: "test-access-token",
+        refresh_token: "test-refresh-token",
+        expires_at: new Date(Date.now() + 3600000).toISOString()
+      }), { status: 200 });
+    }
+    return new Response(JSON.stringify({
+      error: "QueueLimitExceeded",
+      message: "too many pending messages for +989123456789"
+    }), { status: 503 });
+  };
+
+  try {
+    const { sendSms } = await import("../src/sms-gateway.js?test=provider-error");
+    await assert.rejects(
+      sendSms("+989123456789", "پیام آزمایشی"),
+      error => {
+        assert.match(error.message, /\(503\)/);
+        assert.match(error.message, /QueueLimitExceeded/);
+        assert.match(error.message, /\[mobile\]/);
+        assert.doesNotMatch(error.message, /989123456789/);
+        return true;
+      }
+    );
+  } finally {
+    globalThis.fetch = oldFetch;
+    if (oldUsername === undefined) delete process.env.SMS_GATEWAY_USERNAME;
+    else process.env.SMS_GATEWAY_USERNAME = oldUsername;
+    if (oldPassword === undefined) delete process.env.SMS_GATEWAY_PASSWORD;
+    else process.env.SMS_GATEWAY_PASSWORD = oldPassword;
+  }
+});
+
 test("SMS gateway refreshes an expired access token", async () => {
   const oldFetch = globalThis.fetch;
   const oldUsername = process.env.SMS_GATEWAY_USERNAME;

@@ -15,9 +15,22 @@ function gatewayConfig() {
   return { username, password, baseUrl };
 }
 
+function safeGatewayErrorDetail(body) {
+  const detail = [body?.error, body?.message]
+    .filter(value => typeof value === "string" && value.trim())
+    .join(": ");
+  return detail
+    .replace(/(?:\+?98|0)9[0-9]{9}/g, "[mobile]")
+    .replace(/\s+/g, " ")
+    .slice(0, 180);
+}
+
 async function readTokenResponse(response) {
   const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(`SMS gateway authentication failed (${response.status})`);
+  if (!response.ok) {
+    const detail = safeGatewayErrorDetail(body);
+    throw new Error(`SMS gateway authentication failed (${response.status})${detail ? `: ${detail}` : ""}`);
+  }
   if (!body || typeof body.access_token !== "string" || typeof body.refresh_token !== "string") {
     throw new Error("SMS gateway returned an invalid token response");
   }
@@ -106,7 +119,8 @@ export async function sendSms(phoneNumber, message) {
       },
       body: JSON.stringify({
         phoneNumbers: [phoneNumber],
-        textMessage: { text: message.trim() }
+        textMessage: { text: message.trim() },
+        ttl: 20 * 60
       }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     });
@@ -118,7 +132,11 @@ export async function sendSms(phoneNumber, message) {
     response = await send(await getAccessToken(true));
   }
 
-  if (!response.ok) throw new Error(`SMS gateway send failed (${response.status})`);
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    const detail = safeGatewayErrorDetail(body);
+    throw new Error(`SMS gateway send failed (${response.status})${detail ? `: ${detail}` : ""}`);
+  }
 
   const result = await response.json().catch(() => ({}));
   return { id: typeof result.id === "string" ? result.id : null };
