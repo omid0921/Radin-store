@@ -1055,7 +1055,14 @@ if(productOrder){
  productOrder.disabled=true;
  try{
   await api("/admin/products/reorder",{method:"POST",body:JSON.stringify({productId:productOrder.dataset.productOrder,direction:productOrder.dataset.direction})});
-  await loadProducts();
+  const currentIndex=visibleProducts.findIndex(item=>item.id===productOrder.dataset.productOrder);
+  const neighbor=visibleProducts[currentIndex+(productOrder.dataset.direction==="UP"?-1:1)];
+  if(neighbor){
+   const sourceIndex=a.findIndex(item=>item.id===productOrder.dataset.productOrder);
+   const targetIndex=a.findIndex(item=>item.id===neighbor.id);
+   if(sourceIndex>=0&&targetIndex>=0)[a[sourceIndex],a[targetIndex]]=[a[targetIndex],a[sourceIndex]];
+  }
+  renderFilteredProducts();
  }catch(error){
   alert("جابه‌جایی محصول انجام نشد: "+error.message);
   productOrder.disabled=false;
