@@ -2151,6 +2151,7 @@ async function customerReturnsPage(){
 }
 
 async function ordersPage(page=1){
+ page=Number.isSafeInteger(page)&&page>0?page:1;
  const main=document.getElementById("main");
  main.innerHTML=`
   <section class="panel">
