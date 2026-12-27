@@ -656,7 +656,7 @@ app.get("/public/products", asyncRoute(async (_req, res) => {
         }
       }
     },
-    orderBy: { createdAt: "desc" }
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }, { id: "asc" }]
   });
   res.json(products.map(p => ({
     id: p.id, name: p.name, brand: p.brand, description: p.description,
@@ -991,7 +991,7 @@ app.patch("/admin/pricing-settings", requireAuth, allowRoles("OWNER"), asyncRout
 app.get("/admin/products", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (_req, res) => {
   const products = await prisma.product.findMany({
     include: { category: true, variants: { orderBy: { createdAt: "asc" } } },
-    orderBy: { updatedAt: "desc" }
+    orderBy: [{ sortOrder: "asc" }, { updatedAt: "desc" }, { id: "asc" }]
   });
   res.json(products.map(p => ({
     ...p,
@@ -1006,6 +1006,26 @@ app.get("/admin/products", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncR
 }));
 
 
+
+app.post("/admin/products/reorder", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
+  const body = z.object({ productId: z.string().min(1), direction: z.enum(["UP", "DOWN"]) }).strict().parse(req.body);
+  const result = await prisma.$transaction(async tx => {
+    const current = await tx.product.findUnique({ where: { id: body.productId }, select: { id: true, categoryId: true } });
+    if (!current) throw Object.assign(new Error("محصول پیدا نشد."), { status: 404 });
+    const siblings = await tx.product.findMany({
+      where: { categoryId: current.categoryId },
+      orderBy: [{ sortOrder: "asc" }, { updatedAt: "desc" }, { id: "asc" }],
+      select: { id: true }
+    });
+    const from = siblings.findIndex(item => item.id === current.id);
+    const to = from + (body.direction === "UP" ? -1 : 1);
+    if (from < 0 || to < 0 || to >= siblings.length) return { moved: false };
+    [siblings[from], siblings[to]] = [siblings[to], siblings[from]];
+    await Promise.all(siblings.map((item, index) => tx.product.update({ where: { id: item.id }, data: { sortOrder: index } })));
+    return { moved: true };
+  });
+  res.json({ success: true, ...result });
+}));
 
 app.post("/admin/products", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
   const body = productSchema.parse(req.body);
@@ -1151,7 +1171,8 @@ app.patch("/admin/products/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE"), 
       imageUrl: z.string().trim().url().max(2000).nullable().optional(),
     images: z.array(z.string().trim().url().max(2000)).max(4).optional(),
     categoryId: z.string().nullable().optional(),
-    isActive: z.boolean().optional()
+    isActive: z.boolean().optional(),
+    sortOrder: z.number().int().min(0).optional()
   }).strict().parse(req.body);
   const updated = await prisma.product.update({ where: { id: req.params.id }, data: body });
   res.json({ id: updated.id, name: updated.name, isActive: updated.isActive });
@@ -1977,18 +1998,40 @@ app.get("/admin/categories", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyn
       id: true,
       name: true,
       parentId: true,
-      isActive: true
+      isActive: true,
+      sortOrder: true
     },
-    orderBy: { name: "asc" }
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }, { id: "asc" }]
   });
   res.json(categories);
+}));
+
+app.post("/admin/categories/reorder", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
+  const body = z.object({ categoryId: z.string().min(1), direction: z.enum(["UP", "DOWN"]) }).strict().parse(req.body);
+  const result = await prisma.$transaction(async tx => {
+    const current = await tx.category.findUnique({ where: { id: body.categoryId }, select: { id: true, parentId: true } });
+    if (!current) throw Object.assign(new Error("دسته‌بندی پیدا نشد."), { status: 404 });
+    const siblings = await tx.category.findMany({
+      where: { parentId: current.parentId },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }, { id: "asc" }],
+      select: { id: true }
+    });
+    const from = siblings.findIndex(item => item.id === current.id);
+    const to = from + (body.direction === "UP" ? -1 : 1);
+    if (from < 0 || to < 0 || to >= siblings.length) return { moved: false };
+    [siblings[from], siblings[to]] = [siblings[to], siblings[from]];
+    await Promise.all(siblings.map((item, index) => tx.category.update({ where: { id: item.id }, data: { sortOrder: index } })));
+    return { moved: true };
+  });
+  res.json({ success: true, ...result });
 }));
 
 app.patch("/admin/categories/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
   const body = z.object({
     name: z.string().trim().min(2).max(100).optional(),
     parentId: z.string().nullable().optional(),
-    isActive: z.boolean().optional()
+    isActive: z.boolean().optional(),
+    sortOrder: z.number().int().min(0).optional()
   }).strict().parse(req.body);
 
   if (Object.keys(body).length === 0) {
@@ -2072,9 +2115,10 @@ app.get("/public/categories", asyncRoute(async (_req, res) => {
     select: {
       id: true,
       name: true,
-      parentId: true
+      parentId: true,
+      sortOrder: true
     },
-    orderBy: { name: "asc" }
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }, { id: "asc" }]
   });
 
   res.json(categories);
