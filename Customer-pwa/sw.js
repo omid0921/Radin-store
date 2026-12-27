@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v142-curated-collection-cards';
+const CACHE = 'radin-customer-v143-mobile-nav-polish';
 const RUNTIME = 'radin-customer-runtime-v31';
 
 const CORE = [
