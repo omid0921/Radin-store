@@ -96,6 +96,25 @@ jobs:
         env:
           DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci
 
+      - name: Smoke-test transaction advisory lock result type
+        run: |
+          node --input-type=module <<'JS'
+          import { prisma } from "./src/db.js";
+          try {
+            await prisma.$transaction(async tx => {
+              const rows = await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('radin-club-automation'), hashtext('global')) IS NULL AS lock_result_is_null`;
+              if (typeof rows[0]?.lock_result_is_null !== "boolean") {
+                throw new Error("Advisory lock query did not return a Prisma-supported boolean");
+              }
+            });
+            console.log("Transaction advisory lock result type passed.");
+          } finally {
+            await prisma.$disconnect();
+          }
+          JS
+        env:
+          DATABASE_URL: postgresql://radin_ci:radin_ci@127.0.0.1:5432/radin_ci
+
       - name: Smoke-test Sharp image decoding
         run: |
           node --input-type=module <<'JS'
