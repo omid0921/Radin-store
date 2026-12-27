@@ -133,7 +133,7 @@
   document.addEventListener("click",event=>{
     const button=event.target.closest("button");
     if(!button)return;
-    if(!button.hasAttribute("data-radin-assistant-open")&&!button.textContent.includes("پیشنهاد به رادین")&&!button.textContent.includes("صدای مشتری")&&!button.textContent.includes("ثبت پیشنهاد یا پیگیری"))return;
+    if(!button.hasAttribute("data-radin-feedback-open")&&!button.textContent.includes("پیشنهاد به رادین")&&!button.textContent.includes("صدای مشتری")&&!button.textContent.includes("ثبت پیشنهاد یا پیگیری"))return;
     event.preventDefault();event.stopImmediatePropagation();open();
   },true);
 })();
