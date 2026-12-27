@@ -631,6 +631,8 @@ router.get("/orders", requireCustomerAuth, async (req, res, next) => {
       status: order.status,
       paymentStatus: order.paymentStatus,
       paymentMethod: order.paymentMethod,
+      shippingMethod: order.shippingMethod,
+      shippingTrackingCode: order.shippingTrackingCode,
       totalAmount: String(order.totalAmount),
       createdAt: order.createdAt,
       recipientName: order.recipientName,

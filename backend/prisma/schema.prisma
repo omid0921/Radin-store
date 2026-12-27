@@ -303,6 +303,8 @@ model Order {
   shippingBenefit Boolean @default(false)
   shippingPaymentType OrderShippingPaymentType @default(POSTPAID)
   shippingActualCost BigInt?
+  shippingMethod String?
+  shippingTrackingCode String?
 
   chequeReminderSentAt DateTime?
   chequeDecisionReminderSentAt DateTime?

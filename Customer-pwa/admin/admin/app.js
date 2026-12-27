@@ -2254,6 +2254,23 @@ async function ordersPage(){
     : o.chequeReminderSentAt
      ? '<div style="color:#a16207;font-weight:bold">یادآوری مدیر: سفارش چکی بیش از ۲۴ ساعت در انتظار تعیین تکلیف است.</div>'
      : "";
+   const shippingMethodLabels = {
+    SNAPBOX:"اسنپ‌باکس (گرگان و حومه، پس‌کرایه)",POST:"پست (پس‌کرایه)",TIPAX:"تیپاکس (پس‌کرایه)",
+    CHAPAR:"چاپار (پس‌کرایه)",MAHEX:"ماهکس (پس‌کرایه)",FREIGHT:"باربری (پس‌کرایه)"
+   };
+   const shippingCard = o.shippingMethod ? `
+    <section class="radin-order-credit radin-order-shipping">
+     <strong>اطلاعات ارسال و کد رهگیری</strong>
+     <div>روش انتخابی مشتری: <b>${esc(shippingMethodLabels[o.shippingMethod]||o.shippingMethod)}</b></div>
+     <div>هزینه حمل: مستقیماً توسط شرکت حمل از گیرنده دریافت می‌شود و در حسابداری رادین ثبت نمی‌شود.</div>
+     ${["PREPARING","SHIPPED"].includes(o.status) ? `
+      <form data-shipping-form="${esc(o.id)}">
+       <label>کد رهگیری شرکت حمل
+        <input name="trackingCode" required minlength="3" maxlength="120" value="${esc(o.shippingTrackingCode||"")}" placeholder="کد دریافتی از شرکت حمل">
+       </label>
+       <button class="btn" type="submit">ذخیره کد رهگیری</button>
+      </form>` : `<div>کد رهگیری: <b>${esc(o.shippingTrackingCode||"پس از آماده‌سازی و تحویل بسته ثبت می‌شود")}</b></div>`}
+    </section>` : '<section class="radin-order-credit"><strong>روش ارسال برای این سفارش ثبت نشده است (سفارش قدیمی).</strong></section>';
    return `
    <article class="item">
     <details>
@@ -2305,6 +2322,7 @@ async function ordersPage(){
        </div>`).join(""):"اقلامی ثبت نشده است."}
      </div>
     </details>
+    ${shippingCard}
     ${nextOrderStep?'<div class="radin-order-actions"><button class="btn radin-order-status-next" type="button" data-order-status="'+nextOrderStep.status+'" data-order-id="'+esc(o.id)+'" '+(confirmationBlocked?'disabled title="ابتدا بررسی اعتبار و اطلاعات چک را تکمیل کنید"':'')+'>'+nextOrderStep.label+'</button>'+(confirmationBlocked?'<div class="muted">برای تأیید این سفارش، ابتدا بررسی اعتبار و تاریخ و مبلغ چک را تکمیل کنید.</div>':'')+'</div>':''}
     <button class="btn" type="button" data-order-print="${esc(o.id)}">چاپ فاکتور فروش</button>
     ${creditReviewCard}${paymentCard}${canCancel?`<button class="btn alt" type="button" data-cancel-order="${esc(o.id)}">لغو سفارش</button>`:""}
@@ -2385,6 +2403,25 @@ async function ordersPage(){
   }
 
   host.addEventListener("click",async event=>{
+   const shippingForm=event.target.closest("[data-shipping-form]");
+   if(shippingForm&&event.target.closest('button[type="submit"]')){
+    event.preventDefault();
+    const orderId=shippingForm.dataset.shippingForm;
+    const input=shippingForm.elements.namedItem("trackingCode");
+    const trackingCode=String(input?.value||"").trim();
+    if(trackingCode.length<3){alert("کد رهگیری معتبر وارد کنید.");return;}
+    const submit=shippingForm.querySelector('button[type="submit"]');
+    if(submit){submit.disabled=true;submit.textContent="در حال ذخیره...";}
+    try{
+     await api("/admin/orders/"+encodeURIComponent(orderId)+"/shipping",{method:"PATCH",body:JSON.stringify({trackingCode})});
+     alert("کد رهگیری ذخیره شد و در حساب مشتری نمایش داده می‌شود.");
+     await ordersPage();
+    }catch(error){
+     alert("ذخیره کد رهگیری انجام نشد: "+error.message);
+     if(submit){submit.disabled=false;submit.textContent="ذخیره کد رهگیری";}
+    }
+    return;
+   }
    const statusBtn=event.target.closest("[data-order-status]");
    if(statusBtn&&!statusBtn.disabled){
     const orderId=statusBtn.dataset.orderId;
@@ -2526,6 +2563,24 @@ async function ordersPage(){
     await api("/admin/orders/"+encodeURIComponent(btn.dataset.cancelOrder)+"/status",{method:"PATCH",body:JSON.stringify({status:"CANCELLED"})});
     await ordersPage();
    }catch(e){alert("لغو سفارش انجام نشد: "+e.message);btn.disabled=false;btn.textContent="لغو سفارش";}
+  });
+  host.addEventListener("submit",async event=>{
+   const form=event.target.closest("[data-shipping-form]");
+   if(!form)return;
+   event.preventDefault();
+   const orderId=form.dataset.shippingForm;
+   const trackingCode=String(form.elements.namedItem("trackingCode")?.value||"").trim();
+   if(trackingCode.length<3){alert("کد رهگیری معتبر وارد کنید.");return;}
+   const submit=form.querySelector('button[type="submit"]');
+   if(submit){submit.disabled=true;submit.textContent="در حال ذخیره...";}
+   try{
+    await api("/admin/orders/"+encodeURIComponent(orderId)+"/shipping",{method:"PATCH",body:JSON.stringify({trackingCode})});
+    alert("کد رهگیری ذخیره شد و در حساب مشتری نمایش داده می‌شود.");
+    await ordersPage();
+   }catch(error){
+    alert("ذخیره کد رهگیری انجام نشد: "+error.message);
+    if(submit){submit.disabled=false;submit.textContent="ذخیره کد رهگیری";}
+   }
   });
  }catch(e){host.textContent="دریافت سفارش‌ها انجام نشد: "+e.message;}
 }

@@ -510,6 +510,20 @@ header.radin-site-header .topbar-actions>button{visibility:visible!important;opa
 <p id="checkoutAddressDetails" class="checkout-address-details">برای انتخاب نشانی وارد حساب کاربری شو.</p>
 <button id="manageCheckoutAddresses" class="address-manage-button" type="button">مدیریت و افزودن نشانی‌ها</button>
 </div>
+<div class="checkout-shipping-picker">
+<label for="checkoutShippingMethod">روش ارسال سفارش</label>
+<select id="checkoutShippingMethod" name="shippingMethod" required>
+<option value="" selected disabled>روش ارسال را انتخاب کن</option>
+<option value="SNAPBOX">اسنپ‌باکس (گرگان و حومه، پس‌کرایه)</option>
+<option value="POST">پست (پس‌کرایه)</option>
+<option value="TIPAX">تیپاکس (پس‌کرایه)</option>
+<option value="CHAPAR">چاپار (پس‌کرایه)</option>
+<option value="MAHEX">ماهکس (پس‌کرایه)</option>
+<option value="FREIGHT">باربری (پس‌کرایه)</option>
+</select>
+<p class="notice">هزینه حمل را مستقیماً شرکت حمل‌ونقل از گیرنده دریافت می‌کند؛ این مبلغ به سفارش و حسابداری رادین اضافه نمی‌شود.</p>
+<p class="notice">ارسال به سراسر ایران؛ ارسال به کشورهای منتخب خاورمیانه با هماهنگی و تأیید مدیریت رادین.</p>
+</div>
 <div id="wholesalePaymentOptions" class="wholesale-payment-options hidden">
   <div id="wholesalePaymentMethodField">
     <label for="wholesalePaymentMethod">نوع خرید عمده</label>

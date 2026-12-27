@@ -810,19 +810,7 @@ function addComboToCart(id){const b=state.comboBaskets.find(x=>x.id===id);if(!b|
 
 function updateShippingBenefit(){
  const host=$('#shippingBenefit');
- if(!host) return;
-
- const subtotal=state.cart.reduce((sum,item)=>sum+getCartPrice(item.id,item.qty)*item.qty,0);
- const isWholesale=String(state.pricingType).startsWith('WHOLESALE');
- const threshold=isWholesale?30000000:5000000;
- const thresholdText=isWholesale?'۳۰ میلیون تومان':'۵ میلیون تومان';
-
- if(subtotal>=threshold){
-  host.innerHTML='<strong>❤️ هدیه ارسال رایگان رادین فعال شد!</strong><div>هزینه ارسال این سفارش مهمان رادین است.</div>';
- }else{
-  const remaining=threshold-subtotal;
-  host.innerHTML='<strong>🎁 هدیه ارسال رایگان رادین</strong><div>با خرید '+thresholdText+'، هزینه ارسال مهمان رادین می‌شود.</div><div>فقط '+money(remaining)+' تا فعال‌شدن هدیه باقی مانده است.</div><small>برای خریدهای کمتر، هزینه ارسال به‌صورت پس‌کرایه و هنگام تحویل پرداخت می‌شود.</small>';
- }
+ if(host) host.textContent='هزینه حمل مستقیماً توسط شرکت حمل‌ونقل دریافت می‌شود و به مبلغ سفارش رادین اضافه نمی‌شود.';
 }
 
 function renderCart(){
@@ -1126,6 +1114,7 @@ $('#checkoutForm').addEventListener('submit', async e => {
  const payload={
   addressId,
   notes:String(form.get('notes')||'').trim()||null,
+  shippingMethod:String($('#checkoutShippingMethod')?.value||''),
   paymentMethod:state.selectedPaymentMethod,
   ...(state.selectedPaymentMethod==='CHEQUE'?{chequeMonths:Number($('#chequeMonths')?.value||state.chequeMonths||1)}:{}),
  useStoreCredit:$('#useStoreCredit')?.checked===true,
@@ -1139,6 +1128,7 @@ $('#checkoutForm').addEventListener('submit', async e => {
   const checkoutFingerprint=JSON.stringify({
    addressId,
    notes:payload.notes,
+   shippingMethod:payload.shippingMethod,
     paymentMethod:payload.paymentMethod,
     chequeMonths:payload.chequeMonths??null,
     useStoreCredit:payload.useStoreCredit,
@@ -1164,6 +1154,8 @@ $('#checkoutForm').addEventListener('submit', async e => {
     if(address) address.value=otherPending.addressId||'';
     const notesField=$('#checkoutForm [name="notes"]');
     if(notesField) notesField.value=otherPending.notes||'';
+    const shippingSelect=$('#checkoutShippingMethod');
+    if(shippingSelect)shippingSelect.value=otherPending.shippingMethod||'POST';
     if(otherPending.paymentMethod){
      state.selectedPaymentMethod=otherPending.paymentMethod;
      state.pricingType=otherPending.paymentMethod==='CHEQUE'?'WHOLESALE_CHEQUE':'WHOLESALE_CASH';
@@ -1196,6 +1188,7 @@ $('#checkoutForm').addEventListener('submit', async e => {
     cartSnapshot:state.cart.map(item=>({...item})),
     addressId,
     notes:payload.notes,
+    shippingMethod:payload.shippingMethod,
     paymentMethod:payload.paymentMethod,
     chequeMonths:payload.chequeMonths??null,
     useStoreCredit:payload.useStoreCredit,
@@ -1225,6 +1218,7 @@ $('#checkoutForm').addEventListener('submit', async e => {
   const downPayment=BigInt(result.downPaymentAmount||0);
   const chequeAmount=BigInt(result.chequeAmount||0);
   const fmtAmount=value=>window.RadinLocale.formatNumber(value);
+  const shippingLabels={SNAPBOX:'اسنپ‌باکس (گرگان و حومه، پس‌کرایه)',POST:'پست (پس‌کرایه)',TIPAX:'تیپاکس (پس‌کرایه)',CHAPAR:'چاپار (پس‌کرایه)',MAHEX:'ماهکس (پس‌کرایه)',FREIGHT:'باربری (پس‌کرایه)'};
   const amountLines=[
    `جمع سفارش: ${fmtAmount(totalAmount)} تومان`,
    ...(customBasketDiscount>0n?[`تخفیف سبد انتخابی از سود واقعی کالاها: ${fmtAmount(customBasketDiscount)} تومان`]:[]),
@@ -1253,6 +1247,7 @@ $('#checkoutForm').addEventListener('submit', async e => {
   message.textContent=[
    `${result.message||'سفارش ثبت شد.'} شماره سفارش: ${result.orderNumber}.`,
    ...amountLines,
+   `روش ارسال: ${shippingLabels[result.shippingMethod]||shippingLabels[payload.shippingMethod]||"ثبت‌شده"}`,
    result.shippingMessage||''
   ].filter(Boolean).join(' | ');
   message.classList.add('success');
