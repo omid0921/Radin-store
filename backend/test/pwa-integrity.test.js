@@ -45,6 +45,15 @@ test("service-worker core files all exist", () => {
   for (const path of paths) assertLocalFile(pwaRoot, path, "Service worker core asset");
 });
 
+test("service-worker precaches the exact versioned stylesheet URLs used by the storefront", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const source = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=142'));
+  assert.ok(html.includes('radin-search-refinement.css?v=137'));
+  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=142'"));
+  assert.ok(source.includes("'./radin-search-refinement.css?v=137'"));
+});
+
 test("PWA manifest and Pages function routing config are valid JSON", () => {
   const manifest = JSON.parse(readFileSync(resolve(pwaRoot, "manifest.webmanifest"), "utf8"));
   const routes = JSON.parse(readFileSync(resolve(pwaRoot, "_routes.json"), "utf8"));
@@ -247,7 +256,7 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(editorial.includes('min-height:126px!important;max-height:126px!important'));
   assert.ok(editorial.includes('object-fit:contain!important'));
   assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
-  assert.ok(worker.includes("radin-customer-v143-mobile-nav-polish"));
+  assert.ok(worker.includes("radin-customer-v144-offline-versioned-assets"));
 });
 
 
@@ -352,7 +361,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v143-mobile-nav-polish"));
+  assert.ok(worker.includes("radin-customer-v144-offline-versioned-assets"));
 });
 
 
@@ -366,7 +375,7 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v143-mobile-nav-polish"));
+  assert.ok(worker.includes("radin-customer-v144-offline-versioned-assets"));
 });
 
 
@@ -380,7 +389,7 @@ test("mobile action grid children must be auto-placed and cable photos fill thei
   assert.ok(html.includes('>.topbar-actions>button#accountOpen span'));
   assert.ok(editorial.includes("/* RADIN CABLE PHOTO FILL RECOVERY v132"));
   assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
-  assert.ok(worker.includes("radin-customer-v143-mobile-nav-polish"));
+  assert.ok(worker.includes("radin-customer-v144-offline-versioned-assets"));
   assert.ok(worker.includes("radin-customer-runtime-v31"));
 });
 
@@ -426,9 +435,9 @@ test("production deploy verification matches the current PWA cache and editorial
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   const workflow = readFileSync(resolve(pwaRoot, "../.github/workflows/radin-cloudflare-pages-deploy.yml"), "utf8");
-  assert.ok(worker.includes("radin-customer-v143-mobile-nav-polish"));
+  assert.ok(worker.includes("radin-customer-v144-offline-versioned-assets"));
   assert.ok(html.includes("radin-2026-photo-editorial.css?v=142"));
-  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v143-mobile-nav-polish"));
+  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v144-offline-versioned-assets"));
   assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=142"));
 });
 
@@ -443,6 +452,6 @@ test("v143 mobile bottom navigation uses refined icon tiles and preserves touch 
   assert.ok(styles.includes(".radin-bottom-item.is-active .radin-bottom-icon"));
   assert.ok(styles.includes("min-height:58px"));
   assert.ok(styles.includes("prefers-reduced-motion:reduce"));
-  assert.ok(worker.includes("radin-customer-v143-mobile-nav-polish"));
-  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v143-mobile-nav-polish"));
+  assert.ok(worker.includes("radin-customer-v144-offline-versioned-assets"));
+  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v144-offline-versioned-assets"));
 });
