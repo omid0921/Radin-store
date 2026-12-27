@@ -1218,6 +1218,7 @@ $('#checkoutForm').addEventListener('submit', async e => {
   const downPayment=BigInt(result.downPaymentAmount||0);
   const chequeAmount=BigInt(result.chequeAmount||0);
   const fmtAmount=value=>window.RadinLocale.formatNumber(value);
+  const shippingLabels={SNAPBOX:'اسنپ‌باکس (گرگان و حومه، پس‌کرایه)',POST:'پست (پس‌کرایه)',TIPAX:'تیپاکس (پس‌کرایه)',CHAPAR:'چاپار (پس‌کرایه)',MAHEX:'ماهکس (پس‌کرایه)',FREIGHT:'باربری (پس‌کرایه)'};
   const amountLines=[
    `جمع سفارش: ${fmtAmount(totalAmount)} تومان`,
    ...(customBasketDiscount>0n?[`تخفیف سبد انتخابی از سود واقعی کالاها: ${fmtAmount(customBasketDiscount)} تومان`]:[]),
@@ -1246,6 +1247,7 @@ $('#checkoutForm').addEventListener('submit', async e => {
   message.textContent=[
    `${result.message||'سفارش ثبت شد.'} شماره سفارش: ${result.orderNumber}.`,
    ...amountLines,
+   `روش ارسال: ${shippingLabels[result.shippingMethod]||shippingLabels[payload.shippingMethod]||"ثبت‌شده"}`,
    result.shippingMessage||''
   ].filter(Boolean).join(' | ');
   message.classList.add('success');
