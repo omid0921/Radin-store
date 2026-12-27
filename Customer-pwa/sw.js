@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v146-offline-versioned-assets';
+const CACHE = 'radin-customer-v147-otp-countdown-delivery';
 const RUNTIME = 'radin-customer-runtime-v32';
 
 const CORE = [
