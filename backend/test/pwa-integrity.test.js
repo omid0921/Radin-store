@@ -491,6 +491,10 @@ test("production deploy verification matches the current PWA cache and editorial
   assert.ok(html.includes("radin-2026-photo-editorial.css?v=142"));
   assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v144-offline-versioned-assets"));
   assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=142"));
+  assert.ok(workflow.includes("x-content-type-options: *nosniff"));
+  assert.ok(workflow.includes("referrer-policy: *strict-origin-when-cross-origin"));
+  assert.ok(workflow.includes("permissions-policy:.*microphone="));
+  assert.ok(workflow.includes("rel=\\"canonical\\""));
 });
 
 
