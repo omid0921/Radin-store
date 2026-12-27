@@ -21,6 +21,7 @@ test("automation run claims are shared across API instances and prevent duplicat
   assert.equal(claimed, null);
   assert.equal(calls[0].type, "lock");
   assert.match(calls[0].sql, /pg_advisory_xact_lock/);
+  assert.match(calls[0].sql, /IS NULL AS lock_result_is_null/);
   assert.ok(calls.some(call => call.type === "active"));
   assert.equal(calls.some(call => call.type === "create"), false);
 });
