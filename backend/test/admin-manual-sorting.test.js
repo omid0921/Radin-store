@@ -26,6 +26,7 @@ test("backend reorders only sibling products or categories inside transactions",
   assert.ok(server.includes('direction: z.enum(["UP", "DOWN"])'));
   assert.ok(server.includes('tx.product.update({ where: { id: item.id }, data: { sortOrder: index } })'));
   assert.ok(server.includes('tx.category.update({ where: { id: item.id }, data: { sortOrder: index } })'));
+  assert.ok(server.includes("sortOrder = (lastSibling?.sortOrder ?? -1) + 1"));
 });
 
 test("admin exposes manual ordering and refreshes the list after a successful move", async () => {
