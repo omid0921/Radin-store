@@ -3629,3 +3629,78 @@ body:not(:has(.login-screen)) .btn{min-height:44px}
   .new-product-editable-field{gap:6px}
   .new-product-field-edit{padding:9px 10px;font-size:12px}
 }
+
+/* RADIN STORE + ORDERS — clear premium visual system */
+:root{--radin-cream:#fff8ee;--radin-ink:#342b22;--radin-caramel:#a85d28;--radin-line:#e8d8c4}
+body:not(:has(.login-screen)) #main{position:relative}
+body:not(:has(.login-screen)) #main>.panel{color:var(--radin-ink)}
+#main .products-intro{background:radial-gradient(ellipse at 92% 8%,rgba(230,170,105,.18),transparent 30%),linear-gradient(145deg,#fffefa 0%,#fff8ed 58%,#f6ead9 100%);border:1px solid #e6d2b8;box-shadow:0 15px 38px rgba(76,49,25,.085),inset 0 1px 0 #fff}
+#main .products-intro>.header h2,#main .radin-orders-intro>.header h2{color:#39291c;font-size:20px;font-weight:900;letter-spacing:-.25px}
+#main .products-intro>.header .muted,#main .radin-orders-intro>.header .muted{color:#685747;font-size:12px;font-weight:600}
+#main .products-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(180px,.55fr);gap:12px;align-items:end;margin-top:18px;padding:14px;border:1px solid #ead8c2;border-radius:17px;background:rgba(255,255,255,.78);box-shadow:0 5px 16px rgba(78,52,29,.045)}
+#main .products-toolbar .field{margin:0;color:#51402f;font-weight:800}
+#main .products-toolbar .btn{min-width:50px;min-height:48px;margin:0}
+#main .products-intro h3,#main .products-intro h2{color:#3b2b1d}
+#main .products-intro .btn,#main .radin-orders-intro>.header .btn{border:1px solid #bd7138;background:linear-gradient(135deg,#ef9a50,#d9772d);color:#2d1c10;font-weight:900;box-shadow:0 6px 15px rgba(178,95,37,.16)}
+#main .products-intro .btn.alt,#main .radin-orders-intro>.header .btn.alt{border:1px solid #d6b58d;background:linear-gradient(135deg,#fffaf2,#f3e2cc);color:#71451f;box-shadow:0 4px 12px rgba(93,61,31,.07)}
+#main .products-intro input,#main .products-intro select{border:1px solid #d9c5ab;background:#fff;color:#30271f;box-shadow:inset 0 1px 2px rgba(67,44,22,.035)}
+#main .products-intro input::placeholder{color:#8b7b69;opacity:1}
+#main .radin-orders-intro{background:radial-gradient(ellipse at 5% 0%,rgba(239,176,112,.2),transparent 34%),linear-gradient(145deg,#fffefa 0%,#fff8ed 55%,#f2e3d0 100%);border:1px solid #e3cfb5;box-shadow:0 15px 38px rgba(76,49,25,.085),inset 0 1px 0 #fff}
+.radin-section-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 190px;align-items:center;gap:18px;min-height:154px;margin:18px 0 20px;padding:22px 26px;overflow:hidden;border:1px solid rgba(193,145,91,.38);border-radius:22px;background:linear-gradient(112deg,#f1dfc8 0%,#fffaf2 48%,#ead4b8 100%);box-shadow:0 12px 27px rgba(76,50,27,.09),inset 0 1px 0 rgba(255,255,255,.9)}
+.radin-section-hero:before,.radin-section-hero:after{content:"";position:absolute;border:1px solid rgba(164,111,59,.18);border-radius:50%;pointer-events:none}
+.radin-section-hero:before{width:230px;height:230px;left:-85px;top:-135px;box-shadow:0 0 0 20px rgba(255,255,255,.12),0 0 0 42px rgba(255,255,255,.08)}
+.radin-section-hero:after{width:130px;height:130px;right:35%;bottom:-100px}
+.radin-section-hero-copy{position:relative;z-index:1;display:grid;gap:6px}
+.radin-section-kicker{color:#98602d;font-size:10px;font-weight:900;letter-spacing:1.6px}
+.radin-section-hero-copy strong{color:#3a291b;font-size:clamp(18px,2.2vw,25px);font-weight:900;line-height:1.8}
+.radin-section-hero-copy small{color:#685747;font-size:12px;font-weight:650}
+.radin-orders-hero-art{position:relative;z-index:1;justify-self:center;display:grid;place-items:center;width:132px;height:112px;border:1px solid rgba(169,115,63,.32);border-radius:25px;background:linear-gradient(145deg,#fff,#f4e3ce);box-shadow:0 12px 25px rgba(75,48,25,.13);transform:rotate(-4deg)}
+.radin-orders-hero-art span{position:absolute;top:17px;right:20px;display:grid;place-items:center;width:45px;height:45px;border-radius:15px;background:linear-gradient(145deg,#e9f2e5,#c9dfc3);color:#315c37;font-size:25px;font-weight:900;box-shadow:0 5px 12px rgba(48,86,47,.12)}
+.radin-orders-hero-art i{position:absolute;left:18px;bottom:15px;font-style:normal;color:#a45c29;font-size:35px}
+.radin-orders-hero-art b{position:absolute;bottom:12px;right:22px;color:#5a412b;font-size:11px}
+#main .radin-order-card{position:relative;margin:14px 0;padding:16px;border:1px solid #e6d3bc;border-radius:19px;background:linear-gradient(145deg,#fff 0%,#fffaf3 68%,#f8eee1 100%);box-shadow:0 8px 22px rgba(67,45,24,.075),inset 0 1px 0 #fff;color:#42372c;overflow:hidden}
+#main .radin-order-card:before{content:"";position:absolute;inset:0 0 0 auto;width:4px;background:linear-gradient(180deg,#ef9b52,#bd7137,#e6c18f)}
+#main .radin-order-summary{display:block;cursor:pointer;padding:10px 12px!important;border:1px solid #ead9c4;border-radius:14px;background:linear-gradient(110deg,#fffaf2,#f7ead9);color:#3e2d20!important;list-style:none}
+#main .radin-order-summary::-webkit-details-marker{display:none}
+.radin-order-summary-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.radin-order-summary-title>strong{font-size:14px;font-weight:900;color:#4b301c}
+.radin-order-status-chip{display:inline-flex;align-items:center;min-height:28px;padding:4px 10px;border:1px solid #e5c69f;border-radius:999px;background:#fff0dc;color:#80471f;font-size:11px;font-weight:850}
+.radin-order-summary-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:7px;color:#655646;font-size:11px;font-weight:650}
+.radin-order-summary-meta b{color:#8c4d20;font-size:12px;font-weight:900}
+#main .radin-order-card details[open]>.radin-order-summary{border-color:#d6ad7e;background:linear-gradient(110deg,#fff4e5,#f3dfc5)}
+#main .radin-order-card details>.muted{color:#4f463d!important;font-size:12px;line-height:2.1!important}
+#main .radin-order-card details>.muted>strong{display:inline-block;color:#70431f;font-size:13px;font-weight:900}
+#main .radin-order-card details>.muted hr{border:0;border-top:1px solid #eadbca;margin:13px 0}
+#main .radin-order-card .item,#main .radin-order-card .radin-order-credit{margin:12px 0;padding:13px;border:1px solid #e8d8c5;border-radius:14px;background:linear-gradient(145deg,#fff,#fff8ee)!important;color:#514638}
+#main .radin-order-card .radin-order-credit>strong{display:block;color:#71451f;font-size:13px;margin-bottom:8px}
+#main .radin-order-card label{color:#574737;font-weight:750}
+#main .radin-order-card input,#main .radin-order-card select,#main .radin-order-card textarea{color:#30271f;background:#fff;border:1px solid #dfcbb2}
+#main .radin-order-card .btn{min-height:44px;margin:5px 3px;padding:10px 14px;border:1px solid #bd7138;background:linear-gradient(135deg,#ef9b52,#d9772d);color:#2d1c10;font-weight:850;box-shadow:0 4px 12px rgba(178,95,37,.12)}
+#main .radin-order-card .btn.alt{border:1px solid #d8c1a4;background:linear-gradient(135deg,#fffaf2,#f1e4d3);color:#67472a}
+#main .radin-order-card .btn:disabled{opacity:.55;color:#6b6259;box-shadow:none}
+#main .radin-orders-pagination{margin-top:20px;border:1px solid #e3cfb6;border-radius:15px;background:linear-gradient(110deg,#fffaf2,#f5e8d8);color:#514333;font-weight:750}
+#main .radin-orders-pagination .btn{border:1px solid #d8c1a4;background:#fff;color:#67472a}
+#main .radin-orders-pagination .btn:disabled{opacity:.45}
+#main .products-hero-visual{margin-top:20px}
+#main .products-hero-product{border-color:#d9c3a6;box-shadow:0 10px 24px rgba(64,43,23,.14)}
+#main .products-hero-product figcaption{color:#493727;font-weight:850}
+#main .product-card,#main .product-variant-summary{color:#403326}
+#main .product-card .muted,#main .product-variant-summary .muted{color:#5d5145;font-weight:650}
+#main .product-card .btn{border:1px solid #d3b18a;background:linear-gradient(135deg,#fff8ec,#f0dfc8);color:#68431f}
+#main .product-card .btn.primary,#main .product-card .btn:not(.alt):not(.danger){background:linear-gradient(135deg,#ef9b52,#d9772d);border-color:#bd7138;color:#2d1c10}
+#main .product-card .btn.danger{background:#fff0ed;border-color:#e4b9ae;color:#8a3026}
+#main .products-intro .muted,#main .radin-orders-intro .muted{color:#625345}
+@media(max-width:650px){
+ #main .products-toolbar{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:11px}
+ #main .products-toolbar>.field:last-child{grid-column:1/-1}
+ .radin-section-hero{grid-template-columns:minmax(0,1fr) 104px;gap:8px;min-height:132px;padding:15px}
+ .radin-orders-hero-art{width:88px;height:82px;border-radius:18px}
+ .radin-orders-hero-art span{top:10px;right:10px;width:34px;height:34px;border-radius:11px;font-size:19px}
+ .radin-orders-hero-art i{left:10px;bottom:7px;font-size:25px}
+ .radin-orders-hero-art b{right:12px;bottom:6px;font-size:9px}
+ .radin-section-hero-copy strong{font-size:17px}
+ .radin-section-hero-copy small{font-size:10px}
+ #main .radin-order-card{padding:10px;border-radius:15px}
+ .radin-order-summary-meta{display:grid;gap:4px}
+ #main .radin-order-card .btn{width:100%;margin:5px 0}
+}
