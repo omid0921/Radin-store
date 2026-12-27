@@ -334,6 +334,7 @@ async function productPage(){
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" id="openImageStudio" type="button">استودیوی تصویر رادین</button><button class="btn" id="openProductForm" type="button">افزودن محصول جدید</button></div>
       </div>
+      <div id="productHeroVisual" class="products-hero-visual" aria-label="تصاویر واقعی محصولات رادین"></div>
       <div class="products-toolbar">
         <label class="field">جست‌وجوی محصول
           <input id="productSearch" type="search" placeholder="نام یا برند محصول را بنویسید...">
@@ -748,6 +749,13 @@ async function loadProducts(){
   const a=Array.isArray(d)?d:(d.products||[]);
   const studioProductSelect=document.getElementById("studioProductId");
   if(studioProductSelect){const selected=studioProductSelect.value;studioProductSelect.innerHTML='<option value="">انتخاب محصول</option>'+a.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");if(a.some(p=>p.id===selected))studioProductSelect.value=selected;}
+  const hero=document.getElementById("productHeroVisual");
+  if(hero){
+    const heroProducts=a.filter(p=>p.imageUrl).slice(0,3);
+    hero.innerHTML=heroProducts.length
+      ? '<div class="products-hero-copy"><span class="products-hero-kicker">RADIN · PRODUCT CONTROL</span><strong>همه‌چیزِ هر کالا،<br>در دسترس و قابل مدیریت</strong><small>قیمت، موجودی، تنوع و تصاویر؛ یکجا و روشن.</small></div><div class="products-hero-gallery">'+heroProducts.map((p,index)=>'<figure class="products-hero-product hero-product-'+index+'"><img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy"><figcaption>'+esc(p.name)+'</figcaption></figure>').join("")+'</div>'
+      : '<div class="products-hero-copy"><span class="products-hero-kicker">RADIN · PRODUCT CONTROL</span><strong>مدیریت حرفه‌ای محصولات رادین</strong><small>قیمت، موجودی، تنوع و تصاویر؛ یکجا و روشن.</small></div><div class="products-hero-orbit" aria-hidden="true"><span></span><i></i></div>';
+  }
   if(!a.length){host.textContent="هنوز محصولی ثبت نشده است.";return}
   const searchInput=document.getElementById("productSearch");
     const stockFilter=document.getElementById("productStockFilter");
@@ -818,14 +826,14 @@ function folderIcon(name) {
     <strong>${esc(p.name)}</strong>
     <div class="muted">${esc(p.brand||"برند ثبت نشده")}</div>
     <div class="product-card-stats">
-      ${(p.variants||[]).map(v=>`<span>فروش: ${money(v.retailPrice)}</span><span>${v.isActive===false?"غیرفعال · ":""}موجودی: ${quantity(v.stockQuantity)} عدد</span>`).join("")}
+      ${(p.variants||[]).map(v=>`<div class="product-variant-summary ${v.isActive===false?"is-inactive":""}"><strong>${esc(v.title||"تنوع بدون عنوان")}</strong><div class="product-variant-summary-prices"><span class="price-retail">فروش: ${money(v.retailPrice)}</span><span class="price-wholesale">عمده: ${money(v.wholesalePrice)}</span><span class="price-cost">خرید: ${money(v.purchasePrice)}</span><span class="stock-chip">موجودی: ${quantity(v.stockQuantity)} عدد</span></div><div class="product-variant-summary-actions"><button type="button" class="btn alt" data-open-variant-editor="${esc(p.id)}" data-variant-id="${esc(v.id)}">✎ ویرایش این تنوع</button><button type="button" class="btn danger" data-toggle-variant-active="${esc(v.id)}" data-next-active="${v.isActive===false?"true":"false"}">${v.isActive===false?"بازگردانی تنوع":"حذف امن تنوع"}</button></div></div>`).join("")}
     </div>
   </div>
 </div>
 <div class="product-card-actions">
   <span class="product-active-state ${p.isActive===false?"inactive":""}">${p.isActive===false?"غیرفعال":"فعال در ویترین"}</span>
-  <button type="button" class="btn alt" data-open-product-details="${esc(p.id)}">ویرایش محصول و تصاویر</button>
-  <button type="button" class="btn danger" data-toggle-product-active="${esc(p.id)}" data-next-active="${p.isActive===false?"true":"false"}">${p.isActive===false?"بازگردانی به ویترین":"حذف از ویترین"}</button>
+  <button type="button" class="btn alt product-edit-action" data-open-product-details="${esc(p.id)}" aria-label="ویرایش ${esc(p.name)}">✎ ویرایش محصول، قیمت و موجودی</button>
+  <button type="button" class="btn danger product-delete-action" data-toggle-product-active="${esc(p.id)}" data-next-active="${p.isActive===false?"true":"false"}" aria-label="${p.isActive===false?"بازگردانی":"حذف امن"} ${esc(p.name)}">${p.isActive===false?"↶ بازگردانی محصول":"⌫ حذف امن محصول"}</button>
   ${canReorder?`<button type="button" class="btn alt" data-product-order="${esc(p.id)}" data-direction="UP" ${index===0?"disabled":""}>↑ جابه‌جایی به بالا</button><button type="button" class="btn alt" data-product-order="${esc(p.id)}" data-direction="DOWN" ${index===visibleProducts.length-1?"disabled":""}>↓ جابه‌جایی به پایین</button>`:""}
 </div>
 <details class="product-details">
@@ -841,13 +849,13 @@ ${(p.variants||[]).map(v=>`
 <label class="field">برند<input name="brand" maxlength="120" value="${esc(p.brand||"")}"></label>
 <label class="field">توضیحات<textarea name="description" maxlength="4000">${esc(p.description||"")}</textarea></label>
 <label class="field">دسته‌بندی<select name="categoryId"><option value="">بدون دسته‌بندی</option>${flatCategories().map(({category,depth})=>`<option value="${esc(category.id)}" ${category.id===(p.categoryId||p.category?.id)?"selected":""}>${"　".repeat(depth)}${depth?"↳ ":""}${esc(category.name)}</option>`).join("")}</select></label>
-<div class="radin-variant-admin-heading"><strong>تنوع: ${esc(v.title)}</strong><span>${v.isActive===false?"غیرفعال در ویترین":"فعال در ویترین"}</span><button class="btn alt" type="button" data-toggle-variant-active="${esc(v.id)}" data-next-active="${v.isActive===false?"true":"false"}">${v.isActive===false?"فعال‌سازی تنوع":"غیرفعال‌کردن تنوع"}</button></div>
+<div class="radin-variant-admin-heading"><strong>تنوع: ${esc(v.title)}</strong><span>${v.isActive===false?"غیرفعال در ویترین":"فعال در ویترین"}</span><button class="btn alt" type="button" data-toggle-variant-active="${esc(v.id)}" data-next-active="${v.isActive===false?"true":"false"}">${v.isActive===false?"↶ بازگردانی تنوع":"⌫ حذف امن تنوع"}</button></div>
 <label class="field">عنوان تنوع<input name="title" required maxlength="120" value="${esc(v.title||"")}"></label>
 <label class="field">کد داخلی (SKU)<input name="sku" value="${esc(v.sku||"")}"></label>
 <label class="field">بارکد<input name="barcode" value="${esc(v.barcode||"")}"></label>
 <label class="field">قیمت خرید (تومان)<input name="purchasePrice" type="number" min="0" step="1" required value="${esc(v.purchasePrice||0)}"></label>
 <label class="field">قیمت فروش (تومان)<input name="retailPrice" type="number" min="0" step="1" required value="${esc(v.retailPrice||0)}"></label>
-<label class="field">قیمت همکاری (تومان)<input name="wholesalePrice" type="number" min="0" step="1" required value="${esc(v.wholesalePrice||0)}"></label>
+<label class="field">قیمت پایه عمده / همکاری (تومان)<input name="wholesalePrice" type="number" min="0" step="1" required value="${esc(v.wholesalePrice||0)}"></label>
 <section class="radin-17-price-display">
   <div class="radin-17-price-title">
     <strong>جدول کامل ۱۷ قیمت فروش</strong>
@@ -885,7 +893,8 @@ ${(p.variants||[]).map(v=>`
     <div class="radin-17-price-row"><span>۱۰ تا ۹۹ عدد</span><strong>${money(v.wholesaleCheque3MonthTier2Price)}</strong></div>
     <div class="radin-17-price-row"><span>۱۰۰ عدد به بالا</span><strong>${money(v.wholesaleCheque3MonthTier3Price)}</strong></div>
   </div>
-  <p class="radin-settings-hint">این قیمت‌ها برای نمایش هستند و مستقیماً از اطلاعات محاسبه‌شده سرور دریافت می‌شوند. برای تغییر قیمت‌ها، فقط فیلدهای ورودی بالا را ویرایش کنید.</p>
+  <p class="radin-settings-hint">قیمت پایه عمده از فیلد قابل ویرایش بالای همین فرم کنترل می‌شود. تخفیف پله‌های عمده نقدی و نرخ چک از تنظیمات قیمت‌گذاری رادین قابل تغییر است؛ قیمت‌های این جدول به‌صورت خودکار توسط سرور محاسبه می‌شوند.</p>
+  <button type="button" class="btn alt" data-open-pricing-settings>تنظیم درصد پله‌های عمده و نرخ چک</button>
 </section>
 <section class="radin-warranty-fields">
 <h3>مدیریت ضمانت این کالا</h3>
@@ -1073,19 +1082,34 @@ if(productOrder){
  }
  return;
 }
+const openVariantEditor=event.target.closest("[data-open-variant-editor]");
+if(openVariantEditor){
+ const card=openVariantEditor.closest(".product-card");
+ const details=card?.querySelector(".product-details");
+ if(details){
+  details.open=true;
+  details.scrollIntoView({behavior:"smooth",block:"start"});
+  const form=Array.from(details.querySelectorAll("[data-edit-product-form]")).find(item=>item.dataset.variantId===openVariantEditor.dataset.variantId);
+  const field=form?.querySelector('input[name="retailPrice"]');
+  if(field)setTimeout(()=>field.focus({preventScroll:true}),250);
+ }
+ return;
+}
 const openDetails=event.target.closest("[data-open-product-details]");
-if(openDetails){const details=openDetails.closest(".product-card")?.querySelector(".product-details");if(details){details.open=true;details.scrollIntoView({behavior:"smooth",block:"start"});}return;}
+if(openDetails){const details=openDetails.closest(".product-card")?.querySelector(".product-details");if(details){details.open=true;details.scrollIntoView({behavior:"smooth",block:"start"});const firstEditor=details.querySelector("[data-edit-product-form] input[name='retailPrice']");if(firstEditor)setTimeout(()=>firstEditor.focus({preventScroll:true}),250);}return;}
 const toggleActive=event.target.closest("[data-toggle-product-active]");
 if(toggleActive){
  const productId=toggleActive.dataset.toggleProductActive;
  const nextActive=toggleActive.dataset.nextActive==="true";
- const promptText=nextActive?"این محصول دوباره در ویترین مشتریان نمایش داده شود؟":"این محصول از ویترین حذف شود؟ سوابق سفارش، حسابداری، خرید و گردش انبار حفظ می‌شوند و امکان بازگردانی وجود دارد.";
+ const promptText=nextActive?"محصول دوباره در ویترین مشتریان نمایش داده شود؟":"حذف امن محصول: کالا از ویترین مشتریان خارج می‌شود، اما اطلاعات، تنوع‌ها، سفارش‌ها، سوابق حسابداری و گردش انبار حذف نمی‌شوند و امکان بازگردانی وجود دارد. ادامه می‌دهی؟";
  if(!confirm(promptText))return;
  toggleActive.disabled=true;
  try{await api("/admin/products/"+encodeURIComponent(productId),{method:"PATCH",body:JSON.stringify({isActive:nextActive})});await loadProducts();}
  catch(error){alert("تغییر وضعیت محصول انجام نشد: "+error.message);toggleActive.disabled=false;}
  return;
 }
+const pricingSettingsButton=event.target.closest("[data-open-pricing-settings]");
+if(pricingSettingsButton){document.getElementById("pricingTab")?.click();return;}
 const toggleVariant=event.target.closest("[data-toggle-variant-active]");
 if(toggleVariant){
   const nextActive=toggleVariant.dataset.nextActive==="true";
