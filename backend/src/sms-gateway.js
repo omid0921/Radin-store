@@ -16,11 +16,9 @@ function gatewayConfig() {
 }
 
 function safeGatewayErrorDetail(body) {
-  const detail = typeof body?.message === "string"
-    ? body.message
-    : typeof body?.error === "string"
-      ? body.error
-      : "";
+  const detail = [body?.error, body?.message]
+    .filter(value => typeof value === "string" && value.trim())
+    .join(": ");
   return detail
     .replace(/(?:\+?98|0)9[0-9]{9}/g, "[mobile]")
     .replace(/\s+/g, " ")
