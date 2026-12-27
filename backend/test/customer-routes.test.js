@@ -70,7 +70,7 @@ test("OTP request IP limits are shared across API instances through PostgreSQL",
   assert.match(requestRoute, /hashtext\(\$\{ip\}\),\s*hashtext\('radin-customer-login-ip'\)/);
   assert.match(requestRoute, /requestedIp:\s*ip/);
   assert.match(requestRoute, /ipRequestCount\s*>=\s*10/);
-  assert.match(requestRoute, /requestResult === "IP_RATE_LIMIT"/);
+  assert.match(requestRoute, /requestResult\.status === "IP_RATE_LIMIT"/);
   assert.match(routes, /requestedIp:\s*ip/);
   assert.match(await readFile(new URL("../prisma/schema.prisma", import.meta.url), "utf8"), /@@index\(\[requestedIp,\s*purpose,\s*createdAt\]\)/);
 });
