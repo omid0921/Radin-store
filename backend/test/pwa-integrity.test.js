@@ -152,6 +152,8 @@ test("contact action accurately describes the customer feedback form", () => {
   const styles = readFileSync(resolve(pwaRoot, "styles.css"), "utf8");
   assert.ok(html.includes('data-radin-feedback-open>ثبت پیشنهاد یا پیگیری'));
   assert.ok(!html.includes("گپ با دستیار رادین"));
+  assert.ok(!html.includes("نسخه آزمایشی ویترین مشتریان"));
+  assert.ok(html.includes("فروشگاه آنلاین موبایل و لوازم دیجیتال"));
   assert.ok(feedback.includes("data-radin-feedback-open"));
   assert.ok(styles.includes(".radin-feedback-entry"));
 });
