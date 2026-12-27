@@ -133,19 +133,43 @@ async function dashboard(){
   <div><h1>پنل مدیریت رادین</h1><div class="muted">انتخاب هوشمندانه، خرید مطمئن</div></div>
   <button class="btn alt" id="logout">خروج از حساب</button>
  </header>
- <nav>
-  <button class="btn active" id="homeTab">نمای کلی</button>
-  <button class="btn alt" id="productsTab">محصولات</button>
-  <button class="btn alt" id="categoriesTab">دسته‌بندی‌ها</button>
-  <button class="btn alt" id="ordersTab">سفارش‌ها</button>
-  <button class="btn alt" id="customerReturnsTab">مرجوعی مشتریان</button>
-        <button class="btn alt" id="wholesaleTab">همکاری‌ها</button>
-<button class="btn alt" id="pricingTab">تنظیمات قیمت</button>
-  <button class="btn alt radin-cheques-dashboard-button" id="chequesTab"><span>دفتر چک</span><span id="chequesDashboardBadge" class="radin-cheques-dashboard-badge">…</span></button>
-<button class="btn alt" id="cashAccountsTab">صندوق و بانک</button>
-<button class="btn alt" id="financeTab">درآمد و هزینه</button><button class="btn alt" id="chartOfAccountsTab">کدینگ حساب‌ها</button><button class="btn alt" id="financialStatementsTab">صورت‌های مالی</button><button class="btn alt" id="clubContentTab">مدیریت باشگاه</button><button class="btn alt" id="clubAutomationTab">مدیریت هوشمند باشگاه</button><button class="btn alt" id="clubNewsTab">خبرهای فناوری</button><button class="btn alt" id="clubReferralSettingsTab">اعتبار معرفی دوستان</button><button class="btn alt" id="clubPollsTab">نظرسنجی‌ها</button><button class="btn alt" id="clubContestsTab">مسابقات باشگاه</button><button class="btn alt" id="clubFeedbackTab">پیام‌های کاربران</button><button class="btn alt" id="productReviewsTab">نظرات محصولات</button><button class="btn alt" id="clubPointsTab">امتیازها و هدایا</button><button class="btn alt" id="receivablesPayablesTab">بدهکاران و بستانکاران</button><button class="btn alt" id="suppliersTab">تأمین‌کنندگان</button><button class="btn alt" id="warrantyCenterTab">مرکز ضمانت</button><button class="btn alt" id="serviceCasesTab">خدمات پس از فروش</button><button class="btn alt" id="radinCodesTab">مرکز کدهای رادین</button><button class="btn alt" id="radinLabelTab">طراحی و چاپ لیبل</button><button class="btn alt" id="radinScannerTab">اسکنر و QR برند</button><button class="btn alt" id="inventoryCountTab">انبارگردانی</button><button class="btn alt" id="inventoryMovementTab">گردش سرمایه انبار</button>
-<button class="btn" id="posTab">صندوق فروش</button>
-<button class="btn alt" id="inventoryValueTab">ارزش موجودی</button><button class="btn alt" id="comboBasketsTab">مدیریت سبدهای آماده</button><button class="btn alt" id="customersTab" onclick="customersPage()">مدیریت مشتریان</button>
+ <nav class="radin-admin-navigation" aria-label="بخش‌های مدیریت رادین">
+  <section class="radin-admin-nav-group radin-nav-sales">
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">▣</span><div><strong>فروشگاه و سفارش‌ها</strong><small>مدیریت کالا، فروش و درخواست‌های مشتریان</small></div></div>
+   <div class="radin-admin-nav-items">
+    <button class="btn active" id="homeTab">نمای کلی</button><button class="btn alt" id="productsTab">محصولات</button><button class="btn alt" id="categoriesTab">دسته‌بندی‌ها</button><button class="btn alt" id="ordersTab">سفارش‌ها</button><button class="btn alt" id="customerReturnsTab">مرجوعی مشتریان</button><button class="btn alt" id="posTab">صندوق فروش</button><button class="btn alt" id="comboBasketsTab">سبدهای آماده</button><button class="btn alt" id="pricingTab">تنظیمات قیمت</button>
+   </div>
+  </section>
+  <section class="radin-admin-nav-group radin-nav-inventory">
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">⬡</span><div><strong>انبار و تأمین کالا</strong><small>کنترل موجودی، خرید و گردش کالا</small></div></div>
+   <div class="radin-admin-nav-items">
+    <button class="btn alt" id="suppliersTab">تأمین‌کنندگان</button><button class="btn alt" id="inventoryCountTab">انبارگردانی</button><button class="btn alt" id="inventoryMovementTab">گردش سرمایه انبار</button><button class="btn alt" id="inventoryValueTab">ارزش موجودی</button>
+   </div>
+  </section>
+  <section class="radin-admin-nav-group radin-nav-finance">
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">◈</span><div><strong>مالی و حسابداری</strong><small>صندوق، چک‌ها و گزارش‌های مالی</small></div></div>
+   <div class="radin-admin-nav-items">
+    <button class="btn alt radin-cheques-dashboard-button" id="chequesTab"><span>دفتر چک</span><span id="chequesDashboardBadge" class="radin-cheques-dashboard-badge">…</span></button><button class="btn alt" id="cashAccountsTab">صندوق و بانک</button><button class="btn alt" id="financeTab">درآمد و هزینه</button><button class="btn alt" id="chartOfAccountsTab">کدینگ حساب‌ها</button><button class="btn alt" id="financialStatementsTab">صورت‌های مالی</button><button class="btn alt" id="receivablesPayablesTab">بدهکاران و بستانکاران</button>
+   </div>
+  </section>
+  <section class="radin-admin-nav-group radin-nav-people">
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">◎</span><div><strong>مشتریان و باشگاه رادین</strong><small>ارتباط با مشتریان و مدیریت باشگاه</small></div></div>
+   <div class="radin-admin-nav-items">
+    <button class="btn alt" id="customersTab" onclick="customersPage()">مدیریت مشتریان</button><button class="btn alt" id="wholesaleTab">همکاری‌ها</button><button class="btn alt" id="clubContentTab">مدیریت باشگاه</button><button class="btn alt" id="clubAutomationTab">مدیریت هوشمند باشگاه</button><button class="btn alt" id="clubNewsTab">خبرهای فناوری</button><button class="btn alt" id="clubReferralSettingsTab">اعتبار معرفی دوستان</button><button class="btn alt" id="clubPollsTab">نظرسنجی‌ها</button><button class="btn alt" id="clubContestsTab">مسابقات باشگاه</button><button class="btn alt" id="clubFeedbackTab">پیام‌های کاربران</button><button class="btn alt" id="productReviewsTab">نظرات محصولات</button><button class="btn alt" id="clubPointsTab">امتیازها و هدایا</button>
+   </div>
+  </section>
+  <section class="radin-admin-nav-group radin-nav-tools">
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">✧</span><div><strong>ابزارها و هویت رادین</strong><small>کدها، لیبل و ابزارهای شناسایی</small></div></div>
+   <div class="radin-admin-nav-items">
+    <button class="btn alt" id="radinCodesTab">مرکز کدهای رادین</button><button class="btn alt" id="radinLabelTab">طراحی و چاپ لیبل</button><button class="btn alt" id="radinScannerTab">اسکنر و QR برند</button>
+   </div>
+  </section>
+  <section class="radin-admin-nav-group radin-nav-support">
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">◇</span><div><strong>ضمانت و خدمات</strong><small>پیگیری سوابق و درخواست‌های خدماتی</small></div></div>
+   <div class="radin-admin-nav-items">
+    <button class="btn alt" id="warrantyCenterTab">مرکز ضمانت</button><button class="btn alt" id="serviceCasesTab">خدمات پس از فروش</button>
+   </div>
+  </section>
  </nav>
  <main id="main">
   <section class="panel"><h2>خوش آمدید</h2><p class="muted">در حال آماده‌سازی گزارش مدیریت فروشگاه...</p></section>
