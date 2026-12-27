@@ -3567,3 +3567,24 @@ body:not(:has(.login-screen)) .btn{min-height:44px}
   #main .product-card-actions .product-edit-action,
   #main .product-card-actions .product-delete-action{grid-column:span 1;min-height:48px}
 }
+
+
+#main .product-card-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+#main .product-variant-summary{
+  min-width:0;padding:10px;border:1px solid #e6d4bd;border-radius:13px;
+  background:linear-gradient(145deg,#fff,#fbf3e8);
+  box-shadow:0 4px 12px rgba(67,47,27,.055)
+}
+#main .product-variant-summary.is-inactive{background:linear-gradient(145deg,#f6f3ef,#eeeae3);border-color:#d8d0c5}
+#main .product-variant-summary>strong{display:block;color:#403326;font-size:12px;margin-bottom:7px}
+#main .product-variant-summary-prices{display:flex;flex-wrap:wrap;gap:5px}
+#main .product-variant-summary-prices span{padding:4px 7px;border-radius:8px;font-size:10px;font-weight:700;color:#493b2d;background:#f4e9db}
+#main .product-variant-summary-prices .stock-chip{background:#eaf2e9;color:#315b3c}
+#main .product-variant-summary-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+#main .product-variant-summary-actions .btn{min-height:40px;padding:7px 8px;font-size:11px;white-space:normal}
+#main .product-variant-summary-actions .btn.alt{background:#fff8ed;border:1px solid #dfc59f;color:#70491f}
+#main .product-variant-summary-actions .btn.danger{background:#fff2ef;border:1px solid #e7c2b9;color:#8f3027}
+@media(max-width:650px){
+  #main .product-card-stats{grid-template-columns:1fr}
+  #main .product-variant-summary-actions .btn{min-height:44px}
+}
