@@ -54,6 +54,46 @@ test("service-worker precaches the exact versioned stylesheet URLs used by the s
   assert.ok(source.includes("'./radin-search-refinement.css?v=137'"));
 });
 
+test("versioned storefront styles are included in the offline shell cache", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const source = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=142'));
+  assert.ok(html.includes('radin-search-refinement.css?v=137'));
+  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=142'"));
+  assert.ok(source.includes("'./radin-search-refinement.css?v=137'"));
+});
+
+test("corrupt or malformed saved carts cannot stop storefront startup", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  assert.ok(app.includes("function readStoredCart(){"));
+  assert.ok(app.includes("cart: readStoredCart()"));
+  assert.ok(app.includes("if(!Array.isArray(saved))return [];"));
+  assert.ok(app.includes("localStorage.removeItem('radin-cart')"));
+  assert.ok(!app.includes("cart: JSON.parse(localStorage.getItem('radin-cart')"));
+});
+
+test("customer account sessions survive temporary API failures", () => {
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  const start = account.indexOf("  async function loadProfile()");
+  const end = account.indexOf("  async function loadOrders()", start);
+  const profile = account.slice(start, end);
+  assert.ok(profile.includes("response.status === 401"));
+  assert.ok(profile.includes("Keep the saved session on network/server failures"));
+  assert.equal((profile.match(/localStorage.removeItem\('radin-customer-token'\)/g) || []).length, 1);
+});
+
+test("bottom navigation closes both drawers and tracks their open state", () => {
+  const navigation = readFileSync(resolve(pwaRoot, "radin-bottom-navigation.js"), "utf8");
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  assert.ok(navigation.includes("document.getElementById('cartClose')?.click();"));
+  assert.ok(navigation.includes("radin:cart-opened"));
+  assert.ok(navigation.includes("radin:cart-closed"));
+  assert.ok(navigation.includes("radin:account-opened"));
+  assert.ok(app.includes("new Event(open?'radin:cart-opened':'radin:cart-closed')"));
+  assert.ok(account.includes("new Event('radin:account-opened')"));
+});
+
 test("PWA manifest and Pages function routing config are valid JSON", () => {
   const manifest = JSON.parse(readFileSync(resolve(pwaRoot, "manifest.webmanifest"), "utf8"));
   const routes = JSON.parse(readFileSync(resolve(pwaRoot, "_routes.json"), "utf8"));
