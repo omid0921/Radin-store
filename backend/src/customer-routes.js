@@ -92,6 +92,24 @@ router.post("/request-otp", async (req, res, next) => {
       });
     }
 
+    // Persist the rolling OTP request limits in PostgreSQL so restarts or
+    // multiple Render instances cannot reset the per-mobile and per-IP caps.
+    const rateWindowStart = new Date(Date.now() - 15 * 60 * 1000);
+    const [mobileRequestCount, ipRequestCount] = await Promise.all([
+      prisma.customerOtp.count({
+        where: { mobile, purpose: "LOGIN", createdAt: { gt: rateWindowStart } }
+      }),
+      ip === "unknown" ? Promise.resolve(0) : prisma.customerOtp.count({
+        where: { requestedIp: ip, purpose: "LOGIN", createdAt: { gt: rateWindowStart } }
+      })
+    ]);
+
+    if (mobileRequestCount >= 3 || ipRequestCount >= 10) {
+      return res.status(429).json({
+        message: "تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید."
+      });
+    }
+
     const code = generateOtp();
     const now = new Date();
 
