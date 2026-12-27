@@ -27,6 +27,17 @@ test("customer OTP request and verification routes exist", () => {
   assert.match(routes, /OTP_RESEND_MS\s*=\s*60\s*\*\s*1000/);
 });
 
+test("OTP request limits persist in PostgreSQL across process restarts", () => {
+  const start = routes.indexOf('router.post("/request-otp"');
+  const end = routes.indexOf('router.post("/verify-otp"', start);
+  const requestRoute = routes.slice(start, end);
+  assert.notEqual(start, -1);
+  assert.match(requestRoute, /tx\.customerOtp\.count/);
+  assert.match(requestRoute, /mobileRequestCount\s*>=\s*3/);
+  assert.match(requestRoute, /pg_advisory_xact_lock\(hashtext\(\$\{mobile\}\)/);
+  assert.match(requestRoute, /prisma\.\$transaction/);
+});
+
 test("private customer routes require customer authentication", () => {
   for (const route of [
     /router\.get\("\/me",\s*requireCustomerAuth/,

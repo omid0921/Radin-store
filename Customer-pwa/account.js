@@ -17,18 +17,26 @@
     $('accountMessage').style.color = error ? '#b42318' : '#287a48';
   };
 
+  let lastAccountTrigger = null;
+
   const openAccount = async () => {
+    lastAccountTrigger = document.activeElement;
     document.getElementById("cartPanel")?.classList.add("hidden");
     document.getElementById("overlay")?.classList.add("hidden");
     $('accountPanel').classList.remove('hidden');
     $('accountAccountOverlay')?.classList.remove('hidden');
+    $('accountClose').focus();
+    window.dispatchEvent(new Event('radin:cart-closed'));
+    window.dispatchEvent(new Event('radin:account-opened'));
     message('');
     if (localStorage.getItem('radin-customer-token')) await loadProfile();
   };
 
   const closeAccount = () => {
+    const restoreFocus = $('accountPanel').contains(document.activeElement);
     $('accountPanel').classList.add('hidden');
     $('accountAccountOverlay')?.classList.add('hidden');
+    if (restoreFocus && lastAccountTrigger?.isConnected) lastAccountTrigger.focus();
     window.dispatchEvent(new Event('radin:account-closed'));
   };
 
@@ -118,19 +126,30 @@
   async function loadProfile() {
     try {
       const response = await api('/me');
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'نشست معتبر نیست.');
+      const data = await response.json().catch(() => ({}));
+
+      if (response.status === 401) {
+        localStorage.removeItem('radin-customer-token');
+        window.dispatchEvent(new Event('radin:customer-logged-out'));
+        $('accountProfile').classList.add('hidden');
+        $('accountLogin').classList.remove('hidden');
+        message(data.message || 'نشست حساب کاربری منقضی شده است؛ دوباره وارد شو.', true);
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(data.message || 'دریافت اطلاعات حساب در حال حاضر ممکن نیست.');
+      }
 
       $('accountLogin').classList.add('hidden');
       $('accountProfile').classList.remove('hidden');
       $('accountWelcome').textContent = `سلام ${data.customer.fullName} عزیز`;
       loadWholesaleApplications();
     } catch (error) {
-      localStorage.removeItem('radin-customer-token');
-      window.dispatchEvent(new Event('radin:customer-logged-out'));
+      // Keep the saved session on network/server failures; only an explicit 401 revokes it.
       $('accountProfile').classList.add('hidden');
       $('accountLogin').classList.remove('hidden');
-      if (error.message) message(error.message, true);
+      message(error.message || 'ارتباط با سرور برقرار نشد؛ نشست حساب شما محفوظ است.', true);
     }
   }
 
@@ -603,8 +622,10 @@
   }
 
   async function logout() {
+    let serverRevoked = false;
     try {
-      await api('/logout', { method: 'POST' });
+      const response = await api('/logout', { method: 'POST' });
+      serverRevoked = response.ok || response.status === 401;
     } catch {}
     localStorage.removeItem('radin-customer-token');
     window.dispatchEvent(new Event('radin:customer-logged-out'));
@@ -614,7 +635,12 @@
     $('accountFullName').value = '';
     $('otpSection').classList.add('hidden');
     $('accountNameLabel').classList.add('hidden');
-    message('از حساب کاربری خارج شدی.');
+    message(
+      serverRevoked
+        ? 'از حساب کاربری خارج شدی.'
+        : 'از این دستگاه خارج شدی؛ اما ارتباط با سرور برقرار نشد و لغو نشست در سرور تأیید نشد.',
+      !serverRevoked
+    );
   }
 
   $('accountOpen').addEventListener('click', openAccount);

@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v143-mobile-nav-polish';
+const CACHE = 'radin-customer-v144-offline-versioned-assets';
 const RUNTIME = 'radin-customer-runtime-v31';
 
 const CORE = [
@@ -8,7 +8,9 @@ const CORE = [
   './radin-photo-banners.css',
   './radin-visual-redesign.css',
   './radin-2026-photo-editorial.css',
+  './radin-2026-photo-editorial.css?v=142',
   './radin-search-refinement.css',
+  './radin-search-refinement.css?v=137',
   './assets/radin-homepage-atmosphere.svg',
   './mobile-layout-correction.css',
   './radin-brand-identity.css',

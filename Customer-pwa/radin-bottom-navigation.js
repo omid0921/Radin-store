@@ -18,10 +18,11 @@
 
   const action=item.dataset.bottomNav;
   if(action==='home'||action==='categories'){
-   // The account drawer must never trap the customer on top of the storefront.
+   // Close either drawer before navigating to the requested storefront section.
+   document.getElementById('cartClose')?.click();
    window.RadinCustomerAuth?.closeAccount?.();
    setActive(item);
-   return; // Let the anchor navigate to the requested storefront section.
+   return;
   }
 
   if(action==='cart'){
@@ -36,6 +37,23 @@
    setActive(item);
    document.getElementById('accountOpen')?.click();
   }
+ });
+
+ window.addEventListener('radin:account-opened',()=>{
+  const account=nav.querySelector('[data-bottom-nav="account"]');
+  if(account)setActive(account);
+ });
+
+ window.addEventListener('radin:cart-opened',()=>{
+  const cart=nav.querySelector('[data-bottom-nav="cart"]');
+  if(cart)setActive(cart);
+ });
+
+ window.addEventListener('radin:cart-closed',()=>{
+  const accountPanel=document.getElementById('accountPanel');
+  const target=accountPanel&&!accountPanel.classList.contains('hidden')?'account':'home';
+  const item=nav.querySelector('[data-bottom-nav="'+target+'"]');
+  if(item)setActive(item);
  });
 
  window.addEventListener('radin:account-closed',()=>{

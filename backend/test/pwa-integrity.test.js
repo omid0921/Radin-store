@@ -45,6 +45,65 @@ test("service-worker core files all exist", () => {
   for (const path of paths) assertLocalFile(pwaRoot, path, "Service worker core asset");
 });
 
+test("service-worker precaches the exact versioned stylesheet URLs used by the storefront", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const source = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=142'));
+  assert.ok(html.includes('radin-search-refinement.css?v=137'));
+  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=142'"));
+  assert.ok(source.includes("'./radin-search-refinement.css?v=137'"));
+});
+
+test("versioned storefront styles are included in the offline shell cache", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const source = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=142'));
+  assert.ok(html.includes('radin-search-refinement.css?v=137'));
+  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=142'"));
+  assert.ok(source.includes("'./radin-search-refinement.css?v=137'"));
+});
+
+test("corrupt or malformed saved carts cannot stop storefront startup", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  assert.ok(app.includes("function readStoredCart(){"));
+  assert.ok(app.includes("cart: readStoredCart()"));
+  assert.ok(app.includes("if(!Array.isArray(saved))return [];"));
+  assert.ok(app.includes("localStorage.removeItem('radin-cart')"));
+  assert.ok(!app.includes("cart: JSON.parse(localStorage.getItem('radin-cart')"));
+});
+
+test("customer account sessions survive temporary API failures", () => {
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  const start = account.indexOf("  async function loadProfile()");
+  const end = account.indexOf("  async function loadOrders()", start);
+  const profile = account.slice(start, end);
+  assert.ok(profile.includes("response.status === 401"));
+  assert.ok(profile.includes("Keep the saved session on network/server failures"));
+  assert.equal((profile.match(/localStorage.removeItem\('radin-customer-token'\)/g) || []).length, 1);
+});
+
+test("customer logout distinguishes local sign-out from server session revocation", () => {
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  const start = account.indexOf("  async function logout()");
+  const end = account.indexOf("  $('accountOpen').addEventListener", start);
+  const logout = account.slice(start, end);
+  assert.ok(logout.includes("serverRevoked = response.ok || response.status === 401"));
+  assert.ok(logout.includes("لغو نشست در سرور تأیید نشد"));
+  assert.ok(logout.includes("localStorage.removeItem('radin-customer-token')"));
+});
+
+test("bottom navigation closes both drawers and tracks their open state", () => {
+  const navigation = readFileSync(resolve(pwaRoot, "radin-bottom-navigation.js"), "utf8");
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  assert.ok(navigation.includes("document.getElementById('cartClose')?.click();"));
+  assert.ok(navigation.includes("radin:cart-opened"));
+  assert.ok(navigation.includes("radin:cart-closed"));
+  assert.ok(navigation.includes("radin:account-opened"));
+  assert.ok(app.includes("new Event(open?'radin:cart-opened':'radin:cart-closed')"));
+  assert.ok(account.includes("new Event('radin:account-opened')"));
+});
+
 test("PWA manifest and Pages function routing config are valid JSON", () => {
   const manifest = JSON.parse(readFileSync(resolve(pwaRoot, "manifest.webmanifest"), "utf8"));
   const routes = JSON.parse(readFileSync(resolve(pwaRoot, "_routes.json"), "utf8"));
@@ -74,6 +133,47 @@ test("storefront SEO metadata and local business structured data are valid", () 
   assert.ok(robots.includes("Disallow: /api/"));
   assert.ok(robots.includes("Sitemap: https://radin-store.pages.dev/sitemap.xml"));
   assert.ok(sitemap.includes("<loc>https://radin-store.pages.dev/</loc>"));
+});
+
+test("cart and account drawers support Escape and return keyboard focus", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  assert.ok(app.includes("event.key==='Escape'&&!$('#cartPanel').classList.contains('hidden')"));
+  assert.ok(app.includes("lastCartTrigger=document.activeElement"));
+  assert.ok(app.includes("lastCartTrigger.focus()"));
+  assert.ok(account.includes("lastAccountTrigger = document.activeElement"));
+  assert.ok(account.includes("lastAccountTrigger.focus()"));
+  assert.ok(account.includes("$('accountClose').focus()"));
+});
+
+test("customer contact actions open the correct communication and feedback workflows", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const feedback = readFileSync(resolve(pwaRoot, "club-feedback.js"), "utf8");
+  const styles = readFileSync(resolve(pwaRoot, "styles.css"), "utf8");
+  assert.ok(html.includes('href="https://wa.me/989215742196?text=سلام%20رادین"'));
+  assert.ok(html.includes('href="tel:+989215742196">می‌خوام صحبت کنم'));
+  assert.ok(html.includes('data-radin-feedback-category="SUGGESTION">یه پیشنهاد دارم'));
+  assert.ok(html.includes('data-radin-feedback-category="OTHER">می‌خوام نظرم رو بگم'));
+  assert.ok(html.includes('data-radin-feedback-mine>پیگیری درخواست من'));
+  assert.ok(!html.includes("گپ با دستیار رادین"));
+  assert.ok(!html.includes("نسخه آزمایشی ویترین مشتریان"));
+  assert.ok(html.includes("فروشگاه آنلاین موبایل و لوازم دیجیتال"));
+  assert.ok(feedback.includes("category: button.dataset.radinFeedbackCategory"));
+  assert.ok(feedback.includes('mine: button.hasAttribute("data-radin-feedback-mine")'));
+  assert.ok(feedback.includes('if(options.mine) el("rfMineLoad").click();'));
+  assert.ok(styles.includes(".radin-contact-quick-actions"));
+});
+
+test("storefront declares a canonical URL and baseline browser security headers", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const headers = readFileSync(resolve(pwaRoot, "_headers"), "utf8");
+  const robots = readFileSync(resolve(pwaRoot, "robots.txt"), "utf8");
+  assert.ok(html.includes('<link rel="canonical" href="https://radin-store.pages.dev/">'));
+  assert.ok(headers.includes("X-Content-Type-Options: nosniff"));
+  assert.ok(headers.includes("Referrer-Policy: strict-origin-when-cross-origin"));
+  assert.ok(headers.includes("X-Frame-Options: DENY"));
+  assert.ok(headers.includes("Permissions-Policy: camera=(), microphone=(self), geolocation=()"));
+  assert.ok(robots.includes("Disallow: /admin/"));
 });
 
 test("mobile header brand and quick actions keep a visible, touch-friendly identity", () => {
@@ -247,7 +347,7 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(editorial.includes('min-height:126px!important;max-height:126px!important'));
   assert.ok(editorial.includes('object-fit:contain!important'));
   assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
-  assert.ok(worker.includes("radin-customer-v143-mobile-nav-polish"));
+  assert.ok(worker.includes("radin-customer-v144-offline-versioned-assets"));
 });
 
 
@@ -352,7 +452,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v143-mobile-nav-polish"));
+  assert.ok(worker.includes("radin-customer-v144-offline-versioned-assets"));
 });
 
 
@@ -366,7 +466,7 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v143-mobile-nav-polish"));
+  assert.ok(worker.includes("radin-customer-v144-offline-versioned-assets"));
 });
 
 
@@ -380,7 +480,7 @@ test("mobile action grid children must be auto-placed and cable photos fill thei
   assert.ok(html.includes('>.topbar-actions>button#accountOpen span'));
   assert.ok(editorial.includes("/* RADIN CABLE PHOTO FILL RECOVERY v132"));
   assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
-  assert.ok(worker.includes("radin-customer-v143-mobile-nav-polish"));
+  assert.ok(worker.includes("radin-customer-v144-offline-versioned-assets"));
   assert.ok(worker.includes("radin-customer-runtime-v31"));
 });
 
@@ -426,10 +526,16 @@ test("production deploy verification matches the current PWA cache and editorial
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   const workflow = readFileSync(resolve(pwaRoot, "../.github/workflows/radin-cloudflare-pages-deploy.yml"), "utf8");
-  assert.ok(worker.includes("radin-customer-v143-mobile-nav-polish"));
+  assert.ok(worker.includes("radin-customer-v144-offline-versioned-assets"));
   assert.ok(html.includes("radin-2026-photo-editorial.css?v=142"));
-  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v143-mobile-nav-polish"));
+  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v144-offline-versioned-assets"));
   assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=142"));
+  assert.ok(workflow.includes("x-content-type-options: *nosniff"));
+  assert.ok(workflow.includes("referrer-policy: *strict-origin-when-cross-origin"));
+  assert.ok(workflow.includes("permissions-policy:.*microphone="));
+  assert.ok(workflow.includes("/api/health?radin_verify=$GITHUB_SHA"));
+  assert.ok(workflow.includes('"database":"connected"'));
+  assert.ok(workflow.includes('rel="canonical"'));
 });
 
 
@@ -443,6 +549,6 @@ test("v143 mobile bottom navigation uses refined icon tiles and preserves touch 
   assert.ok(styles.includes(".radin-bottom-item.is-active .radin-bottom-icon"));
   assert.ok(styles.includes("min-height:58px"));
   assert.ok(styles.includes("prefers-reduced-motion:reduce"));
-  assert.ok(worker.includes("radin-customer-v143-mobile-nav-polish"));
-  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v143-mobile-nav-polish"));
+  assert.ok(worker.includes("radin-customer-v144-offline-versioned-assets"));
+  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v144-offline-versioned-assets"));
 });
