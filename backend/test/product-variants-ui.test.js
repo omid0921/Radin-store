@@ -28,6 +28,11 @@ test("existing products can receive a new variant without creating a duplicate p
   assert.ok(server.includes('app.post("/admin/products/:productId/variants"'));
 });
 
+test("product gallery renders one control for each direction per image", () => {
+  const admin = read("Customer-pwa/admin/admin/app.js");
+  assert.equal((admin.match(/data-direction="up"/g) || []).length, 1);
+  assert.equal((admin.match(/data-direction="down"/g) || []).length, 1);
+});
 test("customer catalogue and detail show the exact stock for every variant", () => {
   const app = read("Customer-pwa/app.js");
   const detail = read("Customer-pwa/detail.js");
