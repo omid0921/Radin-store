@@ -77,7 +77,7 @@ jobs:
                curl --silent --show-error --fail "https://radin-store.pages.dev/app.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-app.js &&
                curl --silent --show-error --fail "https://radin-store.pages.dev/radin-search-refinement.css?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-search.css; then
               if grep -Fq "$EXPECTED_CACHE" /tmp/radin-production-sw.js &&
-                 grep -Fq 'radin-2026-photo-editorial.css?v=136' /tmp/radin-production-index.html &&
+                 grep -Fq 'radin-2026-photo-editorial.css?v=142' /tmp/radin-production-index.html &&
                  grep -Fq 'radin-search-refinement.css?v=137' /tmp/radin-production-index.html &&
                  grep -Fq 'radin-voice-search.is-listening' /tmp/radin-production-search.css &&
                  grep -Fq "recognition.lang='fa-IR'" /tmp/radin-production-app.js &&

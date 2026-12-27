@@ -420,3 +420,14 @@ test("empty curated collections stay as complete photo cards without duplicate e
   assert.ok(editorial.includes(".combo-collection-card:last-child:nth-child(odd)"));
   assert.ok(editorial.includes(".combo-collection-photo-art{height:248px!important}"));
 });
+
+
+test("production deploy verification matches the current PWA cache and editorial stylesheet versions", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  const workflow = readFileSync(resolve(pwaRoot, "../.github/workflows/radin-cloudflare-pages-deploy.yml"), "utf8");
+  assert.ok(worker.includes("radin-customer-v142-curated-collection-cards"));
+  assert.ok(html.includes("radin-2026-photo-editorial.css?v=142"));
+  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v142-curated-collection-cards"));
+  assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=142"));
+});
