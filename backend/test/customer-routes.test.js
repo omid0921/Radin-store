@@ -32,10 +32,12 @@ test("OTP request limits persist in PostgreSQL across process restarts", () => {
   const end = routes.indexOf('router.post("/verify-otp"', start);
   const requestRoute = routes.slice(start, end);
   assert.notEqual(start, -1);
-  assert.match(requestRoute, /prisma\.customerOtp\.count/);
+  assert.match(requestRoute, /tx\.customerOtp\.count/);
   assert.match(requestRoute, /requestedIp:\s*ip/);
   assert.match(requestRoute, /mobileRequestCount\s*>=\s*3/);
   assert.match(requestRoute, /ipRequestCount\s*>=\s*10/);
+  assert.match(requestRoute, /pg_advisory_xact_lock\(hashtext\(\$\{mobile\}\)/);
+  assert.match(requestRoute, /isolationLevel:\s*"Serializable"/);
 });
 
 test("private customer routes require customer authentication", () => {
