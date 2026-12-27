@@ -28,6 +28,15 @@ test("existing products can receive a new variant without creating a duplicate p
   assert.ok(server.includes('app.post("/admin/products/:productId/variants"'));
 });
 
+test("admin can safely deactivate and reactivate a product variant without deleting it", () => {
+  const admin = read("Customer-pwa/admin/admin/app.js");
+  const server = read("backend/src/server.js");
+  assert.ok(admin.includes("data-toggle-variant-active"));
+  assert.ok(admin.includes("data-next-active"));
+  assert.ok(admin.includes("این آخرین تنوع فعال محصول است"));
+  assert.ok(admin.includes("سوابق و اطلاعات تنوع حفظ می‌شوند"));
+  assert.match(server, /app\.patch\("\/admin\/variants\/:id"[\s\S]*?\.extend\(\{ isActive: z\.boolean\(\)\.optional\(\) \}\)/);
+});
 test("product gallery renders one control for each direction per image", () => {
   const admin = read("Customer-pwa/admin/admin/app.js");
   assert.equal((admin.match(/data-direction="up"/g) || []).length, 1);
