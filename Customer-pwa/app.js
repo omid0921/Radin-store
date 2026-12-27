@@ -525,71 +525,10 @@ function openCategory(id){
 
 
 function normalizeSearchText(value=''){
-  return String(value)
-    .toLocaleLowerCase('fa')
-    .replace(/[يى]/g,'ی')
-    .replace(/ك/g,'ک')
-    .replace(/[\u064B-\u065F\u0670]/g,'')
-    .replace(/[\u200c\u200f\u200e]/g,' ')
-    .replace(/[ـ]/g,'')
-    .replace(/بی\s*سیم|وایرلس|wireless/g,'بلوتوثی')
-    .replace(/فست\s*شارژ|شارژ\s*سریع/g,'سریع')
-    .replace(/[^\p{L}\p{N}\s]/gu,' ')
-    .replace(/\s+/g,' ')
-    .trim();
+ return window.RadinSearch.normalize(value);
 }
-function searchWordVariants(word){
-  const groups = [
-    ['شارژر','شارژ','آداپتور','کلگی'],
-    ['سریع','فست'],
-    ['قوی','پرقدرت'],
-    ['هندزفری','ایرفون','هدفون','هدست'],
-    ['بلوتوثی','بی سیم','وایرلس','wireless'],
-    ['گیمینگ','بازی','گیمر'],
-    ['موس','ماوس'],
-    ['فلش','حافظه usb'],
-    ['پاوربانک','شارژر همراه'],
-    ['گوشی','موبایل','تلفن همراه'],
-    ['کابل','سیم'],
-    ['اسپیکر','بلندگو']
-  ];
-  const found = new Set([word]);
-  for (const group of groups) {
-    if (group.some(x => normalizeSearchText(x) === word)) {
-      group.forEach(x => found.add(normalizeSearchText(x)));
-    }
-  }
-  return [...found];
-}
-function scoreProductSearch(product, query){
-  if (!query) return 1;
-  const fields = [
-    {value:product.name, weight:10},
-    {value:product.brand, weight:8},
-    {value:product.category?.name, weight:6},
-    {value:product.description, weight:3},
-    {value:(product.variants||[]).map(v=>v.title||'').join(' '), weight:5}
-  ];
-  const allText = normalizeSearchText(fields.map(x=>x.value||'').join(' '));
-  const words = normalizeSearchText(query).split(' ').filter(x=>x.length>1 && !['برای','یه','یک','با','در','از','میخوام','میخواهم'].includes(x));
-  if (!words.length) return 0;
-  let score = 0;
-  let matched = 0;
-  for (const word of words) {
-    const variants = searchWordVariants(word);
-    let best = 0;
-    for (const field of fields) {
-      const value = normalizeSearchText(field.value||'');
-      if (variants.some(v=>v && value.includes(v))) best = Math.max(best, field.weight);
-    }
-    if (best) {
-      matched++;
-      score += best;
-    }
-  }
-  if (matched / words.length < 0.6) return 0;
-  if (allText.includes(normalizeSearchText(query))) score += 12;
-  return score + matched * 2;
+function scoreProductSearch(product,query){
+ return window.RadinSearch.scoreProduct(product,query);
 }
 function productGalleryImages(product){
  const primary=typeof product?.imageUrl==='string'?product.imageUrl.trim():'';
