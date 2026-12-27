@@ -2564,6 +2564,24 @@ async function ordersPage(){
     await ordersPage();
    }catch(e){alert("لغو سفارش انجام نشد: "+e.message);btn.disabled=false;btn.textContent="لغو سفارش";}
   });
+  host.addEventListener("submit",async event=>{
+   const form=event.target.closest("[data-shipping-form]");
+   if(!form)return;
+   event.preventDefault();
+   const orderId=form.dataset.shippingForm;
+   const trackingCode=String(form.elements.namedItem("trackingCode")?.value||"").trim();
+   if(trackingCode.length<3){alert("کد رهگیری معتبر وارد کنید.");return;}
+   const submit=form.querySelector('button[type="submit"]');
+   if(submit){submit.disabled=true;submit.textContent="در حال ذخیره...";}
+   try{
+    await api("/admin/orders/"+encodeURIComponent(orderId)+"/shipping",{method:"PATCH",body:JSON.stringify({trackingCode})});
+    alert("کد رهگیری ذخیره شد و در حساب مشتری نمایش داده می‌شود.");
+    await ordersPage();
+   }catch(error){
+    alert("ذخیره کد رهگیری انجام نشد: "+error.message);
+    if(submit){submit.disabled=false;submit.textContent="ذخیره کد رهگیری";}
+   }
+  });
  }catch(e){host.textContent="دریافت سفارش‌ها انجام نشد: "+e.message;}
 }
 
