@@ -431,3 +431,18 @@ test("production deploy verification matches the current PWA cache and editorial
   assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v142-curated-collection-cards"));
   assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=142"));
 });
+
+
+test("v143 mobile bottom navigation uses refined icon tiles and preserves touch targets", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const styles = readFileSync(resolve(pwaRoot, "radin-bottom-navigation.css"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  const workflow = readFileSync(resolve(pwaRoot, "../.github/workflows/radin-cloudflare-pages-deploy.yml"), "utf8");
+  assert.equal((html.match(/data-bottom-nav="(?:home|categories|cart|account)"/g) || []).length, 4);
+  assert.equal((html.match(/class="radin-bottom-icon"/g) || []).length, 4);
+  assert.ok(styles.includes(".radin-bottom-item.is-active .radin-bottom-icon"));
+  assert.ok(styles.includes("min-height:58px"));
+  assert.ok(styles.includes("prefers-reduced-motion:reduce"));
+  assert.ok(worker.includes("radin-customer-v143-mobile-nav-polish"));
+  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v143-mobile-nav-polish"));
+});
