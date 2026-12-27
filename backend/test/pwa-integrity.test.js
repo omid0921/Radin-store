@@ -247,7 +247,7 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(editorial.includes('min-height:126px!important;max-height:126px!important'));
   assert.ok(editorial.includes('object-fit:contain!important'));
   assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
-  assert.ok(worker.includes("radin-customer-v140-combo-root-category-photos"));
+  assert.ok(worker.includes("radin-customer-v141-account-navigation-refinement"));
 });
 
 
@@ -352,7 +352,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v140-combo-root-category-photos"));
+  assert.ok(worker.includes("radin-customer-v141-account-navigation-refinement"));
 });
 
 
@@ -366,7 +366,7 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v140-combo-root-category-photos"));
+  assert.ok(worker.includes("radin-customer-v141-account-navigation-refinement"));
 });
 
 
@@ -380,7 +380,7 @@ test("mobile action grid children must be auto-placed and cable photos fill thei
   assert.ok(html.includes('>.topbar-actions>button#accountOpen span'));
   assert.ok(editorial.includes("/* RADIN CABLE PHOTO FILL RECOVERY v132"));
   assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
-  assert.ok(worker.includes("radin-customer-v140-combo-root-category-photos"));
+  assert.ok(worker.includes("radin-customer-v141-account-navigation-refinement"));
   assert.ok(worker.includes("radin-customer-runtime-v31"));
 });
 
@@ -393,4 +393,17 @@ test("cable image framing targets each product rather than its parent category r
   assert.ok(editorial.includes('.product[data-product-name*="کابل"] .product-gallery-open'));
   assert.ok(editorial.includes('line-height:0!important'));
   assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
+});
+
+
+test("mobile bottom navigation can leave the account drawer and keeps touch targets accessible", () => {
+  const navigation = readFileSync(resolve(pwaRoot, "radin-bottom-navigation.js"), "utf8");
+  const navigationStyles = readFileSync(resolve(pwaRoot, "radin-bottom-navigation.css"), "utf8");
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  assert.ok(navigation.includes("window.RadinCustomerAuth?.closeAccount?.();"));
+  assert.ok(navigation.includes("document.getElementById('cartOpen')?.click();"));
+  assert.ok(navigation.includes("radin:account-closed"));
+  assert.ok(account.includes("window.dispatchEvent(new Event('radin:account-closed'));"));
+  assert.ok(navigationStyles.includes("position:fixed;z-index:90"));
+  assert.ok(navigationStyles.includes("min-height:54px"));
 });
