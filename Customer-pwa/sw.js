@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v147-otp-countdown-delivery';
+const CACHE = 'radin-customer-v148-shipping-tracking';
 const RUNTIME = 'radin-customer-runtime-v32';
 
 const CORE = [
