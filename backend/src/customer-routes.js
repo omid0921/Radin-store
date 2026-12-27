@@ -76,50 +76,37 @@ router.post("/request-otp", async (req, res, next) => {
       });
     }
 
-    const recentOtp = await prisma.customerOtp.findFirst({
-      where: {
-        mobile,
-        purpose: "LOGIN",
-        createdAt: { gt: new Date(Date.now() - OTP_RESEND_MS) },
-        consumedAt: null
-      },
-      orderBy: { createdAt: "desc" }
-    });
-
-    if (recentOtp) {
-      return res.status(429).json({
-        message: "برای دریافت کد جدید کمی صبر کنید."
-      });
-    }
-
-    // Persist the rolling OTP request limits in PostgreSQL so restarts or
-    // multiple Render instances cannot reset the per-mobile and per-IP caps.
-    const rateWindowStart = new Date(Date.now() - 15 * 60 * 1000);
-    const [mobileRequestCount, ipRequestCount] = await Promise.all([
-      prisma.customerOtp.count({
-        where: { mobile, purpose: "LOGIN", createdAt: { gt: rateWindowStart } }
-      }),
-      ip === "unknown" ? Promise.resolve(0) : prisma.customerOtp.count({
-        where: { requestedIp: ip, purpose: "LOGIN", createdAt: { gt: rateWindowStart } }
-      })
-    ]);
-
-    if (mobileRequestCount >= 3 || ipRequestCount >= 10) {
-      return res.status(429).json({
-        message: "تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید."
-      });
-    }
-
     const code = generateOtp();
     const now = new Date();
+    const requestResult = await prisma.$transaction(async tx => {
+      // Serialize requests for one mobile across all API instances.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${mobile}), hashtext('radin-customer-login-otp'))`;
 
-    await prisma.$transaction(async tx => {
-      await tx.customerOtp.updateMany({
+      const recentOtp = await tx.customerOtp.findFirst({
         where: {
           mobile,
           purpose: "LOGIN",
+          createdAt: { gt: new Date(now.getTime() - OTP_RESEND_MS) },
           consumedAt: null
         },
+        orderBy: { createdAt: "desc" }
+      });
+      if (recentOtp) return "RESEND_WAIT";
+
+      const rateWindowStart = new Date(now.getTime() - 15 * 60 * 1000);
+      const [mobileRequestCount, ipRequestCount] = await Promise.all([
+        tx.customerOtp.count({
+          where: { mobile, purpose: "LOGIN", createdAt: { gt: rateWindowStart } }
+        }),
+        ip === "unknown" ? Promise.resolve(0) : tx.customerOtp.count({
+          where: { requestedIp: ip, purpose: "LOGIN", createdAt: { gt: rateWindowStart } }
+        })
+      ]);
+
+      if (mobileRequestCount >= 3 || ipRequestCount >= 10) return "RATE_LIMIT";
+
+      await tx.customerOtp.updateMany({
+        where: { mobile, purpose: "LOGIN", consumedAt: null },
         data: { consumedAt: now }
       });
 
@@ -133,7 +120,20 @@ router.post("/request-otp", async (req, res, next) => {
           requestedIp: ip
         }
       });
-    });
+
+      return "CREATED";
+    }, { isolationLevel: "Serializable" });
+
+    if (requestResult === "RESEND_WAIT") {
+      return res.status(429).json({
+        message: "برای دریافت کد جدید کمی صبر کنید."
+      });
+    }
+    if (requestResult === "RATE_LIMIT") {
+      return res.status(429).json({
+        message: "تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید."
+      });
+    }
 
     try {
       await sendSms(
