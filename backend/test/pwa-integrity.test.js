@@ -82,6 +82,16 @@ test("customer account sessions survive temporary API failures", () => {
   assert.equal((profile.match(/localStorage.removeItem\('radin-customer-token'\)/g) || []).length, 1);
 });
 
+test("customer logout distinguishes local sign-out from server session revocation", () => {
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  const start = account.indexOf("  async function logout()");
+  const end = account.indexOf("  $('accountOpen').addEventListener", start);
+  const logout = account.slice(start, end);
+  assert.ok(logout.includes("serverRevoked = response.ok || response.status === 401"));
+  assert.ok(logout.includes("لغو نشست در سرور تأیید نشد"));
+  assert.ok(logout.includes("localStorage.removeItem('radin-customer-token')"));
+});
+
 test("bottom navigation closes both drawers and tracks their open state", () => {
   const navigation = readFileSync(resolve(pwaRoot, "radin-bottom-navigation.js"), "utf8");
   const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
