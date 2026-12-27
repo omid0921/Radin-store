@@ -2263,10 +2263,18 @@ async function ordersPage(page=1){
  page=Number.isSafeInteger(page)&&page>0?page:1;
  const main=document.getElementById("main");
  main.innerHTML=`
-  <section class="panel">
+  <section class="panel radin-orders-intro">
    <div class="header">
-    <h2>سفارش‌ها</h2>
-    <button class="btn alt" id="refreshOrders">به‌روزرسانی</button>
+    <div><h2>مدیریت سفارش‌های رادین</h2><p class="muted">پیگیری، بررسی پرداخت، آماده‌سازی و ارسال سفارش‌ها</p></div>
+    <button class="btn alt" id="refreshOrders" type="button">↻ به‌روزرسانی سفارش‌ها</button>
+   </div>
+   <div class="radin-section-hero radin-orders-hero">
+    <div class="radin-section-hero-copy">
+     <span class="radin-section-kicker">RADIN · ORDER MANAGEMENT</span>
+     <strong>از ثبت سفارش تا تحویل مطمئن</strong>
+     <small>همه جزئیات هر سفارش، مرتب و در دسترس شماست.</small>
+    </div>
+    <div class="radin-orders-hero-art" aria-hidden="true"><span>✓</span><i>▤</i><b>رادین</b></div>
    </div>
    <div id="ordersList" class="muted">در حال دریافت سفارش‌ها...</div>
   </section>`;
@@ -2406,11 +2414,11 @@ async function ordersPage(page=1){
       </form>` : `<div>کد رهگیری: <b>${esc(o.shippingTrackingCode||"پس از آماده‌سازی و تحویل بسته ثبت می‌شود")}</b></div>`}
     </section>` : '<section class="radin-order-credit"><strong>روش ارسال برای این سفارش ثبت نشده است (سفارش قدیمی).</strong></section>';
    return `
-   <article class="item">
+   <article class="item radin-order-card">
     <details>
-     <summary style="cursor:pointer;padding:8px;color:#b85b00">
-      <strong>سفارش ${esc(o.orderNumber||o.id)}</strong>
-      <div class="muted">مشتری: ${esc(o.customerName||"")} | مبلغ: ${money(o.totalAmount)}</div>
+     <summary class="radin-order-summary">
+      <div class="radin-order-summary-title"><strong>سفارش ${esc(o.orderNumber||o.id)}</strong><span class="radin-order-status-chip">${esc(statusLabels[o.status]||o.status||"نامشخص")}</span></div>
+      <div class="radin-order-summary-meta"><span>مشتری: ${esc(o.customerName||"ثبت نشده")}</span><b>مبلغ: ${money(o.totalAmount)} تومان</b></div>
      </summary>
      <div class="muted" style="line-height:2.2;padding:10px">
       <hr><strong>اطلاعات سفارش</strong><br>
