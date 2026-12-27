@@ -3428,3 +3428,142 @@ body:not(:has(.login-screen)) .btn{min-height:44px}
 .category-list [data-category-order]{min-height:44px}
 .product-card-actions [data-product-order]:disabled,
 .category-list [data-category-order]:disabled{opacity:.42;cursor:not-allowed}
+
+
+/* RADIN PRODUCT MANAGER — high-contrast, editorial product control */
+:root{--muted:#625b52}
+#main .muted,
+#main .item,
+#main .item small,
+#main .item label,
+#main table td,
+#main table th,
+#main .radin-17-price-row span,
+#main .product-edit-form label,
+#main .radin-stock-movement-panel p,
+#main .radin-settings-hint{
+  color:#514a42;
+}
+#main .muted{color:#625b52;font-weight:500}
+#main .product-card{
+  position:relative;
+  border:1px solid #e8d8c5;
+  background:linear-gradient(135deg,#fff 0%,#fffaf2 62%,#f8efe2 100%);
+  box-shadow:0 10px 28px rgba(62,43,23,.09),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+#main .product-card:before{
+  content:"";
+  position:absolute;
+  inset:0 auto 0 0;
+  width:4px;
+  background:linear-gradient(180deg,#ef9a4b,#b97836,#e7c18e);
+  opacity:.9;
+}
+#main .product-card:hover{
+  transform:translateY(-2px);
+  border-color:#dfbd94;
+  box-shadow:0 16px 34px rgba(62,43,23,.13);
+}
+#main .product-card-stats span{
+  color:#493b2d;
+  border:1px solid rgba(176,117,61,.16);
+  background:linear-gradient(145deg,#fff8ee,#f8ead8);
+  font-weight:700;
+}
+#main .product-card-stats .price-wholesale{background:#f2eee4;color:#51472f}
+#main .product-card-stats .price-cost{background:#f2f1ee;color:#4e514f}
+#main .product-card-stats .stock-chip{background:#edf4ed;color:#315b3c;border-color:#d6e6d7}
+#main .product-card-actions{gap:9px}
+#main .product-card-actions .btn{min-height:46px;font-weight:700}
+#main .product-edit-action{background:linear-gradient(135deg,#fff7eb,#f2dfc5);border:1px solid #dcb987;color:#69421f}
+#main .product-delete-action{background:linear-gradient(135deg,#fff2ef,#f8e1db);border:1px solid #e6b9ad;color:#8f3027}
+#main .product-details{
+  border-top:1px solid #e6d7c6;
+  background:rgba(255,255,255,.58);
+  border-radius:14px;
+  padding:12px;
+}
+#main .product-details summary{color:#8a4b18;font-size:14px}
+#main .product-edit-form{
+  border:1px solid #e6d4bd;
+  background:linear-gradient(155deg,#fff 0%,#fffaf4 100%);
+  box-shadow:0 5px 16px rgba(66,45,24,.055);
+}
+#main .product-edit-form input,
+#main .product-edit-form textarea,
+#main .product-edit-form select{
+  color:#29251f;
+  border-color:#d9c9b6;
+  background:#fff;
+}
+#main .product-edit-form .field{color:#514538;font-weight:600}
+#main .radin-17-price-row strong{color:#29251f;font-weight:800}
+#main .radin-17-price-group h4{color:#75451f}
+#main .radin-variant-admin-heading{
+  padding:11px 12px;
+  border-radius:12px;
+  background:linear-gradient(100deg,#f7ead8,#fff8ef);
+  border:1px solid #ead5b9;
+}
+.products-hero-visual{
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(220px,.9fr) minmax(0,1.1fr);
+  gap:20px;
+  align-items:center;
+  min-height:190px;
+  margin:16px 0 18px;
+  padding:20px 24px;
+  overflow:hidden;
+  border:1px solid rgba(210,172,124,.5);
+  border-radius:22px;
+  background:
+    radial-gradient(ellipse at 82% 18%,rgba(255,255,255,.95),transparent 38%),
+    radial-gradient(ellipse at 12% 110%,rgba(219,155,91,.25),transparent 44%),
+    linear-gradient(118deg,#f0e2cf 0%,#fffaf2 48%,#ead8bf 100%);
+  box-shadow:0 12px 30px rgba(67,47,27,.09),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.products-hero-visual:after{
+  content:"";
+  position:absolute;
+  width:240px;height:240px;
+  border:1px solid rgba(164,112,59,.18);
+  border-radius:50%;
+  right:38%;top:-150px;
+  box-shadow:0 0 0 22px rgba(255,255,255,.10),0 0 0 48px rgba(255,255,255,.08);
+  pointer-events:none;
+}
+.products-hero-copy{position:relative;z-index:1;display:grid;gap:8px}
+.products-hero-kicker{color:#98602d;font-size:10px;font-weight:900;letter-spacing:2px;direction:ltr;text-align:right}
+.products-hero-copy strong{color:#34271c;font-size:clamp(19px,2.4vw,27px);line-height:1.75;font-weight:900}
+.products-hero-copy small{color:#655548;font-size:12px;font-weight:600}
+.products-hero-gallery{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:12px;min-width:0}
+.products-hero-product{
+  position:relative;
+  width:31%;height:142px;margin:0;padding:8px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  border:1px solid rgba(207,178,143,.65);border-radius:16px;
+  background:rgba(255,255,255,.82);
+  box-shadow:0 9px 22px rgba(55,39,23,.12);
+  transform:rotate(-2deg);
+}
+.products-hero-product:nth-child(2){height:164px;transform:translateY(-7px);z-index:2}
+.products-hero-product:nth-child(3){transform:rotate(2deg)}
+.products-hero-product img{width:100%;height:105px;object-fit:contain;filter:drop-shadow(0 7px 8px rgba(0,0,0,.12))}
+.products-hero-product figcaption{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:#514538;font-size:10px;font-weight:700}
+.products-hero-orbit{position:relative;width:170px;height:150px;justify-self:center;border:1px solid rgba(150,99,47,.25);border-radius:50%;transform:rotate(-18deg);box-shadow:0 0 0 18px rgba(255,255,255,.18),0 0 0 38px rgba(255,255,255,.12)}
+.products-hero-orbit span{position:absolute;width:82px;height:82px;right:43px;top:33px;border-radius:22px;background:linear-gradient(145deg,#fff,#e9d4b8);box-shadow:0 14px 28px rgba(73,48,22,.17)}
+.products-hero-orbit i{position:absolute;width:22px;height:22px;right:10px;top:10px;border-radius:50%;background:linear-gradient(135deg,#f2b66f,#a66a32);box-shadow:0 0 0 8px rgba(255,255,255,.42)}
+@media(max-width:700px){
+  .products-hero-visual{grid-template-columns:1fr;gap:14px;padding:17px;min-height:unset}
+  .products-hero-copy strong{font-size:20px}
+  .products-hero-gallery{gap:7px}
+  .products-hero-product{height:112px;padding:6px}
+  .products-hero-product:nth-child(2){height:128px}
+  .products-hero-product img{height:82px}
+  .products-hero-product figcaption{font-size:9px}
+  #main .product-card-actions{grid-template-columns:1fr 1fr}
+  #main .product-card-actions .product-edit-action,
+  #main .product-card-actions .product-delete-action{grid-column:span 1;min-height:48px}
+}
