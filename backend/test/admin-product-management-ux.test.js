@@ -13,6 +13,11 @@ test("product rows expose explicit edit and safe-delete actions", async () => {
   assert.ok(admin.includes("حذف امن محصول"));
   assert.ok(admin.includes("امکان بازگردانی وجود دارد"));
   assert.ok(admin.includes("details.open=true"));
+  assert.ok(admin.includes('data-open-variant-editor="${esc(p.id)}"'));
+  assert.ok(admin.includes("ویرایش این تنوع"));
+  assert.ok(admin.includes("حذف امن تنوع"));
+  assert.ok(admin.includes('data-variant-id="${esc(v.id)}"'));
+  assert.ok(admin.includes("openVariantEditor"));
 });
 
 test("product list shows retail, wholesale, purchase prices and stock beside every product", async () => {
