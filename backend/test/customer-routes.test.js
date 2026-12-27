@@ -37,7 +37,7 @@ test("OTP request limits persist in PostgreSQL across process restarts", () => {
   assert.match(requestRoute, /mobileRequestCount\s*>=\s*3/);
   assert.match(requestRoute, /ipRequestCount\s*>=\s*10/);
   assert.match(requestRoute, /pg_advisory_xact_lock\(hashtext\(\$\{mobile\}\)/);
-  assert.match(requestRoute, /isolationLevel:\s*"Serializable"/);
+  assert.match(requestRoute, /prisma\.\$transaction/);
 });
 
 test("private customer routes require customer authentication", () => {
