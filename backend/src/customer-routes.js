@@ -79,8 +79,20 @@ router.post("/request-otp", async (req, res, next) => {
     const code = generateOtp();
     const now = new Date();
     const requestResult = await prisma.$transaction(async tx => {
-      // Serialize requests for one mobile across all API instances.
+      // Enforce the IP bucket in PostgreSQL so multiple API instances share one limit.
+      // Lock order is always IP first, then mobile, to avoid cross-key deadlocks.
+      if (ip !== "unknown") {
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${ip}), hashtext('radin-customer-login-ip'))`;
+      }
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${mobile}), hashtext('radin-customer-login-otp'))`;
+
+      const rateWindowStart = new Date(now.getTime() - 15 * 60 * 1000);
+      if (ip !== "unknown") {
+        const ipRequestCount = await tx.customerOtp.count({
+          where: { requestedIp: ip, purpose: "LOGIN", createdAt: { gt: rateWindowStart } }
+        });
+        if (ipRequestCount >= 10) return "IP_RATE_LIMIT";
+      }
 
       const recentOtp = await tx.customerOtp.findFirst({
         where: {
@@ -93,7 +105,6 @@ router.post("/request-otp", async (req, res, next) => {
       });
       if (recentOtp) return "RESEND_WAIT";
 
-      const rateWindowStart = new Date(now.getTime() - 15 * 60 * 1000);
       const mobileRequestCount = await tx.customerOtp.count({
         where: { mobile, purpose: "LOGIN", createdAt: { gt: rateWindowStart } }
       });
@@ -124,7 +135,7 @@ router.post("/request-otp", async (req, res, next) => {
         message: "برای دریافت کد جدید کمی صبر کنید."
       });
     }
-    if (requestResult === "RATE_LIMIT") {
+    if (requestResult === "RATE_LIMIT" || requestResult === "IP_RATE_LIMIT") {
       return res.status(429).json({
         message: "تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید."
       });
