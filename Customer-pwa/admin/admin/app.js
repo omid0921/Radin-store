@@ -30,6 +30,16 @@ function loginPage(){
  <div id="message" class="message"></div>
  </div>
  </section>`;
+ const hero=document.querySelector(".login-visual");
+ fetch("./admin/assets/radin-admin-login-hero.webp.b64",{cache:"force-cache"})
+  .then(response=>{if(!response.ok)throw new Error("hero asset unavailable");return response.text()})
+  .then(encoded=>{
+   const binary=atob(encoded.trim());
+   const bytes=new Uint8Array(binary.length);
+   for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+   const imageUrl=URL.createObjectURL(new Blob([bytes],{type:"image/webp"}));
+   hero.style.backgroundImage='url("'+imageUrl+'")';
+  }).catch(()=>{});
  document.getElementById("loginBtn").onclick=login;
  document.getElementById("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
 }
