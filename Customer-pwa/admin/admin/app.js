@@ -506,6 +506,36 @@ async function productPage(){
     warrantyDetails.hidden = warrantySelect.value !== "true";
   });
   document.getElementById("productForm").onsubmit=saveProduct;
+  const productForm=document.getElementById("productForm");
+  productForm.querySelectorAll("label.field").forEach(label=>{
+    const control=label.querySelector("input,select,textarea");
+    if(!control)return;
+    const wrapper=document.createElement("div");
+    wrapper.className="new-product-editable-field";
+    label.parentNode.insertBefore(wrapper,label);
+    wrapper.appendChild(label);
+    const editButton=document.createElement("button");
+    editButton.type="button";
+    editButton.className="btn alt new-product-field-edit";
+    editButton.textContent="✎ ویرایش";
+    editButton.setAttribute("aria-label","ویرایش فیلد "+label.textContent.trim().replace(/\\s+/g," ").slice(0,90));
+    editButton.setAttribute("aria-pressed","false");
+    wrapper.appendChild(editButton);
+  });
+  productForm.addEventListener("click",event=>{
+    const editButton=event.target.closest("[data-new-product-field-edit]");
+    if(!editButton)return;
+    const wrapper=editButton.closest(".new-product-editable-field");
+    const control=wrapper?.querySelector("input,select,textarea");
+    if(!control)return;
+    control.focus();
+    if(control instanceof HTMLInputElement && control.type!=="file" && control.type!=="range"){
+      try{control.select();}catch{}
+    }
+    editButton.classList.add("is-active");
+    editButton.setAttribute("aria-pressed","true");
+  });
+  productForm.querySelectorAll(".new-product-field-edit").forEach(button=>button.dataset.newProductFieldEdit="true");
   const variantHost=document.getElementById("newProductVariants");
   document.getElementById("addProductVariant").onclick=()=>{
     const first=variantHost.querySelector("[data-variant-row]");
