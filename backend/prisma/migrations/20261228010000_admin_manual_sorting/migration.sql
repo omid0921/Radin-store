@@ -13,7 +13,7 @@ WHERE category."id" = ranked."id";
 
 WITH ranked AS (
   SELECT "id",
-         ROW_NUMBER() OVER (PARTITION BY "categoryId" ORDER BY "updatedAt" DESC, "id" ASC) - 1 AS position
+         ROW_NUMBER() OVER (PARTITION BY "categoryId" ORDER BY "createdAt" DESC, "id" ASC) - 1 AS position
   FROM "Product"
 )
 UPDATE "Product" AS product
