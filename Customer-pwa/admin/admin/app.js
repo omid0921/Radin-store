@@ -748,6 +748,13 @@ async function loadProducts(){
   const a=Array.isArray(d)?d:(d.products||[]);
   const studioProductSelect=document.getElementById("studioProductId");
   if(studioProductSelect){const selected=studioProductSelect.value;studioProductSelect.innerHTML='<option value="">انتخاب محصول</option>'+a.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");if(a.some(p=>p.id===selected))studioProductSelect.value=selected;}
+  const hero=document.getElementById("productHeroVisual");
+  if(hero){
+    const heroProducts=a.filter(p=>p.imageUrl).slice(0,3);
+    hero.innerHTML=heroProducts.length
+      ? '<div class="products-hero-copy"><span class="products-hero-kicker">RADIN · PRODUCT CONTROL</span><strong>همه‌چیزِ هر کالا،<br>در دسترس و قابل مدیریت</strong><small>قیمت، موجودی، تنوع و تصاویر؛ یکجا و روشن.</small></div><div class="products-hero-gallery">'+heroProducts.map((p,index)=>'<figure class="products-hero-product hero-product-'+index+'"><img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy"><figcaption>'+esc(p.name)+'</figcaption></figure>').join("")+'</div>'
+      : '<div class="products-hero-copy"><span class="products-hero-kicker">RADIN · PRODUCT CONTROL</span><strong>مدیریت حرفه‌ای محصولات رادین</strong><small>قیمت، موجودی، تنوع و تصاویر؛ یکجا و روشن.</small></div><div class="products-hero-orbit" aria-hidden="true"><span></span><i></i></div>';
+  }
   if(!a.length){host.textContent="هنوز محصولی ثبت نشده است.";return}
   const searchInput=document.getElementById("productSearch");
     const stockFilter=document.getElementById("productStockFilter");
