@@ -3247,3 +3247,162 @@ body:has(.login-screen) #app{
   .radin-order-actions .radin-order-status-next{width:100%;min-height:46px}
   .radin-order-actions .muted{flex-basis:100%}
 }
+
+
+/* RADIN ADMIN — LIGHT VISUAL FOUNDATION & DISTINCT SECTION NAVIGATION */
+:root{
+ --bg:#f7f5ef;
+ --surface:#fffefa;
+ --surface-soft:#fbf8f1;
+ --ink:#292821;
+ --muted:#77746b;
+ --line:#e9e3d8;
+ --orange:#e98235;
+ --orange-dark:#b95c20;
+ --radin-gold:#c79b5a;
+ --shadow:0 10px 30px rgba(67,52,32,.055);
+}
+body:not(:has(.login-screen)){
+ background:
+  radial-gradient(ellipse at 4% 4%,rgba(237,151,78,.13),transparent 30%),
+  radial-gradient(ellipse at 96% 18%,rgba(214,190,150,.16),transparent 32%),
+  linear-gradient(145deg,#faf8f3 0%,#f3f0e8 52%,#f8f5ee 100%);
+ background-attachment:fixed;
+ color:var(--ink);
+}
+body:not(:has(.login-screen)) #app{
+ max-width:1440px;
+ margin:34px auto 0;
+}
+body:not(:has(.login-screen)) #app>.header{
+ position:relative;
+ overflow:hidden;
+ background:linear-gradient(112deg,#fffefa 0%,#fff9ef 62%,#f6e8d5 100%);
+ border:1px solid rgba(255,255,255,.95);
+ border-radius:24px;
+ box-shadow:0 12px 34px rgba(78,59,35,.075);
+}
+body:not(:has(.login-screen)) #app>.header:after{
+ content:"";
+ position:absolute;
+ left:-52px;
+ top:-85px;
+ width:210px;
+ height:210px;
+ border:1px solid rgba(199,155,90,.22);
+ border-radius:50%;
+ box-shadow:0 0 0 18px rgba(199,155,90,.045),0 0 0 38px rgba(199,155,90,.025);
+ pointer-events:none;
+}
+.radin-admin-navigation{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px!important;
+ align-items:stretch;
+ padding:0!important;
+ margin:0 0 20px!important;
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+}
+.radin-admin-nav-group{
+ min-width:0;
+ padding:17px;
+ border:1px solid rgba(231,222,207,.9);
+ border-radius:19px;
+ background:linear-gradient(145deg,rgba(255,255,252,.98),rgba(250,246,238,.96));
+ box-shadow:0 8px 24px rgba(68,53,34,.045),inset 0 1px 0 #fff;
+}
+.radin-admin-nav-heading{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ min-height:48px;
+ margin:0 0 13px;
+ padding:0 0 12px;
+ border-bottom:1px solid #eee7dc;
+}
+.radin-admin-nav-heading>div{display:grid;gap:2px;min-width:0}
+.radin-admin-nav-heading strong{font-size:14px;font-weight:900;color:#332d24}
+.radin-admin-nav-heading small{font-size:11px;line-height:1.8;color:#898174}
+.radin-admin-nav-symbol{
+ display:grid;
+ place-items:center;
+ width:43px;
+ height:43px;
+ flex:0 0 43px;
+ border:1px solid rgba(220,142,70,.2);
+ border-radius:14px;
+ color:#a85c27;
+ background:linear-gradient(145deg,#fff8eb,#f8e5ce);
+ box-shadow:0 5px 13px rgba(170,105,47,.08);
+ font-size:23px;
+}
+.radin-admin-nav-items{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+}
+.radin-admin-navigation .radin-admin-nav-items .btn{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-width:0;
+ min-height:46px;
+ margin:0;
+ padding:9px 10px;
+ border:1px solid #eee6da;
+ border-radius:12px;
+ background:#fffefa;
+ color:#51483b;
+ box-shadow:0 3px 9px rgba(55,43,28,.035);
+ font-size:12px;
+ font-weight:750;
+ line-height:1.7;
+ text-align:center;
+}
+.radin-admin-navigation .radin-admin-nav-items .btn:hover{
+ border-color:#e8bd91;
+ background:#fff5e8;
+ color:#914b1e;
+ transform:translateY(-1px);
+}
+.radin-admin-navigation .radin-admin-nav-items .btn.active{
+ border-color:#e9a365;
+ background:linear-gradient(130deg,#fff0dc,#f8d8b7);
+ color:#793e18;
+ box-shadow:0 4px 12px rgba(207,122,53,.12);
+}
+.radin-admin-navigation .radin-admin-nav-items .radin-cheques-dashboard-button{
+ gap:6px;
+}
+body:not(:has(.login-screen)) #main>.panel{
+ border:1px solid rgba(232,224,211,.95);
+ border-radius:22px;
+ background:linear-gradient(145deg,#fffefa 0%,#fffdf8 72%,#fbf5eb 100%);
+ box-shadow:0 12px 32px rgba(72,54,32,.055),inset 0 1px 0 #fff;
+}
+body:not(:has(.login-screen)) #main>.panel:before{opacity:.55}
+body:not(:has(.login-screen)) .field{color:#5d5549}
+body:not(:has(.login-screen)) input,
+body:not(:has(.login-screen)) select,
+body:not(:has(.login-screen)) textarea{
+ border-color:#e8e1d6;
+ background:#fff;
+}
+body:not(:has(.login-screen)) .btn{min-height:44px}
+@media(max-width:850px){
+ .radin-admin-navigation{grid-template-columns:1fr!important;gap:10px!important}
+ .radin-admin-nav-group{padding:14px;border-radius:16px}
+}
+@media(max-width:520px){
+ body:not(:has(.login-screen)){padding:14px 10px}
+ body:not(:has(.login-screen)) #app{margin-top:34px}
+ .radin-admin-nav-items{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .radin-admin-nav-heading strong{font-size:13px}
+ .radin-admin-nav-heading small{font-size:10px}
+ .radin-admin-navigation .radin-admin-nav-items .btn{min-height:46px;padding:8px 6px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .radin-admin-navigation .btn{transition:none!important}
+}
