@@ -238,7 +238,7 @@
       };
       const methodLabels = { STANDARD: 'عادی', CHEQUE: 'چکی' };
       const shippingLabels = {
-        SNAPBOX: 'اسنپ‌باکس (گرگان و حومه)',
+        SNAPBOX: 'اسنپ‌باکس (گرگان و حومه، پس‌کرایه)',
         POST: 'پست (پس‌کرایه)',
         TIPAX: 'تیپاکس (پس‌کرایه)',
         CHAPAR: 'چاپار (پس‌کرایه)',
