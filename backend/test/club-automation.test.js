@@ -1,6 +1,75 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runClubAutomation } from "../src/club-automation.js";
+import { claimClubAutomationRun, runClubAutomation } from "../src/club-automation.js";
+
+test("automation run claims are shared across API instances and prevent duplicates", async () => {
+  const calls = [];
+  const tx = {
+    $queryRaw: async strings => { calls.push({ type: "lock", sql: strings.join("?") }); },
+    clubAutomationSettings: {
+      findUnique: async () => ({ id: "global", lastRunAt: null, intervalMinutes: 1 })
+    },
+    clubAutomationRun: {
+      updateMany: async args => { calls.push({ type: "stale", args }); return { count: 0 }; },
+      findFirst: async args => { calls.push({ type: "active", args }); return { id: "already-running" }; },
+      create: async () => { calls.push({ type: "create" }); throw new Error("must not create a duplicate run"); }
+    }
+  };
+  const prisma = { $transaction: callback => callback(tx) };
+  const claimed = await claimClubAutomationRun(prisma, new Date("2026-12-27T10:00:00Z"));
+
+  assert.equal(claimed, null);
+  assert.equal(calls[0].type, "lock");
+  assert.match(calls[0].sql, /pg_advisory_xact_lock/);
+  assert.ok(calls.some(call => call.type === "active"));
+  assert.equal(calls.some(call => call.type === "create"), false);
+});
+
+test("automation run claim creates a run when no other instance owns one", async () => {
+  const calls = [];
+  const startedAt = new Date("2026-12-27T10:00:00Z");
+  const tx = {
+    $queryRaw: async () => {},
+    clubAutomationSettings: { findUnique: async () => ({ id: "global", lastRunAt: null, intervalMinutes: 1 }) },
+    clubAutomationRun: {
+      updateMany: async () => ({ count: 0 }),
+      findFirst: async () => null,
+      create: async args => { calls.push(args); return { id: "claimed-run" }; }
+    }
+  };
+  const prisma = { $transaction: callback => callback(tx) };
+  const claimed = await claimClubAutomationRun(prisma, startedAt);
+
+  assert.equal(claimed.id, "claimed-run");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].data.status, "RUNNING");
+  assert.equal(calls[0].data.startedAt, startedAt);
+});
+
+test("automation run claim respects the configured completion interval", async () => {
+  let activeCheckCalled = false;
+  const startedAt = new Date("2026-12-27T10:00:00Z");
+  const tx = {
+    $queryRaw: async () => {},
+    clubAutomationSettings: {
+      findUnique: async () => ({
+        id: "global",
+        lastRunAt: new Date(startedAt.getTime() - 30_000),
+        intervalMinutes: 5
+      })
+    },
+    clubAutomationRun: {
+      updateMany: async () => ({ count: 0 }),
+      findFirst: async () => { activeCheckCalled = true; return null; },
+      create: async () => { throw new Error("must respect the interval"); }
+    }
+  };
+  const prisma = { $transaction: callback => callback(tx) };
+  const claimed = await claimClubAutomationRun(prisma, startedAt);
+
+  assert.equal(claimed, null);
+  assert.equal(activeCheckCalled, false);
+});
 
 test("انتشار و آرشیو خودکار محتوا و فعال‌سازی و بستن نظرسنجی‌ها", async () => {
   const calls = [];
