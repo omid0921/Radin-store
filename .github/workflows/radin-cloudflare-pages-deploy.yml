@@ -72,11 +72,16 @@ jobs:
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
             if curl --silent --show-error --fail "https://radin-store.pages.dev/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-sw.js &&
-               curl --silent --show-error --fail "https://radin-store.pages.dev/?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-index.html &&
+               curl --silent --show-error --fail --dump-header /tmp/radin-production-index.headers "https://radin-store.pages.dev/?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-index.html &&
                curl --silent --show-error --fail --dump-header /tmp/radin-production-editorial.headers "https://radin-store.pages.dev/radin-2026-photo-editorial.css?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-editorial.css &&
                curl --silent --show-error --fail "https://radin-store.pages.dev/app.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-app.js &&
                curl --silent --show-error --fail "https://radin-store.pages.dev/radin-search-refinement.css?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-search.css; then
               if grep -Fq "$EXPECTED_CACHE" /tmp/radin-production-sw.js &&
+                 grep -Fq '<link rel="canonical" href="https://radin-store.pages.dev/">' /tmp/radin-production-index.html &&
+                 grep -Eiq '^x-content-type-options: *nosniff' /tmp/radin-production-index.headers &&
+                 grep -Eiq '^referrer-policy: *strict-origin-when-cross-origin' /tmp/radin-production-index.headers &&
+                 grep -Eiq '^x-frame-options: *DENY' /tmp/radin-production-index.headers &&
+                 grep -Eiq '^permissions-policy:.*microphone=\(self\)' /tmp/radin-production-index.headers &&
                  grep -Fq 'radin-2026-photo-editorial.css?v=142' /tmp/radin-production-index.html &&
                  grep -Fq 'radin-search-refinement.css?v=137' /tmp/radin-production-index.html &&
                  grep -Fq 'radin-voice-search.is-listening' /tmp/radin-production-search.css &&
