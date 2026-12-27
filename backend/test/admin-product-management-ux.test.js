@@ -54,7 +54,7 @@ test("product page uses real catalogue photos in its editorial visual header", a
   const css = await read("Customer-pwa/admin/admin/styles.css");
   assert.ok(admin.includes('id="productHeroVisual"'));
   assert.ok(admin.includes('a.filter(p=>p.imageUrl).slice(0,3)'));
-  assert.ok(admin.includes('src="'+esc(p.imageUrl)+'"'));
+  assert.ok(admin.includes("src=\"'+esc(p.imageUrl)+'\""));
   assert.ok(css.includes(".products-hero-gallery"));
   assert.ok(css.includes(".products-hero-product img"));
   assert.ok(css.includes("linear-gradient(118deg"));
