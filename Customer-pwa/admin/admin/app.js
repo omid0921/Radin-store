@@ -826,7 +826,7 @@ function folderIcon(name) {
     <strong>${esc(p.name)}</strong>
     <div class="muted">${esc(p.brand||"برند ثبت نشده")}</div>
     <div class="product-card-stats">
-      ${(p.variants||[]).map(v=>`<span class="price-retail">فروش: ${money(v.retailPrice)}</span><span class="price-wholesale">همکاری: ${money(v.wholesalePrice)}</span><span class="price-cost">خرید: ${money(v.purchasePrice)}</span><span class="stock-chip">${v.isActive===false?"تنوع غیرفعال · ":""}موجودی: ${quantity(v.stockQuantity)} عدد</span>`).join("")}
+      ${(p.variants||[]).map(v=>`<div class="product-variant-summary ${v.isActive===false?"is-inactive":""}"><strong>${esc(v.title||"تنوع بدون عنوان")}</strong><div class="product-variant-summary-prices"><span class="price-retail">فروش: ${money(v.retailPrice)}</span><span class="price-wholesale">عمده: ${money(v.wholesalePrice)}</span><span class="price-cost">خرید: ${money(v.purchasePrice)}</span><span class="stock-chip">موجودی: ${quantity(v.stockQuantity)} عدد</span></div><div class="product-variant-summary-actions"><button type="button" class="btn alt" data-open-variant-editor="${esc(p.id)}" data-variant-id="${esc(v.id)}">✎ ویرایش این تنوع</button><button type="button" class="btn danger" data-toggle-variant-active="${esc(v.id)}" data-next-active="${v.isActive===false?"true":"false"}">${v.isActive===false?"بازگردانی تنوع":"حذف امن تنوع"}</button></div></div>`).join("")}
     </div>
   </div>
 </div>
@@ -1079,6 +1079,19 @@ if(productOrder){
  }catch(error){
   alert("جابه‌جایی محصول انجام نشد: "+error.message);
   productOrder.disabled=false;
+ }
+ return;
+}
+const openVariantEditor=event.target.closest("[data-open-variant-editor]");
+if(openVariantEditor){
+ const card=openVariantEditor.closest(".product-card");
+ const details=card?.querySelector(".product-details");
+ if(details){
+  details.open=true;
+  details.scrollIntoView({behavior:"smooth",block:"start"});
+  const form=Array.from(details.querySelectorAll("[data-edit-product-form]")).find(item=>item.dataset.variantId===openVariantEditor.dataset.variantId);
+  const field=form?.querySelector('input[name="retailPrice"]');
+  if(field)setTimeout(()=>field.focus({preventScroll:true}),250);
  }
  return;
 }
