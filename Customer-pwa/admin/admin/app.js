@@ -282,7 +282,7 @@ function flatCategories(){
  function walk(parentId,depth){
   categories
    .filter(c=>(c.parentId||null)===(parentId||null))
-   .sort((a,b)=>a.name.localeCompare(b.name,"fa"))
+   .sort((a,b)=>(a.sortOrder??0)-(b.sortOrder??0)||a.name.localeCompare(b.name,"fa"))
    .forEach(c=>{
     if(visited.has(c.id))return;
     visited.add(c.id);
@@ -802,12 +802,13 @@ function folderIcon(name) {
    while(current){path.unshift(current);current=categories.find(c=>c.id===current.parentId);}
    folderHost.innerHTML=query?'':'<div class="folder-breadcrumb">'+(activeFolderId?'<button type="button" data-product-folder-back>← بازگشت</button>':'')+'<button type="button" data-product-folder-root>همه پوشه‌ها</button>'+path.map(c=>'<span>‹</span><button type="button" data-open-product-folder="'+esc(c.id)+'">'+esc(c.name)+'</button>').join('')+'</div><div class="product-folder-grid">'+folders.map(c=>'<button type="button" class="product-folder" data-open-product-folder="'+esc(c.id)+'"><span class="folder-icon">'+folderIcon(c.name)+'</span><span class="folder-info"><strong>'+esc(c.name)+'</strong><small>'+categories.filter(x=>x.parentId===c.id&&x.isActive!==false).length+' زیرمجموعه · '+quantity(filtered.filter(p=>belongs(p,c.id)).length)+' محصول</small></span></button>').join('')+'</div>';
    const visibleProducts=query?filtered:activeFolderId?filtered.filter(p=>(p.categoryId||p.category?.id)===activeFolderId):filtered.filter(p=>!(p.categoryId||p.category?.id));
+   const canReorder=!query&&stock==="all";
 
       if(!visibleProducts.length){
         host.innerHTML=query?'<div class="muted">محصولی با این شرایط پیدا نشد.</div>':'<div class="muted">برای مشاهده محصولات، پوشه موردنظر را باز کنید.</div>';
         return;
       }
-      host.innerHTML=visibleProducts.map(p=>`
+      host.innerHTML=visibleProducts.map((p,index)=>`
    <article class="item product-card">
             <div class="product-card-head">
   <div class="product-card-thumb">
@@ -825,6 +826,7 @@ function folderIcon(name) {
   <span class="product-active-state ${p.isActive===false?"inactive":""}">${p.isActive===false?"غیرفعال":"فعال در ویترین"}</span>
   <button type="button" class="btn alt" data-open-product-details="${esc(p.id)}">ویرایش محصول و تصاویر</button>
   <button type="button" class="btn danger" data-toggle-product-active="${esc(p.id)}" data-next-active="${p.isActive===false?"true":"false"}">${p.isActive===false?"بازگردانی به ویترین":"حذف از ویترین"}</button>
+  ${canReorder?`<button type="button" class="btn alt" data-product-order="${esc(p.id)}" data-direction="UP" ${index===0?"disabled":""}>↑ جابه‌جایی به بالا</button><button type="button" class="btn alt" data-product-order="${esc(p.id)}" data-direction="DOWN" ${index===visibleProducts.length-1?"disabled":""}>↓ جابه‌جایی به پایین</button>`:""}
 </div>
 <details class="product-details">
   <summary>مدیریت تصاویر، دسته‌بندی و جزئیات</summary>
@@ -1048,6 +1050,29 @@ ${flatCategories().map(({category,depth}) =>
   }
 };
 host.onclick=async event=>{
+const productOrder=event.target.closest("[data-product-order]");
+if(productOrder){
+ productOrder.disabled=true;
+ try{
+  const result=await api("/admin/products/reorder",{method:"POST",body:JSON.stringify({productId:productOrder.dataset.productOrder,direction:productOrder.dataset.direction})});
+  if(result.moved){
+   const currentIndex=visibleProducts.findIndex(item=>item.id===productOrder.dataset.productOrder);
+   const neighbor=visibleProducts[currentIndex+(productOrder.dataset.direction==="UP"?-1:1)];
+   if(neighbor){
+    const sourceIndex=a.findIndex(item=>item.id===productOrder.dataset.productOrder);
+    const targetIndex=a.findIndex(item=>item.id===neighbor.id);
+    if(sourceIndex>=0&&targetIndex>=0)[a[sourceIndex],a[targetIndex]]=[a[targetIndex],a[sourceIndex]];
+   }
+   renderFilteredProducts();
+  }else{
+   await loadProducts();
+  }
+ }catch(error){
+  alert("جابه‌جایی محصول انجام نشد: "+error.message);
+  productOrder.disabled=false;
+ }
+ return;
+}
 const openDetails=event.target.closest("[data-open-product-details]");
 if(openDetails){const details=openDetails.closest(".product-card")?.querySelector(".product-details");if(details){details.open=true;details.scrollIntoView({behavior:"smooth",block:"start"});}return;}
 const toggleActive=event.target.closest("[data-toggle-product-active]");
@@ -1345,8 +1370,8 @@ async function refreshCategoryList(){
   function renderBranch(parentId,depth){
    return categories
     .filter(c=>(c.parentId||null)===(parentId||null))
-    .sort((a,b)=>a.name.localeCompare(b.name,"fa"))
-    .map(c=>{
+    .sort((a,b)=>(a.sortOrder??0)-(b.sortOrder??0)||a.name.localeCompare(b.name,"fa"))
+    .map((c,index,siblings)=>{
      if(visited.has(c.id))return "";
      visited.add(c.id);
 
@@ -1384,6 +1409,8 @@ async function refreshCategoryList(){
          data-toggle-category="${esc(c.id)}">
          ${c.isActive?"غیرفعال‌کردن":"فعال‌سازی"}
         </button>
+        <button class="btn alt" type="button" data-category-order="${esc(c.id)}" data-direction="UP" ${index===0?"disabled":""}>↑ جابه‌جایی به بالا</button>
+        <button class="btn alt" type="button" data-category-order="${esc(c.id)}" data-direction="DOWN" ${index===siblings.length-1?"disabled":""}>↓ جابه‌جایی به پایین</button>
        </div>
 
        <details>
@@ -1416,6 +1443,18 @@ async function refreshCategoryList(){
   host.innerHTML=tree || "دسته‌بندی‌ای برای نمایش وجود ندارد.";
 
   host.onclick=async(e)=>{
+   const reorderButton=e.target.closest("[data-category-order]");
+   if(reorderButton){
+    reorderButton.disabled=true;
+    try{
+     await api("/admin/categories/reorder",{method:"POST",body:JSON.stringify({categoryId:reorderButton.dataset.categoryOrder,direction:reorderButton.dataset.direction})});
+     await refreshCategoryList();
+    }catch(error){
+     alert("جابه‌جایی دسته انجام نشد: "+error.message);
+     reorderButton.disabled=false;
+    }
+    return;
+   }
    const button=e.target.closest("[data-toggle-category]");
    if(!button)return;
 

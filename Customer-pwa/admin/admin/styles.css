@@ -3421,3 +3421,10 @@ body:not(:has(.login-screen)) .btn{min-height:44px}
 .radin-variant-admin-heading span{font-size:12px;color:var(--muted)}
 .radin-variant-admin-heading .btn{min-height:44px}
 @media(max-width:560px){.radin-variant-admin-heading{align-items:stretch}.radin-variant-admin-heading .btn{width:100%}}
+
+
+/* Compact, accessible manual ordering controls for product and category lists. */
+.product-card-actions [data-product-order],
+.category-list [data-category-order]{min-height:44px}
+.product-card-actions [data-product-order]:disabled,
+.category-list [data-category-order]:disabled{opacity:.42;cursor:not-allowed}
