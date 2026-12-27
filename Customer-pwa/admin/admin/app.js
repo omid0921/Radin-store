@@ -2151,6 +2151,14 @@ async function ordersPage(){
    const items=Array.isArray(o.items)?o.items:[];
    const date=o.createdAt?new Date(o.createdAt).toLocaleString("fa-IR"):"ثبت نشده";
    const canCancel=o.paymentStatus==="UNPAID"&&["PENDING_REVIEW","CONFIRMED","PREPARING"].includes(o.status);
+   const nextOrderStep={
+    PENDING_REVIEW:{status:"CONFIRMED",label:"تأیید سفارش"},
+    CONFIRMED:{status:"PREPARING",label:"شروع آماده‌سازی"},
+    PREPARING:{status:"SHIPPED",label:"ثبت ارسال"},
+    SHIPPED:{status:"DELIVERED",label:"تأیید تحویل"}
+   }[o.status]||null;
+   const chequeNeedsReview=o.paymentMethod==="CHEQUE"&&(!o.chequeDueDate||BigInt(o.chequeAmount||0)<=0n||o.creditStatus!=="APPROVED");
+   const confirmationBlocked=nextOrderStep?.status==="CONFIRMED"&&(o.creditStatus==="PENDING_REVIEW"||chequeNeedsReview);
    const retailCreditPending=o.pricingType==="RETAIL_CREDIT"&&o.creditStatus==="PENDING_REVIEW";
       const creditReviewCard=retailCreditPending?`
         <section class="radin-order-credit">
@@ -2297,6 +2305,7 @@ async function ordersPage(){
        </div>`).join(""):"اقلامی ثبت نشده است."}
      </div>
     </details>
+    ${nextOrderStep?'<div class="radin-order-actions"><button class="btn radin-order-status-next" type="button" data-order-status="'+nextOrderStep.status+'" data-order-id="'+esc(o.id)+'" '+(confirmationBlocked?'disabled title="ابتدا بررسی اعتبار و اطلاعات چک را تکمیل کنید"':'')+'>'+nextOrderStep.label+'</button>'+(confirmationBlocked?'<div class="muted">برای تأیید این سفارش، ابتدا بررسی اعتبار و تاریخ و مبلغ چک را تکمیل کنید.</div>':'')+'</div>':''}
     <button class="btn" type="button" data-order-print="${esc(o.id)}">چاپ فاکتور فروش</button>
     ${creditReviewCard}${paymentCard}${canCancel?`<button class="btn alt" type="button" data-cancel-order="${esc(o.id)}">لغو سفارش</button>`:""}
    </article>`;
@@ -2376,6 +2385,32 @@ async function ordersPage(){
   }
 
   host.addEventListener("click",async event=>{
+   const statusBtn=event.target.closest("[data-order-status]");
+   if(statusBtn&&!statusBtn.disabled){
+    const orderId=statusBtn.dataset.orderId;
+    const nextStatus=statusBtn.dataset.orderStatus;
+    const questions={
+     CONFIRMED:"آیا سفارش بررسی شده و آماده تأیید است؟",
+     PREPARING:"آیا آماده‌سازی این سفارش را آغاز می‌کنید؟",
+     SHIPPED:"آیا سفارش واقعاً تحویل شرکت حمل‌ونقل شده و ارسال آن قطعی است؟",
+     DELIVERED:"تأیید تحویل قطعی است؛ وضعیت فروش، اسناد مالی و شروع ضمانت کالاهای مشمول ثبت می‌شود. آیا سفارش واقعاً به مشتری تحویل شده است؟"
+    };
+    if(!window.confirm(questions[nextStatus]||"وضعیت سفارش تغییر کند؟"))return;
+    statusBtn.disabled=true;
+    statusBtn.textContent="در حال ثبت...";
+    try{
+     await api("/admin/orders/"+encodeURIComponent(orderId)+"/status",{
+      method:"PATCH",
+      body:JSON.stringify({status:nextStatus})
+     });
+     await ordersPage();
+    }catch(error){
+     alert("تغییر وضعیت سفارش انجام نشد: "+error.message);
+     statusBtn.disabled=false;
+     statusBtn.textContent=nextStatus==="CONFIRMED"?"تأیید سفارش":nextStatus==="PREPARING"?"شروع آماده‌سازی":nextStatus==="SHIPPED"?"ثبت ارسال":"تأیید تحویل";
+    }
+    return;
+   }
    const printBtn = event.target.closest("[data-order-print]");
    if (printBtn) {
      const order = a.find(item => item.id === printBtn.dataset.orderPrint);
