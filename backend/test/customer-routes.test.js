@@ -38,6 +38,19 @@ test("OTP request limits persist in PostgreSQL across process restarts", () => {
   assert.match(requestRoute, /prisma\.\$transaction/);
 });
 
+test("OTP request IP limits are shared across API instances through PostgreSQL", async () => {
+  const start = routes.indexOf('router.post("/request-otp"');
+  const end = routes.indexOf('router.post("/verify-otp"', start);
+  const requestRoute = routes.slice(start, end);
+  assert.notEqual(start, -1);
+  assert.match(requestRoute, /hashtext\(\$\{ip\}\),\s*hashtext\('radin-customer-login-ip'\)/);
+  assert.match(requestRoute, /requestedIp:\s*ip/);
+  assert.match(requestRoute, /ipRequestCount\s*>=\s*10/);
+  assert.match(requestRoute, /requestResult === "IP_RATE_LIMIT"/);
+  assert.match(routes, /requestedIp:\s*ip/);
+  assert.match(await readFile(new URL("../prisma/schema.prisma", import.meta.url), "utf8"), /@@index\(\[requestedIp,\s*purpose,\s*createdAt\]\)/);
+});
+
 test("private customer routes require customer authentication", () => {
   for (const route of [
     /router\.get\("\/me",\s*requireCustomerAuth/,
