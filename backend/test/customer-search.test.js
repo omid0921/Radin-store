@@ -52,6 +52,10 @@ test("conversation and call intent can find a handsfree without exact literal wo
   assert.ok(search.scoreProduct(wiredHeadset, "یه هندزفری خوب برای مکالمه می‌خوام") > 0);
 });
 
+test("spaced and half-spaced Persian accessory terms match consistently", () => {
+  assert.ok(search.scoreProduct(wiredHeadset, "هندزفری سیم دار") > 0);
+});
+
 test("wireless and mouse synonyms find the matching product", () => {
   assert.ok(search.scoreProduct(wirelessMouse, "موس وایرلس") > 0);
 });
