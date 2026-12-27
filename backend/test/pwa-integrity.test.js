@@ -125,6 +125,18 @@ test("storefront SEO metadata and local business structured data are valid", () 
   assert.ok(sitemap.includes("<loc>https://radin-store.pages.dev/</loc>"));
 });
 
+test("storefront declares a canonical URL and baseline browser security headers", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const headers = readFileSync(resolve(pwaRoot, "_headers"), "utf8");
+  const robots = readFileSync(resolve(pwaRoot, "robots.txt"), "utf8");
+  assert.ok(html.includes('<link rel="canonical" href="https://radin-store.pages.dev/">'));
+  assert.ok(headers.includes("X-Content-Type-Options: nosniff"));
+  assert.ok(headers.includes("Referrer-Policy: strict-origin-when-cross-origin"));
+  assert.ok(headers.includes("X-Frame-Options: DENY"));
+  assert.ok(headers.includes("Permissions-Policy: camera=(), microphone=(self), geolocation=()"));
+  assert.ok(robots.includes("Disallow: /admin/"));
+});
+
 test("mobile header brand and quick actions keep a visible, touch-friendly identity", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   assert.ok(html.includes("RADIN HEADER — expressive quick actions"));
