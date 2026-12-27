@@ -22,6 +22,8 @@
     document.getElementById("overlay")?.classList.add("hidden");
     $('accountPanel').classList.remove('hidden');
     $('accountAccountOverlay')?.classList.remove('hidden');
+    window.dispatchEvent(new Event('radin:cart-closed'));
+    window.dispatchEvent(new Event('radin:account-opened'));
     message('');
     if (localStorage.getItem('radin-customer-token')) await loadProfile();
   };
@@ -118,19 +120,30 @@
   async function loadProfile() {
     try {
       const response = await api('/me');
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'نشست معتبر نیست.');
+      const data = await response.json().catch(() => ({}));
+
+      if (response.status === 401) {
+        localStorage.removeItem('radin-customer-token');
+        window.dispatchEvent(new Event('radin:customer-logged-out'));
+        $('accountProfile').classList.add('hidden');
+        $('accountLogin').classList.remove('hidden');
+        message(data.message || 'نشست حساب کاربری منقضی شده است؛ دوباره وارد شو.', true);
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(data.message || 'دریافت اطلاعات حساب در حال حاضر ممکن نیست.');
+      }
 
       $('accountLogin').classList.add('hidden');
       $('accountProfile').classList.remove('hidden');
       $('accountWelcome').textContent = `سلام ${data.customer.fullName} عزیز`;
       loadWholesaleApplications();
     } catch (error) {
-      localStorage.removeItem('radin-customer-token');
-      window.dispatchEvent(new Event('radin:customer-logged-out'));
+      // Keep the saved session on network/server failures; only an explicit 401 revokes it.
       $('accountProfile').classList.add('hidden');
       $('accountLogin').classList.remove('hidden');
-      if (error.message) message(error.message, true);
+      message(error.message || 'ارتباط با سرور برقرار نشد؛ نشست حساب شما محفوظ است.', true);
     }
   }
 
