@@ -82,6 +82,17 @@ test("customer account sessions survive temporary API failures", () => {
   assert.equal((profile.match(/localStorage.removeItem\('radin-customer-token'\)/g) || []).length, 1);
 });
 
+test("customer OTP request shows a server-aligned resend countdown", () => {
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const styles = readFileSync(resolve(pwaRoot, "styles.css"), "utf8");
+  assert.ok(account.includes("function startOtpCountdown(seconds, mobile)"));
+  assert.ok(account.includes("data.retryAfterSeconds"));
+  assert.ok(account.includes("درخواست دوباره کد تا "));
+  assert.ok(html.includes('id="otpCountdown"'));
+  assert.ok(styles.includes(".account-otp-countdown"));
+});
+
 test("customer logout distinguishes local sign-out from server session revocation", () => {
   const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
   const start = account.indexOf("  async function logout()");
@@ -347,7 +358,7 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(editorial.includes('min-height:126px!important;max-height:126px!important'));
   assert.ok(editorial.includes('object-fit:contain!important'));
   assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
-  assert.ok(worker.includes("radin-customer-v146-offline-versioned-assets"));
+  assert.ok(worker.includes("radin-customer-v147-otp-countdown-delivery"));
 });
 
 
