@@ -3383,20 +3383,24 @@ app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAG
     },
     payments: { orderBy: { createdAt: "asc" } }
   };
-  const [orders, total] = paginationRequested
+  const [orders, total, statusGroups] = paginationRequested
     ? await Promise.all([
         prisma.order.findMany({
           include,
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           ...pagination
         }),
-        prisma.order.count()
+        prisma.order.count(),
+        prisma.order.groupBy({
+          by: ["status"],
+          _count: { _all: true }
+        })
       ])
     : [await prisma.order.findMany({
         include,
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         ...pagination
-      }), null];
+      }), null, []];
   const items = orders.map(o => ({
     ...o,
     totalAmount: o.totalAmount.toString(),
@@ -3420,6 +3424,7 @@ app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAG
       pageSize,
       total,
       totalPages: Math.ceil(total / pageSize),
+      statusCounts: Object.fromEntries(statusGroups.map(group => [group.status, group._count._all])),
       hasPreviousPage: page > 1,
       hasNextPage: page * pageSize < total
     }

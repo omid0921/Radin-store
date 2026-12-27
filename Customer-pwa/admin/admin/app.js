@@ -214,18 +214,18 @@ document.getElementById("inventoryMovementTab").onclick=inventoryMovementPage;
   refreshChequeDashboardBadge();
  const main=document.getElementById("main");
  try{
-  const results=await Promise.allSettled([api("/admin/products"),api("/admin/orders")]);
+  const results=await Promise.allSettled([api("/admin/products"),api("/admin/orders?page=1&pageSize=5")]);
   const productData=results[0].status==="fulfilled"?results[0].value:null;
   const orderData=results[1].status==="fulfilled"?results[1].value:null;
   const products=Array.isArray(productData)?productData:(productData?.products||[]);
-  const orders=Array.isArray(orderData)?orderData:(orderData?.orders||[]);
+  const orders=Array.isArray(orderData)?orderData:(orderData?.items||orderData?.orders||[]);
   const variants=products.flatMap(p=>(p.variants||[]).filter(v=>p.isActive!==false&&v.isActive!==false));
   const stock=variants.reduce((sum,v)=>sum+Number(v.stockQuantity||0),0);
   const reserved=variants.reduce((sum,v)=>sum+Number(v.reservedQuantity||0),0);
   const available=variants.reduce((sum,v)=>sum+Math.max(0,Number(v.stockQuantity||0)-Number(v.reservedQuantity||0)),0);
   const lowStock=variants.filter(v=>Math.max(0,Number(v.stockQuantity||0)-Number(v.reservedQuantity||0))<=Number(v.minimumStock??3)).length;
-  const pending=orders.filter(o=>o.status==="PENDING_REVIEW").length;
-  const preparing=orders.filter(o=>o.status==="PREPARING").length;
+  const pending=Number(orderData?.pagination?.statusCounts?.PENDING_REVIEW??orders.filter(o=>o.status==="PENDING_REVIEW").length);
+  const preparing=Number(orderData?.pagination?.statusCounts?.PREPARING??orders.filter(o=>o.status==="PREPARING").length);
   const statusLabels={PENDING_REVIEW:"در انتظار بررسی",CONFIRMED:"تأییدشده",PREPARING:"در حال آماده‌سازی",SHIPPED:"ارسال‌شده",DELIVERED:"تحویل‌شده",CANCELLED:"لغوشده",EXPIRED:"منقضی‌شده"};
   const recent=orders.slice(0,5);
   main.innerHTML=`
@@ -2150,7 +2150,8 @@ async function customerReturnsPage(){
  await refresh();
 }
 
-async function ordersPage(){
+async function ordersPage(page=1){
+ page=Number.isSafeInteger(page)&&page>0?page:1;
  const main=document.getElementById("main");
  main.innerHTML=`
   <section class="panel">
@@ -2168,10 +2169,10 @@ async function ordersPage(){
   const pricingLabels={RETAIL:"خرده‌فروشی",RETAIL_CREDIT:"اعتباری خرده‌فروشی",WHOLESALE_CASH:"عمده نقدی",WHOLESALE_CHEQUE:"عمده چکی"};
   const creditLabels={NOT_REQUIRED:"نیازی به بررسی ندارد",PENDING_REVIEW:"در انتظار بررسی اعتبار",APPROVED:"اعتبار تأییدشده",REJECTED:"اعتبار ردشده"};
  try{
-  const d=await api("/admin/orders");
-  const a=Array.isArray(d)?d:(d.orders||[]);
-  if(!a.length){host.textContent="هنوز سفارشی ثبت نشده است.";return;}
-  host.innerHTML=a.map(o=>{
+  const d=await api(`/admin/orders?page=${page}&pageSize=25`);
+  const a=Array.isArray(d)?d:(d.items||d.orders||[]);
+  const pagination=d.pagination||{page:1,pageSize:a.length,total:a.length,totalPages:1,hasPreviousPage:false,hasNextPage:false};
+  host.innerHTML=(a.length?a.map(o=>{
    const items=Array.isArray(o.items)?o.items:[];
    const date=o.createdAt?new Date(o.createdAt).toLocaleString("fa-IR"):"ثبت نشده";
    const canCancel=o.paymentStatus==="UNPAID"&&["PENDING_REVIEW","CONFIRMED","PREPARING"].includes(o.status);
@@ -2351,7 +2352,14 @@ async function ordersPage(){
     <button class="btn" type="button" data-order-print="${esc(o.id)}">چاپ فاکتور فروش</button>
     ${creditReviewCard}${paymentCard}${canCancel?`<button class="btn alt" type="button" data-cancel-order="${esc(o.id)}">لغو سفارش</button>`:""}
    </article>`;
-  }).join("");
+  }).join(""):'<p class="muted">هنوز سفارشی ثبت نشده است.</p>')+`
+   <nav class="radin-orders-pagination" aria-label="صفحه‌های سفارش‌ها">
+    <button class="btn alt" id="orders-prev" type="button" ${pagination.hasPreviousPage?"":"disabled"}>سفارش‌های جدیدتر</button>
+    <span>صفحه ${quantity(pagination.page)} از ${quantity(Math.max(1,pagination.totalPages))} · مجموع ${quantity(pagination.total)} سفارش</span>
+    <button class="btn alt" id="orders-next" type="button" ${pagination.hasNextPage?"":"disabled"}>سفارش‌های قدیمی‌تر</button>
+   </nav>`;
+  host.querySelector("#orders-prev")?.addEventListener("click",()=>ordersPage(page-1));
+  host.querySelector("#orders-next")?.addEventListener("click",()=>ordersPage(page+1));
   function printOrderInvoice(order) {
    const w = window.open("", "_blank");
    if (!w) {
