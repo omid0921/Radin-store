@@ -22,8 +22,8 @@ function safeGatewayErrorDetail(body) {
       ? body.error
       : "";
   return detail
-    .replace(/(?:\\+?98|0)9[0-9]{9}/g, "[mobile]")
-    .replace(/\\s+/g, " ")
+    .replace(/(?:\+?98|0)9[0-9]{9}/g, "[mobile]")
+    .replace(/\s+/g, " ")
     .slice(0, 180);
 }
 
