@@ -774,3 +774,67 @@ button,a{ -webkit-tap-highlight-color:transparent }
 @media(prefers-reduced-motion:reduce){
   .radin-feature-photo img{transition:none!important}
 }
+
+
+/* RADIN v142 — larger photo-led collection cards; no empty duplicate collection panels. Validated on top of merged v141 navigation. */
+.combo-collection-grid{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:18px!important;
+}
+.combo-collection-card{
+ display:flex!important;
+ flex-direction:column!important;
+ min-width:0!important;
+ border-radius:24px!important;
+}
+.combo-collection-card:last-child:nth-child(odd){
+ grid-column:1/-1!important;
+ width:calc(50% - 9px)!important;
+ justify-self:center!important;
+}
+.combo-collection-photo-art{height:248px!important}
+.combo-collection-copy{
+ display:flex!important;
+ flex:1 1 auto!important;
+ flex-direction:column!important;
+ align-items:flex-start!important;
+ padding:19px 21px 21px!important;
+}
+.combo-collection-copy h3{font-size:19px!important;margin-bottom:8px!important}
+.combo-collection-copy p{min-height:0!important;font-size:13px!important;line-height:2!important}
+.combo-collection-count{margin-top:13px!important;font-size:11px!important}
+.combo-collection-open,.combo-collection-empty-note{
+ display:inline-flex!important;
+ align-items:center!important;
+ min-height:36px!important;
+ margin-top:12px!important;
+ padding:7px 12px!important;
+ border:1px solid #f0dfcf!important;
+ border-radius:12px!important;
+ background:#fff8f1!important;
+ color:#a85c2c!important;
+ font-size:11px!important;
+ font-weight:850!important;
+ text-decoration:none!important;
+}
+.combo-collection-open:hover{background:#fff0e3!important}
+.combo-collection-empty-note{color:#8b7b6c!important;background:#faf7f2!important}
+@media(max-width:700px){
+ .combo-collection-grid{gap:12px!important}
+ .combo-collection-card{border-radius:18px!important}
+ .combo-collection-card:last-child:nth-child(odd){width:calc(50% - 6px)!important}
+ .combo-collection-photo-art{height:164px!important}
+ .combo-collection-copy{padding:13px 13px 15px!important}
+ .combo-collection-copy h3{font-size:14px!important;line-height:1.6!important}
+ .combo-collection-copy p{font-size:10.5px!important;line-height:1.85!important}
+ .combo-collection-count{font-size:9px!important;padding:5px 8px!important}
+ .combo-collection-open,.combo-collection-empty-note{font-size:9px!important;padding:6px 8px!important;min-height:32px!important}
+}
+@media(max-width:390px){
+ .combo-collection-grid{gap:9px!important}
+ .combo-collection-photo-art{height:140px!important}
+ .combo-collection-copy{padding:11px 10px 12px!important}
+ .combo-collection-copy h3{font-size:12px!important}
+ .combo-collection-copy p{font-size:9px!important}
+}

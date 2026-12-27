@@ -1,6 +1,6 @@
 name: Radin Cloudflare Pages Production Deploy
 # Keep the homepage photo-panel and live voice-search release deployable from main.
-# v141: refine mobile navigation and allow leaving the account drawer.
+# v142: present curated collections as photo-led cards without empty duplicate panels.
 
 on:
   push:
@@ -68,7 +68,7 @@ jobs:
 
       - name: Verify the production domain serves the deployed PWA
         env:
-          EXPECTED_CACHE: radin-customer-v141-account-navigation-refinement
+          EXPECTED_CACHE: radin-customer-v142-curated-collection-cards
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
             if curl --silent --show-error --fail "https://radin-store.pages.dev/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-sw.js &&
