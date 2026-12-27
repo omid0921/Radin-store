@@ -1174,7 +1174,16 @@ app.patch("/admin/products/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE"), 
     isActive: z.boolean().optional(),
     sortOrder: z.number().int().min(0).optional()
   }).strict().parse(req.body);
-  const updated = await prisma.product.update({ where: { id: req.params.id }, data: body });
+  const current = await prisma.product.findUnique({
+    where: { id: req.params.id },
+    select: { id: true, categoryId: true }
+  });
+  if (!current) return res.status(404).json({ message: "محصول پیدا نشد." });
+  const data = { ...body };
+  if (body.categoryId !== undefined && body.categoryId !== current.categoryId && body.sortOrder === undefined) {
+    data.sortOrder = 0;
+  }
+  const updated = await prisma.product.update({ where: { id: current.id }, data });
   res.json({ id: updated.id, name: updated.name, isActive: updated.isActive });
 }));
 
@@ -2101,9 +2110,13 @@ app.patch("/admin/categories/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE")
     }
   }
 
+  const data = { ...body };
+  if (body.parentId !== undefined && body.parentId !== current.parentId && body.sortOrder === undefined) {
+    data.sortOrder = 0;
+  }
   const updated = await prisma.category.update({
     where: { id: current.id },
-    data: body
+    data
   });
 
   res.json(updated);
