@@ -517,8 +517,9 @@ async function productPage(){
     const editButton=document.createElement("button");
     editButton.type="button";
     editButton.className="btn alt new-product-field-edit";
+    editButton.dataset.newProductFieldEdit="true";
     editButton.textContent="✎ ویرایش";
-    editButton.setAttribute("aria-label","ویرایش فیلد "+label.textContent.trim().replace(/\\s+/g," ").slice(0,90));
+    editButton.setAttribute("aria-label","ویرایش فیلد "+label.textContent.trim().slice(0,90));
     editButton.setAttribute("aria-pressed","false");
     wrapper.appendChild(editButton);
   });
@@ -535,7 +536,6 @@ async function productPage(){
     editButton.classList.add("is-active");
     editButton.setAttribute("aria-pressed","true");
   });
-  productForm.querySelectorAll(".new-product-field-edit").forEach(button=>button.dataset.newProductFieldEdit="true");
   const variantHost=document.getElementById("newProductVariants");
   document.getElementById("addProductVariant").onclick=()=>{
     const first=variantHost.querySelector("[data-variant-row]");
