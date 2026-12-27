@@ -17,11 +17,15 @@
     $('accountMessage').style.color = error ? '#b42318' : '#287a48';
   };
 
+  let lastAccountTrigger = null;
+
   const openAccount = async () => {
+    lastAccountTrigger = document.activeElement;
     document.getElementById("cartPanel")?.classList.add("hidden");
     document.getElementById("overlay")?.classList.add("hidden");
     $('accountPanel').classList.remove('hidden');
     $('accountAccountOverlay')?.classList.remove('hidden');
+    $('accountClose').focus();
     window.dispatchEvent(new Event('radin:cart-closed'));
     window.dispatchEvent(new Event('radin:account-opened'));
     message('');
@@ -29,8 +33,10 @@
   };
 
   const closeAccount = () => {
+    const restoreFocus = $('accountPanel').contains(document.activeElement);
     $('accountPanel').classList.add('hidden');
     $('accountAccountOverlay')?.classList.add('hidden');
+    if (restoreFocus && lastAccountTrigger?.isConnected) lastAccountTrigger.focus();
     window.dispatchEvent(new Event('radin:account-closed'));
   };
 
