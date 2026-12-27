@@ -776,7 +776,7 @@ button,a{ -webkit-tap-highlight-color:transparent }
 }
 
 
-/* RADIN v142 — larger photo-led collection cards; no empty duplicate collection panels. */
+/* RADIN v142 — larger photo-led collection cards; no empty duplicate collection panels. Validated on top of merged v141 navigation. */
 .combo-collection-grid{
  display:grid!important;
  grid-template-columns:repeat(2,minmax(0,1fr))!important;
