@@ -15,6 +15,15 @@ const server = await readFile(
   "utf8"
 );
 
+test("customer checkout does not run the global unpaid-order expiry sweep inline", () => {
+  const start = server.indexOf('app.post("/public/orders"');
+  assert.notEqual(start, -1);
+  const nextRoute = server.indexOf("\napp.", start + 1);
+  const checkoutRoute = server.slice(start, nextRoute === -1 ? server.length : nextRoute);
+  assert.doesNotMatch(checkoutRoute, /await expireUnpaidOrders\(\)/);
+  assert.match(server, /setInterval\(\(\) => \{[\s\S]*expireUnpaidOrders\(\)/);
+});
+
 test("customer router is mounted under /customer", () => {
   assert.match(server, /app\.use\("\/customer",\s*customerRouter\)/);
 });
