@@ -135,6 +135,17 @@ test("storefront SEO metadata and local business structured data are valid", () 
   assert.ok(sitemap.includes("<loc>https://radin-store.pages.dev/</loc>"));
 });
 
+test("cart and account drawers support Escape and return keyboard focus", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  assert.ok(app.includes("event.key==='Escape'&&!$('#cartPanel').classList.contains('hidden')"));
+  assert.ok(app.includes("lastCartTrigger=document.activeElement"));
+  assert.ok(app.includes("lastCartTrigger.focus()"));
+  assert.ok(account.includes("lastAccountTrigger = document.activeElement"));
+  assert.ok(account.includes("lastAccountTrigger.focus()"));
+  assert.ok(account.includes("$('accountClose').focus()"));
+});
+
 test("storefront declares a canonical URL and baseline browser security headers", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const headers = readFileSync(resolve(pwaRoot, "_headers"), "utf8");
