@@ -11,7 +11,7 @@
     if(!response.ok) throw new Error(data.message||"ارتباط با سرور برقرار نشد.");
     return data;
   }
-  function open() {
+  function open(options = {}) {
     document.getElementById("radinFeedbackModal")?.remove();
     const modal=document.createElement("div");
     modal.id="radinFeedbackModal";
@@ -49,6 +49,7 @@
     modal.addEventListener("click",event=>{if(event.target===modal||event.target.closest("[data-close]"))modal.remove();});
     document.body.appendChild(modal);
     const el=id=>modal.querySelector("#"+id);
+    if(options.category) el("rfCategory").value=options.category;
     const voiceButton=el("rfVoiceToggle");
     const voiceStatus=el("rfVoiceStatus");
     const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -129,11 +130,16 @@
         el("rfMine").innerHTML=data.items?.length?data.items.map(item=>`<article style="padding:10px 0;border-bottom:1px solid #eee"><strong>${esc(item.title)}</strong><p>وضعیت: ${labels[item.status]||esc(item.status)}</p><p style="white-space:pre-wrap">${esc(item.body)}</p>${item.adminReply?`<p><b>پاسخ رادین:</b> ${esc(item.adminReply)}</p>`:""}</article>`).join(""):"هنوز پیامی ارسال نکرده‌ای.";
       }catch(error){el("rfMine").textContent=error.message;}
     });
+    if(options.mine) el("rfMineLoad").click();
   }
   document.addEventListener("click",event=>{
-    const button=event.target.closest("button");
+    const button=event.target.closest("button[data-radin-feedback-open]");
     if(!button)return;
-    if(!button.hasAttribute("data-radin-feedback-open")&&!button.textContent.includes("پیشنهاد به رادین")&&!button.textContent.includes("صدای مشتری")&&!button.textContent.includes("ثبت پیشنهاد یا پیگیری"))return;
-    event.preventDefault();event.stopImmediatePropagation();open();
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    open({
+      category: button.dataset.radinFeedbackCategory,
+      mine: button.hasAttribute("data-radin-feedback-mine")
+    });
   },true);
 })();
