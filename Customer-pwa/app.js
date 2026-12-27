@@ -908,7 +908,25 @@ function renderCart(){
     const price=getCartPrice(x.id,x.qty); return '<div class="cart-row"><div class="cart-product-info">'+imageHtml+'<div class="cart-product-text"><strong>'+escapeHtml(x.title)+'</strong><div class="price">'+money(price)+'</div>'+warrantyHtml+'<div class="muted">جمع این کالا: '+money(price*x.qty)+'</div></div></div><div class="qty"><button type="button" data-dec="'+escapeHtml(x.id)+'" aria-label="کاهش تعداد">−</button><span>'+moneyCount(x.qty)+'</span><button type="button" data-inc="'+escapeHtml(x.id)+'" aria-label="افزایش تعداد" '+(x.qty>=getCartStock(x.id)?'disabled':'')+'>+</button><button type="button" data-remove="'+escapeHtml(x.id)+'" aria-label="حذف کالا">حذف</button></div></div>';
   }).join('');
   $('#cartTotal').textContent=money(state.cart.reduce((n,x)=>n+getCartPrice(x.id,x.qty)*x.qty,0));
-}function openCart(open){$('#cartPanel').classList.toggle('hidden',!open);$('#overlay').classList.toggle('hidden',!open);window.dispatchEvent(new Event(open?'radin:cart-opened':'radin:cart-closed'));}
+}let lastCartTrigger=null;
+function openCart(open){
+ const panel=$('#cartPanel');
+ if(open){
+  if(panel.classList.contains('hidden'))lastCartTrigger=document.activeElement;
+  panel.classList.remove('hidden');
+  $('#overlay').classList.remove('hidden');
+  $('#cartClose').focus();
+ }else{
+  const restoreFocus=panel.contains(document.activeElement);
+  panel.classList.add('hidden');
+  $('#overlay').classList.add('hidden');
+  if(restoreFocus&&lastCartTrigger?.isConnected)lastCartTrigger.focus();
+ }
+ window.dispatchEvent(new Event(open?'radin:cart-opened':'radin:cart-closed'));
+}
+window.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&!$('#cartPanel').classList.contains('hidden'))openCart(false);
+});
 async function loadCustomerStoreCredit(){
  const token=window.RadinCustomerAuth?.getToken();
  if(!token){state.storeCreditBalance=0n;state.referralCreditBalance=0n;renderStoreCreditPreview();return;}
