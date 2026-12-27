@@ -19,10 +19,11 @@ function normalizeSearchText(value){
 
 function loginPage(){
  app.innerHTML=`<section class="login-screen">
+ <div class="login-visual" role="img" aria-label="هویت بصری طلایی فروشگاه رادین"></div>
  <div class="login-panel">
- <div class="login-brand">RADIN</div>
- <div class="login-slogan">انتخاب هوشمندانه، خرید مطمئن</div>
- <h2>ورود مدیر رادین</h2>
+ <div class="login-security-mark" aria-hidden="true">✦</div>
+ <h2>ورود به پنل مدیریت</h2>
+ <p class="login-hint">برای دسترسی امن، اطلاعات ورود خود را وارد کنید.</p>
  <label class="field">شماره موبایل<input id="mobile" type="tel" autocomplete="username"></label>
  <label class="field">رمز عبور<input id="password" type="password" autocomplete="current-password"></label>
  <button class="btn" id="loginBtn">ورود به پنل</button>
