@@ -530,7 +530,7 @@ const orderSchema = z.object({
   address: z.string().trim().min(8).max(1000).optional().nullable(),
   postalCode: z.string().trim().max(20).optional().nullable(),
   notes: z.string().trim().max(1000).optional().nullable(),
-  shippingMethod: z.enum(["SNAPBOX", "POST", "TIPAX", "CHAPAR", "MAHEX", "FREIGHT"]),
+  shippingMethod: z.enum(["SNAPBOX", "POST", "TIPAX", "CHAPAR", "MAHEX", "FREIGHT"]).default("POST"),
   useStoreCredit: z.boolean().optional().default(false),
   useReferralCredit: z.boolean().optional().default(false),
   paymentMethod: z.enum(["STANDARD", "CHEQUE"]).optional(),
@@ -2487,11 +2487,7 @@ app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (
 
       const creditStatus=payableTotal===0n?"NOT_REQUIRED":pricingType==="RETAIL_CREDIT"?"PENDING_REVIEW":pricingType==="WHOLESALE_CHEQUE"?"APPROVED":"NOT_REQUIRED";
 
-      const freeShippingThreshold = isWholesaleOrder
-        ? 15000000n
-        : 3000000n;
-
-      const shippingBenefit = total >= freeShippingThreshold;
+      // Carrier charges are collected directly by the carrier from the recipient; Radin never charges or books them.
 
       const deliveryAddress = body.addressId
         ? await tx.customerAddress.findFirst({
@@ -2674,9 +2670,11 @@ app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (
           chequeAmount,
           chequeDueDate,
           isWholesaleOrder,
-          shippingBenefit,
-          shippingPaymentType: shippingBenefit ? "RADIN_GIFT" : "POSTPAID",
+          shippingBenefit: false,
+          shippingPaymentType: "POSTPAID",
           shippingActualCost: null,
+          shippingMethod: body.shippingMethod,
+          shippingTrackingCode: null,
           totalAmount: total,
           loyaltyDiscountBps,
           loyaltyDiscountAmount,
