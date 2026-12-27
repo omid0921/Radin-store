@@ -3343,28 +3343,58 @@ app.post("/admin/pos/sales", requireAuth, allowRoles("OWNER", "SELLER"), asyncRo
   });
 }));
 app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
-  const orders = await prisma.order.findMany({
-    include: {
-      items: {
-        include: {
-          variant: {
-            select: { serialTrackingEnabled: true }
-          },
-          inventoryUnits: {
-            where: { status: "SOLD" },
-            select: {
-              id: true, radinUnitCode: true, serialNumber: true,
-              imei1: true, imei2: true, status: true
-            }
+  // Keep the original array response for older clients. New clients opt into
+  // bounded pagination by sending ?page=1&pageSize=25.
+  const paginationRequested = req.query.page !== undefined || req.query.pageSize !== undefined;
+  const parsePositiveInteger = (value, fallback) => {
+    if (value === undefined) return fallback;
+    if (typeof value !== "string" || !/^\\d+$/.test(value)) {
+      throw Object.assign(new Error("شماره صفحه یا اندازه صفحه معتبر نیست."), { status: 400 });
+    }
+    const parsed = Number(value);
+    if (!Number.isSafeInteger(parsed) || parsed < 1) {
+      throw Object.assign(new Error("شماره صفحه یا اندازه صفحه معتبر نیست."), { status: 400 });
+    }
+    return parsed;
+  };
+  const page = parsePositiveInteger(req.query.page, 1);
+  const pageSize = Math.min(100, parsePositiveInteger(req.query.pageSize, 25));
+  const pagination = paginationRequested
+    ? { skip: (page - 1) * pageSize, take: pageSize }
+    : { take: 100 };
+  if (paginationRequested && !Number.isSafeInteger(pagination.skip)) {
+    throw Object.assign(new Error("شماره صفحه بیش از حد مجاز است."), { status: 400 });
+  }
+  const include = {
+    items: {
+      include: {
+        variant: { select: { serialTrackingEnabled: true } },
+        inventoryUnits: {
+          where: { status: "SOLD" },
+          select: {
+            id: true, radinUnitCode: true, serialNumber: true,
+            imei1: true, imei2: true, status: true
           }
         }
-      },
-      payments: { orderBy: { createdAt: "asc" } }
+      }
     },
-    orderBy: { createdAt: "desc" },
-    take: 100
-  });
-  res.json(orders.map(o => ({
+    payments: { orderBy: { createdAt: "asc" } }
+  };
+  const [orders, total] = paginationRequested
+    ? await Promise.all([
+        prisma.order.findMany({
+          include,
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          ...pagination
+        }),
+        prisma.order.count()
+      ])
+    : [await prisma.order.findMany({
+        include,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        ...pagination
+      }), null];
+  const items = orders.map(o => ({
     ...o,
     totalAmount: o.totalAmount.toString(),
     downPaymentAmount: (o.downPaymentAmount ?? 0n).toString(),
@@ -3378,7 +3408,19 @@ app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAG
       unitPrice: i.unitPrice.toString(),
       lineTotal: i.lineTotal.toString()
     }))
-  })));
+  }));
+  if (!paginationRequested) return res.json(items);
+  res.json({
+    items,
+    pagination: {
+      page,
+      pageSize,
+      total,
+      totalPages: Math.ceil(total / pageSize),
+      hasPreviousPage: page > 1,
+      hasNextPage: page * pageSize < total
+    }
+  });
 }));
 
 
