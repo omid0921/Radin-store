@@ -145,7 +145,10 @@ router.post("/request-otp", async (req, res, next) => {
         }
       });
 
-      return { status: "CREATED" };
+      return {
+        status: "CREATED",
+        requestCount: mobileRequestCount + 1
+      };
     });
 
     if (requestResult.status === "RESEND_WAIT") {
@@ -166,6 +169,10 @@ router.post("/request-otp", async (req, res, next) => {
         retryAfterSeconds: requestResult.retryAfterSeconds
       });
     }
+
+    const resendAfterSeconds = requestResult.requestCount >= OTP_MAX_REQUESTS_PER_WINDOW
+      ? OTP_RATE_WINDOW_MS / 1000
+      : OTP_RESEND_MS / 1000;
 
     try {
       const gatewayMessage = await sendSms(
@@ -200,13 +207,14 @@ router.post("/request-otp", async (req, res, next) => {
         errorMessage: String(error?.message || "Unknown gateway error").slice(0, 240)
       });
       return res.status(502).json({
-        message: "ارسال پیامک از درگاه انجام نشد؛ یک دقیقه دیگر دوباره تلاش کن.",
-        retryAfterSeconds: 60
+        message: "ارسال پیامک از درگاه انجام نشد؛ پس از پایان شمارش‌معکوس دوباره تلاش کن.",
+        retryAfterSeconds: resendAfterSeconds
       });
     }
 
     return res.json({
-      message: "اگر شماره معتبر باشد، کد تأیید برای آن ارسال می‌شود."
+      message: "اگر شماره معتبر باشد، کد تأیید برای آن ارسال می‌شود.",
+      retryAfterSeconds: resendAfterSeconds
     });
   } catch (error) {
     next(error);
