@@ -616,8 +616,10 @@
   }
 
   async function logout() {
+    let serverRevoked = false;
     try {
-      await api('/logout', { method: 'POST' });
+      const response = await api('/logout', { method: 'POST' });
+      serverRevoked = response.ok || response.status === 401;
     } catch {}
     localStorage.removeItem('radin-customer-token');
     window.dispatchEvent(new Event('radin:customer-logged-out'));
@@ -627,7 +629,12 @@
     $('accountFullName').value = '';
     $('otpSection').classList.add('hidden');
     $('accountNameLabel').classList.add('hidden');
-    message('از حساب کاربری خارج شدی.');
+    message(
+      serverRevoked
+        ? 'از حساب کاربری خارج شدی.'
+        : 'از این دستگاه خارج شدی؛ اما ارتباط با سرور برقرار نشد و لغو نشست در سرور تأیید نشد.',
+      !serverRevoked
+    );
   }
 
   $('accountOpen').addEventListener('click', openAccount);
