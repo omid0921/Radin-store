@@ -48,3 +48,7 @@ test("search does not mislabel a wired headset as Bluetooth", () => {
 test("search ignores conversational filler without dropping the product intent", () => {
   assert.ok(scoreProductSearch(wiredHeadset, "من یه هندزفری سیم‌دار خوب می‌خوام") > 0);
 });
+
+test("conversation and call intent can find a handsfree without exact literal wording", () => {
+  assert.ok(scoreProductSearch(wiredHeadset, "یه هندزفری خوب برای مکالمه می‌خوام") > 0);
+});
