@@ -29,6 +29,7 @@
   const closeAccount = () => {
     $('accountPanel').classList.add('hidden');
     $('accountAccountOverlay')?.classList.add('hidden');
+    window.dispatchEvent(new Event('radin:account-closed'));
   };
 
   let pendingWholesaleType = null;
