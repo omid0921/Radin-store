@@ -44,6 +44,6 @@ test("public catalog and category tree preserve the configured order", async () 
   const customer = await read("../Customer-pwa/app.js");
   assert.ok(server.includes('orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }, { id: "asc" }]'));
   assert.ok(server.includes('orderBy: [{ sortOrder: "asc" }, { name: "asc" }, { id: "asc" }]'));
-  assert.ok(customer.includes("function getChildren(parentId){"));
+  assert.ok(customer.includes("function getChildren(id){"));
   assert.ok(customer.includes("return state.categories.filter"));
 });
