@@ -56,6 +56,9 @@ test("OTP request limits persist in PostgreSQL across process restarts", () => {
   assert.match(requestRoute, /pg_advisory_xact_lock\(hashtext\(\$\{ip\}\), hashtext\('radin-customer-login-ip'\)\) IS NULL AS lock_result_is_null/);
   assert.match(requestRoute, /prisma\.\$transaction/);
   assert.doesNotMatch(requestRoute, /SELECT\s+pg_advisory_xact_lock\([^;`]+\)`;/);
+  const ipLockPosition = requestRoute.indexOf("radin-customer-login-ip");
+  const mobileLockPosition = requestRoute.indexOf("radin-customer-login-otp");
+  assert.ok(ipLockPosition >= 0 && mobileLockPosition > ipLockPosition, "OTP request must acquire the shared IP lock before the mobile lock");
 });
 
 test("OTP request IP limits are shared across API instances through PostgreSQL", async () => {
