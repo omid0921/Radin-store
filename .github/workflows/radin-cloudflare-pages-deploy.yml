@@ -1,6 +1,6 @@
 name: Radin Cloudflare Pages Production Deploy
 # Keep the homepage photo-panel and live voice-search release deployable from main.
-# v142: present curated collections as photo-led cards without empty duplicate panels.
+# v143: polish the four mobile bottom navigation actions.
 
 on:
   push:
