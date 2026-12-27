@@ -218,7 +218,7 @@ const CLUB_AUTOMATION_STALE_RUN_MS = 30 * 60 * 1000;
 export async function claimClubAutomationRun(prisma, startedAt = new Date()) {
   return prisma.$transaction(async tx => {
     // The transaction-scoped lock serializes claims across every API instance.
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('radin-club-automation'), hashtext('global'))`;
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('radin-club-automation'), hashtext('global')) IS NULL AS lock_result_is_null`;
 
     const staleBefore = new Date(startedAt.getTime() - CLUB_AUTOMATION_STALE_RUN_MS);
     await tx.clubAutomationRun.updateMany({
