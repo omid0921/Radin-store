@@ -82,9 +82,9 @@ router.post("/request-otp", async (req, res, next) => {
       // Enforce the IP bucket in PostgreSQL so multiple API instances share one limit.
       // Lock order is always IP first, then mobile, to avoid cross-key deadlocks.
       if (ip !== "unknown") {
-        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${ip}), hashtext('radin-customer-login-ip'))`;
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${ip}), hashtext('radin-customer-login-ip')) IS NULL AS lock_acquired`;
       }
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${mobile}), hashtext('radin-customer-login-otp'))`;
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${mobile}), hashtext('radin-customer-login-otp')) IS NULL AS lock_acquired`;
 
       const rateWindowStart = new Date(now.getTime() - 15 * 60 * 1000);
       if (ip !== "unknown") {
