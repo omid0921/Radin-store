@@ -52,7 +52,8 @@ test("OTP request limits persist in PostgreSQL across process restarts", () => {
   assert.notEqual(start, -1);
   assert.match(requestRoute, /tx\.customerOtp\.count/);
   assert.match(requestRoute, /mobileRequestCount\s*>=\s*3/);
-  assert.match(requestRoute, /pg_advisory_xact_lock\(hashtext\(\$\{mobile\}\)/);
+  assert.match(requestRoute, /pg_advisory_xact_lock\\(hashtext\\(\\$\\{mobile\\}\\)\\)[^;]*IS NULL AS lock_acquired/);
+  assert.match(requestRoute, /pg_advisory_xact_lock\\(hashtext\\(\\$\\{ip\\}\\),\\s*hashtext\\('radin-customer-login-ip'\\)\\) IS NULL AS lock_acquired/);
   assert.match(requestRoute, /prisma\.\$transaction/);
 });
 
