@@ -3588,3 +3588,44 @@ body:not(:has(.login-screen)) .btn{min-height:44px}
   #main .product-card-stats{grid-template-columns:1fr}
   #main .product-variant-summary-actions .btn{min-height:44px}
 }
+
+
+/* Field-level edit shortcuts in the new product form */
+.new-product-editable-field{
+  display:flex;
+  align-items:flex-end;
+  gap:8px;
+  min-width:0;
+}
+.new-product-editable-field>.field{
+  flex:1 1 auto;
+  min-width:0;
+  margin:13px 0;
+}
+.new-product-field-edit{
+  flex:0 0 auto;
+  min-height:42px;
+  margin:13px 0;
+  padding:9px 12px;
+  white-space:nowrap;
+  background:#fff8ee;
+  color:#8a4d20;
+  border:1px solid #e8c9a8;
+  box-shadow:none;
+}
+.new-product-field-edit:hover,
+.new-product-field-edit.is-active{
+  background:#f7e7d5;
+  color:#6f3917;
+  border-color:#d99b60;
+}
+.new-product-editable-field:focus-within>.field input:focus,
+.new-product-editable-field:focus-within>.field select:focus,
+.new-product-editable-field:focus-within>.field textarea:focus{
+  outline:2px solid #d99b60;
+  outline-offset:2px;
+}
+@media(max-width:520px){
+  .new-product-editable-field{gap:6px}
+  .new-product-field-edit{padding:9px 10px;font-size:12px}
+}
