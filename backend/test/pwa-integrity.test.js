@@ -146,6 +146,16 @@ test("cart and account drawers support Escape and return keyboard focus", () => 
   assert.ok(account.includes("$('accountClose').focus()"));
 });
 
+test("contact action accurately describes the customer feedback form", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const feedback = readFileSync(resolve(pwaRoot, "club-feedback.js"), "utf8");
+  const styles = readFileSync(resolve(pwaRoot, "styles.css"), "utf8");
+  assert.ok(html.includes('data-radin-feedback-open>ثبت پیشنهاد یا پیگیری'));
+  assert.ok(!html.includes("گپ با دستیار رادین"));
+  assert.ok(feedback.includes("data-radin-feedback-open"));
+  assert.ok(styles.includes(".radin-feedback-entry"));
+});
+
 test("storefront declares a canonical URL and baseline browser security headers", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const headers = readFileSync(resolve(pwaRoot, "_headers"), "utf8");
