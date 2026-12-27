@@ -530,6 +530,7 @@ const orderSchema = z.object({
   address: z.string().trim().min(8).max(1000).optional().nullable(),
   postalCode: z.string().trim().max(20).optional().nullable(),
   notes: z.string().trim().max(1000).optional().nullable(),
+  shippingMethod: z.enum(["SNAPBOX", "POST", "TIPAX", "CHAPAR", "MAHEX", "FREIGHT"]),
   useStoreCredit: z.boolean().optional().default(false),
   useReferralCredit: z.boolean().optional().default(false),
   paymentMethod: z.enum(["STANDARD", "CHEQUE"]).optional(),
@@ -2212,6 +2213,8 @@ app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (
       isWholesaleOrder: previousOrder.isWholesaleOrder,
       shippingBenefit: previousOrder.shippingBenefit,
       shippingPaymentType: previousOrder.shippingPaymentType,
+      shippingMethod: previousOrder.shippingMethod,
+      shippingTrackingCode: previousOrder.shippingTrackingCode,
       message: "این سفارش قبلاً ثبت شده است."
     });
   }
@@ -2757,6 +2760,8 @@ app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (
           isWholesaleOrder: existing.isWholesaleOrder,
           shippingBenefit: existing.shippingBenefit,
           shippingPaymentType: existing.shippingPaymentType,
+          shippingMethod: existing.shippingMethod,
+          shippingTrackingCode: existing.shippingTrackingCode,
           message: "این سفارش قبلاً ثبت شده است."
         });
       }
@@ -2780,9 +2785,9 @@ app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (
     isWholesaleOrder: order.isWholesaleOrder,
     shippingBenefit: order.shippingBenefit,
     shippingPaymentType: order.shippingPaymentType,
-    shippingMessage: order.shippingBenefit
-      ? "هزینه ارسال این سفارش هدیه رادین است."
-      : "هزینه ارسال به‌صورت پس‌کرایه و هنگام تحویل پرداخت می‌شود.",
+    shippingMethod: order.shippingMethod,
+    shippingTrackingCode: order.shippingTrackingCode,
+    shippingMessage: "هزینه حمل مستقیماً توسط شرکت حمل‌ونقل از گیرنده دریافت می‌شود و در مبلغ سفارش رادین محاسبه نشده است.",
     message: "درخواست سفارش ثبت شد. فروشگاه برای تأیید نهایی با شما تماس می‌گیرد."
   });
 }));
@@ -5564,6 +5569,27 @@ app.patch("/admin/orders/:id/credit-review",
   })
 );
 
+app.patch("/admin/orders/:id/shipping", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
+  const body = z.object({
+    trackingCode: z.string().trim().min(3).max(120)
+  }).strict().parse(req.body);
+  const order = await prisma.order.findUnique({
+    where: { id: req.params.id },
+    select: { id: true, status: true, shippingMethod: true }
+  });
+  if (!order) throw Object.assign(new Error("سفارش پیدا نشد."), { status: 404 });
+  if (!order.shippingMethod) throw Object.assign(new Error("روش ارسال این سفارش ثبت نشده است."), { status: 409 });
+  if (!["PREPARING", "SHIPPED"].includes(order.status)) {
+    throw Object.assign(new Error("ثبت یا ویرایش کد رهگیری فقط هنگام آماده‌سازی یا پس از ارسال مجاز است."), { status: 409 });
+  }
+  const updated = await prisma.order.updateMany({
+    where: { id: order.id, status: order.status, shippingMethod: order.shippingMethod },
+    data: { shippingTrackingCode: body.trackingCode }
+  });
+  if (updated.count !== 1) throw Object.assign(new Error("سفارش هم‌زمان تغییر کرده است؛ فهرست را تازه‌سازی کنید."), { status: 409 });
+  res.json({ success: true, trackingCode: body.trackingCode });
+}));
+
 app.patch("/admin/orders/:id/status", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
   const body = z.object({ status: z.enum(["CONFIRMED", "PREPARING", "SHIPPED", "DELIVERED", "CANCELLED"]) }).parse(req.body);
 
@@ -5585,6 +5611,10 @@ app.patch("/admin/orders/:id/status", requireAuth, allowRoles("OWNER", "ORDER_MA
     });
 
     if (!order) throw Object.assign(new Error("سفارش پیدا نشد."), { status: 404 });
+
+    if (body.status === "SHIPPED" && !order.shippingTrackingCode?.trim()) {
+      throw Object.assign(new Error("پیش از ثبت ارسال، کد رهگیری شرکت حمل را وارد کنید."), { status: 409 });
+    }
 
     if (body.status === "CONFIRMED" &&
         order.creditStatus === "PENDING_REVIEW") {
