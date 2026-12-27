@@ -2404,7 +2404,7 @@ async function ordersPage(){
 
   host.addEventListener("click",async event=>{
    const shippingForm=event.target.closest("[data-shipping-form]");
-   if(shippingForm){
+   if(shippingForm&&event.target.closest('button[type="submit"]')){
     event.preventDefault();
     const orderId=shippingForm.dataset.shippingForm;
     const input=shippingForm.elements.namedItem("trackingCode");
