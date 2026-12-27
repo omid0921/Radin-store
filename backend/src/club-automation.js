@@ -213,6 +213,43 @@ export async function runClubAutomation(prisma, now = new Date()) {
   return result;
 }
 
+const CLUB_AUTOMATION_STALE_RUN_MS = 30 * 60 * 1000;
+
+export async function claimClubAutomationRun(prisma, startedAt = new Date()) {
+  return prisma.$transaction(async tx => {
+    // The transaction-scoped lock serializes claims across every API instance.
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('radin-club-automation'), hashtext('global'))`;
+
+    const staleBefore = new Date(startedAt.getTime() - CLUB_AUTOMATION_STALE_RUN_MS);
+    await tx.clubAutomationRun.updateMany({
+      where: { status: "RUNNING", startedAt: { lt: staleBefore } },
+      data: {
+        status: "FAILED",
+        finishedAt: startedAt,
+        error: "اجرای قبلی بدون ثبت نتیجه متوقف شده بود."
+      }
+    });
+
+    const settings = await tx.clubAutomationSettings.findUnique({
+      where: { id: "global" }
+    });
+    if (settings?.lastRunAt) {
+      const wait = Math.max(1, settings.intervalMinutes || 1) * 60_000;
+      if (startedAt.getTime() - new Date(settings.lastRunAt).getTime() < wait) return null;
+    }
+
+    const activeRun = await tx.clubAutomationRun.findFirst({
+      where: { status: "RUNNING", startedAt: { gte: staleBefore } },
+      select: { id: true }
+    });
+    if (activeRun) return null;
+
+    return tx.clubAutomationRun.create({
+      data: { status: "RUNNING", startedAt }
+    });
+  });
+}
+
 export function startClubAutomation(prisma, options = {}) {
   const intervalMs = options.intervalMs ?? 60_000;
   let stopped = false;
@@ -225,17 +262,8 @@ export function startClubAutomation(prisma, options = {}) {
     let runId = null;
 
     try {
-      const settings = await prisma.clubAutomationSettings.findUnique({
-        where: { id: "global" }
-      });
-      if (settings?.lastRunAt) {
-        const wait = Math.max(1, settings.intervalMinutes || 1) * 60_000;
-        if (Date.now() - new Date(settings.lastRunAt).getTime() < wait) return;
-      }
-
-      const run = await prisma.clubAutomationRun.create({
-        data: { status: "RUNNING", startedAt }
-      });
+      const run = await claimClubAutomationRun(prisma, startedAt);
+      if (!run) return;
       runId = run.id;
 
       const result = await runClubAutomation(prisma, startedAt);
