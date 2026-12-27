@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v144-offline-versioned-assets';
+const CACHE = 'radin-customer-v145-offline-versioned-assets';
 const RUNTIME = 'radin-customer-runtime-v31';
 
 const CORE = [
@@ -25,6 +25,7 @@ const CORE = [
   './storefront-experience.css',
   './config.js',
   './locale.js',
+  './search-engine.js',
   './app.js',
   './radin-bottom-navigation.js',
   './account.js',
