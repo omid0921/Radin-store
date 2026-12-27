@@ -340,6 +340,16 @@ async function expireUnpaidOrders() {
   return expiredCount;
 }
 
+let unpaidOrderExpiryRunning = false;
+async function runUnpaidOrderExpirySweep() {
+  if (unpaidOrderExpiryRunning) return 0;
+  unpaidOrderExpiryRunning = true;
+  try {
+    return await expireUnpaidOrders();
+  } finally {
+    unpaidOrderExpiryRunning = false;
+  }
+}
 
 /* PRODUCT_IMAGE_UPLOAD_ROUTE */
 
@@ -5966,13 +5976,13 @@ app.patch("/admin/wholesale-applications/:id", requireAuth, allowRoles("OWNER"),
 }));
 
 
-expireUnpaidOrders().catch(error => console.error("خطای انقضای اولیه سفارش‌ها:", error));
+runUnpaidOrderExpirySweep().catch(error => console.error("خطای انقضای اولیه سفارش‌ها:", error));
 sendPendingPartnershipReminders().catch(error => console.error("خطای یادآوری اولیه همکاری‌ها:", error));
 sendPendingWholesaleReviewSms().catch(error => console.error("خطای پردازش پیامک نتیجه همکاری:", error));
 sendPendingChequeOrderReminders().catch(error => console.error("خطای هشدار اولیه سفارش‌های چکی:", error));
 
 setInterval(() => {
-  expireUnpaidOrders().catch(error => console.error("خطای اجرای دوره‌ای انقضای سفارش‌ها:", error));
+  runUnpaidOrderExpirySweep().catch(error => console.error("خطای اجرای دوره‌ای انقضای سفارش‌ها:", error));
   sendPendingPartnershipReminders().catch(error => console.error("خطای اجرای دوره‌ای یادآوری همکاری‌ها:", error));
   sendPendingWholesaleReviewSms().catch(error => console.error("خطای اجرای دوره‌ای پیامک نتیجه همکاری:", error));
   sendPendingChequeOrderReminders().catch(error => console.error("خطای اجرای دوره‌ای هشدار سفارش‌های چکی:", error));
