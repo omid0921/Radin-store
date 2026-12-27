@@ -2936,3 +2936,168 @@ body:has(.login-screen) #app{
 .product-active-state.inactive{background:#f4eeee;color:#9b3939}
 .product-card-actions .btn.danger{background:#fff1ed;color:#a33e25;border:1px solid #f1c8bb}
 @media(max-width:650px){.product-card-actions{display:grid;grid-template-columns:1fr 1fr}.product-card-actions .product-active-state{grid-column:1/-1;justify-self:start}.product-card-actions .btn{width:100%;padding:10px 8px;font-size:12px}}
+
+/* RADIN ADMIN LOGIN — SINGLE LAYER PREMIUM BACKDROP */
+body:has(.login-screen){
+  min-height:100vh;
+  padding:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow-x:hidden;
+  background:
+    radial-gradient(ellipse at 16% 18%,rgba(226,133,48,.22),transparent 34%),
+    radial-gradient(ellipse at 86% 78%,rgba(194,111,39,.16),transparent 30%),
+    linear-gradient(135deg,#101113 0%,#1b1b1b 48%,#090a0b 100%);
+  position:relative;
+  isolation:isolate;
+}
+body:has(.login-screen)::before,
+body:has(.login-screen)::after{display:none}
+body:has(.login-screen) #app{
+  width:100%;
+  max-width:1180px;
+  margin:0 auto;
+  padding:28px;
+}
+.login-screen{
+  position:relative;
+  min-height:calc(100vh - 56px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px;
+  isolation:isolate;
+}
+.login-screen::before{
+  content:"";
+  position:absolute;
+  inset:5% 7%;
+  z-index:-1;
+  border:1px solid rgba(232,157,83,.16);
+  border-radius:36px;
+  background:
+    radial-gradient(circle at 18% 22%,rgba(235,143,62,.13),transparent 23%),
+    radial-gradient(circle at 82% 78%,rgba(235,143,62,.09),transparent 26%);
+  box-shadow:inset 0 0 90px rgba(0,0,0,.24);
+  pointer-events:none;
+}
+.login-screen::after{
+  content:"RADIN";
+  position:absolute;
+  z-index:-1;
+  left:8%;
+  bottom:7%;
+  direction:ltr;
+  color:rgba(255,255,255,.035);
+  font-family:Arial,sans-serif;
+  font-size:clamp(72px,15vw,190px);
+  font-weight:900;
+  letter-spacing:.12em;
+  line-height:1;
+  pointer-events:none;
+}
+.login-panel{
+  position:relative;
+  width:min(100%,440px);
+  padding:38px 34px 32px;
+  color:#f8f3ea;
+  background:linear-gradient(150deg,rgba(37,38,38,.98),rgba(17,18,19,.98));
+  border:1px solid rgba(224,155,83,.55);
+  border-radius:26px;
+  box-shadow:0 28px 90px rgba(0,0,0,.52),0 0 0 5px rgba(224,155,83,.045),inset 0 1px rgba(255,255,255,.06);
+  backdrop-filter:blur(16px);
+}
+.login-brand{
+  direction:ltr;
+  text-align:center;
+  color:#f4b35e;
+  font-family:Arial,sans-serif;
+  font-size:36px;
+  font-weight:900;
+  letter-spacing:7px;
+  text-shadow:0 3px 22px rgba(231,145,54,.24);
+}
+.login-slogan{
+  text-align:center;
+  color:#d5c6b3;
+  font-size:12px;
+  margin:4px 0 30px;
+  letter-spacing:.1px;
+}
+.login-panel h2{
+  color:#fffaf2;
+  text-align:center;
+  font-size:20px;
+  margin:0 0 22px;
+}
+.login-panel .field{
+  display:block;
+  margin:17px 0;
+  color:#e7d8c6;
+  font-size:13px;
+  font-weight:700;
+}
+.login-panel input{
+  display:block;
+  width:100%;
+  min-height:54px;
+  margin-top:8px;
+  padding:12px 15px;
+  color:#292722;
+  background:#fffdf8;
+  border:1px solid #d9c9b5;
+  border-radius:13px;
+  box-shadow:inset 0 1px 2px rgba(40,30,20,.04);
+}
+.login-panel input::placeholder{color:#928779}
+.login-panel input:focus{
+  border-color:#efa34f;
+  box-shadow:0 0 0 4px rgba(239,163,79,.16);
+}
+.login-panel .btn{
+  width:100%;
+  min-height:54px;
+  margin:17px 0 5px;
+  border:1px solid #ffc16f;
+  border-radius:14px;
+  background:linear-gradient(110deg,#f8bd68 0%,#e9872e 55%,#ce681f 100%);
+  color:#21170e;
+  font-size:15px;
+  font-weight:900;
+  box-shadow:0 9px 24px rgba(226,126,42,.22);
+}
+.login-panel .btn:hover{
+  background:linear-gradient(110deg,#ffd18b 0%,#f29a45 55%,#df7828 100%);
+  transform:translateY(-2px);
+}
+.login-panel .btn:disabled{opacity:.65}
+.login-panel .message{
+  min-height:27px;
+  color:#ffc27b;
+  text-align:center;
+  line-height:1.9;
+}
+@media(max-width:650px){
+  body:has(.login-screen){padding:0}
+  body:has(.login-screen) #app{padding:12px}
+  .login-screen{
+    min-height:calc(100svh - 24px);
+    min-height:calc(100vh - 24px);
+    padding:12px;
+  }
+  .login-screen::before{inset:2% 1%;border-radius:24px}
+  .login-screen::after{left:4%;bottom:4%;font-size:76px}
+  .login-panel{
+    width:min(100%,420px);
+    padding:30px 22px 25px;
+    border-radius:21px;
+  }
+  .login-brand{font-size:31px;letter-spacing:6px}
+  .login-slogan{font-size:11px;margin-bottom:25px}
+  .login-panel h2{font-size:18px}
+  .login-panel input,.login-panel .btn{min-height:52px}
+}
+@media(prefers-reduced-motion:reduce){
+  .login-panel .btn{transition:none}
+}
