@@ -12,7 +12,7 @@ test("products and categories have persistent, indexed manual ordering", async (
   assert.ok(migration.includes('ALTER TABLE "Category" ADD COLUMN "sortOrder" INTEGER NOT NULL DEFAULT 0'));
   assert.ok(migration.includes('ALTER TABLE "Product" ADD COLUMN "sortOrder" INTEGER NOT NULL DEFAULT 0'));
   assert.ok(migration.includes('PARTITION BY "parentId" ORDER BY "name" ASC'));
-  assert.ok(migration.includes('PARTITION BY "categoryId" ORDER BY "updatedAt" DESC'));
+  assert.ok(migration.includes('PARTITION BY "categoryId" ORDER BY "createdAt" DESC'));
   assert.ok(migration.includes('"Category_parentId_sortOrder_name_idx"'));
   assert.ok(migration.includes('"Product_categoryId_sortOrder_updatedAt_idx"'));
 });
