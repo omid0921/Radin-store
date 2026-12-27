@@ -2165,7 +2165,6 @@ app.post("/public/wholesale-applications", wholesaleApplicationLimiter, requireC
 // Customer checkout: prices are always read from the database, never trusted from the browser.
 // Orders are created unpaid and pending store review; no payment is claimed or collected here.
 app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (req, res) => {
-  await expireUnpaidOrders();
   const body = orderSchema.parse(req.body);
   const idempotencyKey = req.get("Idempotency-Key");
 
