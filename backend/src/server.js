@@ -340,6 +340,16 @@ async function expireUnpaidOrders() {
   return expiredCount;
 }
 
+let unpaidOrderExpiryRunning = false;
+async function runUnpaidOrderExpirySweep() {
+  if (unpaidOrderExpiryRunning) return 0;
+  unpaidOrderExpiryRunning = true;
+  try {
+    return await expireUnpaidOrders();
+  } finally {
+    unpaidOrderExpiryRunning = false;
+  }
+}
 
 /* PRODUCT_IMAGE_UPLOAD_ROUTE */
 
@@ -2165,7 +2175,6 @@ app.post("/public/wholesale-applications", wholesaleApplicationLimiter, requireC
 // Customer checkout: prices are always read from the database, never trusted from the browser.
 // Orders are created unpaid and pending store review; no payment is claimed or collected here.
 app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (req, res) => {
-  await expireUnpaidOrders();
   const body = orderSchema.parse(req.body);
   const idempotencyKey = req.get("Idempotency-Key");
 
@@ -3334,7 +3343,6 @@ app.post("/admin/pos/sales", requireAuth, allowRoles("OWNER", "SELLER"), asyncRo
   });
 }));
 app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
-  await expireUnpaidOrders();
   const orders = await prisma.order.findMany({
     include: {
       items: {
@@ -5968,13 +5976,13 @@ app.patch("/admin/wholesale-applications/:id", requireAuth, allowRoles("OWNER"),
 }));
 
 
-expireUnpaidOrders().catch(error => console.error("خطای انقضای اولیه سفارش‌ها:", error));
+runUnpaidOrderExpirySweep().catch(error => console.error("خطای انقضای اولیه سفارش‌ها:", error));
 sendPendingPartnershipReminders().catch(error => console.error("خطای یادآوری اولیه همکاری‌ها:", error));
 sendPendingWholesaleReviewSms().catch(error => console.error("خطای پردازش پیامک نتیجه همکاری:", error));
 sendPendingChequeOrderReminders().catch(error => console.error("خطای هشدار اولیه سفارش‌های چکی:", error));
 
 setInterval(() => {
-  expireUnpaidOrders().catch(error => console.error("خطای اجرای دوره‌ای انقضای سفارش‌ها:", error));
+  runUnpaidOrderExpirySweep().catch(error => console.error("خطای اجرای دوره‌ای انقضای سفارش‌ها:", error));
   sendPendingPartnershipReminders().catch(error => console.error("خطای اجرای دوره‌ای یادآوری همکاری‌ها:", error));
   sendPendingWholesaleReviewSms().catch(error => console.error("خطای اجرای دوره‌ای پیامک نتیجه همکاری:", error));
   sendPendingChequeOrderReminders().catch(error => console.error("خطای اجرای دوره‌ای هشدار سفارش‌های چکی:", error));
