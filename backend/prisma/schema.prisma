@@ -223,7 +223,6 @@ model CustomerOtp {
   customer Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
   @@index([mobile, purpose, createdAt])
-  @@index([requestedIp, purpose, createdAt])
   @@index([expiresAt])
 }
 
