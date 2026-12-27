@@ -786,7 +786,7 @@ function folderIcon(name) {
             ...(p.variants||[]).flatMap(v=>[v.title,v.sku,v.description])
           ].join(" ");
           const productText=normalizeSearchText(searchable);
-        const totalStock=(p.variants||[]).reduce((sum,v)=>sum+Number(v.stockQuantity||0),0);
+        const totalStock=(p.variants||[]).filter(v=>v.isActive!==false).reduce((sum,v)=>sum+Number(v.stockQuantity||0),0);
         const matchesText=!query||query.split(" ").filter(Boolean).every(word=>productText.includes(word));
         const matchesStock=stock==="all"||(stock==="available"&&totalStock>0)||(stock==="empty"&&totalStock<=0);
         return matchesText&&matchesStock;
@@ -817,7 +817,7 @@ function folderIcon(name) {
     <strong>${esc(p.name)}</strong>
     <div class="muted">${esc(p.brand||"برند ثبت نشده")}</div>
     <div class="product-card-stats">
-      ${(p.variants||[]).map(v=>`<span>فروش: ${money(v.retailPrice)}</span><span>موجودی: ${quantity(v.stockQuantity)} عدد</span>`).join("")}
+      ${(p.variants||[]).map(v=>`<span>فروش: ${money(v.retailPrice)}</span><span>${v.isActive===false?"غیرفعال · ":""}موجودی: ${quantity(v.stockQuantity)} عدد</span>`).join("")}
     </div>
   </div>
 </div>
@@ -839,7 +839,7 @@ ${(p.variants||[]).map(v=>`
 <label class="field">برند<input name="brand" maxlength="120" value="${esc(p.brand||"")}"></label>
 <label class="field">توضیحات<textarea name="description" maxlength="4000">${esc(p.description||"")}</textarea></label>
 <label class="field">دسته‌بندی<select name="categoryId"><option value="">بدون دسته‌بندی</option>${flatCategories().map(({category,depth})=>`<option value="${esc(category.id)}" ${category.id===(p.categoryId||p.category?.id)?"selected":""}>${"　".repeat(depth)}${depth?"↳ ":""}${esc(category.name)}</option>`).join("")}</select></label>
-<strong>تنوع: ${esc(v.title)}</strong>
+<div class="radin-variant-admin-heading"><strong>تنوع: ${esc(v.title)}</strong><span>${v.isActive===false?"غیرفعال در ویترین":"فعال در ویترین"}</span><button class="btn alt" type="button" data-toggle-variant-active="${esc(v.id)}" data-next-active="${v.isActive===false?"true":"false"}">${v.isActive===false?"فعال‌سازی تنوع":"غیرفعال‌کردن تنوع"}</button></div>
 <label class="field">عنوان تنوع<input name="title" required maxlength="120" value="${esc(v.title||"")}"></label>
 <label class="field">کد داخلی (SKU)<input name="sku" value="${esc(v.sku||"")}"></label>
 <label class="field">بارکد<input name="barcode" value="${esc(v.barcode||"")}"></label>
@@ -1060,6 +1060,22 @@ if(toggleActive){
  try{await api("/admin/products/"+encodeURIComponent(productId),{method:"PATCH",body:JSON.stringify({isActive:nextActive})});await loadProducts();}
  catch(error){alert("تغییر وضعیت محصول انجام نشد: "+error.message);toggleActive.disabled=false;}
  return;
+}
+const toggleVariant=event.target.closest("[data-toggle-variant-active]");
+if(toggleVariant){
+  const nextActive=toggleVariant.dataset.nextActive==="true";
+  const product=a.find(item=>(item.variants||[]).some(variant=>variant.id===toggleVariant.dataset.toggleVariantActive));
+  const activeVariants=(product?.variants||[]).filter(variant=>variant.isActive!==false);
+  if(!nextActive&&activeVariants.length===1&&!confirm("این آخرین تنوع فعال محصول است. با غیرفعال‌کردن آن، محصول از ویترین مشتریان پنهان می‌شود؛ سوابق و اطلاعات تنوع حفظ می‌شوند. ادامه می‌دهی؟"))return;
+  toggleVariant.disabled=true;
+  try{
+    await api("/admin/variants/"+encodeURIComponent(toggleVariant.dataset.toggleVariantActive),{method:"PATCH",body:JSON.stringify({isActive:nextActive})});
+    await loadProducts();
+  }catch(error){
+    alert("تغییر وضعیت تنوع انجام نشد: "+error.message);
+    toggleVariant.disabled=false;
+  }
+  return;
 }
 const stockSubmit=event.target.closest("[data-stock-submit]");
 if(stockSubmit){
