@@ -103,7 +103,7 @@ test("SMS gateway surfaces safe provider rejection details without logging recip
     await assert.rejects(
       sendSms("+989123456789", "پیام آزمایشی"),
       error => {
-        assert.match(error.message, /\\(503\\)/);
+        assert.match(error.message, /\(503\)/);
         assert.match(error.message, /QueueLimitExceeded/);
         assert.match(error.message, /\[mobile\]/);
         assert.doesNotMatch(error.message, /989123456789/);
