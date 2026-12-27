@@ -3333,7 +3333,6 @@ app.post("/admin/pos/sales", requireAuth, allowRoles("OWNER", "SELLER"), asyncRo
   });
 }));
 app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
-  await expireUnpaidOrders();
   const orders = await prisma.order.findMany({
     include: {
       items: {
