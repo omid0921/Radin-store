@@ -3633,6 +3633,8 @@ body.club-active main{background:#f5f7f4!important;min-height:100vh}
 #radinContact .radin-contact-bottom-note>span{color:#d88b4b;font-size:18px}
 #radinContact .radin-contact-bottom-note strong{color:#51402f;font-size:13px;font-weight:1000}
 #radinContact .radin-contact-bottom-note small{color:#897967;font-size:10px;line-height:1.9}
+#radinContact .radin-contact-quick-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;flex:1;min-width:0}
+#radinContact .radin-contact-quick-actions .radin-contact-action{display:flex;align-items:center;justify-content:center;min-width:0;min-height:48px;padding:10px 12px;text-align:center;line-height:1.6;font-family:inherit;cursor:pointer}
 #radinContact .radin-contact-action{min-width:180px;min-height:47px;border:1px solid #cf7b43;border-radius:14px;background:linear-gradient(110deg,#e98743,#c85e27);color:#fff;font-size:12px;font-weight:950;box-shadow:0 7px 16px rgba(190,91,35,.18)}
 #radinContact .radin-contact-signature{margin-top:17px;padding-top:14px;border-top:1px solid rgba(190,151,111,.25);color:#9b7859;text-align:center;font-size:11px;font-weight:900}
 #radinContact .radin-contact-signature span{color:#d8794d}
