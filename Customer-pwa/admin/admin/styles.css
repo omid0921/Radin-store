@@ -3213,3 +3213,37 @@ body:has(.login-screen) #app{
   .login-panel input,.login-panel .btn{min-height:51px}
 }
 @media(prefers-reduced-motion:reduce){.login-panel .btn{transition:none}}
+
+
+/* RADIN ADMIN — ORDER STATUS WORKFLOW */
+.radin-order-actions{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:12px 0 5px;
+  padding:12px;
+  border:1px solid #f0dfca;
+  border-radius:14px;
+  background:linear-gradient(135deg,#fffaf3,#fff3e5);
+}
+.radin-order-actions .radin-order-status-next{
+  min-width:155px;
+  margin:0;
+}
+.radin-order-actions .radin-order-status-next:disabled{
+  opacity:.48;
+  cursor:not-allowed;
+  box-shadow:none;
+  transform:none;
+}
+.radin-order-actions .muted{
+  flex:1 1 190px;
+  color:#8a5a32;
+  font-size:11px;
+}
+@media(max-width:650px){
+  .radin-order-actions{align-items:stretch;gap:7px;padding:10px}
+  .radin-order-actions .radin-order-status-next{width:100%;min-height:46px}
+  .radin-order-actions .muted{flex-basis:100%}
+}
