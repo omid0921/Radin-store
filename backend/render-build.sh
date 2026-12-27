@@ -7,8 +7,12 @@ node -e "const u=process.env.DATABASE_URL||''; console.log('DB diagnostic:', {le
 
 npx prisma generate
 
-# Apply any reviewed, additive schema migrations before the new server version is deployed.
-npx prisma migrate deploy
+# Apply reviewed schema migrations before deploying the new server version.
+# Render uses Neon PgBouncer transaction pooling; Prisma's session advisory lock can
+# remain attached to a pooled backend after the build process exits. Render deploys
+# are manual and this API currently has one instance, so migrations are serialized
+# operationally and Prisma's session-level advisory lock is disabled here.
+PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK=1 npx prisma migrate deploy
 
 # Prisma CLI is build-only. npm keeps one devOptional child in some npm 11 lockfiles;
 # mysql2 is only a child of Prisma CLI in this dependency graph, so remove that orphan too.
