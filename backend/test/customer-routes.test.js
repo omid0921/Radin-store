@@ -27,7 +27,10 @@ test("customer checkout does not run the global unpaid-order expiry sweep inline
   const adminEnd = server.indexOf("\napp.", adminStart + 1);
   const adminOrdersRoute = server.slice(adminStart, adminEnd === -1 ? server.length : adminEnd);
   assert.doesNotMatch(adminOrdersRoute, /await expireUnpaidOrders\(\)/);
-  assert.match(server, /setInterval\(\(\) => \{[\s\S]*expireUnpaidOrders\(\)/);
+  assert.match(server, /setInterval\(\(\) => \{[\s\S]*runUnpaidOrderExpirySweep\(\)/);
+  assert.match(server, /let unpaidOrderExpiryRunning = false/);
+  assert.match(server, /if \(unpaidOrderExpiryRunning\) return 0/);
+  assert.match(server, /return await expireUnpaidOrders\(\)/);
 });
 
 test("customer router is mounted under /customer", () => {
