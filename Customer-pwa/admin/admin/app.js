@@ -855,7 +855,7 @@ ${(p.variants||[]).map(v=>`
 <label class="field">بارکد<input name="barcode" value="${esc(v.barcode||"")}"></label>
 <label class="field">قیمت خرید (تومان)<input name="purchasePrice" type="number" min="0" step="1" required value="${esc(v.purchasePrice||0)}"></label>
 <label class="field">قیمت فروش (تومان)<input name="retailPrice" type="number" min="0" step="1" required value="${esc(v.retailPrice||0)}"></label>
-<label class="field">قیمت همکاری (تومان)<input name="wholesalePrice" type="number" min="0" step="1" required value="${esc(v.wholesalePrice||0)}"></label>
+<label class="field">قیمت پایه عمده / همکاری (تومان)<input name="wholesalePrice" type="number" min="0" step="1" required value="${esc(v.wholesalePrice||0)}"></label>
 <section class="radin-17-price-display">
   <div class="radin-17-price-title">
     <strong>جدول کامل ۱۷ قیمت فروش</strong>
@@ -893,7 +893,8 @@ ${(p.variants||[]).map(v=>`
     <div class="radin-17-price-row"><span>۱۰ تا ۹۹ عدد</span><strong>${money(v.wholesaleCheque3MonthTier2Price)}</strong></div>
     <div class="radin-17-price-row"><span>۱۰۰ عدد به بالا</span><strong>${money(v.wholesaleCheque3MonthTier3Price)}</strong></div>
   </div>
-  <p class="radin-settings-hint">این قیمت‌ها برای نمایش هستند و مستقیماً از اطلاعات محاسبه‌شده سرور دریافت می‌شوند. برای تغییر قیمت‌ها، فقط فیلدهای ورودی بالا را ویرایش کنید.</p>
+  <p class="radin-settings-hint">قیمت پایه عمده از فیلد قابل ویرایش بالای همین فرم کنترل می‌شود. تخفیف پله‌های عمده نقدی و نرخ چک از تنظیمات قیمت‌گذاری رادین قابل تغییر است؛ قیمت‌های این جدول به‌صورت خودکار توسط سرور محاسبه می‌شوند.</p>
+  <button type="button" class="btn alt" data-open-pricing-settings>تنظیم درصد پله‌های عمده و نرخ چک</button>
 </section>
 <section class="radin-warranty-fields">
 <h3>مدیریت ضمانت این کالا</h3>
@@ -1094,6 +1095,8 @@ if(toggleActive){
  catch(error){alert("تغییر وضعیت محصول انجام نشد: "+error.message);toggleActive.disabled=false;}
  return;
 }
+const pricingSettingsButton=event.target.closest("[data-open-pricing-settings]");
+if(pricingSettingsButton){document.getElementById("pricingTab")?.click();return;}
 const toggleVariant=event.target.closest("[data-toggle-variant-active]");
 if(toggleVariant){
   const nextActive=toggleVariant.dataset.nextActive==="true";
