@@ -27,8 +27,8 @@
   if(action==='cart'){
    // Close the account first, then use the existing cart entry point.
    window.RadinCustomerAuth?.closeAccount?.();
-   setActive(item);
    document.getElementById('cartOpen')?.click();
+   setActive(item);
    return;
   }
 
