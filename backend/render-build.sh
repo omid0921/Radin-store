@@ -7,6 +7,9 @@ node -e "const u=process.env.DATABASE_URL||''; console.log('DB diagnostic:', {le
 
 npx prisma generate
 
+# Apply any reviewed, additive schema migrations before the new server version is deployed.
+npx prisma migrate deploy
+
 # Prisma CLI is build-only. npm keeps one devOptional child in some npm 11 lockfiles;
 # mysql2 is only a child of Prisma CLI in this dependency graph, so remove that orphan too.
 npm prune --omit=dev
