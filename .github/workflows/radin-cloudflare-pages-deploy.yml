@@ -1,6 +1,6 @@
 name: Radin Cloudflare Pages Production Deploy
 # Keep the homepage photo-panel and live voice-search release deployable from main.
-# v143: polish the four mobile bottom navigation actions.
+# v144: preserve versioned storefront styles in the offline shell.
 
 on:
   push:
@@ -68,7 +68,7 @@ jobs:
 
       - name: Verify the production domain serves the deployed PWA
         env:
-          EXPECTED_CACHE: radin-customer-v143-mobile-nav-polish
+          EXPECTED_CACHE: radin-customer-v144-offline-versioned-assets
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
             if curl --silent --show-error --fail "https://radin-store.pages.dev/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-sw.js &&
