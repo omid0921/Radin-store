@@ -3136,7 +3136,7 @@ body:has(.login-screen) #app{
   width:min(100%,820px);
   aspect-ratio:1.8 / 1;
   max-height:390px;
-  background-image:url("./assets/radin-admin-login-hero.webp");
+  background-image:none;
   background-position:center 48%;
   background-repeat:no-repeat;
   background-size:cover;
