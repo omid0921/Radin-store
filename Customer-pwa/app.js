@@ -1,6 +1,28 @@
 const $ = s => document.querySelector(s);
 const money = value => window.RadinLocale.formatMoney(value);
-const state = { products: [], categories: [], comboBaskets: [], comboBasketFolders: [], customBasketSettings: { enabled: true }, customBasketSelections: [], cart: JSON.parse(localStorage.getItem('radin-cart') || '[]'), categoryViewId: null, checkoutAddresses: [], storeCreditBalance: 0n, referralCreditBalance: 0n, wholesalePermissions: { cashWholesale: false, creditWholesale: false }, selectedPaymentMethod: 'STANDARD', chequeMonths: 1 };
+function readStoredCart(){
+ try{
+  const saved=JSON.parse(localStorage.getItem('radin-cart')||'[]');
+  if(!Array.isArray(saved))return [];
+  const valid=saved.filter(item=>{
+   if(!item||typeof item!=='object'||typeof item.id!=='string'||!item.id)return false;
+   const quantity=Number(item.qty);
+   if(!Number.isSafeInteger(quantity)||quantity<1)return false;
+   if(item.type==='custom'){
+    return Array.isArray(item.items)&&item.items.every(row=>row&&typeof row.variantId==='string'&&Number.isSafeInteger(Number(row.quantity))&&Number(row.quantity)>0);
+   }
+   return true;
+  });
+  if(valid.length!==saved.length){
+   try{localStorage.setItem('radin-cart',JSON.stringify(valid));}catch{}
+  }
+  return valid;
+ }catch{
+  try{localStorage.removeItem('radin-cart');}catch{}
+  return [];
+ }
+}
+const state = { products: [], categories: [], comboBaskets: [], comboBasketFolders: [], customBasketSettings: { enabled: true }, customBasketSelections: [], cart: readStoredCart(), categoryViewId: null, checkoutAddresses: [], storeCreditBalance: 0n, referralCreditBalance: 0n, wholesalePermissions: { cashWholesale: false, creditWholesale: false }, selectedPaymentMethod: 'STANDARD', chequeMonths: 1 };
 const apiBase = (window.RADIN_CONFIG?.API_BASE_URL || '').replace(/\/$/, '');
 function setMessage(text, show=true){ $('#message').textContent=text; $('#message').classList.toggle('hidden',!show); }
 function updateCartBadge(){ $('#cartCount').textContent=moneyCount(state.cart.reduce((n,x)=>n+(x.type==='custom'?(x.items||[]).reduce((a,i)=>a+i.quantity,0):x.qty),0)); }
@@ -886,7 +908,7 @@ function renderCart(){
     const price=getCartPrice(x.id,x.qty); return '<div class="cart-row"><div class="cart-product-info">'+imageHtml+'<div class="cart-product-text"><strong>'+escapeHtml(x.title)+'</strong><div class="price">'+money(price)+'</div>'+warrantyHtml+'<div class="muted">جمع این کالا: '+money(price*x.qty)+'</div></div></div><div class="qty"><button type="button" data-dec="'+escapeHtml(x.id)+'" aria-label="کاهش تعداد">−</button><span>'+moneyCount(x.qty)+'</span><button type="button" data-inc="'+escapeHtml(x.id)+'" aria-label="افزایش تعداد" '+(x.qty>=getCartStock(x.id)?'disabled':'')+'>+</button><button type="button" data-remove="'+escapeHtml(x.id)+'" aria-label="حذف کالا">حذف</button></div></div>';
   }).join('');
   $('#cartTotal').textContent=money(state.cart.reduce((n,x)=>n+getCartPrice(x.id,x.qty)*x.qty,0));
-}function openCart(open){$('#cartPanel').classList.toggle('hidden',!open);$('#overlay').classList.toggle('hidden',!open);}
+}function openCart(open){$('#cartPanel').classList.toggle('hidden',!open);$('#overlay').classList.toggle('hidden',!open);window.dispatchEvent(new Event(open?'radin:cart-opened':'radin:cart-closed'));}
 async function loadCustomerStoreCredit(){
  const token=window.RadinCustomerAuth?.getToken();
  if(!token){state.storeCreditBalance=0n;state.referralCreditBalance=0n;renderStoreCreditPreview();return;}
