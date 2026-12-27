@@ -394,3 +394,16 @@ test("cable image framing targets each product rather than its parent category r
   assert.ok(editorial.includes('line-height:0!important'));
   assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
 });
+
+
+test("mobile bottom navigation can leave the account drawer and keeps touch targets accessible", () => {
+  const navigation = readFileSync(resolve(pwaRoot, "radin-bottom-navigation.js"), "utf8");
+  const navigationStyles = readFileSync(resolve(pwaRoot, "radin-bottom-navigation.css"), "utf8");
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  assert.ok(navigation.includes("window.RadinCustomerAuth?.closeAccount?.();"));
+  assert.ok(navigation.includes("document.getElementById('cartOpen')?.click();"));
+  assert.ok(navigation.includes("radin:account-closed"));
+  assert.ok(account.includes("window.dispatchEvent(new Event('radin:account-closed'));"));
+  assert.ok(navigationStyles.includes("position:fixed;z-index:90"));
+  assert.ok(navigationStyles.includes("min-height:54px"));
+});
