@@ -5,6 +5,8 @@ let token = "";
 let staff = null;
 let products = [];
 let orders = [];
+let orderPagination = { page: 1, pageSize: 25, total: 0, totalPages: 0, hasPreviousPage: false, hasNextPage: false };
+let ordersError = "";
 
 const appStyle = document.createElement("style");
 appStyle.textContent = `
@@ -127,11 +129,13 @@ async function loadDashboard() {
 
     const results = await Promise.all([
       request("/admin/products"),
-      request("/admin/orders")
+      request("/admin/orders?page=1&pageSize=25")
     ]);
 
     products = results[0];
-    orders = results[1];
+    orders = results[1].items;
+    orderPagination = results[1].pagination;
+    ordersError = "";
 
     showDashboard();
   } catch (error) {
@@ -160,8 +164,8 @@ function showDashboard() {
       <div class="radin-stat">تعداد محصولات
         <strong>${products.length.toLocaleString("fa-IR")}</strong>
       </div>
-      <div class="radin-stat">تعداد سفارش‌ها
-        <strong>${orders.length.toLocaleString("fa-IR")}</strong>
+      <div class="radin-stat">تعداد کل سفارش‌ها
+        <strong>${orderPagination.total.toLocaleString("fa-IR")}</strong>
       </div>
       <div class="radin-stat">موجودی کل
         <strong>${stockCount.toLocaleString("fa-IR")}</strong>
@@ -186,6 +190,7 @@ function showDashboard() {
 
     <section class="radin-card">
       <h2>سفارش‌های مشتریان</h2>
+      ${ordersError ? `<p class="radin-error">${safe(ordersError)}</p>` : ""}
       ${orders.length ? orders.map(o => `
         <div class="radin-item">
           <strong>${safe(o.orderNumber)}</strong>
@@ -196,16 +201,37 @@ function showDashboard() {
           </div>
         </div>
       `).join("") : '<p class="radin-muted">هنوز سفارشی ثبت نشده است.</p>'}
+      <div class="radin-muted">صفحه ${orderPagination.page.toLocaleString("fa-IR")} از ${orderPagination.totalPages.toLocaleString("fa-IR")}</div>
+      <button class="radin-btn dark" id="orders-prev" ${orderPagination.hasPreviousPage ? "" : "disabled"}>سفارش‌های جدیدتر</button>
+      <button class="radin-btn dark" id="orders-next" ${orderPagination.hasNextPage ? "" : "disabled"}>سفارش‌های قدیمی‌تر</button>
     </section>
   `;
 
   document.getElementById("refresh").addEventListener("click", loadDashboard);
+  document.getElementById("orders-prev").addEventListener("click", () => loadOrdersPage(orderPagination.page - 1));
+  document.getElementById("orders-next").addEventListener("click", () => loadOrdersPage(orderPagination.page + 1));
 
   document.getElementById("logout").addEventListener("click", () => {
     token = "";
     staff = null;
     showLogin();
   });
+}
+
+async function loadOrdersPage(page) {
+  if (!Number.isSafeInteger(page) || page < 1) return;
+  const previous = orderPagination;
+  orderPagination = { ...orderPagination, page };
+  ordersError = "";
+  try {
+    const result = await request(`/admin/orders?page=${page}&pageSize=${orderPagination.pageSize}`);
+    orders = result.items;
+    orderPagination = result.pagination;
+  } catch (error) {
+    orderPagination = previous;
+    ordersError = error.message || "دریافت سفارش‌ها انجام نشد.";
+  }
+  showDashboard();
 }
 
 showLogin();
