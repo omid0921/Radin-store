@@ -122,7 +122,7 @@ router.post("/request-otp", async (req, res, next) => {
       });
 
       return "CREATED";
-    }, { isolationLevel: "Serializable" });
+    });
 
     if (requestResult === "RESEND_WAIT") {
       return res.status(429).json({
