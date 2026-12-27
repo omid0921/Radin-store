@@ -94,16 +94,11 @@ router.post("/request-otp", async (req, res, next) => {
       if (recentOtp) return "RESEND_WAIT";
 
       const rateWindowStart = new Date(now.getTime() - 15 * 60 * 1000);
-      const [mobileRequestCount, ipRequestCount] = await Promise.all([
-        tx.customerOtp.count({
-          where: { mobile, purpose: "LOGIN", createdAt: { gt: rateWindowStart } }
-        }),
-        ip === "unknown" ? Promise.resolve(0) : tx.customerOtp.count({
-          where: { requestedIp: ip, purpose: "LOGIN", createdAt: { gt: rateWindowStart } }
-        })
-      ]);
+      const mobileRequestCount = await tx.customerOtp.count({
+        where: { mobile, purpose: "LOGIN", createdAt: { gt: rateWindowStart } }
+      });
 
-      if (mobileRequestCount >= 3 || ipRequestCount >= 10) return "RATE_LIMIT";
+      if (mobileRequestCount >= 3) return "RATE_LIMIT";
 
       await tx.customerOtp.updateMany({
         where: { mobile, purpose: "LOGIN", consumedAt: null },
