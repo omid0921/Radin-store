@@ -1181,7 +1181,12 @@ app.patch("/admin/products/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE"), 
   if (!current) return res.status(404).json({ message: "محصول پیدا نشد." });
   const data = { ...body };
   if (body.categoryId !== undefined && body.categoryId !== current.categoryId && body.sortOrder === undefined) {
-    data.sortOrder = 0;
+    const lastSibling = await prisma.product.findFirst({
+      where: { categoryId: body.categoryId ?? null, id: { not: current.id } },
+      orderBy: { sortOrder: "desc" },
+      select: { sortOrder: true }
+    });
+    data.sortOrder = (lastSibling?.sortOrder ?? -1) + 1;
   }
   const updated = await prisma.product.update({ where: { id: current.id }, data });
   res.json({ id: updated.id, name: updated.name, isActive: updated.isActive });
@@ -1990,10 +1995,16 @@ app.post("/admin/categories", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asy
 
   }
 
+  const lastSibling = await prisma.category.findFirst({
+    where: { parentId: body.parentId || null },
+    orderBy: { sortOrder: "desc" },
+    select: { sortOrder: true }
+  });
   const category = await prisma.category.create({
     data: {
       name: body.name,
-      parentId: body.parentId || null
+      parentId: body.parentId || null,
+      sortOrder: (lastSibling?.sortOrder ?? -1) + 1
     }
   });
 
@@ -2112,7 +2123,12 @@ app.patch("/admin/categories/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE")
 
   const data = { ...body };
   if (body.parentId !== undefined && body.parentId !== current.parentId && body.sortOrder === undefined) {
-    data.sortOrder = 0;
+    const lastSibling = await prisma.category.findFirst({
+      where: { parentId: body.parentId ?? null, id: { not: current.id } },
+      orderBy: { sortOrder: "desc" },
+      select: { sortOrder: true }
+    });
+    data.sortOrder = (lastSibling?.sortOrder ?? -1) + 1;
   }
   const updated = await prisma.category.update({
     where: { id: current.id },
