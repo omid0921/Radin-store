@@ -2255,7 +2255,7 @@ async function ordersPage(){
      ? '<div style="color:#a16207;font-weight:bold">یادآوری مدیر: سفارش چکی بیش از ۲۴ ساعت در انتظار تعیین تکلیف است.</div>'
      : "";
    const shippingMethodLabels = {
-    SNAPBOX:"اسنپ‌باکس (گرگان و حومه)",POST:"پست (پس‌کرایه)",TIPAX:"تیپاکس (پس‌کرایه)",
+    SNAPBOX:"اسنپ‌باکس (گرگان و حومه، پس‌کرایه)",POST:"پست (پس‌کرایه)",TIPAX:"تیپاکس (پس‌کرایه)",
     CHAPAR:"چاپار (پس‌کرایه)",MAHEX:"ماهکس (پس‌کرایه)",FREIGHT:"باربری (پس‌کرایه)"
    };
    const shippingCard = o.shippingMethod ? `
