@@ -21,6 +21,12 @@ test("customer checkout does not run the global unpaid-order expiry sweep inline
   const nextRoute = server.indexOf("\napp.", start + 1);
   const checkoutRoute = server.slice(start, nextRoute === -1 ? server.length : nextRoute);
   assert.doesNotMatch(checkoutRoute, /await expireUnpaidOrders\(\)/);
+
+  const adminStart = server.indexOf('app.get("/admin/orders"');
+  assert.notEqual(adminStart, -1);
+  const adminEnd = server.indexOf("\\napp.", adminStart + 1);
+  const adminOrdersRoute = server.slice(adminStart, adminEnd === -1 ? server.length : adminEnd);
+  assert.doesNotMatch(adminOrdersRoute, /await expireUnpaidOrders\(\)/);
   assert.match(server, /setInterval\(\(\) => \{[\s\S]*expireUnpaidOrders\(\)/);
 });
 
