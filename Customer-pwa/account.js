@@ -237,6 +237,14 @@
         REFUNDED: 'بازپرداخت‌شده'
       };
       const methodLabels = { STANDARD: 'عادی', CHEQUE: 'چکی' };
+      const shippingLabels = {
+        SNAPBOX: 'اسنپ‌باکس (گرگان و حومه)',
+        POST: 'پست (پس‌کرایه)',
+        TIPAX: 'تیپاکس (پس‌کرایه)',
+        CHAPAR: 'چاپار (پس‌کرایه)',
+        MAHEX: 'ماهکس (پس‌کرایه)',
+        FREIGHT: 'باربری (پس‌کرایه)'
+      };
 
       data.orders.forEach(order => {
         const card = document.createElement('article');
@@ -269,6 +277,25 @@
           ? `اطلاعات تحویل: ${deliveryDetails.join(' | ')}`
           : 'اطلاعات نشانی برای این سفارش ثبت نشده است.';
         card.append(delivery);
+
+        if (order.shippingMethod) {
+          const shipping = document.createElement('p');
+          shipping.textContent = 'روش ارسال: ' + (shippingLabels[order.shippingMethod] || 'ثبت‌شده');
+          card.append(shipping);
+        }
+        if (order.shippingTrackingCode) {
+          const tracking = document.createElement('p');
+          tracking.textContent = 'کد رهگیری مرسوله: ' + order.shippingTrackingCode;
+          tracking.dir = 'auto';
+          card.append(tracking);
+          const trackingHelp = document.createElement('p');
+          trackingHelp.textContent = 'برای پیگیری مرسوله، کد را در سامانه یا شعبه شرکت حمل‌ونقل انتخاب‌شده استفاده کن.';
+          card.append(trackingHelp);
+        } else if (order.shippingMethod) {
+          const trackingPending = document.createElement('p');
+          trackingPending.textContent = 'کد رهگیری پس از تحویل بسته به شرکت حمل‌ونقل در همین صفحه نمایش داده می‌شود.';
+          card.append(trackingPending);
+        }
 
         if (order.notes) {
           const notes = document.createElement('p');
