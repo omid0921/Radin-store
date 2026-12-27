@@ -358,7 +358,7 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(editorial.includes('min-height:126px!important;max-height:126px!important'));
   assert.ok(editorial.includes('object-fit:contain!important'));
   assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
-  assert.ok(worker.includes("radin-customer-v147-otp-countdown-delivery"));
+  assert.ok(worker.includes("radin-customer-v148-shipping-tracking"));
 });
 
 
@@ -463,7 +463,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v147-otp-countdown-delivery"));
+  assert.ok(worker.includes("radin-customer-v148-shipping-tracking"));
 });
 
 
@@ -477,7 +477,7 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v147-otp-countdown-delivery"));
+  assert.ok(worker.includes("radin-customer-v148-shipping-tracking"));
 });
 
 
@@ -491,7 +491,7 @@ test("mobile action grid children must be auto-placed and cable photos fill thei
   assert.ok(html.includes('>.topbar-actions>button#accountOpen span'));
   assert.ok(editorial.includes("/* RADIN CABLE PHOTO FILL RECOVERY v132"));
   assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
-  assert.ok(worker.includes("radin-customer-v147-otp-countdown-delivery"));
+  assert.ok(worker.includes("radin-customer-v148-shipping-tracking"));
   assert.ok(worker.includes("radin-customer-runtime-v32"));
 });
 
@@ -537,9 +537,9 @@ test("production deploy verification matches the current PWA cache and editorial
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   const workflow = readFileSync(resolve(pwaRoot, "../.github/workflows/radin-cloudflare-pages-deploy.yml"), "utf8");
-  assert.ok(worker.includes("radin-customer-v147-otp-countdown-delivery"));
+  assert.ok(worker.includes("radin-customer-v148-shipping-tracking"));
   assert.ok(html.includes("radin-2026-photo-editorial.css?v=142"));
-  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v147-otp-countdown-delivery"));
+  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v148-shipping-tracking"));
   assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=142"));
   assert.ok(workflow.includes("x-content-type-options: *nosniff"));
   assert.ok(workflow.includes("referrer-policy: *strict-origin-when-cross-origin"));
@@ -560,6 +560,6 @@ test("v143 mobile bottom navigation uses refined icon tiles and preserves touch 
   assert.ok(styles.includes(".radin-bottom-item.is-active .radin-bottom-icon"));
   assert.ok(styles.includes("min-height:58px"));
   assert.ok(styles.includes("prefers-reduced-motion:reduce"));
-  assert.ok(worker.includes("radin-customer-v147-otp-countdown-delivery"));
-  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v147-otp-countdown-delivery"));
+  assert.ok(worker.includes("radin-customer-v148-shipping-tracking"));
+  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v148-shipping-tracking"));
 });
