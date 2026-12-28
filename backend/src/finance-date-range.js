@@ -12,3 +12,16 @@ export function parseIsoDateBoundary(value, { exclusiveEnd = false } = {}) {
   if (exclusiveEnd) date.setUTCDate(date.getUTCDate() + 1);
   return date;
 }
+
+
+// Parse a complete optional date range using inclusive calendar days.
+// Returns undefined for malformed or reversed/empty ranges.
+export function parseIsoDateRange(fromValue, toValue) {
+  const from = parseIsoDateBoundary(fromValue);
+  const toExclusive = parseIsoDateBoundary(toValue, { exclusiveEnd: true });
+
+  if (from === undefined || toExclusive === undefined) return undefined;
+  if (from && toExclusive && from >= toExclusive) return undefined;
+
+  return { from, toExclusive };
+}
