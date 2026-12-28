@@ -1559,7 +1559,10 @@ app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(a
     orderBy: { updatedAt: "desc" }
     }),
     prisma.productVariant.findMany({
-      select: { id: true, stockQuantity: true }
+      select: {
+        id: true, stockQuantity: true, title: true, sku: true, barcode: true,
+        product: { select: { name: true, brand: true } }
+      }
     }),
     prisma.stockMovement.findMany({
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
@@ -1580,6 +1583,23 @@ app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(a
   const movementByVariant = new Map(
     movementReconciliation.rows.map(row => [row.variantId, row])
   );
+  const allVariantsById = new Map(allVariants.map(variant => [variant.id, variant]));
+  const movementDiscrepancies = movementReconciliation.rows
+    .filter(row => row.unreconciledQuantity !== 0)
+    .map(row => {
+      const variant = allVariantsById.get(row.variantId);
+      return {
+        variantId: row.variantId,
+        productName: variant?.product?.name || "کالای بدون نام",
+        brand: variant?.product?.brand || "",
+        variantTitle: variant?.title || "",
+        sku: variant?.sku || "",
+        barcode: variant?.barcode || "",
+        stockQuantity: Number(variant?.stockQuantity || 0),
+        movementNetQuantity: row.movementNetQuantity,
+        unreconciledQuantity: row.unreconciledQuantity
+      };
+    });
 
   let exactValue = 0n;
   let estimatedValue = 0n;
@@ -1705,6 +1725,7 @@ app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(a
       movementMismatchVariantCount: movementReconciliation.rows.filter(row => row.unreconciledQuantity !== 0).length,
       productCount: rows.length
     },
+    movementDiscrepancies,
     rows
   });
 }));
