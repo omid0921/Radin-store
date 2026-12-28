@@ -102,3 +102,17 @@ export async function createJournalEntry(tx, input) {
   });
   return tx.journalEntry.findFirst({ where, include: { lines: true } });
 }
+
+
+export function requirePostedJournalEntry(entry, label = "سند مالی") {
+  if (!entry) {
+    throw Object.assign(new Error(`سند حسابداری ${label} پیدا نشد؛ ابطال برای جلوگیری از مغایرت متوقف شد.`), { status: 409 });
+  }
+  if (entry.status !== "POSTED") {
+    throw Object.assign(new Error(`سند حسابداری ${label} در وضعیت قطعی نیست.`), { status: 409 });
+  }
+  if (!Array.isArray(entry.lines) || entry.lines.length < 2) {
+    throw Object.assign(new Error(`ردیف‌های سند حسابداری ${label} ناقص است؛ ابطال متوقف شد.`), { status: 409 });
+  }
+  return entry;
+}
