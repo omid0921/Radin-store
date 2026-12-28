@@ -7337,8 +7337,44 @@ app.post("/admin/finance/transactions", requireAuth, allowRoles("OWNER", "ORDER_
     category.kind
   );
 
-  const sourceId = `DIRECT-${randomUUID()}`;
+  const suppliedKey = String(req.body.idempotencyKey || "").trim();
+  const idempotencyKey = /^[a-zA-Z0-9_-]{16,100}$/.test(suppliedKey)
+    ? suppliedKey
+    : `legacy-${randomUUID()}`;
+  const sourceId = `DIRECT-${idempotencyKey}`;
+  const counterparty = req.body.counterparty ? String(req.body.counterparty).trim().slice(0, 150) : null;
+  const reference = req.body.reference ? String(req.body.reference).trim().slice(0, 150) : null;
   const entry = await prisma.$transaction(async tx => {
+    const existing = await tx.cashLedgerEntry.findFirst({
+      where: {
+        sourceType: "DIRECT_CASH_TRANSACTION",
+        sourceId,
+        entryType
+      },
+      include: { category: true, account: true, recordedBy: true }
+    });
+    if (existing) {
+      const same = existing.accountId === accountId &&
+        existing.categoryId === categoryId &&
+        existing.direction === direction &&
+        BigInt(existing.amount) === amount &&
+        existing.description === description &&
+        existing.counterparty === counterparty &&
+        existing.reference === reference &&
+        (!req.body.occurredAt || existing.occurredAt.getTime() === occurredAt.getTime());
+      if (!same) {
+        throw Object.assign(new Error("شناسه تکرار این تراکنش قبلاً با اطلاعات متفاوت استفاده شده است."), { status: 409 });
+      }
+      const journal = await tx.journalEntry.findFirst({
+        where: { sourceType: "DIRECT_CASH_TRANSACTION", sourceId },
+        select: { id: true, status: true }
+      });
+      if (!journal || journal.status !== "POSTED") {
+        throw Object.assign(new Error("سند دفتر کل تراکنش پیدا نشد؛ ثبت مجدد برای جلوگیری از مغایرت متوقف شد."), { status: 409 });
+      }
+      return existing;
+    }
+
     const created = await tx.cashLedgerEntry.create({
       data: {
         accountId,
@@ -7351,8 +7387,8 @@ app.post("/admin/finance/transactions", requireAuth, allowRoles("OWNER", "ORDER_
         status: "POSTED",
         occurredAt,
         description,
-        counterparty: req.body.counterparty ? String(req.body.counterparty).trim().slice(0, 150) : null,
-        reference: req.body.reference ? String(req.body.reference).trim().slice(0, 150) : null,
+        counterparty,
+        reference,
         recordedById: req.staff.id
       },
       include: { category: true, account: true, recordedBy: true }
