@@ -4050,3 +4050,57 @@ body:has(#main .products-intro)::after,body:has(#main .radin-orders-intro)::afte
  .radin-admin-nav-group.radin-nav-sales .radin-nav-item-icon{width:39px;height:39px;flex-basis:39px}
  .radin-admin-nav-group.radin-nav-sales .radin-nav-item-icon .admin-icon{width:22px;height:22px}
 }
+
+/* RADIN ADMIN 194 — unified professional design system, presentation-only */
+:root{--radin-ink:#2f241b;--radin-muted:#76695d;--radin-line:#e7d9c8;--radin-paper:#fffdf9;--radin-soft:#f8f2e9;--radin-accent:#b96f37;--radin-accent-deep:#754323;--radin-shadow:0 12px 30px rgba(62,43,26,.075)}
+body:has(.radin-admin-navigation){background:radial-gradient(ellipse at 92% 0%,rgba(226,181,125,.18),transparent 34%),radial-gradient(ellipse at 5% 22%,rgba(208,190,164,.16),transparent 30%),#f3eee6!important;color:var(--radin-ink)!important}
+body:has(.radin-admin-navigation) #app{max-width:1440px!important;margin:48px auto 0!important}
+#app>.header{position:relative;overflow:hidden;padding:22px 26px!important;border:1px solid #e6d5c0!important;border-radius:22px!important;background:linear-gradient(115deg,#fffefa 0%,#fff8ed 58%,#f3e5d3 100%)!important;box-shadow:0 12px 30px rgba(70,49,29,.08),inset 0 1px 0 #fff!important}
+#app>.header:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#7c4a2b,#d48b4b,#e8bd86,#9a5d32)}
+#app>.header h1{color:#352519!important;font-size:clamp(21px,2.4vw,28px)!important;font-weight:950!important;letter-spacing:-.4px}
+#app>.header .muted{color:#80684f!important;font-size:13px!important;font-weight:650}
+#app>.header .btn{min-height:44px;padding-inline:18px;border-radius:12px}
+.radin-admin-navigation{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:15px!important;margin:0 0 22px!important}
+.radin-admin-nav-group:not(.radin-nav-sales){--nav-accent:#9b633a;--nav-tint:#fbf0e2;position:relative;overflow:hidden;padding:18px!important;border:1px solid #e5d5c2!important;border-radius:20px!important;background:linear-gradient(145deg,#fffefa 0%,#faf5ed 100%)!important;box-shadow:0 9px 24px rgba(66,46,27,.065),inset 0 1px 0 #fff!important}
+.radin-admin-nav-group:not(.radin-nav-sales):before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--nav-accent),#e2b47f,transparent 90%)}
+.radin-nav-inventory{--nav-accent:#39766d!important;--nav-tint:#e7f2ed!important}.radin-nav-finance{--nav-accent:#9a6b27!important;--nav-tint:#fbf1dc!important}.radin-nav-people{--nav-accent:#6e5a9c!important;--nav-tint:#f0ebfa!important}.radin-nav-tools{--nav-accent:#3f7194!important;--nav-tint:#eaf2f8!important}.radin-nav-support{--nav-accent:#9a5146!important;--nav-tint:#f8ece8!important}
+.radin-admin-nav-group:not(.radin-nav-sales) .radin-admin-nav-heading{gap:12px!important;margin:0 0 14px!important;padding:0 0 13px!important;border-bottom:1px solid #eee4d8!important}
+.radin-admin-nav-group:not(.radin-nav-sales) .radin-admin-nav-heading strong{color:#38291d!important;font-size:14px!important;font-weight:950!important}
+.radin-admin-nav-group:not(.radin-nav-sales) .radin-admin-nav-heading small{color:#7c6a58!important;font-size:11px!important;font-weight:650!important}
+.radin-admin-nav-group:not(.radin-nav-sales) .radin-admin-nav-symbol{width:44px!important;height:44px!important;flex-basis:44px!important;border:1px solid #e2d0bd!important;border-radius:14px!important;color:var(--nav-accent)!important;background:var(--nav-tint)!important;box-shadow:0 4px 11px rgba(60,43,27,.07)!important}
+.radin-admin-nav-group:not(.radin-nav-sales) .radin-admin-nav-symbol .admin-icon{width:23px;height:23px;display:block;stroke:currentColor;stroke-width:1.8}
+.radin-admin-nav-group:not(.radin-nav-sales) .radin-admin-nav-items{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.radin-admin-nav-group:not(.radin-nav-sales) .radin-admin-nav-items>.btn{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;min-width:0!important;min-height:48px!important;margin:0!important;padding:8px 10px!important;border:1px solid #e9ddcf!important;border-radius:13px!important;color:#443326!important;-webkit-text-fill-color:#443326!important;background:linear-gradient(180deg,#fff,#fbf7f0)!important;box-shadow:0 3px 9px rgba(64,45,28,.045)!important;font-size:12px!important;font-weight:850!important;line-height:1.5!important;text-align:right!important;white-space:normal!important}
+.radin-admin-nav-group:not(.radin-nav-sales) .radin-nav-item-icon{display:grid!important;place-items:center;flex:0 0 31px;width:31px;height:31px;border-radius:10px;color:var(--nav-accent);background:var(--nav-tint);border:1px solid #e6d8c8}
+.radin-admin-nav-group:not(.radin-nav-sales) .radin-nav-item-icon .admin-icon{display:block;width:18px;height:18px;stroke:currentColor;stroke-width:1.8}
+.radin-admin-nav-group:not(.radin-nav-sales) .radin-nav-item-label{min-width:0;color:inherit!important;-webkit-text-fill-color:inherit!important}
+.radin-admin-nav-group:not(.radin-nav-sales) .radin-admin-nav-items>.btn:hover{transform:translateY(-1px);border-color:var(--nav-accent)!important;background:var(--nav-tint)!important;color:#2f241b!important}
+.radin-admin-nav-group:not(.radin-nav-sales) .radin-admin-nav-items>.btn.active{color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:var(--nav-accent)!important;background:linear-gradient(135deg,#493324,var(--nav-accent))!important}
+#main{margin-top:20px!important}
+#main>.panel,#main .panel{border:1px solid #e7d9c8!important;border-radius:18px!important;background:linear-gradient(150deg,#fffefa,#fffaf3)!important;box-shadow:var(--radin-shadow)!important}
+#main .panel>h2,#main .panel>h3,#main h2,#main h3{color:#38291e;font-weight:900}
+#main .muted,#main small.muted{color:#786b5e}
+#main .field,#main label{color:#514132}
+#main input:not([type=checkbox]):not([type=radio]),#main select,#main textarea{border:1px solid #d9c8b4!important;border-radius:11px!important;background:#fff!important;color:#30251c!important;box-shadow:inset 0 1px 2px rgba(65,45,27,.035)}
+#main input::placeholder,#main textarea::placeholder{color:#9a8b7b!important;opacity:1}
+#main input:focus,#main select:focus,#main textarea:focus{border-color:#c17a40!important;outline:0!important;box-shadow:0 0 0 3px rgba(193,122,64,.15)!important}
+#main .btn{min-height:40px;border-radius:11px;font-weight:850;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+#main .btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(67,44,25,.12)}
+#main .btn.alt{background:#49382b;color:#fff;border:1px solid #49382b}
+#main .btn.danger,#main .btn.danger:hover{background:#a94339;color:#fff}
+#main .item{border:1px solid #e8dccd;background:#fffaf3;border-radius:14px}
+#main .stat-card{border:1px solid #e5d7c6;border-radius:16px;background:linear-gradient(145deg,#fffefa,#f8f1e7);box-shadow:0 7px 19px rgba(65,45,27,.06)}
+#main .stat-card h2{color:#342519;font-variant-numeric:tabular-nums}
+#main .dashboard-order{border:1px solid #eadfd2;background:#fffaf3;border-radius:14px}
+#main table{border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid #e6d9c9;border-radius:12px}
+#main table th{color:#684626;background:#f6ecdf;font-weight:900;border-bottom:1px solid #e3d2be}
+#main table td{color:#403328;border-bottom:1px solid #eee5da}
+#main table tr:last-child td{border-bottom:0}
+#main .message{border-radius:10px}
+#main .radin-section-hero{border:1px solid #e2c9ad;background:linear-gradient(120deg,#fffefa 0%,#fff5e8 62%,#f1dfca 100%);box-shadow:0 9px 22px rgba(72,49,28,.07)}
+#main .radin-section-hero h2,#main .radin-section-hero strong{color:#382719}
+#main .radin-section-hero p,#main .radin-section-hero small{color:#765d45}
+#main :focus-visible{outline:3px solid rgba(185,111,55,.35);outline-offset:2px}
+@media(max-width:900px){body:has(.radin-admin-navigation) #app{margin-top:42px!important}.radin-admin-navigation{grid-template-columns:1fr!important}}
+@media(max-width:560px){body:has(.radin-admin-navigation){padding:16px 9px!important}body:has(.radin-admin-navigation) #app{margin-top:38px!important}#app>.header{padding:17px 15px!important;border-radius:17px!important}.radin-admin-nav-group:not(.radin-nav-sales){padding:14px!important;border-radius:16px!important}.radin-admin-nav-group:not(.radin-nav-sales) .radin-admin-nav-items{grid-template-columns:1fr!important}.radin-admin-nav-group:not(.radin-nav-sales) .radin-admin-nav-items>.btn{min-height:46px!important}#main .panel{padding:15px!important}}
+@media(prefers-reduced-motion:reduce){#main .btn,.radin-admin-nav-group .btn{transition:none!important}}
