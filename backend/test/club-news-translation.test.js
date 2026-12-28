@@ -84,10 +84,12 @@ test("ترجمه دسته‌ای فقط خبرهای نیازمند ترجمه �
 test("درگاه بدون اعتبار، خطای روشن می‌دهد و هیچ خبر را تغییر نمی‌دهد", async () => {
   const previous = {
     base: process.env.NEON_AI_GATEWAY_BASE_URL,
-    token: process.env.NEON_AI_GATEWAY_TOKEN
+    token: process.env.NEON_AI_GATEWAY_TOKEN,
+    model: process.env.RADIN_AI_MODEL
   };
   process.env.NEON_AI_GATEWAY_BASE_URL = "https://gateway.example";
   process.env.NEON_AI_GATEWAY_TOKEN = "test-token";
+  delete process.env.RADIN_AI_MODEL;
   const updates = [];
   const prisma = {
     clubNewsItem: {
@@ -98,9 +100,14 @@ test("درگاه بدون اعتبار، خطای روشن می‌دهد و هی
   };
   try {
     await assert.rejects(() => translateClubNewsBatch(prisma, {
-      fetchImpl: async () => new Response(JSON.stringify({
+      fetchImpl: async (_url, options) => {
+        const body = JSON.parse(options.body);
+        assert.equal(body.model, "gpt-5-mini");
+        assert.equal(body.max_completion_tokens, 3500);
+        return new Response(JSON.stringify({
         error: { unavailable_reason: "paid_plan_required" }
-      }), { status: 403, headers: { "Content-Type":"application/json" } })
+      }), { status: 403, headers: { "Content-Type":"application/json" } });
+      }
     }), /اعتبار درگاه هوش مصنوعی فعال نیست/);
     assert.equal(updates.length, 0);
   } finally {
@@ -108,5 +115,7 @@ test("درگاه بدون اعتبار، خطای روشن می‌دهد و هی
     else process.env.NEON_AI_GATEWAY_BASE_URL = previous.base;
     if (previous.token === undefined) delete process.env.NEON_AI_GATEWAY_TOKEN;
     else process.env.NEON_AI_GATEWAY_TOKEN = previous.token;
+    if (previous.model === undefined) delete process.env.RADIN_AI_MODEL;
+    else process.env.RADIN_AI_MODEL = previous.model;
   }
 });
