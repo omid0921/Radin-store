@@ -1,7 +1,7 @@
 export function parseClubAdminPagination(query = {}, prefix) {
   const pageKey = prefix + "Page";
   const sizeKey = prefix + "PageSize";
-  const parse = (value, fallback, label) => {
+  const parse = (value, fallback) => {
     if (value === undefined) return fallback;
     const raw = String(value);
     if (!/^\d+$/.test(raw)) {
@@ -13,8 +13,8 @@ export function parseClubAdminPagination(query = {}, prefix) {
     }
     return number;
   };
-  const page = parse(query[pageKey], 1, "page");
-  const pageSize = Math.min(100, parse(query[sizeKey], 50, "pageSize"));
+  const page = parse(query[pageKey], 1);
+  const pageSize = Math.min(100, parse(query[sizeKey], 50));
   const skip = (page - 1) * pageSize;
   if (!Number.isSafeInteger(skip)) {
     throw Object.assign(new Error("شماره صفحه بیش از حد مجاز است."), { status: 400 });
