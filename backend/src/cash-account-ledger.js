@@ -103,3 +103,13 @@ export async function reverseCashJournal(tx, input) {
     }))
   });
 }
+
+
+export async function syncCashAccountChartName(tx, account) {
+  if (!account?.chartAccountId) return account;
+  await tx.chartAccount.update({
+    where: { id: account.chartAccountId },
+    data: { name: account.name }
+  });
+  return account;
+}
