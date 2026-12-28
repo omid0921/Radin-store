@@ -6616,17 +6616,21 @@ app.patch("/admin/cash-ledger/:id/void",
         throw Object.assign(new Error("ابطال انتقال باید دوطرفه انجام شود."), { status: 409 });
       }
       const reversalEntry = await resolveCashLedgerReversalSource(tx, entry);
-      await reverseCashJournal(tx, buildCashLedgerReversalInput(reversalEntry, {
-        recordedById: req.staff.id,
-        reason
-      }));
+      const voidedAt = new Date();
+      await reverseCashJournal(tx, {
+        ...buildCashLedgerReversalInput(reversalEntry, {
+          recordedById: req.staff.id,
+          reason
+        }),
+        occurredAt: voidedAt
+      });
 
       const changed = await tx.cashLedgerEntry.updateMany({
         where: { id: entry.id, status: "POSTED" },
         data: {
           sourceType: reversalEntry.sourceType,
           sourceId: reversalEntry.sourceId,
-          status: "VOIDED", voidedAt: new Date(),
+          status: "VOIDED", voidedAt,
           voidReason: reason, voidedById: req.staff.id
         }
       });
@@ -6667,6 +6671,7 @@ app.patch("/admin/cash-ledger/transfers/:groupId/void",
       }
 
       pair.forEach(requireCashLedgerSource);
+      const voidedAt = new Date();
       if (pair.some(x => x.sourceType)) {
         if (!pair.every(x =>
           ["CASH_TRANSFER_OUT","CASH_TRANSFER_IN"].includes(x.sourceType) &&
@@ -6681,14 +6686,15 @@ app.patch("/admin/cash-ledger/transfers/:groupId/void",
           reverseSourceType: "CASH_TRANSFER_VOID",
           reverseSourceId: groupId,
           recordedById: req.staff.id,
-          reason
+          reason,
+          occurredAt: voidedAt
         });
       }
 
       const changed = await tx.cashLedgerEntry.updateMany({
         where: { transferGroupId: groupId, status: "POSTED", entryType: "TRANSFER" },
         data: {
-          status: "VOIDED", voidedAt: new Date(),
+          status: "VOIDED", voidedAt,
           voidReason: reason, voidedById: req.staff.id
         }
       });

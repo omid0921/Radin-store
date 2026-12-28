@@ -92,7 +92,7 @@ export async function reverseCashJournal(tx, input) {
   return createJournalEntry(tx, {
     sourceType: input.reverseSourceType,
     sourceId: input.reverseSourceId,
-    occurredAt: new Date(),
+    occurredAt: input.occurredAt || new Date(),
     description: `سند معکوس: ${input.reason}`,
     recordedById: input.recordedById,
     lines: original.lines.map(line => ({
