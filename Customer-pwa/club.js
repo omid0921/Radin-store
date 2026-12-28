@@ -51,18 +51,21 @@
 
   async function loadClubExtras(token) {
     const headers = {Authorization:"Bearer " + token};
-    const [pointsResponse, referralResponse, creditResponse] = await Promise.all([
+    const [pointsResponse, referralResponse, creditResponse, missionsResponse] = await Promise.all([
       fetch(api + "/customer/club/points?historyPage=" + clubHistoryPages.pointsHistory + "&historyPageSize=" + clubHistoryPageSize + "&requestsPage=" + clubHistoryPages.rewardRequests + "&requestsPageSize=" + clubHistoryPageSize, {headers}),
       fetch(api + "/customer/club/referrals/me?referralsPage=" + clubHistoryPages.referrals + "&referralsPageSize=" + clubHistoryPageSize, {headers}),
-      fetch(api + "/customer/club/referrals/credits/me?entriesPage=" + clubHistoryPages.referralCredits + "&entriesPageSize=" + clubHistoryPageSize, {headers})
+      fetch(api + "/customer/club/referrals/credits/me?entriesPage=" + clubHistoryPages.referralCredits + "&entriesPageSize=" + clubHistoryPageSize, {headers}),
+      fetch(api + "/customer/club/missions", {headers})
     ]);
     if (!pointsResponse.ok) throw new Error("دریافت امتیازهای باشگاه انجام نشد.");
     if (!referralResponse.ok) throw new Error("دریافت اطلاعات معرفی دوستان انجام نشد.");
     if (!creditResponse.ok) throw new Error("دریافت اعتبار معرفی دوستان انجام نشد.");
+    if (!missionsResponse.ok) throw new Error("دریافت ماموریت‌های باشگاه انجام نشد.");
 
     const points = await pointsResponse.json();
     const referral = await referralResponse.json();
     const referralCredits = await creditResponse.json();
+    const missions = await missionsResponse.json();
     const money = value => {
       try { return window.RadinLocale.formatNumber(value || 0); }
       catch { return "۰"; }
@@ -93,6 +96,21 @@
         <p>برای یادگیری، مشارکت و همراهی با رادین امتیاز بگیر؛ خرید کردن شرط دریافت هدیه نیست.</p>
         <div><b>${window.RadinLocale.formatNumber(available)}</b><small>امتیاز قابل استفاده</small></div>
         <p>کسب‌شده: ${esc(balance.earned || 0)} | مصرف‌شده: ${esc(balance.spent || 0)} | رزروشده: ${esc(balance.reserved || 0)}</p>
+      </div>
+      <h3>ماموریت‌های باشگاه 🎯</h3>
+      <p>شرح انجام ماموریت را بنویس؛ درخواست برای بررسی مدیریت ثبت می‌شود و امتیاز فقط پس از تأیید به موجودی اضافه خواهد شد.</p>
+      <div class="club-reward-list">
+        ${missions.items?.length ? missions.items.map(m => `
+          <article class="club-history-row">
+            <div>
+              <strong>${esc(m.title)}</strong>
+              <small>${esc(m.description || "")}</small>
+              <small>${esc(m.points)} امتیاز · ثبت‌شده: ${esc(m.submitted)} · امروز: ${esc(m.submittedToday)}</small>
+              ${!m.canSubmit ? "<small>سهمیه این ماموریت فعلاً تکمیل شده است.</small>" : ""}
+              <textarea data-mission-evidence="${esc(m.id)}" maxlength="1000" minlength="10" rows="2" placeholder="شرح انجام ماموریت (حداقل ۱۰ نویسه)" ${!m.canSubmit ? "disabled" : ""}></textarea>
+            </div>
+            <button type="button" data-mission-submit="${esc(m.id)}" ${!m.canSubmit ? "disabled" : ""}>ارسال برای بررسی</button>
+          </article>`).join("") : "<p>هنوز ماموریت فعالی تعریف نشده است. با فعال‌شدن ماموریت‌های تازه، اینجا نمایش داده می‌شوند.</p>"}
       </div>
       <h3>هدیه‌های قابل دریافت</h3>
       <div class="club-reward-list">
@@ -178,6 +196,34 @@
       clubHistoryPages[key] = Math.max(1, clubHistoryPages[key] + (button.dataset.direction === "next" ? 1 : -1));
       loadClubExtras(token).catch(error => { message.textContent = error.message; });
     });
+    panel.querySelectorAll("[data-mission-submit]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const id = button.dataset.missionSubmit;
+        const field = panel.querySelector('[data-mission-evidence="' + id + '"]');
+        const evidence = String(field?.value || "").trim();
+        if (evidence.length < 10) {
+          message.textContent = "شرح انجام ماموریت باید حداقل ۱۰ نویسه باشد.";
+          return;
+        }
+        button.disabled = true;
+        try {
+          const requestKey = window.crypto?.randomUUID?.() || ("mission-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+          const response = await fetch(api + "/customer/club/missions/" + encodeURIComponent(id) + "/complete", {
+            method:"POST",
+            headers:{...headers,"Content-Type":"application/json"},
+            body:JSON.stringify({evidence,requestKey})
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(result.message || "ثبت ماموریت انجام نشد.");
+          message.textContent = result.message || "ماموریت برای بررسی ارسال شد.";
+          await loadClubExtras(token);
+        } catch(error) {
+          message.textContent = error.message;
+          button.disabled = false;
+        }
+      });
+    });
+
     panel.querySelectorAll("[data-reward-request]").forEach(button => {
       button.addEventListener("click", async () => {
         if (!confirm("درخواست این هدیه ثبت شود و امتیاز آن رزرو شود؟")) return;
