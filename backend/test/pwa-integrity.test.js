@@ -309,8 +309,9 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(app.includes("لوازم.?جانبی|جانبی|پایه|نگهدارنده"));
   assert.ok(app.includes("ماوس|موس"));
   assert.ok(app.includes("category-photo-unavailable"));
-  assert.ok(app.includes('loading="lazy" decoding="async"'));
-  assert.ok(app.includes("category-icon-fallback"));
+  assert.ok(app.includes('loading="eager" decoding="async" fetchpriority="high"'));
+  assert.ok(app.includes("category-photo-unavailable"));
+  assert.ok(!app.includes("category-icon-fallback"));
   for (const categoryName of [
     "تجهیزات شبکه، نظارتی و تولید محتوا", "مودم", "تجهیزات شبکه", "اکسس پوینت", "تجهیزات فیبر نوری",
     "قطعات و سخت افزار کامپیوتر", "ایرپاد و هندزفری گردنی", "هندزفری سیم دار",
