@@ -247,7 +247,7 @@ export async function claimClubAutomationRun(prisma, startedAt = new Date()) {
     return tx.clubAutomationRun.create({
       data: { status: "RUNNING", startedAt }
     });
-  });
+  }, { maxWait: 10000, timeout: 10000 });
 }
 
 export function startClubAutomation(prisma, options = {}) {
