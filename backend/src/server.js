@@ -2,7 +2,7 @@ import { validateContestInput, summarizeContest } from "./club-contests.js";
 import { startClubAutomation } from "./club-automation.js";
 import { validateClubRewardWindow } from "./club-reward-availability.js";
 import { calculateComboAvailability, calculateComboLineAllocations, calculateComboPrice, validateComboWindow } from "./combo-baskets.js";
-import { loyaltyBenefits, applyLoyaltyDiscount } from "./loyalty.js";
+import { applyLoyaltyDiscount } from "./loyalty.js";
 import "dotenv/config";
 import { getClientIp } from "./client-ip.js";
 import { isTrustedPagesProxyRequest } from "./pages-proxy-auth.js";
@@ -26,6 +26,7 @@ import { buildOrderCostSnapshot } from "./order-cost-snapshot.js";
 import { requireActiveOrderChequeForDelivery } from "./order-cheque-guard.js";
 import { addCalendarMonthsClamped } from "./service-warranty-dates.js";
 import { parseClubAdminPagination, buildClubAdminPagination } from "./club-admin-pagination.js";
+import { syncClubLoyaltyReward } from "./club-loyalty-rewards.js";
 import {
   assertServiceCaseCanClose,
   assertWarrantyDecisionCanChange,
@@ -2463,16 +2464,9 @@ app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (
         ? Number(settings.customBasketProfitShareBps ?? 1750)
         : 0;
       const byId = new Map(variants.map(v => [v.id, v]));
-      const loyaltyPurchaseCount = await tx.order.count({
-        where: {
-          customerId: req.customer.id,
-          status: "DELIVERED",
-          isWholesaleOrder,
-          customerReturns: { none: { status: "COMPLETED" } }
-        }
-      });
-      const loyalty = loyaltyBenefits(loyaltyPurchaseCount, isWholesaleOrder);
-      const loyaltyDiscountBps = loyalty.discountBps;
+      // وفاداری از این پس به‌صورت اعتبار پس از تحویل و بر مبنای سود واقعی فاکتور محاسبه می‌شود؛ تخفیف لحظه‌ای قدیمی فقط برای سوابق سفارش‌های قبلی باقی می‌ماند.
+      const loyaltyPurchaseCount = 0;
+      const loyaltyDiscountBps = 0;
       let loyaltyDiscountAmount = 0n;
       const comboLinePricing = buildComboLinePricing(comboEntries, byId, settings, pricingType, body.chequeMonths, loyaltyDiscountBps);
 
@@ -5817,6 +5811,13 @@ app.patch("/admin/orders/:id/status", requireAuth, allowRoles("OWNER", "ORDER_MA
         actorId: req.staff.id,
         eventType: "ORDER",
         eventId: order.id
+      });
+      await syncClubLoyaltyReward(tx, {
+        orderId: order.id,
+        actorId: req.staff.id,
+        eventType: "ORDER",
+        eventId: order.id,
+        occurredAt: deliveredAt
       });
       const warrantyStart = new Date();
 
@@ -12571,6 +12572,13 @@ app.patch(
         actorId: req.staff.id,
         eventType: "RETURN",
         eventId: current.id
+      });
+      await syncClubLoyaltyReward(tx, {
+        orderId: current.orderId,
+        actorId: req.staff.id,
+        eventType: "RETURN",
+        eventId: current.id,
+        occurredAt: completedAt
       });
       const compensation = current.decision === "REFUND"
         ? BigInt(current.refundAmount || 0)
