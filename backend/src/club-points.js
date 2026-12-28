@@ -41,11 +41,11 @@ export function validateClubReward({ pointsCost, stockQuantity, costAmount = 0 }
   return { pointsCost: points, stockQuantity: stock, costAmount: BigInt(cost) };
 }
 
-export function canRequestClubReward({ entries = [], pointsCost, stockQuantity, isActive }) {
+export function canRequestClubReward({ entries = [], balance: precomputedBalance, pointsCost, stockQuantity, isActive }) {
   if (!isActive) return { ok: false, reason: "جایزه در حال حاضر فعال نیست." };
   if (Number(stockQuantity) <= 0) return { ok: false, reason: "موجودی این جایزه تمام شده است." };
 
-  const balance = summarizeClubPoints(entries);
+  const balance = precomputedBalance || summarizeClubPoints(entries);
   const cost = positiveInt(pointsCost, "امتیاز جایزه");
 
   if (balance.available < cost) {
