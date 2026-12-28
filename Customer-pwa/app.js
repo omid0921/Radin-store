@@ -193,14 +193,14 @@ function categoryPhoto(name=''){
  // Curated real photographs for the main catalog families. These rules run first so
  // a failed generic fallback can never make every root category look identical.
  const categoryHeroPhotos=[
-  [/^تجهیزات نظارتی و دوربین مداربسته$/,'https://images.pexels.com/photos/25384403/pexels-photo-25384403.jpeg?auto=compress&cs=tinysrgb&w=900'],
-  [/^قطعات و سخت افزار کامپیوتر$/,'https://images.pexels.com/photos/6716692/pexels-photo-6716692.jpeg?auto=compress&cs=tinysrgb&w=900'],
-  [/^لوازم جانبی موبایل$/,'https://images.pexels.com/photos/5349808/pexels-photo-5349808.jpeg?auto=compress&cs=tinysrgb&w=900'],
-  [/^لوازم جانبی کامپیوتر$/,'https://images.pexels.com/photos/20692999/pexels-photo-20692999.jpeg?auto=compress&cs=tinysrgb&w=900'],
-  [/^لوازم جانبی کنسول بازی$/,'https://images.pexels.com/photos/32967534/pexels-photo-32967534.jpeg?auto=compress&cs=tinysrgb&w=900'],
-  [/^لپ تاپ و لوازم جانبی$/,'https://images.pexels.com/photos/25526522/pexels-photo-25526522.jpeg?auto=compress&cs=tinysrgb&w=900'],
-  [/^کنسول بازی$/,'https://images.pexels.com/photos/4511372/pexels-photo-4511372.jpeg?auto=compress&cs=tinysrgb&w=900'],
-  [/^تجهیزات شبکه$/,'https://images.pexels.com/photos/32698507/pexels-photo-32698507.jpeg?auto=compress&cs=tinysrgb&w=900'],
+  [/^تجهیزات نظارتی و دوربین مداربسته$/,'https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=1000&q=88'],
+  [/^قطعات و سخت افزار کامپیوتر$/,'https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=1000&q=88'],
+  [/^لوازم جانبی موبایل$/,'https://images.unsplash.com/photo-1605236453806-6ff36851218e?auto=format&fit=crop&w=1000&q=88'],
+  [/^لوازم جانبی کامپیوتر$/,'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=1000&q=88'],
+  [/^لوازم جانبی کنسول بازی$/,'https://images.unsplash.com/photo-1592840496694-26d035b52b48?auto=format&fit=crop&w=1000&q=88'],
+  [/^لپ تاپ و لوازم جانبی$/,'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1000&q=88'],
+  [/^کنسول بازی$/,'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=1000&q=88'],
+  [/^تجهیزات شبکه$/,'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1000&q=88'],
   [/^تجهیزات دزدگیر و اعلام سرقت$/,'https://images.pexels.com/photos/9709852/pexels-photo-9709852.jpeg?auto=compress&cs=tinysrgb&w=900'],
   [/^تجهیزات تولید محتوا و استریم$/,'https://images.pexels.com/photos/17330220/pexels-photo-17330220.jpeg?auto=compress&cs=tinysrgb&w=900'],
   [/^تجهیزات شبکه، نظارتی و تولید محتوا$/,'https://images.pexels.com/photos/5050305/pexels-photo-5050305.jpeg?auto=compress&cs=tinysrgb&w=900']
@@ -486,7 +486,7 @@ function renderCategories(){
   const childCount=getChildren(x.id).length;
   const photo=categoryPhoto(x.name);
   const meta=moneyCount(count)+' کالا'+(childCount?' · '+moneyCount(childCount)+' زیر‌دسته':'');
-  return '<button type="button" class="category-tile" data-category-open="'+escapeHtml(x.id)+'"><span class="category-icon"><img src="'+photo+'" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.style.display=\u0027grid\u0027"><span class="category-icon-fallback">'+categoryIcon(x.name)+'</span></span><span class="category-tile-name">'+escapeHtml(x.name)+'</span><span class="category-tile-meta">'+meta+'</span><span class="category-arrow">←</span></button>';
+  return '<button type="button" class="category-tile" data-category-open="'+escapeHtml(x.id)+'"><span class="category-icon"><img src="'+photo+'" alt="'+escapeHtml(x.name)+'" loading="eager" decoding="async" fetchpriority="high" onerror="this.hidden=true;this.closest(\\'.category-icon\\').classList.add(\\'category-photo-unavailable\\')"></span><span class="category-tile-name">'+escapeHtml(x.name)+'</span><span class="category-tile-meta">'+meta+'</span><span class="category-arrow">←</span></button>';
  }).join('');
  // Bind each rendered tile directly as well as keeping native button semantics.
  // This avoids relying on delegated bubbling through nested image/fallback layers.
