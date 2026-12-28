@@ -98,3 +98,22 @@ export function buildCashLedgerReversalInput(entry, { recordedById, reason } = {
     reason: String(reason).trim()
   };
 }
+
+
+export async function resolveCashLedgerReversalSource(tx, entry) {
+  if (entry?.sourceType && entry?.sourceId) return entry;
+  if (entry?.sourceType || entry?.sourceId || !entry?.id) {
+    throw Object.assign(
+      new Error("منبع گردش مالی ناقص است؛ ابطال برای جلوگیری از مغایرت متوقف شد."),
+      { status: 409 }
+    );
+  }
+  const legacyDirectJournal = await tx.journalEntry.findFirst({
+    where: { sourceType: "DIRECT_CASH_TRANSACTION", sourceId: entry.id },
+    select: { id: true }
+  });
+  if (legacyDirectJournal) {
+    return { ...entry, sourceType: "DIRECT_CASH_TRANSACTION", sourceId: entry.id };
+  }
+  return requireCashLedgerSource(entry);
+}
