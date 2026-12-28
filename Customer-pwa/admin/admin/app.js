@@ -11141,6 +11141,8 @@ async function clubFeedbackPage() {
 async function productReviewsPage() {
   const host = document.getElementById("app");
   if (!host) return;
+  let page = 1;
+  const pageSize = 50;
   host.innerHTML = `
     <section class="panel">
       <h2>مدیریت نظرات محصولات</h2>
@@ -11163,8 +11165,10 @@ async function productReviewsPage() {
   async function load() {
     list.textContent = "در حال دریافت...";
     try {
-      const d = await api("/admin/product-reviews" +
-        (host.querySelector("#prStatus").value ? "?status=" + encodeURIComponent(host.querySelector("#prStatus").value) : ""));
+      const params = new URLSearchParams({ reviewsPage: String(page), reviewsPageSize: String(pageSize) });
+      const status = host.querySelector("#prStatus").value;
+      if (status) params.set("status", status);
+      const d = await api("/admin/product-reviews?" + params.toString());
       list.innerHTML = d.items.length ? d.items.map(x => `
         <article class="card" style="margin:12px 0;padding:14px">
           <strong>${esc(x.product?.name || x.orderItem?.productTitle)}</strong>
@@ -11179,11 +11183,18 @@ async function productReviewsPage() {
             <button class="btn alt" data-review="${esc(x.id)}" data-status="PENDING">بازگشت به انتظار</button>
           </div>
         </article>`).join("") : "<p>نظری در این فهرست وجود ندارد.</p>";
+      list.insertAdjacentHTML("beforeend", clubAdminPaginationMarkup(d.pagination));
     } catch (e) { list.textContent = e.message; }
   }
   host.querySelector("#prReload").onclick = load;
-  host.querySelector("#prStatus").onchange = load;
+  host.querySelector("#prStatus").onchange = () => { page = 1; load(); };
   list.addEventListener("click", async e => {
+    const pager = e.target.closest("[data-club-page]");
+    if (pager && !pager.disabled) {
+      page = Math.max(1, page + (pager.dataset.direction === "next" ? 1 : -1));
+      await load();
+      return;
+    }
     const b = e.target.closest("[data-review]");
     if (!b) return;
     b.disabled = true;
@@ -11195,6 +11206,7 @@ async function productReviewsPage() {
           adminReply: list.querySelector(`[data-reply="${CSS.escape(b.dataset.review)}"]`)?.value || ""
         })
       });
+      page = 1;
       await load();
     } catch (err) { alert(err.message); b.disabled = false; }
   });
