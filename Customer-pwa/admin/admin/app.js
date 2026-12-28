@@ -9933,6 +9933,7 @@ async function financialStatementsPage() {
       const data = await api("/admin/finance/statements" + (params.size ? "?" + params.toString() : ""));
       const pl = data.profitLoss;
       const bs = data.balanceSheet;
+      const postedEntryCount = Number(data.postedEntryCount || 0);
 
       el("statementsProfitSummary").innerHTML = `
         <div class="panel"><small>کل درآمد خالص</small><h3>${money(pl.revenue)}</h3></div>
@@ -9973,18 +9974,21 @@ async function financialStatementsPage() {
         <div class="panel"><small>جمع دارایی‌ها</small><h3>${money(bs.assets)}</h3></div>
         <div class="panel"><small>جمع بدهی‌ها</small><h3>${money(bs.liabilities)}</h3></div>
         <div class="panel"><small>حقوق مالکانه با سود انباشته</small><h3>${money(bs.totalEquity)}</h3></div>
-        <div class="panel"><small>بدهی و حقوق مالکانه</small><h3>${money(bs.liabilitiesAndEquity)}</h3></div>`;
+        <div class="panel"><small>بدهی و حقوق مالکانه</small><h3>${money(bs.liabilitiesAndEquity)}</h3></div>
+        <div class="panel"><small>تعداد اسناد قطعی دفتر کل</small><h3>${new Intl.NumberFormat("fa-IR").format(postedEntryCount)}</h3></div>`;
       el("statementsBalanceRows").innerHTML = bs.rows.length
         ? bs.rows.map(r => `<tr><td>${safe(r.code)}</td><td>${safe(r.name)}</td><td>${typeNames[r.type] || safe(r.type)}</td><td>${money(r.balance)}</td></tr>`).join("")
         : '<tr><td colspan="4">مانده‌ای برای نمایش وجود ندارد.</td></tr>';
 
-      el("statementsBalanceStatus").innerHTML = bs.balanced
-        ? '<div class="radin-statement-balance-check good"><strong>تراز حسابداری برقرار است</strong><span>جمع دارایی‌ها با مجموع بدهی‌ها و حقوق مالکانه برابر است.</span></div>'
-        : '<div class="radin-statement-balance-check warning"><strong>اختلاف در ترازنامه</strong><span>اختلاف تراز: '+money(bs.difference)+'؛ اسناد و مانده‌های افتتاحیه باید بررسی شوند.</span></div>';
+      el("statementsBalanceStatus").innerHTML = !postedEntryCount
+        ? '<div class="radin-statement-balance-check warning"><strong>هنوز سند حسابداری قطعی ثبت نشده است</strong><span>تراز صفر به‌تنهایی به معنای تأیید صحت حسابداری نیست؛ مانده‌های افتتاحیه و اسناد اولیه باید ثبت و تطبیق شوند.</span></div>'
+        : bs.balanced
+          ? '<div class="radin-statement-balance-check good"><strong>تراز حسابداری برقرار است</strong><span>جمع دارایی‌ها با مجموع بدهی‌ها و حقوق مالکانه برابر است.</span></div>'
+          : '<div class="radin-statement-balance-check warning"><strong>اختلاف در ترازنامه</strong><span>اختلاف تراز: '+money(bs.difference)+'؛ اسناد و مانده‌های افتتاحیه باید بررسی شوند.</span></div>';
       /* balance status rendered above; legacy block replaced */
 
       el("statementsMessage").textContent =
-        `گزارش دریافت شد. سود و زیان: ${from || "ابتدای سوابق"} تا ${to || "آخرین سند"}؛ ترازنامه تا ${to || "آخرین سند ثبت‌شده"}.`;
+        `گزارش دریافت شد؛ ${new Intl.NumberFormat("fa-IR").format(postedEntryCount)} سند قطعی در دفتر کل. سود و زیان: ${from || "ابتدای سوابق"} تا ${to || "آخرین سند"}؛ ترازنامه تا ${to || "آخرین سند ثبت‌شده"}.`;
     } catch (error) {
       el("statementsMessage").textContent = "دریافت صورت‌های مالی ناموفق بود: " + (error.message || "خطای نامشخص");
     } finally {
