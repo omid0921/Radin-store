@@ -5,7 +5,8 @@ import { getDailyClubQuiz } from "./club-quiz.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { Router } from "express";
 import { loyaltyBenefits } from "./loyalty.js";
-import { summarizeClubPoints, canRequestClubReward } from "./club-points.js";
+import { summarizeClubPointGroups, canRequestClubReward } from "./club-points.js";
+import { parseClubAdminPagination, buildClubAdminPagination } from "./club-admin-pagination.js";
 import { isClubRewardAvailable } from "./club-reward-availability.js";
 import { z } from "zod";
 import { prisma } from "./db.js";
@@ -860,92 +861,106 @@ router.get("/club/content", async (req, res, next) => {
 
 // کد دعوت اختصاصی و گزارش دعوت‌های عضو
 router.get("/club/referrals/me", requireCustomerAuth, async (req, res, next) => {
- try {
-  const customerId = req.customer.id;
-  let customer = await prisma.customer.findUnique({
-   where: { id: customerId },
-   select: { id: true, fullName: true, referralCode: true }
-  });
-  if (!customer) return res.status(404).json({message:"حساب کاربری پیدا نشد."});
-
-  // کد کوتاه و غیرقابل حدس؛ در صورت برخورد، کد تازه ساخته می‌شود.
-  if (!customer.referralCode) {
-   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-   let saved = false;
-   for (let attempt = 0; attempt < 8 && !saved; attempt++) {
-    const bytes = randomBytes(8);
-    const code = Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
-    try {
-     customer = await prisma.customer.update({
+  try {
+    const customerId = req.customer.id;
+    let customer = await prisma.customer.findUnique({
       where: { id: customerId },
-      data: { referralCode: code },
       select: { id: true, fullName: true, referralCode: true }
-     });
-     saved = true;
-    } catch (error) {
-     if (error.code !== "P2002") throw error;
+    });
+    if (!customer) return res.status(404).json({ message: "حساب کاربری پیدا نشد." });
+
+    if (!customer.referralCode) {
+      const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let saved = false;
+      for (let attempt = 0; attempt < 8 && !saved; attempt++) {
+        const bytes = randomBytes(8);
+        const code = Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
+        try {
+          customer = await prisma.customer.update({
+            where: { id: customerId },
+            data: { referralCode: code },
+            select: { id: true, fullName: true, referralCode: true }
+          });
+          saved = true;
+        } catch (error) {
+          if (error.code !== "P2002") throw error;
+        }
+      }
+      if (!saved) throw Object.assign(new Error("ساخت کد دعوت ممکن نشد؛ دوباره تلاش کنید."), { status: 503 });
     }
-   }
-   if (!saved) throw Object.assign(new Error("ساخت کد دعوت ممکن نشد؛ دوباره تلاش کنید."), {status:503});
-  }
 
-  const referrals = await prisma.clubReferral.findMany({
-   where: { inviterId: customerId },
-   orderBy: { createdAt: "desc" },
-   take: 100,
-   select: {
-    id: true, status: true, createdAt: true, qualifiedAt: true,
-    invitee: { select: { fullName: true } }
-   }
-  });
-
-  const counts = {
-   total: referrals.length,
-   pending: referrals.filter(x => x.status === "PENDING").length,
-   qualified: referrals.filter(x => x.status === "QUALIFIED").length,
-   rewarded: referrals.filter(x => x.status === "REWARDED").length
-  };
-
-  res.json({
-   referralCode: customer.referralCode,
-   shareText: "به جمع رادین بپیوند! با هم دنیای فناوری را جذاب‌تر می‌کنیم.",
-   counts,
-   referrals
-  });
- } catch (error) { next(error); }
+    const pagination = parseClubAdminPagination(req.query, "referrals");
+    const [referrals, grouped] = await Promise.all([
+      prisma.clubReferral.findMany({
+        where: { inviterId: customerId },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: pagination.skip,
+        take: pagination.pageSize,
+        select: {
+          id: true, status: true, createdAt: true, qualifiedAt: true,
+          invitee: { select: { fullName: true } }
+        }
+      }),
+      prisma.clubReferral.groupBy({
+        by: ["status"],
+        where: { inviterId: customerId },
+        _count: { _all: true }
+      })
+    ]);
+    const counts = { total: 0, pending: 0, qualified: 0, rewarded: 0 };
+    for (const row of grouped) {
+      const count = row._count?._all || 0;
+      counts.total += count;
+      if (row.status === "PENDING") counts.pending = count;
+      if (row.status === "QUALIFIED") counts.qualified = count;
+      if (row.status === "REWARDED") counts.rewarded = count;
+    }
+    res.json({
+      referralCode: customer.referralCode,
+      shareText: "به جمع رادین بپیوند! با هم دنیای فناوری را جذاب‌تر می‌کنیم.",
+      counts,
+      referrals,
+      pagination: buildClubAdminPagination(pagination, counts.total)
+    });
+  } catch (error) { next(error); }
 });
-
 
 // مانده و گردش اعتبار حاصل از معرفی دوستان
 router.get("/club/referrals/credits/me", requireCustomerAuth, async (req, res, next) => {
   try {
     const customerId = req.customer.id;
-    const [all, history, usages] = await Promise.all([
-      prisma.clubReferralCreditEntry.findMany({
+    const pagination = parseClubAdminPagination(req.query, "entries");
+    const [entryGroups, usageGroups, history, total] = await Promise.all([
+      prisma.clubReferralCreditEntry.groupBy({
+        by: ["type"],
         where: { customerId },
-        select: { type: true, amount: true }
+        _sum: { amount: true }
+      }),
+      prisma.clubReferralCreditUsage.groupBy({
+        by: ["status"],
+        where: { customerId },
+        _sum: { reservedAmount: true, spentAmount: true, returnedAmount: true }
       }),
       prisma.clubReferralCreditEntry.findMany({
         where: { customerId },
-        orderBy: { createdAt: "desc" },
-        take: 100,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: pagination.skip,
+        take: pagination.pageSize,
         select: { id: true, type: true, amount: true, description: true, createdAt: true }
       }),
-      prisma.clubReferralCreditUsage.findMany({
-        where: { customerId },
-        select: {
-          reservedAmount: true,
-          spentAmount: true,
-          returnedAmount: true,
-          status: true
-        }
-      })
+      prisma.clubReferralCreditEntry.count({ where: { customerId } })
     ]);
 
+    const entries = entryGroups.map(row => ({ type: row.type, amount: row._sum.amount ?? 0n }));
+    const usages = usageGroups.map(row => ({
+      status: row.status,
+      reservedAmount: row._sum.reservedAmount ?? 0n,
+      spentAmount: row._sum.spentAmount ?? 0n,
+      returnedAmount: row._sum.returnedAmount ?? 0n
+    }));
     const { calculateReferralCreditBalance } = await import("./club-referral-credit.js");
-    const totals = calculateReferralCreditBalance({ entries: all, usages });
+    const totals = calculateReferralCreditBalance({ entries, usages });
     const serialize = value => value.toString();
-
     res.json({
       earned: serialize(totals.earned),
       reversed: serialize(totals.reversed),
@@ -955,11 +970,10 @@ router.get("/club/referrals/credits/me", requireCustomerAuth, async (req, res, n
       available: serialize(totals.available),
       balance: serialize(totals.available),
       deficit: serialize(totals.deficit),
-      entries: history.map(x => ({ ...x, amount: serialize(x.amount) }))
+      entries: history.map(x => ({ ...x, amount: serialize(x.amount) })),
+      pagination: buildClubAdminPagination(pagination, total)
     });
-  } catch (error) {
-    next(error);
-  }
+  } catch (error) { next(error); }
 });
 
 // ثبت کد دعوت توسط عضو جدید
@@ -1020,26 +1034,32 @@ router.post("/club/referrals/accept", requireCustomerAuth, async (req, res, next
 router.get("/club/points", requireCustomerAuth, async (req, res, next) => {
   try {
     const customerId = req.customer.id;
-    const [entries, history, rewards, requests] = await Promise.all([
-      prisma.clubPointEntry.findMany({
+    const historyPagination = parseClubAdminPagination(req.query, "history");
+    const requestsPagination = parseClubAdminPagination(req.query, "requests");
+    const now = new Date();
+    const [pointGroups, history, historyCount, rewards, requests, requestCount] = await Promise.all([
+      prisma.clubPointEntry.groupBy({
+        by: ["type", "status"],
         where: { customerId },
-        orderBy: { createdAt: "desc" }
+        _sum: { amount: true }
       }),
       prisma.clubPointEntry.findMany({
         where: { customerId },
-        orderBy: { createdAt: "desc" },
-        take: 50
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: historyPagination.skip,
+        take: historyPagination.pageSize
       }),
+      prisma.clubPointEntry.count({ where: { customerId } }),
       prisma.clubReward.findMany({
         where: {
           isActive: true,
           stockQuantity: { gt: 0 },
           AND: [
-            { OR: [{ availableFrom: null }, { availableFrom: { lte: new Date() } }] },
-            { OR: [{ availableUntil: null }, { availableUntil: { gt: new Date() } }] }
+            { OR: [{ availableFrom: null }, { availableFrom: { lte: now } }] },
+            { OR: [{ availableUntil: null }, { availableUntil: { gt: now } }] }
           ]
         },
-        orderBy: { pointsCost: "asc" },
+        orderBy: [{ pointsCost: "asc" }, { id: "asc" }],
         select: {
           id: true, title: true, description: true, imageUrl: true,
           pointsCost: true, stockQuantity: true, availableFrom: true, availableUntil: true
@@ -1047,15 +1067,21 @@ router.get("/club/points", requireCustomerAuth, async (req, res, next) => {
       }),
       prisma.clubRewardRequest.findMany({
         where: { customerId },
-        orderBy: { createdAt: "desc" },
-        take: 30,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: requestsPagination.skip,
+        take: requestsPagination.pageSize,
         include: {
           reward: { select: { title: true, imageUrl: true, pointsCost: true } }
         }
-      })
+      }),
+      prisma.clubRewardRequest.count({ where: { customerId } })
     ]);
-    const balance = summarizeClubPoints(entries);
-    res.json({ balance, rewards, requests, history });
+    const balance = summarizeClubPointGroups(pointGroups);
+    res.json({
+      balance, rewards, requests, history,
+      historyPagination: buildClubAdminPagination(historyPagination, historyCount),
+      requestsPagination: buildClubAdminPagination(requestsPagination, requestCount)
+    });
   } catch (error) { next(error); }
 });
 
@@ -1085,12 +1111,14 @@ router.post("/club/rewards/:id/request", requireCustomerAuth, async (req, res, n
         }
       }
 
-      const entries = await tx.clubPointEntry.findMany({
-        where: { customerId, status: "POSTED" },
-        select: { type: true, status: true, amount: true }
+      const pointGroups = await tx.clubPointEntry.groupBy({
+        by: ["type", "status"],
+        where: { customerId },
+        _sum: { amount: true }
       });
+      const balance = summarizeClubPointGroups(pointGroups);
       const eligibility = canRequestClubReward({
-        entries,
+        balance,
         pointsCost: reward.pointsCost,
         stockQuantity: reward.stockQuantity,
         isActive: reward.isActive
@@ -1187,6 +1215,23 @@ router.post("/club/reward-requests/:id/cancel", requireCustomerAuth, async (req,
 
 
 // ثبت پاسخ مسابقه روزانه؛ هر عضو فقط یک پاسخ در هر روز
+router.get("/club/quiz/submission", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const daily = getDailyClubQuiz();
+    const submission = await prisma.clubActivitySubmission.findUnique({
+      where: {
+        customerId_activityKey_activityDate: {
+          customerId: req.customer.id,
+          activityKey: "DAILY_QUIZ",
+          activityDate: daily.date
+        }
+      },
+      select: { answer: true, isCorrect: true, pointsAwarded: true, createdAt: true }
+    });
+    res.json({ submitted: Boolean(submission), submission });
+  } catch (error) { next(error); }
+});
+
 router.post("/club/quiz/answer", requireCustomerAuth, async (req, res, next) => {
   try {
     const questionIndex = Number(req.body?.questionIndex);
@@ -1230,15 +1275,14 @@ router.post("/club/quiz/answer", requireCustomerAuth, async (req, res, next) => 
             sourceId:rule.id,
             status:{in:["POSTED","PENDING"]}
           };
-          const prior = await tx.clubPointEntry.findMany({
-            where:priorWhere,
-            select:{createdAt:true}
-          });
+          const start = new Date();
+          start.setUTCHours(0,0,0,0);
+          const [priorCount, todayCount] = await Promise.all([
+            tx.clubPointEntry.count({ where: priorWhere }),
+            tx.clubPointEntry.count({ where: { ...priorWhere, createdAt: { gte: start } } })
+          ]);
 
-          if (!rule.maxPerCustomer || prior.length < rule.maxPerCustomer) {
-            const start = new Date();
-            start.setUTCHours(0,0,0,0);
-            const todayCount = prior.filter(x => x.createdAt >= start).length;
+          if (!rule.maxPerCustomer || priorCount < rule.maxPerCustomer) {
 
             if (!rule.dailyLimit || todayCount < rule.dailyLimit) {
               pointStatus = rule.requiresApproval ? "PENDING" : "POSTED";
@@ -1486,13 +1530,16 @@ router.post("/club/polls/:id/vote", requireCustomerAuth, async (req, res, next) 
       const rule = await tx.clubPointRule.findUnique({ where: { key: "CLUB_POLL_VOTE" } });
 
       if (rule?.enabled && Number(rule.points) > 0) {
-        const customerEntries = await tx.clubPointEntry.findMany({
-          where: { customerId: req.customer.id, sourceType: "CLUB_POLL" },
-          select: { amount: true, status: true, createdAt: true }
-        });
-        const postedOrPending = customerEntries.length;
+        const pointWhere = {
+          customerId: req.customer.id,
+          sourceType: "CLUB_POLL",
+          status: { in: ["POSTED", "PENDING"] }
+        };
         const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-        const todayCount = customerEntries.filter(x => x.createdAt >= dayStart).length;
+        const [postedOrPending, todayCount] = await Promise.all([
+          tx.clubPointEntry.count({ where: pointWhere }),
+          tx.clubPointEntry.count({ where: { ...pointWhere, createdAt: { gte: dayStart } } })
+        ]);
         const underCustomerLimit = !rule.maxPerCustomer || postedOrPending < rule.maxPerCustomer;
         const underDailyLimit = !rule.dailyLimit || todayCount < rule.dailyLimit;
 
