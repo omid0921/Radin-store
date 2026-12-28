@@ -362,7 +362,7 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(editorial.includes('min-height:126px!important;max-height:126px!important'));
   assert.ok(editorial.includes('object-fit:contain!important'));
   assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
-  assert.ok(worker.includes("radin-customer-v148-shipping-tracking"));
+  assert.ok(worker.includes("radin-customer-v149-club-referral-refresh"));
 });
 
 
