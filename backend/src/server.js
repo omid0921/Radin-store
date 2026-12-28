@@ -30,6 +30,7 @@ import { ensureDefaultClubActivityRules, isAutoClubActivityRule } from "./club-a
 import { translateClubNewsBatch } from "./club-news-translation.js";
 import { buildClubNewsAdminWhere } from "./club-news-admin-query.js";
 import { archiveClubNewsItem, publishClubNewsItem, rejectClubNewsItem, saveClubNewsTranslation } from "./club-news-workflow.js";
+import { buildClubReferralAdminWhere, canRejectClubReferral } from "./club-referral-admin.js";
 import { syncClubLoyaltyReward } from "./club-loyalty-rewards.js";
 import {
   assertServiceCaseCanClose,
@@ -13440,6 +13441,110 @@ app.post("/admin/club/news/items/:id/archive", requireAuth, allowRoles("OWNER"),
   res.json({ message: "خبر و مطلب منتشرشده آن به بایگانی منتقل شدند.", item });
 }));
 
+
+app.get("/admin/club/referrals", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const pagination = parseClubAdminPagination(req.query, "referrals");
+  const where = buildClubReferralAdminWhere({
+    status: String(req.query.status || "ALL").toUpperCase(),
+    search: req.query.search
+  });
+  const [items, total, statusGroups] = await Promise.all([
+    prisma.clubReferral.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: pagination.skip,
+      take: pagination.pageSize,
+      select: {
+        id: true, referralCode: true, status: true, createdAt: true,
+        qualifiedAt: true, rewardedAt: true, expiresAt: true, rewardRateBps: true,
+        inviter: { select: { id: true, fullName: true, mobile: true } },
+        invitee: { select: { id: true, fullName: true, mobile: true } }
+      }
+    }),
+    prisma.clubReferral.count({ where }),
+    prisma.clubReferral.groupBy({
+      by: ["status"],
+      _count: { _all: true }
+    })
+  ]);
+  const ids = items.map(item => item.id);
+  const [creditGroups, rewardGroups] = ids.length ? await Promise.all([
+    prisma.clubReferralCreditEntry.groupBy({
+      by: ["referralId", "type"],
+      where: { referralId: { in: ids } },
+      _sum: { amount: true },
+      _count: { _all: true }
+    }),
+    prisma.clubReferralOrderReward.groupBy({
+      by: ["referralId"],
+      where: { referralId: { in: ids } },
+      _sum: { profitBase: true, creditedAmount: true },
+      _count: { _all: true }
+    })
+  ]) : [[], []];
+  const summaries = new Map(ids.map(id => [id, {
+    earned: 0n, reversed: 0n, entries: 0,
+    profitBase: 0n, creditedAmount: 0n, orders: 0
+  }]));
+  for (const row of creditGroups) {
+    const summary = summaries.get(row.referralId);
+    if (!summary) continue;
+    if (row.type === "EARNED") summary.earned = row._sum.amount || 0n;
+    if (row.type === "REVERSAL") summary.reversed = row._sum.amount || 0n;
+    summary.entries += row._count?._all || 0;
+  }
+  for (const row of rewardGroups) {
+    const summary = summaries.get(row.referralId);
+    if (!summary) continue;
+    summary.profitBase = row._sum.profitBase || 0n;
+    summary.creditedAmount = row._sum.creditedAmount || 0n;
+    summary.orders = row._count?._all || 0;
+  }
+  const counts = { PENDING: 0, QUALIFIED: 0, REWARDED: 0, REJECTED: 0, total: 0 };
+  for (const row of statusGroups) {
+    const count = row._count?._all || 0;
+    counts[row.status] = count;
+    counts.total += count;
+  }
+  res.json({
+    items: items.map(item => {
+      const summary = summaries.get(item.id);
+      return {
+        ...item,
+        creditSummary: {
+          earned: String(summary.earned),
+          reversed: String(summary.reversed),
+          net: String(summary.earned - summary.reversed),
+          entries: summary.entries,
+          profitBase: String(summary.profitBase),
+          creditedAmount: String(summary.creditedAmount),
+          orders: summary.orders
+        }
+      };
+    }),
+    counts,
+    pagination: buildClubAdminPagination(pagination, total)
+  });
+}));
+
+app.patch("/admin/club/referrals/:id/reject", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const current = await prisma.clubReferral.findUnique({
+    where: { id: req.params.id },
+    select: { id: true, status: true }
+  });
+  if (!current) throw Object.assign(new Error("دعوت پیدا نشد."), { status: 404 });
+  if (!canRejectClubReferral(current.status)) {
+    throw Object.assign(new Error("فقط دعوت‌های در انتظار خرید واجد شرایط قابل رد هستند؛ اعتبارهای محاسبه‌شده نیازمند اصلاح حسابداری جداگانه‌اند."), { status: 409 });
+  }
+  const changed = await prisma.clubReferral.updateMany({
+    where: { id: current.id, status: "PENDING" },
+    data: { status: "REJECTED" }
+  });
+  if (changed.count !== 1) {
+    throw Object.assign(new Error("وضعیت دعوت هم‌زمان تغییر کرده است؛ فهرست را تازه‌سازی کنید."), { status: 409 });
+  }
+  res.json({ message: "دعوت در انتظار با موفقیت رد شد." });
+}));
 
 app.get("/admin/club/referral-settings", requireAuth, allowRoles("OWNER"), asyncRoute(async (_req, res) => {
   const settings = await prisma.clubReferralSettings.upsert({

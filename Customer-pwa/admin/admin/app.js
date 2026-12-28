@@ -273,7 +273,7 @@ async function dashboard(){
   <section class="radin-admin-nav-group radin-nav-people">
    <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('customers')}</span><div><strong>مشتریان و باشگاه رادین</strong><small>ارتباط با مشتریان و مدیریت باشگاه</small></div></div>
    <div class="radin-admin-nav-items">
-    <button class="btn alt" id="customersTab" onclick="customersPage()"><span class="radin-nav-item-icon">${adminIcon('customers')}</span><span class="radin-nav-item-label">مدیریت مشتریان</span></button><button class="btn alt" id="wholesaleTab"><span class="radin-nav-item-icon">${adminIcon('wholesale')}</span><span class="radin-nav-item-label">همکاری‌ها</span></button><button class="btn alt" id="clubContentTab"><span class="radin-nav-item-icon">${adminIcon('club')}</span><span class="radin-nav-item-label">مدیریت باشگاه</span></button><button class="btn alt" id="clubAutomationTab"><span class="radin-nav-item-icon">${adminIcon('automation')}</span><span class="radin-nav-item-label">مدیریت هوشمند باشگاه</span></button><button class="btn alt" id="clubNewsTab"><span class="radin-nav-item-icon">${adminIcon('news')}</span><span class="radin-nav-item-label">خبرهای فناوری</span></button><button class="btn alt" id="clubReferralSettingsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">اعتبار معرفی دوستان</span></button><button class="btn alt" id="clubPollsTab"><span class="radin-nav-item-icon">${adminIcon('polls')}</span><span class="radin-nav-item-label">نظرسنجی‌ها</span></button><button class="btn alt" id="clubContestsTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">مسابقات باشگاه</span></button><button class="btn alt" id="clubFeedbackTab"><span class="radin-nav-item-icon">${adminIcon('feedback')}</span><span class="radin-nav-item-label">پیام‌های کاربران</span></button><button class="btn alt" id="productReviewsTab"><span class="radin-nav-item-icon">${adminIcon('reviews')}</span><span class="radin-nav-item-label">نظرات محصولات</span></button><button class="btn alt" id="clubPointsTab"><span class="radin-nav-item-icon">${adminIcon('gift')}</span><span class="radin-nav-item-label">امتیازها و هدایا</span></button>
+    <button class="btn alt" id="customersTab" onclick="customersPage()"><span class="radin-nav-item-icon">${adminIcon('customers')}</span><span class="radin-nav-item-label">مدیریت مشتریان</span></button><button class="btn alt" id="wholesaleTab"><span class="radin-nav-item-icon">${adminIcon('wholesale')}</span><span class="radin-nav-item-label">همکاری‌ها</span></button><button class="btn alt" id="clubContentTab"><span class="radin-nav-item-icon">${adminIcon('club')}</span><span class="radin-nav-item-label">مدیریت باشگاه</span></button><button class="btn alt" id="clubAutomationTab"><span class="radin-nav-item-icon">${adminIcon('automation')}</span><span class="radin-nav-item-label">مدیریت هوشمند باشگاه</span></button><button class="btn alt" id="clubNewsTab"><span class="radin-nav-item-icon">${adminIcon('news')}</span><span class="radin-nav-item-label">خبرهای فناوری</span></button><button class="btn alt" id="clubReferralSettingsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">اعتبار معرفی دوستان</span></button><button class="btn alt" id="clubReferralsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">پیگیری دعوت‌ها</span></button><button class="btn alt" id="clubPollsTab"><span class="radin-nav-item-icon">${adminIcon('polls')}</span><span class="radin-nav-item-label">نظرسنجی‌ها</span></button><button class="btn alt" id="clubContestsTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">مسابقات باشگاه</span></button><button class="btn alt" id="clubFeedbackTab"><span class="radin-nav-item-icon">${adminIcon('feedback')}</span><span class="radin-nav-item-label">پیام‌های کاربران</span></button><button class="btn alt" id="productReviewsTab"><span class="radin-nav-item-icon">${adminIcon('reviews')}</span><span class="radin-nav-item-label">نظرات محصولات</span></button><button class="btn alt" id="clubPointsTab"><span class="radin-nav-item-icon">${adminIcon('gift')}</span><span class="radin-nav-item-label">امتیازها و هدایا</span></button>
    </div>
   </section>
   <section class="radin-admin-nav-group radin-nav-tools">
@@ -314,6 +314,7 @@ document.getElementById("clubContentTab").onclick=clubContentPage;
 document.getElementById("clubAutomationTab").onclick=clubAutomationPage;
 document.getElementById("clubNewsTab").onclick=clubNewsPage;
 document.getElementById("clubReferralSettingsTab").onclick=clubReferralSettingsPage;
+  document.getElementById("clubReferralsTab").onclick=clubReferralsPage;
 document.getElementById("clubPollsTab").onclick=clubPollsPage;
 document.getElementById("clubContestsTab").onclick=clubContestsPage;
 document.getElementById("clubFeedbackTab").onclick=clubFeedbackPage;
@@ -11538,6 +11539,124 @@ async function clubNewsPage() {
   }
 }
 
+
+async function clubReferralsPage() {
+  const root = document.getElementById("main");
+  root.innerHTML = `
+    <section class="panel">
+      <h2>پیگیری معرفی دوستان</h2>
+      <p class="muted">وضعیت دعوت‌ها، خرید واجد شرایط و اعتبار واقعی ثبت‌شده برای معرف را یکجا بررسی کن. رد کردن فقط برای دعوت‌های در انتظار مجاز است؛ اعتبارهای محاسبه‌شده با اصلاح حسابداری مدیریت می‌شوند.</p>
+      <form id="clubReferralFilters" class="form-grid">
+        <label>جست‌وجو در نام، موبایل یا کد دعوت
+          <input id="clubReferralSearch" maxlength="120" placeholder="نام، شماره موبایل یا کد ۸ رقمی">
+        </label>
+        <label>وضعیت دعوت
+          <select id="clubReferralStatus">
+            <option value="ALL">همه وضعیت‌ها</option>
+            <option value="PENDING">در انتظار خرید واجد شرایط</option>
+            <option value="QUALIFIED">واجد شرایط</option>
+            <option value="REWARDED">دارای پاداش</option>
+            <option value="REJECTED">ردشده</option>
+          </select>
+        </label>
+        <button class="btn" type="submit">اعمال فیلتر</button>
+      </form>
+      <div id="clubReferralCounts" class="muted">در حال دریافت...</div>
+      <div id="clubReferralList"></div>
+    </section>`;
+  let page = 1;
+  const pageSize = 50;
+  const list = document.getElementById("clubReferralList");
+  const countsBox = document.getElementById("clubReferralCounts");
+  const statusNames = {
+    PENDING: "در انتظار خرید واجد شرایط",
+    QUALIFIED: "واجد شرایط",
+    REWARDED: "پاداش ثبت‌شده",
+    REJECTED: "ردشده"
+  };
+  const amount = value => {
+    try { return BigInt(value || 0).toLocaleString("fa-IR") + " تومان"; }
+    catch { return "۰ تومان"; }
+  };
+  const date = value => value ? new Date(value).toLocaleString("fa-IR") : "—";
+  async function load() {
+    countsBox.textContent = "در حال دریافت دعوت‌ها...";
+    const params = new URLSearchParams({
+      referralsPage: String(page),
+      referralsPageSize: String(pageSize),
+      status: document.getElementById("clubReferralStatus").value
+    });
+    const search = document.getElementById("clubReferralSearch").value.trim();
+    if (search) params.set("search", search);
+    const data = await api("/admin/club/referrals?" + params.toString());
+    const counts = data.counts || {};
+    countsBox.textContent =
+      "کل دعوت‌ها: " + quantity(counts.total) +
+      " · در انتظار: " + quantity(counts.PENDING) +
+      " · واجد شرایط: " + quantity(counts.QUALIFIED) +
+      " · پاداش‌گرفته: " + quantity(counts.REWARDED) +
+      " · ردشده: " + quantity(counts.REJECTED);
+    list.innerHTML = (data.items || []).map(item => {
+      const credit = item.creditSummary || {};
+      return `<article class="panel" style="margin-top:12px">
+        <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong>${esc(item.inviter?.fullName || "معرف")} ← ${esc(item.invitee?.fullName || "عضو دعوت‌شده")}</strong>
+          <span class="badge">${esc(statusNames[item.status] || item.status)}</span>
+        </div>
+        <p>موبایل معرف: ${esc(item.inviter?.mobile || "—")} · موبایل عضو: ${esc(item.invitee?.mobile || "—")}</p>
+        <p>کد دعوت: <b>${esc(item.referralCode)}</b> · ثبت: ${esc(date(item.createdAt))}</p>
+        <p>خرید واجد شرایط: ${esc(date(item.qualifiedAt))} · پایان اعتبار: ${esc(date(item.expiresAt))} · نرخ ثبت‌شده: ${item.rewardRateBps == null ? "—" : (Number(item.rewardRateBps) / 100).toLocaleString("fa-IR") + "%"}</p>
+        <div class="row" style="gap:12px;flex-wrap:wrap">
+          <span>سود مبنا: <b>${amount(credit.profitBase)}</b></span>
+          <span>اعتبار خالص: <b>${amount(credit.net)}</b></span>
+          <span>کسب‌شده: ${amount(credit.earned)}</span>
+          <span>اصلاح‌شده: ${amount(credit.reversed)}</span>
+          <span>سفارش‌های واجد شرایط: ${quantity(credit.orders)}</span>
+        </div>
+        ${item.status === "PENDING" ? `<button class="btn alt" type="button" data-referral-reject="${esc(item.id)}">رد دعوت در انتظار</button>` : ""}
+      </article>`;
+    }).join("") || "<p>دعوتی با این فیلتر پیدا نشد.</p>";
+    const meta = data.pagination || {page, total:0, totalPages:0, hasPrevious:false, hasNext:false};
+    list.insertAdjacentHTML("beforeend", `
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <span class="muted">صفحه ${quantity(meta.page)} از ${quantity(meta.totalPages)} · ${quantity(meta.total)} دعوت</span>
+        <div class="row" style="gap:8px">
+          <button class="btn alt" type="button" data-referral-page="prev" ${!meta.hasPrevious ? "disabled" : ""}>قبلی</button>
+          <button class="btn alt" type="button" data-referral-page="next" ${!meta.hasNext ? "disabled" : ""}>بعدی</button>
+        </div>
+      </div>`);
+  }
+  document.getElementById("clubReferralFilters").onsubmit = event => {
+    event.preventDefault();
+    page = 1;
+    load().catch(error => { list.textContent = error.message; });
+  };
+  document.getElementById("clubReferralStatus").onchange = () => {
+    page = 1;
+    load().catch(error => { list.textContent = error.message; });
+  };
+  list.addEventListener("click", async event => {
+    const pager = event.target.closest("[data-referral-page]");
+    if (pager && !pager.disabled) {
+      page = Math.max(1, page + (pager.dataset.referralPage === "next" ? 1 : -1));
+      load().catch(error => { list.textContent = error.message; });
+      return;
+    }
+    const reject = event.target.closest("[data-referral-reject]");
+    if (!reject) return;
+    if (!confirm("این دعوتِ هنوز واجد شرایط نشده رد شود؟ این کار پس از ثبت خرید واجد شرایط قابل برگشت از همین صفحه نیست.")) return;
+    reject.disabled = true;
+    try {
+      const result = await api("/admin/club/referrals/" + encodeURIComponent(reject.dataset.referralReject) + "/reject", {method:"PATCH"});
+      countsBox.textContent = result.message || "دعوت رد شد.";
+      await load();
+    } catch (error) {
+      countsBox.textContent = error.message;
+      reject.disabled = false;
+    }
+  });
+  await load();
+}
 
 async function clubReferralSettingsPage() {
   const root = document.getElementById("main");
