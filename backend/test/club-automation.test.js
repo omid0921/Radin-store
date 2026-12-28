@@ -157,3 +157,36 @@ test("حداقل فاصله اجرای باشگاه یک ساعت است و تن
     data: { intervalMinutes: 60 }
   });
 });
+
+test("قوانین پیش‌فرض فعالیت پیش از رد اجرای زودهنگام ساخته می‌شوند", async () => {
+  const startedAt = new Date("2026-12-29T12:00:00Z");
+  const upserts = [];
+  const tx = {
+    $queryRaw: async () => {},
+    clubAutomationSettings: {
+      findUnique: async () => ({
+        id: "global",
+        lastRunAt: new Date(startedAt.getTime() - 10 * 60_000),
+        intervalMinutes: 60
+      }),
+      update: async () => ({})
+    },
+    clubAutomationRun: {
+      updateMany: async () => ({ count: 0 }),
+      findFirst: async () => null,
+      create: async () => { throw new Error("اجرای جدید نباید ساخته شود."); }
+    }
+  };
+  const prisma = {
+    $transaction: callback => callback(tx),
+    clubPointRule: {
+      findMany: async () => [],
+      upsert: async args => { upserts.push(args); return args.create; }
+    },
+    staff: { findFirst: async () => ({ id: "owner-1" }) }
+  };
+  const claimed = await claimClubAutomationRun(prisma, startedAt);
+  assert.equal(claimed, null);
+  assert.equal(upserts.length, 3);
+  assert.ok(upserts.every(item => item.create.enabled === true));
+});
