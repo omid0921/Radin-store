@@ -4,7 +4,7 @@ export function parseClubAdminPagination(query = {}, prefix) {
   const parse = (value, fallback, label) => {
     if (value === undefined) return fallback;
     const raw = String(value);
-    if (!/^\\d+$/.test(raw)) {
+    if (!/^\d+$/.test(raw)) {
       throw Object.assign(new Error("شماره صفحه یا اندازه صفحه معتبر نیست."), { status: 400 });
     }
     const number = Number(raw);
