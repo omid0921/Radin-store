@@ -1893,7 +1893,7 @@ async function serviceCasesPage(){
      ${field("شماره موبایل مشتری","svcMobile","شماره مشتری","tel")}
      ${field("عنوان پرونده","svcTitle","مثلاً تعمیر گوشی")}
      <label class="field">نوع درخواست<select id="svcType">
-      ${Object.entries(types).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}
+      ${Object.entries(types).filter(([k])=>!k.startsWith("AUTO_")).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}
      </select></label>
      ${field("شناسه سفارش (اختیاری)","svcOrder","شناسه سفارش")}
      ${field("شناسه قلم سفارش (اختیاری)","svcItem","شناسه قلم سفارش")}
@@ -10381,7 +10381,8 @@ async function clubContentPage() {
   const pageSize = 25;
   const types = {
     NEWS:"خبر فناوری", ARTICLE:"مقاله", GUIDE:"راهنمای خرید",
-    TIP:"نکته کاربردی", GADGET:"معرفی گجت", OFFER:"پیشنهاد ویژه"
+    TIP:"نکته کاربردی", GADGET:"معرفی گجت", OFFER:"پیشنهاد ویژه",
+    AUTO_NEWS:"خبر فناوری خودکار", AUTO_GADGET:"معرفی محصول خودکار", AUTO_TIP:"نکته روزانه خودکار"
   };
   const statuses = {
     DRAFT:"پیش‌نویس", SCHEDULED:"زمان‌بندی‌شده",
@@ -10396,7 +10397,7 @@ async function clubContentPage() {
         <label>عنوان مطلب</label><input id="ccTitle" required minlength="3" maxlength="160">
         <label>نوع محتوا</label>
         <select id="ccType">
-          ${Object.entries(types).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}
+          ${Object.entries(types).filter(([k])=>!k.startsWith("AUTO_")).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}
         </select>
         <label>خلاصه کوتاه</label><textarea id="ccSummary" rows="2" maxlength="500"></textarea>
         <label>متن مطلب</label><textarea id="ccBody" rows="7" required minlength="10" maxlength="12000"></textarea>
@@ -10435,12 +10436,14 @@ async function clubContentPage() {
     featured:el("ccFeatured").checked
   });
   const reset = () => {
-    editingId = null; el("clubContentForm").reset();
+    editingId = null;
+    [...el("ccType").options].filter(option => option.dataset.generatedType === "true").forEach(option => option.remove());
+    el("clubContentForm").reset();
     el("ccCancel").hidden = true; el("ccSave").textContent = "ذخیره محتوا";
   };
   const load = async () => {
     try {
-      const result = await api("/admin/club/content?page=" + page + "&pageSize=" + pageSize);
+      const result = await api("/admin/club/content?contentPage=" + page + "&contentPageSize=" + pageSize);
       el("ccList").innerHTML = result.items.length ? result.items.map(item => `
         <article class="panel" style="margin:10px 0">
           <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
@@ -10459,6 +10462,13 @@ async function clubContentPage() {
         edit?.addEventListener("click", () => {
           editingId = item.id;
           el("ccTitle").value = item.title;
+          if (![...el("ccType").options].some(option => option.value === item.type)) {
+            const option = document.createElement("option");
+            option.value = item.type;
+            option.textContent = types[item.type] || item.type;
+            option.dataset.generatedType = "true";
+            el("ccType").appendChild(option);
+          }
           el("ccType").value = item.type;
           el("ccSummary").value = item.summary || "";
           el("ccBody").value = item.body;
@@ -10888,7 +10898,7 @@ async function clubPollsPage() {
   };
   const load=async()=>{
     try{
-      const data=await api("/admin/club/polls?page=" + page + "&pageSize=" + pageSize);
+      const data=await api("/admin/club/polls?pollsPage=" + page + "&pollsPageSize=" + pageSize);
       el("pollList").innerHTML=data.items.length?data.items.map(p=>{
         const voteCounts=new Map((p.voteStats||[]).map(v=>[Number(v.optionIndex),Number(v.count)||0]));
         const total=Array.from(voteCounts.values()).reduce((sum,value)=>sum+value,0);
@@ -10991,7 +11001,7 @@ async function clubContestsPage() {
 
   const load = async () => {
     try {
-      const result = await api("/admin/club/contests?page=" + page + "&pageSize=" + pageSize);
+      const result = await api("/admin/club/contests?contestsPage=" + page + "&contestsPageSize=" + pageSize);
       el("ctList").innerHTML = result.items.length ? result.items.map(item => `
         <article class="panel" style="margin:10px 0">
           <strong>${esc(item.title)}</strong>
@@ -11087,7 +11097,7 @@ async function clubFeedbackPage() {
   const el=id=>document.getElementById(id);
   async function load(){
     try{
-      const result=await api("/admin/club/feedback?page=" + page + "&pageSize=" + pageSize);
+      const result=await api("/admin/club/feedback?feedbackPage=" + page + "&feedbackPageSize=" + pageSize);
       el("cfList").innerHTML=result.items.length?result.items.map(x=>`
         <article class="panel" style="margin:12px 0">
           <strong>${esc(x.title)}</strong>
@@ -11291,6 +11301,24 @@ async function clubNewsPage() {
           <button class="btn alt" id="clubNewsRefresh">به‌روزرسانی</button>
         </div>
       </div>
+      <form id="clubNewsFilters" class="row" style="gap:8px;flex-wrap:wrap;align-items:end">
+        <label>وضعیت خبر
+          <select id="clubNewsStatusFilter">
+            <option value="">همه وضعیت‌ها</option>
+            <option value="NEEDS_TRANSLATION">نیازمند ترجمه</option>
+            <option value="TRANSLATED">ترجمه‌شده</option>
+            <option value="PENDING_APPROVAL">آماده تأیید</option>
+            <option value="PUBLISHED">منتشرشده</option>
+            <option value="REJECTED">ردشده</option>
+            <option value="ARCHIVED">بایگانی‌شده</option>
+          </select>
+        </label>
+        <label style="flex:1;min-width:180px">جست‌وجو در عنوان، خلاصه یا لینک
+          <input id="clubNewsSearch" type="search" maxlength="200" placeholder="نام موضوع یا کلمه کلیدی">
+        </label>
+        <button class="btn" type="submit">اعمال فیلتر</button>
+        <button class="btn alt" id="clubNewsClearFilters" type="button">پاک‌کردن فیلتر</button>
+      </form>
       <p class="muted">هر بار حداکثر ۵۰ خبر در دسته‌های ۵تایی ترجمه می‌شود. هزینه مصرف مدل از اعتبار پیش‌پرداختی AI Gateway کسر می‌شود؛ خبرها فقط برای تأیید آماده می‌شوند و بدون تأیید مدیریت منتشر نخواهند شد.</p>
       <div id="clubNewsItems"></div>
     </section>`;
@@ -11302,8 +11330,13 @@ async function clubNewsPage() {
 
   async function load() {
     summary.innerHTML = "در حال دریافت اطلاعات...";
+    const params = new URLSearchParams({ newsPage: String(page), newsPageSize: String(pageSize) });
+    const statusFilter = document.getElementById("clubNewsStatusFilter").value;
+    const searchTerm = document.getElementById("clubNewsSearch").value.trim();
+    if (statusFilter) params.set("status", statusFilter);
+    if (searchTerm) params.set("q", searchTerm);
     const [data, automation] = await Promise.all([
-      api("/admin/club/news?page=" + page + "&pageSize=" + pageSize),
+      api("/admin/club/news?" + params.toString()),
       api("/admin/club/automation")
     ]);
 
@@ -11324,7 +11357,7 @@ async function clubNewsPage() {
       <div class="panel"><b>${counts.NEEDS_TRANSLATION || 0}</b><p>نیازمند ترجمه</p></div>
       <div class="panel"><b>${counts.PENDING_APPROVAL || 0}</b><p>آماده تأیید</p></div>
       <div class="panel"><b>${counts.PUBLISHED || 0}</b><p>منتشرشده</p></div>
-      <div class="panel"><b>${Number(data.pagination?.total || 0)}</b><p>کل خبرهای صف</p></div>`;
+      <div class="panel"><b>${Number(data.pagination?.total || 0)}</b><p>خبرهای منطبق با فیلتر</p></div>`;
 
     sourcesBox.innerHTML = (data.sources || []).map(source => `
       <div class="panel" style="margin:5px 0">
@@ -11421,6 +11454,17 @@ async function clubNewsPage() {
     page=Math.max(1,page+(button.dataset.clubPage==="next"?1:-1));
     load().catch(e=>alert(e.message));
   });
+  document.getElementById("clubNewsFilters").addEventListener("submit", event => {
+    event.preventDefault();
+    page = 1;
+    load().catch(error => alert(error.message));
+  });
+  document.getElementById("clubNewsClearFilters").onclick = () => {
+    document.getElementById("clubNewsStatusFilter").value = "";
+    document.getElementById("clubNewsSearch").value = "";
+    page = 1;
+    load().catch(error => alert(error.message));
+  };
   document.getElementById("clubNewsRefresh").onclick = () => load().catch(e => alert(e.message));
 
   sourcesBox.onclick = async event => {

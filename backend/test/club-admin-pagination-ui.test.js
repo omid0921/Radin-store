@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const root = resolve(import.meta.dirname, "../..");
+const app = readFileSync(resolve(root, "Customer-pwa/admin/admin/app.js"), "utf8");
+const server = readFileSync(resolve(root, "backend/src/server.js"), "utf8");
+
+test("فهرست‌های باشگاه نام پارامتر صفحه و اندازه صفحه را مطابق API می‌فرستند", () => {
+  for (const [path, prefix] of [
+    ["/admin/club/content", "content"],
+    ["/admin/club/polls", "polls"],
+    ["/admin/club/contests", "contests"],
+    ["/admin/club/feedback", "feedback"],
+    ["/admin/club/news", "news"]
+  ]) {
+    assert.ok(server.includes(`parseClubAdminPagination(req.query, "${prefix}")`), path + " must parse its prefix");
+    if (prefix === "news") {
+      assert.ok(app.includes("newsPage: String(page)"));
+      assert.ok(app.includes("newsPageSize: String(pageSize)"));
+    } else {
+      assert.ok(app.includes(path + "?" + prefix + "Page="), path + " must send its page prefix");
+      assert.ok(app.includes(prefix + "PageSize="), path + " must send its page-size prefix");
+    }
+  }
+});
+
+test("صفحه‌بندی امتیازها و گزارش زمان‌بندی نیز نام‌گذاری مستقل خود را حفظ می‌کنند", () => {
+  assert.ok(app.includes("requestsPage=") && app.includes("requestsPageSize="));
+  assert.ok(app.includes("entriesPage=") && app.includes("entriesPageSize="));
+  assert.ok(app.includes("runsPage=") && app.includes("runsPageSize="));
+});
+
+test("محتوای خودکار باشگاه قابل ویرایش و بایگانی است", () => {
+  assert.ok(server.includes("\"AUTO_NEWS\", \"AUTO_GADGET\", \"AUTO_TIP\""));
+  assert.ok(server.includes("\"PUBLISHED\", \"ARCHIVED\"]).optional()"));
+  assert.ok(app.includes('AUTO_NEWS:"خبر فناوری خودکار"'));
+  assert.ok(app.includes('option.dataset.generatedType = "true"'));
+});

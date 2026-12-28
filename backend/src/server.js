@@ -28,6 +28,7 @@ import { addCalendarMonthsClamped } from "./service-warranty-dates.js";
 import { parseClubAdminPagination, buildClubAdminPagination } from "./club-admin-pagination.js";
 import { ensureDefaultClubActivityRules, isAutoClubActivityRule } from "./club-activity-rules.js";
 import { translateClubNewsBatch } from "./club-news-translation.js";
+import { buildClubNewsAdminWhere } from "./club-news-admin-query.js";
 import { syncClubLoyaltyReward } from "./club-loyalty-rewards.js";
 import {
   assertServiceCaseCanClose,
@@ -12767,6 +12768,11 @@ const clubContentSchema = z.object({
   expiresAt: z.string().optional().nullable()
 });
 
+const clubContentUpdateSchema = clubContentSchema.partial().extend({
+  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "AUTO_NEWS", "AUTO_GADGET", "AUTO_TIP"]).optional(),
+  status: z.enum(["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"]).optional()
+});
+
 const clubContentData = input => {
   const data = { ...input };
   for (const key of ["scheduledAt", "expiresAt"]) {
@@ -13345,6 +13351,11 @@ app.patch("/admin/club/polls/:id", requireAuth, allowRoles("OWNER"), asyncRoute(
 
 app.get("/admin/club/news", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
   const pagination = parseClubAdminPagination(req.query, "news");
+  const filters = z.object({
+    status: z.enum(["NEEDS_TRANSLATION", "TRANSLATED", "PENDING_APPROVAL", "PUBLISHED", "REJECTED", "ARCHIVED"]).optional(),
+    q: z.string().trim().max(200).optional()
+  }).parse(req.query);
+  const where = buildClubNewsAdminWhere(filters);
   const { CLUB_NEWS_SOURCES } = await import("./club-news-sources.js");
   for (const source of CLUB_NEWS_SOURCES) {
     await prisma.clubNewsSource.upsert({
@@ -13356,12 +13367,13 @@ app.get("/admin/club/news", requireAuth, allowRoles("OWNER"), asyncRoute(async (
   const [sources, items, total, counts] = await Promise.all([
     prisma.clubNewsSource.findMany({ orderBy: { name: "asc" } }),
     prisma.clubNewsItem.findMany({
+      where,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       skip: pagination.skip,
       take: pagination.pageSize,
       include: { source: { select: { name: true } } }
     }),
-    prisma.clubNewsItem.count(),
+    prisma.clubNewsItem.count({ where }),
     prisma.clubNewsItem.groupBy({ by: ["status"], _count: { _all: true } })
   ]);
   res.json({ sources, items, counts, pagination: buildClubAdminPagination(pagination, total) });
@@ -13577,7 +13589,7 @@ app.post("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(asy
 }));
 
 app.patch("/admin/club/content/:id", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const input = clubContentSchema.partial().parse(req.body);
+  const input = clubContentUpdateSchema.parse(req.body);
   const current = await prisma.clubContent.findUnique({ where: { id: req.params.id } });
   if (!current) throw Object.assign(new Error("محتوا پیدا نشد."), { status: 404 });
   const merged = { ...current, ...input };
