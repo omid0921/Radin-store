@@ -4117,11 +4117,12 @@ app.patch("/admin/cheques/:id/expenses/:expenseId/status",
         );
       }
 
+      const settledAt = body.status === "PAID" ? new Date() : null;
       const changed = await tx.chequeExpense.updateMany({
         where: { id: expense.id, status: "PENDING" },
         data: {
           status: body.status,
-          settledAt: ["CANCELLED", "WAIVED"].includes(body.status) ? null : new Date(),
+          settledAt,
           reviewedById: req.staff.id
         }
       });
@@ -4145,7 +4146,7 @@ app.patch("/admin/cheques/:id/expenses/:expenseId/status",
           direction: "OUT",
           entryType: "CHEQUE_EXPENSE",
           amount: expense.amount,
-          occurredAt: new Date(),
+          occurredAt: settledAt,
           description: "پرداخت هزینه چک " + req.params.id + " - " + expense.title,
           reference: expense.id,
           sourceType: "CHEQUE_EXPENSE_PAYMENT",
@@ -4161,7 +4162,7 @@ app.patch("/admin/cheques/:id/expenses/:expenseId/status",
         await createJournalEntry(tx, {
           sourceType: "CHEQUE_EXPENSE_ACCOUNTING",
           sourceId: expense.id,
-          occurredAt: new Date(),
+          occurredAt: settledAt,
           description: "ثبت هزینه پرداختی چک " + req.params.id,
           recordedById: req.staff.id,
           lines: [
