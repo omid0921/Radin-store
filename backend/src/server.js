@@ -12959,7 +12959,7 @@ app.post("/admin/club/points/grant", requireAuth, allowRoles("OWNER"), asyncRout
     });
     if (!customer) throw Object.assign(new Error("مشتری پیدا نشد."), { status: 404 });
 
-    if (isAutoClubActivityRule(rule.key)) {
+    if (isAutoClubActivityRule(rule.key) || rule.key.startsWith("MISSION_")) {
       throw Object.assign(new Error("امتیاز این فعالیت به‌صورت خودکار ثبت می‌شود و نباید دستی دوباره اعطا شود."), { status: 409 });
     }
     const idempotencyKey = input.idempotencyKey || "activity:" + randomUUID();
