@@ -5660,7 +5660,7 @@ async function financePageBase() {
           <label>حساب نقدی یا بانکی
             <select name="accountId" id="financeAccount" required></select>
           </label>
-          <label>مبلغ به ریال
+          <label>مبلغ به تومان
             <input name="amount" inputmode="numeric" pattern="[0-9]+" required>
           </label>
           <label>تاریخ
@@ -5716,7 +5716,7 @@ async function financePageBase() {
       <form id="incomeRecordForm" class="radin-finance-form">
         <label>عنوان درآمد<input name="title" required maxlength="150" placeholder="مثلاً درآمد خدمات"></label>
         <label>دسته‌بندی درآمد<select name="categoryId" id="incomeCategory" required></select></label>
-        <label>مبلغ کل به ریال<input name="totalAmount" inputmode="numeric" pattern="[0-9]+" required></label>
+        <label>مبلغ کل به تومان<input name="totalAmount" inputmode="numeric" pattern="[0-9]+" required></label>
         <label>تاریخ تحقق درآمد<input name="incurredAt" type="date"></label>
         <label>سررسید دریافت<input name="dueAt" type="date"></label>
         <label>طرف حساب<input name="counterparty" maxlength="150"></label>
@@ -5731,7 +5731,7 @@ async function financePageBase() {
       <form id="expenseRecordForm" class="radin-finance-form">
         <label>عنوان هزینه<input name="title" required maxlength="150" placeholder="مثلاً اجاره فروشگاه"></label>
         <label>دسته‌بندی هزینه<select name="categoryId" id="expenseCategory" required></select></label>
-        <label>مبلغ کل به ریال<input name="totalAmount" inputmode="numeric" pattern="[0-9]+" required></label>
+        <label>مبلغ کل به تومان<input name="totalAmount" inputmode="numeric" pattern="[0-9]+" required></label>
         <label>تاریخ تحقق<input name="incurredAt" type="date"></label>
         <label>سررسید پرداخت<input name="dueAt" type="date"></label>
         <label>طرف حساب<input name="counterparty" maxlength="150"></label>
@@ -5844,7 +5844,7 @@ async function financePageBase() {
 
     $("financeRecent").innerHTML = `
       <table class="radin-finance-table">
-        <thead><tr><th>تاریخ</th><th>نوع</th><th>دسته</th><th>حساب</th><th>شرح</th><th>مبلغ ریال</th></tr></thead>
+        <thead><tr><th>تاریخ</th><th>نوع</th><th>دسته</th><th>حساب</th><th>شرح</th><th>مبلغ تومان</th></tr></thead>
         <tbody>${entries.map(x => `<tr>
           <td>${esc(String(x.occurredAt || "").slice(0,10))}</td>
           <td>${x.direction === "IN" ? "دریافت" : "پرداخت"}</td>
@@ -5948,7 +5948,7 @@ async function financePageBase() {
     };
     const outstanding = rows.filter(x => x.status === "POSTED")
       .reduce((n, x) => n + BigInt(x.balance?.remaining || 0), 0n);
-    box.innerHTML = `<p><strong>مانده وصول‌نشده اسناد نمایش‌داده‌شده: ${money(outstanding)} ریال</strong></p>` +
+    box.innerHTML = `<p><strong>مانده وصول‌نشده اسناد نمایش‌داده‌شده: ${money(outstanding)} تومان</strong></p>` +
       (!rows.length ? '<p class="muted">هنوز درآمدی ثبت نشده است.</p>' :
       `<div class="radin-finance-table-wrap"><table class="radin-finance-table">
       <thead><tr><th>عنوان</th><th>دسته</th><th>مبلغ کل</th><th>دریافتی</th><th>مانده</th><th>سررسید</th><th>وضعیت</th><th>سوابق دریافت</th><th>عملیات</th></tr></thead>
@@ -5956,7 +5956,7 @@ async function financePageBase() {
         const b = x.balance || {};
         const history = x.receipts?.length
           ? `<details><summary>${x.receipts.length} دریافت</summary>${x.receipts.map(r =>
-              `<div>${esc(String(r.receivedAt || "").slice(0,10))} | ${money(r.amount)} ریال | ${esc(r.account?.name || "حساب")}${r.note ? " | " + esc(r.note) : ""}</div>`
+              `<div>${esc(String(r.receivedAt || "").slice(0,10))} | ${money(r.amount)} تومان | ${esc(r.account?.name || "حساب")}${r.note ? " | " + esc(r.note) : ""}</div>`
             ).join("")}</details>` : "—";
         let actions = "—";
         if (x.status === "DRAFT") {
@@ -6047,7 +6047,7 @@ async function financePageBase() {
           <td>${money(b.remaining)}</td>
           <td>${e.dueAt ? esc(String(e.dueAt).slice(0,10)) : "—"}</td>
           <td>${e.status === "VOIDED" ? "باطل‌شده" : status[e.status === "DRAFT" ? "DRAFT" : b.status] || "ثبت‌شده"}</td>
-          <td>${e.payments?.length ? `<details><summary>${e.payments.length} پرداخت</summary>${e.payments.map(p => `<div>${esc(String(p.paidAt || "").slice(0,10))} | ${money(p.amount)} ریال | ${esc(p.account?.name || "حساب")}${p.note ? " | " + esc(p.note) : ""}</div>`).join("")}</details>` : "—"}</td>
+          <td>${e.payments?.length ? `<details><summary>${e.payments.length} پرداخت</summary>${e.payments.map(p => `<div>${esc(String(p.paidAt || "").slice(0,10))} | ${money(p.amount)} تومان | ${esc(p.account?.name || "حساب")}${p.note ? " | " + esc(p.note) : ""}</div>`).join("")}</details>` : "—"}</td>
           <td>${e.status === "VOIDED"
             ? "—"
             : e.status === "DRAFT"
@@ -6180,7 +6180,7 @@ async function financePage() {
         <thead>
           <tr>
             <th>تاریخ</th><th>شرح</th><th>دسته</th>
-            <th>صندوق / بانک</th><th>جهت</th><th>نوع سند</th><th>مبلغ (ریال)</th>
+            <th>صندوق / بانک</th><th>جهت</th><th>نوع سند</th><th>مبلغ (تومان)</th>
           </tr>
         </thead>
         <tbody id="financeReportRows">
@@ -6359,7 +6359,7 @@ async function financePage() {
     const topCategories = Array.from(categoryMap.entries()).sort((a,b)=>a[1]===b[1]?0:a[1]>b[1]?-1:1).slice(0,6);
     const maxCategory = topCategories.reduce((m,x)=>x[1]>m?x[1]:m,0n);
     panel.querySelector("#financeCategoryChart").innerHTML = topCategories.length ? topCategories.map(([name,value]) =>
-      '<div class="radin-finance-category-row"><div><span>'+safe(name)+'</span><strong>'+money(value)+' ریال</strong></div><div class="radin-finance-category-track"><i style="width:'+pct(value,maxCategory)+'%"></i></div></div>'
+      '<div class="radin-finance-category-row"><div><span>'+safe(name)+'</span><strong>'+money(value)+' تومان</strong></div><div class="radin-finance-category-track"><i style="width:'+pct(value,maxCategory)+'%"></i></div></div>'
     ).join("") : '<p class="muted">هزینهٔ دسته‌بندی‌شده‌ای در این بازه ثبت نشده است.</p>';
 
     const body = panel.querySelector("#financeReportRows");
@@ -6428,7 +6428,7 @@ async function financePage() {
       return;
     }
     const cells = [
-      ["تاریخ","شرح","دسته","صندوق یا بانک","جهت","نوع سند","مبلغ ریال"],
+      ["تاریخ","شرح","دسته","صندوق یا بانک","جهت","نوع سند","مبلغ تومان"],
       ...visibleEntries.map(row => [
         new Date(row.occurredAt).toISOString(),
         row.description || "",
@@ -6505,7 +6505,7 @@ async function suppliersManagementPage() {
 <input id="supplierVariantBarcode" placeholder="اسکن بارکد کالا و زدن Enter">
 <div class="radin-invoice-item-inputs">
 <input id="supplierItemQuantity" type="number" min="1" step="1" value="1" placeholder="تعداد">
-<input id="supplierItemUnitCost" inputmode="numeric" placeholder="قیمت خرید هر واحد (ریال)">
+<input id="supplierItemUnitCost" inputmode="numeric" placeholder="قیمت خرید هر واحد (تومان)">
 <button class="btn alt" type="button" id="supplierAddInvoiceItem">افزودن کالا</button>
 </div>
 <div class="radin-invoice-warranty-fields">
@@ -6522,9 +6522,9 @@ async function suppliersManagementPage() {
 <div id="supplierInvoiceItems" class="radin-invoice-items">
 <p>هنوز کالایی به فاکتور اضافه نشده است.</p>
 </div>
-<div id="supplierInvoiceItemsTotal" class="radin-invoice-total">جمع اقلام: ۰ ریال</div>
-            <input name="discountAmount" inputmode="numeric" value="0" placeholder="تخفیف (ریال)">
-            <input name="shippingAmount" inputmode="numeric" value="0" placeholder="هزینه حمل (ریال)">
+<div id="supplierInvoiceItemsTotal" class="radin-invoice-total">جمع اقلام: ۰ تومان</div>
+            <input name="discountAmount" inputmode="numeric" value="0" placeholder="تخفیف (تومان)">
+            <input name="shippingAmount" inputmode="numeric" value="0" placeholder="هزینه حمل (تومان)">
             <textarea name="note" placeholder="توضیحات فاکتور"></textarea>
             <button class="btn" type="submit">ذخیره پیش‌نویس</button>
           </form>
@@ -6570,7 +6570,7 @@ async function suppliersManagementPage() {
     <textarea name="note" placeholder="توضیحات تکمیلی"></textarea>
     <h4>اقلام فاکتور و تعداد برگشتی</h4>
     <div id="supplierReturnItemsBox">ابتدا فاکتور را انتخاب کن.</div>
-    <div id="supplierReturnTotal">جمع مبلغ برگشت: ۰ ریال</div>
+    <div id="supplierReturnTotal">جمع مبلغ برگشت: ۰ تومان</div>
     <div class="radin-invoice-item-inputs">
       <button class="btn" type="submit" id="supplierReturnSave">ذخیره پیش‌نویس</button>
       <button class="btn alt" type="button" id="supplierReturnCancelEdit" hidden>لغو ویرایش</button>
@@ -6733,8 +6733,8 @@ function renderSupplierInvoiceItems() {
             <tr>
               <td>${safe(item.productName)}<br><small>${safe(item.variantName)}</small></td>
               <td>${money(item.quantity)}</td>
-              <td>${money(item.unitCost)} ریال</td>
-              <td>${money((BigInt(item.quantity) * BigInt(item.unitCost)).toString())} ریال</td><td>${item.warrantyEnabled === null ? "پیش‌فرض کالا" : item.warrantyEnabled ? `${money(item.warrantyMonths || 0)} ماه` : "بدون ضمانت"}</td>
+              <td>${money(item.unitCost)} تومان</td>
+              <td>${money((BigInt(item.quantity) * BigInt(item.unitCost)).toString())} تومان</td><td>${item.warrantyEnabled === null ? "پیش‌فرض کالا" : item.warrantyEnabled ? `${money(item.warrantyMonths || 0)} ماه` : "بدون ضمانت"}</td>
               <td><button type="button" class="btn alt" data-remove-invoice-item="${index}">حذف</button></td>
             </tr>`).join("")}
         </tbody>
@@ -6744,7 +6744,7 @@ function renderSupplierInvoiceItems() {
   const total = supplierInvoiceItems.reduce(
     (sum, item) => sum + BigInt(item.quantity) * BigInt(item.unitCost), 0n
   );
-  invoiceItemsTotal.textContent = "جمع اقلام: " + money(total.toString()) + " ریال";
+  invoiceItemsTotal.textContent = "جمع اقلام: " + money(total.toString()) + " تومان";
 }
 
 addInvoiceItemButton.addEventListener("click", () => {
@@ -6864,7 +6864,7 @@ const statementPanel = root.querySelector("#supplierStatementPanel");
           <tr>
             <td>${safe(inv.invoiceNumber || inv.id)}</td>
             <td>${safe(inv.supplier?.name || "—")}</td>
-            <td>${money(inv.totalAmount)} ریال</td>
+            <td>${money(inv.totalAmount)} تومان</td>
             <td>${inv.status === "POSTED" ? "قطعی‌شده" : inv.status === "VOIDED" ? "باطل‌شده" : "پیش‌نویس"}</td>
             <td>
               <button class="btn alt" data-view-supplier-invoice="${safe(inv.id)}">مشاهده</button> <button class="btn alt" data-edit-supplier-invoice="${safe(inv.id)}">ویرایش</button> ${inv.status === "DRAFT"
@@ -6978,12 +6978,12 @@ invoiceList.addEventListener("click", async event => {
           <td>${index + 1}</td>
           <td>${safe(productName)} ${safe(variantName)}</td>
           <td>${money(item.quantity)}</td>
-          <td>${money(item.unitCost)} ریال</td>
-          <td>${money(item.lineTotal)} ریال</td>
-          <td>${item.landedDiscountAmount == null ? "—" : money(item.landedDiscountAmount) + " ریال"}</td>
-          <td>${item.landedShippingAmount == null ? "—" : money(item.landedShippingAmount) + " ریال"}</td>
-          <td>${landed === null ? "—" : money(landed.toString()) + " ریال"}</td>
-          <td>${average === null ? "—" : money(average.toString()) + " ریال" + (remainder ? `<small>؛ باقی‌مانده تقسیم: ${remainder}</small>` : "")}</td>
+          <td>${money(item.unitCost)} تومان</td>
+          <td>${money(item.lineTotal)} تومان</td>
+          <td>${item.landedDiscountAmount == null ? "—" : money(item.landedDiscountAmount) + " تومان"}</td>
+          <td>${item.landedShippingAmount == null ? "—" : money(item.landedShippingAmount) + " تومان"}</td>
+          <td>${landed === null ? "—" : money(landed.toString()) + " تومان"}</td>
+          <td>${average === null ? "—" : money(average.toString()) + " تومان" + (remainder ? `<small>؛ باقی‌مانده تقسیم: ${remainder}</small>` : "")}</td>
           <td>${item.warrantyEnabled ? `${money(item.warrantyMonths || 0)} ماه` : "فاقد ضمانت"}</td>
         </tr>`;
     }).join("");
@@ -6999,10 +6999,10 @@ invoiceList.addEventListener("click", async event => {
           <button class="btn" id="supplierPrintInvoice">چاپ فاکتور</button>
         <thead><tr><th>ردیف</th><th>کالا</th><th>تعداد</th><th>قیمت خام واحد</th><th>جمع خام</th><th>تخفیف تخصیصی</th><th>حمل تخصیصی</th><th>بهای تمام‌شده کل</th><th>میانگین بهای واقعی واحد</th><th>ضمانت</th></tr></thead>
         <div class="radin-supplier-summary">
-          <div><small>جمع اقلام</small><strong>${money(invoice.subtotal)} ریال</strong></div>
-          <div><small>تخفیف</small><strong>${money(invoice.discountAmount)} ریال</strong></div>
-          <div><small>هزینه حمل</small><strong>${money(invoice.shippingAmount)} ریال</strong></div>
-          <div><small>مبلغ نهایی</small><strong>${money(invoice.totalAmount)} ریال</strong></div>
+          <div><small>جمع اقلام</small><strong>${money(invoice.subtotal)} تومان</strong></div>
+          <div><small>تخفیف</small><strong>${money(invoice.discountAmount)} تومان</strong></div>
+          <div><small>هزینه حمل</small><strong>${money(invoice.shippingAmount)} تومان</strong></div>
+          <div><small>مبلغ نهایی</small><strong>${money(invoice.totalAmount)} تومان</strong></div>
         </div>
         <div class="radin-supplier-table-wrap"><table>
           <thead><tr><th>ردیف</th><th>کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
@@ -7039,10 +7039,10 @@ invoiceList.addEventListener("click", async event => {
             <table><thead><tr><th>ردیف</th><th>کالا</th><th>تعداد</th><th>قیمت خام واحد</th><th>جمع خام</th><th>تخفیف تخصیصی</th><th>حمل تخصیصی</th><th>بهای تمام‌شده کل</th><th>میانگین بهای واقعی واحد</th><th>ضمانت</th></tr></thead>
             <tbody>${itemRows}</tbody></table>
             <div class="summary">
-              جمع اقلام: ${money(invoice.subtotal)} ریال<br>
-              تخفیف: ${money(invoice.discountAmount)} ریال<br>
-              حمل: ${money(invoice.shippingAmount)} ریال<br>
-              <strong>مبلغ نهایی: ${money(invoice.totalAmount)} ریال</strong>
+              جمع اقلام: ${money(invoice.subtotal)} تومان<br>
+              تخفیف: ${money(invoice.discountAmount)} تومان<br>
+              حمل: ${money(invoice.shippingAmount)} تومان<br>
+              <strong>مبلغ نهایی: ${money(invoice.totalAmount)} تومان</strong>
             </div>
             <p>${safe(invoice.note || "")}</p>
             <script>window.onload=()=>window.print();<\/script>
@@ -7075,9 +7075,9 @@ invoiceList.addEventListener("click", async event => {
         <input name="invoiceNumber" value="${safe(invoice.invoiceNumber || "")}">
         <label>تاریخ فاکتور</label>
         <input name="invoiceDate" type="date" value="${safe(String(invoice.invoiceDate || "").slice(0,10))}">
-        <label>تخفیف (ریال)</label>
+        <label>تخفیف (تومان)</label>
         <input name="discountAmount" inputmode="numeric" value="${safe(invoice.discountAmount || "0")}">
-        <label>هزینه حمل (ریال)</label>
+        <label>هزینه حمل (تومان)</label>
         <input name="shippingAmount" inputmode="numeric" value="${safe(invoice.shippingAmount || "0")}">
         <label>توضیحات</label>
         <textarea name="note">${safe(invoice.note || "")}</textarea>
@@ -7247,13 +7247,13 @@ supplierList.addEventListener("click", async event => {
       statementPanel.innerHTML = `
         <h3>صورت‌حساب: ${safe(data.supplier?.name || "تأمین‌کننده")}</h3>
         <div class="radin-supplier-summary">
-          <div><small>جمع فاکتورهای قطعی</small><strong>${money(balance.invoiceTotal)} ریال</strong></div>
-          <div><small>پرداخت قطعی</small><strong>${money(balance.paidTotal)} ریال</strong></div>
-          <div><small>کسر بابت برگشت خرید</small><strong>${money(balance.returnTotal)} ریال</strong></div>
-          <div><small>پرداخت در انتظار</small><strong>${money(balance.pendingTotal)} ریال</strong></div>
-          <div><small>مانده بدهی</small><strong>${money(debtBalance > 0n ? debtBalance : 0n)} ریال</strong></div>
-          <div><small>قابل پرداخت فعلی</small><strong>${money(payableNow > 0n ? payableNow : 0n)} ریال</strong></div>
-          <div><small>بستانکاری تأمین‌کننده</small><strong>${money(supplierCredit)} ریال</strong></div>
+          <div><small>جمع فاکتورهای قطعی</small><strong>${money(balance.invoiceTotal)} تومان</strong></div>
+          <div><small>پرداخت قطعی</small><strong>${money(balance.paidTotal)} تومان</strong></div>
+          <div><small>کسر بابت برگشت خرید</small><strong>${money(balance.returnTotal)} تومان</strong></div>
+          <div><small>پرداخت در انتظار</small><strong>${money(balance.pendingTotal)} تومان</strong></div>
+          <div><small>مانده بدهی</small><strong>${money(debtBalance > 0n ? debtBalance : 0n)} تومان</strong></div>
+          <div><small>قابل پرداخت فعلی</small><strong>${money(payableNow > 0n ? payableNow : 0n)} تومان</strong></div>
+          <div><small>بستانکاری تأمین‌کننده</small><strong>${money(supplierCredit)} تومان</strong></div>
         </div>
         <div class="radin-supplier-table-wrap"><table>
           <thead><tr><th>فاکتور</th><th>وضعیت</th><th>مبلغ</th><th>برگشت خرید</th><th>پرداخت‌ها</th></tr></thead>
@@ -7261,12 +7261,12 @@ supplierList.addEventListener("click", async event => {
             <tr>
               <td>${safe(inv.invoiceNumber || inv.id)}</td>
               <td>${inv.status === "POSTED" ? "قطعی" : inv.status === "VOIDED" ? "باطل" : "پیش‌نویس"}</td>
-              <td>${money(inv.totalAmount)} ریال</td>
+              <td>${money(inv.totalAmount)} تومان</td>
               <td>${(inv.returns || []).map(r =>
-                `${safe(r.returnNumber || r.id)} - ${money(r.totalAmount)} ریال${r.reason ? " - " + safe(r.reason) : ""}`
+                `${safe(r.returnNumber || r.id)} - ${money(r.totalAmount)} تومان${r.reason ? " - " + safe(r.reason) : ""}`
               ).join("<br>") || "—"}</td>
               <td>${(inv.payments || []).map(p =>
-                `${money(p.amount)} ریال - ${safe(paymentMethodLabels[p.method] || p.method)} - ${safe(paymentStatusLabels[p.status] || p.status)}`
+                `${money(p.amount)} تومان - ${safe(paymentMethodLabels[p.method] || p.method)} - ${safe(paymentStatusLabels[p.status] || p.status)}`
               ).join("<br>") || "—"}</td>
             </tr>`).join("")}
           </tbody>
@@ -7276,7 +7276,7 @@ supplierList.addEventListener("click", async event => {
           <select name="invoiceId" required>
             <option value="">انتخاب فاکتور قطعی</option>
             ${invoices.filter(i => i.status === "POSTED").map(i =>
-              `<option value="${safe(i.id)}">${safe(i.invoiceNumber || i.id)} - ${money(i.totalAmount)} ریال</option>`
+              `<option value="${safe(i.id)}">${safe(i.invoiceNumber || i.id)} - ${money(i.totalAmount)} تومان</option>`
             ).join("")}
           </select>
           <select name="method" required>
@@ -7285,7 +7285,7 @@ supplierList.addEventListener("click", async event => {
             <option value="CARD_TO_CARD">کارت‌به‌کارت</option>
             <option value="CHEQUE">چک پرداختی</option>
           </select>
-          <input name="amount" inputmode="numeric" placeholder="مبلغ پرداخت (ریال)" required>
+          <input name="amount" inputmode="numeric" placeholder="مبلغ پرداخت (تومان)" required>
           <input name="reference" placeholder="شماره پیگیری یا مرجع">
           <textarea name="note" placeholder="توضیحات پرداخت"></textarea>
           <button class="btn" type="submit">ثبت پرداخت</button>
@@ -7398,7 +7398,7 @@ async function loadSupplierPayableCheques() {
 
         return `<tr>
           <td>${safe(item.supplierName || "—")}<br><small>${safe(item.invoiceNumber || item.invoiceId || "")}</small></td>
-          <td>${money(item.amount)} ریال</td>
+          <td>${money(item.amount)} تومان</td>
           <td>${safe(item.chequeNumber || "ثبت‌نشده")}<br>${safe(item.bankName || "")}<br>${safe(item.issuerName || "")}</td>
           <td>${chequeDate(item.dueDate)}</td>
           <td>${safe(chequeLabels[item.chequeStatus] || "ثبت مشخصات نشده")}</td>
@@ -7516,7 +7516,7 @@ async function loadSupplierReturns() {
           <td>${safe(x.returnNumber || x.id)}</td>
           <td>${safe(x.supplier?.name || "—")}</td>
           <td>${safe(x.invoice?.invoiceNumber || "—")}</td>
-          <td>${money(x.totalAmount)} ریال</td>
+          <td>${money(x.totalAmount)} تومان</td>
           <td>${safe(returnStatusText[x.status] || x.status)}</td>
           <td>
             <button class="btn alt" data-return-view="${safe(x.id)}" type="button">جزئیات</button>
@@ -7534,7 +7534,7 @@ async function renderReturnInvoice(invoiceId, existingItems = []) {
   if (!invoiceId) {
     returnCurrentInvoice = null;
     returnItemsBox.textContent = "ابتدا فاکتور را انتخاب کن.";
-    returnTotalBox.textContent = "جمع مبلغ برگشت: ۰ ریال";
+    returnTotalBox.textContent = "جمع مبلغ برگشت: ۰ تومان";
     return;
   }
 
@@ -7575,7 +7575,7 @@ async function renderReturnInvoice(invoiceId, existingItems = []) {
           <td>${money(bought)}</td><td>${money(old)}</td><td>${money(remaining)}</td>
           <td><input data-return-qty type="number" min="0" max="${remaining + current}"
             step="1" value="${current}" style="max-width:85px" ${remaining + current <= 0 ? "disabled" : ""}></td>
-          <td data-return-cost="${safe(item.unitCost)}">${money(item.unitCost)} ریال</td>
+          <td data-return-cost="${safe(item.unitCost)}">${money(item.unitCost)} تومان</td>
         </tr>`;
       }).join("")}</tbody>
     </table></div>` : "<p>این فاکتور قلمی ندارد.</p>";
@@ -7590,7 +7590,7 @@ function updateReturnTotal() {
     const cost = BigInt(row.querySelector("[data-return-cost]")?.dataset.returnCost || "0");
     if (Number.isSafeInteger(qty)) total += cost * BigInt(qty);
   });
-  returnTotalBox.textContent = `جمع مبلغ برگشت: ${money(total.toString())} ریال`;
+  returnTotalBox.textContent = `جمع مبلغ برگشت: ${money(total.toString())} تومان`;
 }
 
 function collectReturnItems() {
@@ -7608,7 +7608,7 @@ function resetReturnForm() {
   returnForm.reset();
   returnInvoiceSelect.disabled = false;
   returnItemsBox.textContent = "ابتدا فاکتور را انتخاب کن.";
-  returnTotalBox.textContent = "جمع مبلغ برگشت: ۰ ریال";
+  returnTotalBox.textContent = "جمع مبلغ برگشت: ۰ تومان";
   root.querySelector("#supplierReturnFormTitle").textContent = "ثبت برگشت جدید";
   root.querySelector("#supplierReturnSave").textContent = "ذخیره پیش‌نویس";
   returnCancelEdit.hidden = true;
@@ -7687,8 +7687,8 @@ function showReturnDetail(doc) {
   const rows = (doc.items || []).map((item, i) => `
     <tr><td>${i + 1}</td>
     <td>${safe(item.variant?.product?.name || item.variant?.title || item.variant?.name || "کالا")}</td>
-    <td>${money(item.quantity)}</td><td>${money(item.unitCost)} ریال</td>
-    <td>${money(item.lineTotal)} ریال</td></tr>`).join("");
+    <td>${money(item.quantity)}</td><td>${money(item.unitCost)} تومان</td>
+    <td>${money(item.lineTotal)} تومان</td></tr>`).join("");
 
   returnDetailBox.hidden = false;
   returnDetailBox.innerHTML = `
@@ -7699,7 +7699,7 @@ function showReturnDetail(doc) {
     <div class="radin-supplier-table-wrap"><table>
       <thead><tr><th>ردیف</th><th>کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
-    <h3>جمع مبلغ برگشت: ${money(doc.totalAmount)} ریال</h3>
+    <h3>جمع مبلغ برگشت: ${money(doc.totalAmount)} تومان</h3>
     <p>${safe(doc.note || "")}</p>
     <button class="btn alt" type="button" data-return-print>چاپ برگه</button>`;
 }
@@ -8401,7 +8401,7 @@ async function radinLabelDesignerPage() {
             <div class="radin-qr"></div>
             <div class="radin-label-details">
               ${priceMode === "yes"
-                ? `<strong>${Number(p.retailPrice || 0).toLocaleString("fa-IR")} ریال</strong>`
+                ? `<strong>${Number(p.retailPrice || 0).toLocaleString("fa-IR")} تومان</strong>`
                 : ""}
               <small>موجودی: ${Number(p.stockQuantity || 0).toLocaleString("fa-IR")}</small>
             </div>
@@ -8638,7 +8638,7 @@ async function radinScannerPage() {
           <span>${safe(item.variantName)}</span>
           <small dir="ltr">${safe(item.radinCode || item.factoryBarcode || item.factorySku || "")}</small>
           <span>موجودی: ${Number(item.stockQuantity || 0).toLocaleString("fa-IR")}</span>
-          <span>قیمت خرده: ${Number(item.retailPrice || 0).toLocaleString("fa-IR")} ریال</span>
+          <span>قیمت خرده: ${Number(item.retailPrice || 0).toLocaleString("fa-IR")} تومان</span>
         </div>`).join("");
 
       status.textContent = "نتایج جست‌وجو: " + matches.length;
@@ -9919,7 +9919,7 @@ async function financialStatementsPage() {
         <div class="finance-report-summary" id="statementsProfitSummary"></div>
         <div style="overflow-x:auto">
           <table class="admin-table">
-            <thead><tr><th>کد حساب</th><th>عنوان حساب</th><th>نوع</th><th>مبلغ دوره (ریال)</th></tr></thead>
+            <thead><tr><th>کد حساب</th><th>عنوان حساب</th><th>نوع</th><th>مبلغ دوره (تومان)</th></tr></thead>
             <tbody id="statementsProfitRows"></tbody>
           </table>
         </div>
@@ -9930,7 +9930,7 @@ async function financialStatementsPage() {
         <div id="statementsBalanceStatus"></div>
         <div style="overflow-x:auto">
           <table class="admin-table">
-            <thead><tr><th>کد حساب</th><th>عنوان حساب</th><th>نوع</th><th>مانده تا تاریخ گزارش (ریال)</th></tr></thead>
+            <thead><tr><th>کد حساب</th><th>عنوان حساب</th><th>نوع</th><th>مانده تا تاریخ گزارش (تومان)</th></tr></thead>
             <tbody id="statementsBalanceRows"></tbody>
           </table>
         </div>
@@ -9941,7 +9941,7 @@ async function financialStatementsPage() {
   const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
-  const money = value => new Intl.NumberFormat("fa-IR").format(BigInt(value || 0)) + " ریال";
+  const money = value => new Intl.NumberFormat("fa-IR").format(BigInt(value || 0)) + " تومان";
   const typeNames = {
     ASSET:"دارایی", LIABILITY:"بدهی", EQUITY:"حقوق مالکانه",
     REVENUE:"درآمد", EXPENSE:"هزینه"
