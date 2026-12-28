@@ -1395,9 +1395,11 @@ router.post("/club/contests/:id/answer", requireCustomerAuth, async (req, res, n
       });
       let pointsAwarded = 0;
       let pointStatus = null;
+      let pointReason = "DISABLED";
       if (isCorrect) {
         const rule = await tx.clubPointRule.findUnique({ where: { key: "CLUB_CONTEST_CORRECT" } });
         if (rule?.enabled && rule.points > 0) {
+          pointReason = "LIMIT";
           const where = {
             customerId: req.customer.id,
             sourceType: "CLUB_CONTEST",
@@ -1428,7 +1430,7 @@ router.post("/club/contests/:id/answer", requireCustomerAuth, async (req, res, n
           }
         }
       }
-      return { submission, pointsAwarded, pointStatus };
+      return { submission, pointsAwarded, pointStatus, pointReason };
     }, { isolationLevel: "Serializable" });
     const message = !result.submission.isCorrect
       ? "پاسخ ثبت شد؛ این بار درست نبود."
@@ -1436,7 +1438,9 @@ router.post("/club/contests/:id/answer", requireCustomerAuth, async (req, res, n
         ? result.pointStatus === "POSTED"
           ? "آفرین! پاسخ درست است و " + result.pointsAwarded + " امتیاز برایت ثبت شد."
           : "آفرین! پاسخ درست است؛ امتیاز برای بررسی ثبت شد."
-        : "آفرین! پاسخ درست است؛ سهمیه امتیاز این بازه تکمیل شده است.";
+        : result.pointReason === "DISABLED"
+          ? "آفرین! پاسخ درست است؛ امتیاز این فعالیت در حال حاضر فعال نیست."
+          : "آفرین! پاسخ درست است؛ سهمیه امتیاز این بازه تکمیل شده است.";
     res.status(201).json({
       message,
       isCorrect: result.submission.isCorrect,
