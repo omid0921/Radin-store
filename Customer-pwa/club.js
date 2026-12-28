@@ -220,10 +220,11 @@
     });
 
     panel.querySelector("#clubShareReferral")?.addEventListener("click", async () => {
+      const clubUrl = new URL("/#club", window.location.origin).toString();
       const text = "به جمع رادین بپیوند! با کد دعوت " + referral.referralCode +
-        " در باشگاه رادین همراه شو.";
+        " در باشگاه رادین همراه شو.\nلینک ورود به باشگاه: " + clubUrl;
       try {
-        if (navigator.share) await navigator.share({title:"دعوت به باشگاه رادین", text});
+        if (navigator.share) await navigator.share({title:"دعوت به باشگاه رادین", text, url:clubUrl});
         else {
           await navigator.clipboard.writeText(text);
           message.textContent = "متن دعوت کپی شد؛ برای دوستانت بفرست.";
