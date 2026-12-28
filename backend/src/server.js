@@ -6529,7 +6529,7 @@ app.post("/admin/cash-ledger",
           existing.description === description &&
           existing.reference === reference &&
           existing.counterparty === counterparty &&
-          existing.occurredAt.getTime() === occurredAt.getTime();
+          (!body.occurredAt || existing.occurredAt.getTime() === occurredAt.getTime());
         if (!same) {
           throw Object.assign(new Error("شناسه تکرار این گردش قبلاً با اطلاعات متفاوت استفاده شده است."), { status: 409 });
         }
