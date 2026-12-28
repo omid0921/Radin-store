@@ -5482,6 +5482,7 @@ async function cashAccountsPage() {
   </section>`;
 
   let selectedAccountId = "";
+  let entriesPage = 1;
   const formData = form => Object.fromEntries(new FormData(form).entries());
 
   const message = (id, value, error=false) => {
@@ -5553,13 +5554,19 @@ async function cashAccountsPage() {
 
     list.textContent = "در حال دریافت گردش حساب...";
     const status = document.getElementById("cashEntryStatusFilter").value;
-    const query = status ? "?status=" + encodeURIComponent(status) : "";
+    const params = new URLSearchParams({ page: String(entriesPage), pageSize: "100" });
+    if (status) params.set("status", status);
     const result = await api(
-      "/admin/cash-accounts/" + encodeURIComponent(selectedAccountId) + "/entries" + query
+      "/admin/cash-accounts/" + encodeURIComponent(selectedAccountId) + "/entries?" + params.toString()
     );
     const entries = result.entries || [];
+    const pagination = result.pagination || {
+      page: 1, totalPages: 1, totalCount: entries.length,
+      hasPrevious: false, hasNext: false
+    };
+    entriesPage = pagination.page || 1;
 
-    list.innerHTML = entries.length ? `
+    const table = entries.length ? `
       <table class="radin-cash-table">
         <thead><tr>
           <th>تاریخ</th><th>شرح</th><th>نوع سند</th>
@@ -5584,6 +5591,15 @@ async function cashAccountsPage() {
               : "—"}</td>
           </tr>`).join("")}</tbody>
       </table>` : '<p class="radin-cash-empty">سندی برای این حساب ثبت نشده است.</p>';
+
+    const pager = pagination.totalCount > 0 ? `
+      <div class="radin-cash-pagination">
+        <button type="button" class="btn alt cash-page-prev" ${pagination.hasPrevious ? "" : "disabled"}>قبلی</button>
+        <span>صفحه ${pagination.page} از ${pagination.totalPages} · ${pagination.totalCount.toLocaleString("fa-IR")} سند</span>
+        <button type="button" class="btn alt cash-page-next" ${pagination.hasNext ? "" : "disabled"}>بعدی</button>
+      </div>` : "";
+
+    list.innerHTML = table + pager;
   };
 
   document.getElementById("cashAccountType").onchange = event => {
@@ -5618,6 +5634,7 @@ async function cashAccountsPage() {
       form.reset();
       message("cashEntryMessage", "گردش مالی ثبت شد.");
       await loadAccounts();
+      entriesPage = 1;
       await loadEntries();
     } catch (error) {
       message("cashEntryMessage", error.message || "ثبت گردش انجام نشد.", true);
@@ -5639,6 +5656,7 @@ async function cashAccountsPage() {
       form.reset();
       message("cashTransferMessage", "انتقال وجه ثبت شد.");
       await loadAccounts();
+      entriesPage = 1;
       await loadEntries();
     } catch (error) {
       message("cashTransferMessage", error.message || "انتقال انجام نشد.", true);
@@ -5651,6 +5669,7 @@ async function cashAccountsPage() {
 
     if (open) {
       selectedAccountId = open.dataset.id;
+      entriesPage = 1;
       document.getElementById("cashEntriesTitle").textContent = "گردش حساب: " + open.dataset.name;
       try {
         await loadEntries();
@@ -5668,6 +5687,14 @@ async function cashAccountsPage() {
         await loadAccounts();
       } catch (error) { alert(error.message || "تغییر وضعیت حساب انجام نشد."); }
     }
+  });
+
+  document.getElementById("cashEntriesList").addEventListener("click", async event => {
+    const pageButton = event.target.closest(".cash-page-prev, .cash-page-next");
+    if (!pageButton || pageButton.disabled) return;
+    entriesPage += pageButton.classList.contains("cash-page-next") ? 1 : -1;
+    try { await loadEntries(); }
+    catch (error) { alert(error.message || "دریافت صفحه گردش حساب انجام نشد."); }
   });
 
   document.getElementById("cashEntriesList").addEventListener("click", async event => {
@@ -5702,8 +5729,10 @@ async function cashAccountsPage() {
     }
   });
 
-  document.getElementById("cashEntryStatusFilter").onchange = () =>
+  document.getElementById("cashEntryStatusFilter").onchange = () => {
+    entriesPage = 1;
     loadEntries().catch(error => alert(error.message));
+  };
 
   document.getElementById("cashReload").onclick = async () => {
     try { await loadAccounts(); await loadEntries(); }

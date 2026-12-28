@@ -6577,6 +6577,16 @@ app.get("/admin/cash-accounts/:id/entries",
       where.status = String(req.query.status);
     }
 
+    const requestedPage = Number(req.query.page || 1);
+    const requestedPageSize = Number(req.query.pageSize || 100);
+    const pageSize = Number.isSafeInteger(requestedPageSize) && requestedPageSize > 0
+      ? Math.min(requestedPageSize, 100) : 100;
+    const requestedPageNumber = Number.isSafeInteger(requestedPage) && requestedPage > 0
+      ? Math.min(requestedPage, 1000000) : 1;
+    const totalCount = await prisma.cashLedgerEntry.count({ where });
+    const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+    const page = Math.min(requestedPageNumber, totalPages);
+
     const entries = await prisma.cashLedgerEntry.findMany({
       where,
       include: {
@@ -6585,12 +6595,21 @@ app.get("/admin/cash-accounts/:id/entries",
         voidedBy: { select: { id: true, name: true } }
       },
       orderBy: [{ occurredAt: "desc" }, { createdAt: "desc" }],
-      take: 500
+      skip: (page - 1) * pageSize,
+      take: pageSize
     });
 
     return res.json({
       account,
       balance: await cashBalance(prisma, account.id),
+      pagination: {
+        page,
+        pageSize,
+        totalCount,
+        totalPages,
+        hasPrevious: page > 1,
+        hasNext: page < totalPages
+      },
       entries: entries.map(item => ({
         ...item,
         amount: item.amount.toString()

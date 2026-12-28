@@ -2706,6 +2706,8 @@ body:has(.login-screen) #app{
 .radin-cash-table th,.radin-cash-table td{padding:11px 9px;text-align:right;border-bottom:1px solid #eee5dc;vertical-align:top}
 .radin-cash-table th{background:#fff8ef;color:#80502d;white-space:nowrap}
 .radin-cash-table td small{display:block;color:#86796f;margin-top:4px}
+.radin-cash-pagination{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:14px 8px;color:#786b60;font-size:13px}
+.radin-cash-pagination button:disabled{opacity:.45;cursor:not-allowed}
 .radin-cash-empty{padding:18px;text-align:center;color:#817367;background:#fffaf4;border-radius:12px}
 @media(max-width:850px){.radin-cash-layout{grid-template-columns:1fr}.radin-cash-account-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.radin-cash-summary{grid-template-columns:1fr}.radin-cash-account-grid{grid-template-columns:1fr}.radin-cash-form{grid-template-columns:1fr}.radin-cash-wide{grid-column:auto}.radin-cash-header{align-items:flex-start}}
