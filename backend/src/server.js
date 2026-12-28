@@ -11,7 +11,7 @@ import { inspectProductImage } from "./product-image-validation.js";
 import { optimizeProductImage, uploadProductImageObject, deleteProductImageObject, getProductImagePublicUrl, getProductImageObjectKeyFromPublicUrl } from "./product-image-storage.js";
 import { randomUUID } from "node:crypto";
 import { createSecureQrToken } from "./radin-identity.js";
-import { recordCashLedgerOnce } from "./cash-ledger.js";
+import { recordCashLedgerOnce, requireCashLedgerSource } from "./cash-ledger.js";
 import { createJournalEntry, requirePostedJournalEntry } from "./journal-ledger.js";
 import { resolveFinanceCategoryAccountCode } from "./finance-category-account.js";
 import { calculateStoreCreditApplication, releaseReservedStoreCredit, lockCustomerStoreCredit} from "./store-credit.js";
@@ -6584,6 +6584,7 @@ app.patch("/admin/cash-ledger/:id/void",
       if (entry.transferGroupId || entry.entryType === "TRANSFER") {
         throw Object.assign(new Error("ابطال انتقال باید دوطرفه انجام شود."), { status: 409 });
       }
+      requireCashLedgerSource(entry);
 
       if (entry.sourceType === "MANUAL_CASH_LEDGER") {
         await reverseCashJournal(tx, {
@@ -6641,6 +6642,7 @@ app.patch("/admin/cash-ledger/transfers/:groupId/void",
         throw Object.assign(new Error("اسناد انتقال کامل یا قابل ابطال نیستند."), { status: 409 });
       }
 
+      pair.forEach(requireCashLedgerSource);
       if (pair.some(x => x.sourceType)) {
         if (!pair.every(x =>
           ["CASH_TRANSFER_OUT","CASH_TRANSFER_IN"].includes(x.sourceType) &&
