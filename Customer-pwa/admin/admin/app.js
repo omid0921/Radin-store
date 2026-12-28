@@ -5115,18 +5115,23 @@ async function customersPage() {
     }
   }
 
-  async function loadStatement(customerId) {
+  let activeStatementCustomerId = null;
+  let activeStatementOrderPage = 1;
+  async function loadStatement(customerId, page = 1) {
+    activeStatementCustomerId = customerId;
+    activeStatementOrderPage = Math.max(1, Number(page) || 1);
     statement.innerHTML = '<p class="muted">در حال دریافت صورتحساب...</p>';
 
     try {
       const data = await api(
-        "/admin/customers/" + encodeURIComponent(customerId) + "/statement"
+        "/admin/customers/" + encodeURIComponent(customerId) + "/statement?ordersPage=" + activeStatementOrderPage + "&ordersPageSize=25"
       );
 
       const customer = data.customer || {};
       const totals = data.totals || {};
       const events = data.events || [];
       const orders = data.orders || [];
+      const orderPagination = data.orderPagination || {};
       const openCheques = data.openCheques || [];
     const accountBalance = data.accountBalance || {};
     const returns = data.returns || [];
@@ -5190,6 +5195,11 @@ async function customersPage() {
                           </div>
                         </article>
                       `).join("") : '<p class="muted">سفارشی برای این مشتری ثبت نشده است.</p>'}
+                      ${orderPagination.total ? `<div class="radin-customer-pagination">
+                        <button type="button" class="btn alt" data-statement-order-page="${activeStatementOrderPage - 1}" ${orderPagination.hasPreviousPage ? "" : "disabled"}>سفارش‌های جدیدتر</button>
+                        <span>${orderPagination.total.toLocaleString("fa-IR")} سفارش · صفحه ${orderPagination.page.toLocaleString("fa-IR")} از ${orderPagination.totalPages.toLocaleString("fa-IR")}</span>
+                        <button type="button" class="btn alt" data-statement-order-page="${activeStatementOrderPage + 1}" ${orderPagination.hasNextPage ? "" : "disabled"}>سفارش‌های قدیمی‌تر</button>
+                      </div>` : ""}
                     </section>
 
                     <section class="radin-customer-history-section">
