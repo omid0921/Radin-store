@@ -825,15 +825,17 @@ async function loadProducts(){
   let activeFolderId=null;
 function folderIcon(name) {
  const n=String(name||"");
- if(/موبایل|گوشی|تلفن/.test(n))return "📱";
- if(/کامپیوتر|لپ.?تاپ|سخت.?افزار/.test(n))return "💻";
- if(/کنسول|بازی|گیم/.test(n))return "🎮";
- if(/دوربین|نظارتی|مداربسته/.test(n))return "📷";
- if(/شبکه|مودم|روتر/.test(n))return "🌐";
- if(/کابل|شارژر|برق/.test(n))return "🔌";
- if(/صدا|هدفون|هندزفری|اسپیکر/.test(n))return "🎧";
- if(/باتری|یو.?پی.?اس/.test(n))return "🔋";
- return "✨";
+ let paths;
+ if(/موبایل|گوشی|تلفن/.test(n)) paths='<rect x="20" y="7" width="24" height="50" rx="5"/><path d="M27 13h10M29 50h6"/><circle cx="32" cy="45" r="1"/>';
+ else if(/کامپیوتر|لپ.?تاپ|سخت.?افزار/.test(n)) paths='<rect x="11" y="10" width="42" height="31" rx="4"/><path d="M6 49h52l-5 5H11zM25 47h14"/>';
+ else if(/کنسول|بازی|گیم/.test(n)) paths='<path d="M17 23h30a9 9 0 0 1 8 12l-3 10a5 5 0 0 1-8 2l-7-6H27l-7 6a5 5 0 0 1-8-2L9 35a9 9 0 0 1 8-12Z"/><path d="M21 30v10m-5-5h10m17-3h.1m6 7h.1"/>';
+ else if(/دوربین|نظارتی|مداربسته/.test(n)) paths='<path d="M10 24h34l9 8-9 8H10z"/><circle cx="31" cy="32" r="8"/><path d="M17 40 13 52h24l-4-12M44 24l5-8"/>';
+ else if(/شبکه|مودم|روتر/.test(n)) paths='<circle cx="32" cy="14" r="5"/><circle cx="13" cy="47" r="5"/><circle cx="51" cy="47" r="5"/><path d="m29 19-13 23m19-23 13 23M18 47h28"/><path d="M26 14h-7m26 0h-7"/>';
+ else if(/کابل|شارژر|برق/.test(n)) paths='<path d="M24 10v15m16-15v15M19 25h26v8a13 13 0 0 1-13 13v8"/><path d="M28 10v8m8-8v8"/>';
+ else if(/صدا|هدفون|هندزفری|اسپیکر/.test(n)) paths='<path d="M12 34v-5a20 20 0 0 1 40 0v5"/><rect x="9" y="31" width="10" height="19" rx="4"/><rect x="45" y="31" width="10" height="19" rx="4"/><path d="M45 49c-2 5-7 7-14 7"/>';
+ else if(/باتری|یو.?پی.?اس/.test(n)) paths='<rect x="13" y="18" width="38" height="34" rx="5"/><path d="M25 18v-5h14v5m-8 8-6 11h8l-3 9 10-14h-8l3-6"/>';
+ else paths='<path d="M32 7 37 23 53 28 37 33 32 49 27 33 11 28 27 23z"/><path d="m49 43 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>';
+ return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+paths+'</svg>';
 }
   let folderHost=document.getElementById("productFolders");
   if(!folderHost){
@@ -871,7 +873,7 @@ function folderIcon(name) {
    const path=[];
    let current=categories.find(c=>c.id===activeFolderId);
    while(current){path.unshift(current);current=categories.find(c=>c.id===current.parentId);}
-   folderHost.innerHTML=query?'':'<div class="folder-breadcrumb">'+(activeFolderId?'<button type="button" data-product-folder-back>← بازگشت</button>':'')+'<button type="button" data-product-folder-root>همه پوشه‌ها</button>'+path.map(c=>'<span>‹</span><button type="button" data-open-product-folder="'+esc(c.id)+'">'+esc(c.name)+'</button>').join('')+'</div><div class="product-folder-grid">'+folders.map(c=>'<button type="button" class="product-folder" data-open-product-folder="'+esc(c.id)+'"><span class="folder-icon">'+folderIcon(c.name)+'</span><span class="folder-info"><strong>'+esc(c.name)+'</strong><small>'+categories.filter(x=>x.parentId===c.id&&x.isActive!==false).length+' زیرمجموعه · '+quantity(filtered.filter(p=>belongs(p,c.id)).length)+' محصول</small></span></button>').join('')+'</div>';
+   folderHost.innerHTML=query?'':'<div class="folder-breadcrumb">'+(activeFolderId?'<button type="button" data-product-folder-back>← بازگشت</button>':'')+'<button type="button" data-product-folder-root>همه پوشه‌ها</button>'+path.map(c=>'<span>‹</span><button type="button" data-open-product-folder="'+esc(c.id)+'">'+esc(c.name)+'</button>').join('')+'</div><div class="product-folder-grid">'+folders.map(c=>'<button type="button" class="product-folder" data-open-product-folder="'+esc(c.id)+'"><span class="folder-icon">'+folderIcon(c.name)+'</span><span class="folder-info"><strong>'+esc(c.name)+'</strong><small>'+categories.filter(x=>x.parentId===c.id&&x.isActive!==false).length+' زیرمجموعه · '+quantity(filtered.filter(p=>belongs(p,c.id)).length)+' محصول</small><span class="folder-open-hint">مشاهده محصولات <b aria-hidden="true">←</b></span></span></button>').join('')+'</div>';
    const visibleProducts=query?filtered:activeFolderId?filtered.filter(p=>(p.categoryId||p.category?.id)===activeFolderId):filtered.filter(p=>!(p.categoryId||p.category?.id));
    const canReorder=!query&&stock==="all";
 
