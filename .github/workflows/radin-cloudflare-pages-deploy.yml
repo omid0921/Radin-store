@@ -66,6 +66,25 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 pages deploy Customer-pwa --project-name=radin-store --branch=main
 
+      - name: Verify the production admin workspace shell
+        run: |
+          for attempt in 1 2 3 4 5 6 7 8; do
+            if curl --silent --show-error --fail "https://radin-store.pages.dev/admin/?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-admin.html &&
+               curl --silent --show-error --fail "https://radin-store.pages.dev/admin/admin/app.js?v=20261228-admin-workspace-restore-13&radin_verify=$GITHUB_SHA" --output /tmp/radin-production-admin.js; then
+              if grep -Fq 'admin-workspace-restore-13' /tmp/radin-production-admin.html &&
+                 grep -Fq 'id="adminNavigation"' /tmp/radin-production-admin.js &&
+                 grep -Fq 'id="adminNavToggle"' /tmp/radin-production-admin.js &&
+                 grep -Fq 'id="main"' /tmp/radin-production-admin.js; then
+                echo "Production admin login and responsive workspace shell assets are available."
+                exit 0
+              fi
+            fi
+            echo "Production admin assets are not updated yet (attempt $attempt/8)."
+            sleep 10
+          done
+          echo "::error::Production admin assets do not match the restored workspace release."
+          exit 1
+
       - name: Verify the production domain serves the deployed PWA
         env:
           EXPECTED_CACHE: radin-customer-v148-shipping-tracking
