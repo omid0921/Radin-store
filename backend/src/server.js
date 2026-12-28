@@ -6183,6 +6183,7 @@ const port = Number(process.env.PORT || 4000);
 
 // RADIN CASH ACCOUNTS AND LEDGER
 
+// All Radin monetary values are stored as integer tomans; never apply an implicit rial conversion.
 const cashAmount = value => {
   const raw = String(value ?? "").trim();
   if (!/^\d{1,18}$/.test(raw) || BigInt(raw) <= 0n) {
@@ -7743,6 +7744,7 @@ app.get("/admin/finance/report", requireAuth, allowRoles("OWNER", "ORDER_MANAGER
 
 // ===== RADIN SUPPLIER AND PURCHASE DRAFT API =====
 
+// Supplier invoice amounts use the same integer toman unit as product prices and cash-ledger entries.
 const supplierMoney = value => {
   const raw = String(value ?? "0").trim();
   if (!/^\d{1,18}$/.test(raw)) {
