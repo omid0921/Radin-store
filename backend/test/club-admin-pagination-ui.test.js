@@ -16,8 +16,13 @@ test("فهرست‌های باشگاه نام پارامتر صفحه و اند�
     ["/admin/club/news", "news"]
   ]) {
     assert.ok(server.includes(`parseClubAdminPagination(req.query, "${prefix}")`), path + " must parse its prefix");
-    assert.ok(app.includes(path + "?" + prefix + "Page="), path + " must send its page prefix");
-    assert.ok(app.includes(prefix + "PageSize="), path + " must send its page-size prefix");
+    if (prefix === "news") {
+      assert.ok(app.includes("newsPage: String(page)"));
+      assert.ok(app.includes("newsPageSize: String(pageSize)"));
+    } else {
+      assert.ok(app.includes(path + "?" + prefix + "Page="), path + " must send its page prefix");
+      assert.ok(app.includes(prefix + "PageSize="), path + " must send its page-size prefix");
+    }
   }
 });
 
