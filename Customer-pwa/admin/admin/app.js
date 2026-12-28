@@ -2132,6 +2132,10 @@ async function customerReturnsPage(){
  const main=document.getElementById("main");
  let returns=[];
  let orders=[];
+ let returnOrderPage=1;
+ const returnOrderPageSize=20;
+ let returnOrderSearch="";
+ let returnOrderPagination={page:1,pageSize:returnOrderPageSize,total:0,totalPages:0,hasPreviousPage:false,hasNextPage:false};
  let returnPage=1;
  const returnPageSize=25;
  let returnPagination={page:1,pageSize:returnPageSize,total:0,totalPages:1,hasPreviousPage:false,hasNextPage:false};
@@ -2165,15 +2169,22 @@ async function customerReturnsPage(){
 
  async function load(page=returnPage){
   returnPage=Number.isSafeInteger(page)&&page>0?page:1;
-  const [r,o]=await Promise.all([
-   api(`/admin/customer-returns?page=${returnPage}&pageSize=${returnPageSize}`),
-   api("/admin/orders")
-  ]);
+  const r=await api(`/admin/customer-returns?page=${returnPage}&pageSize=${returnPageSize}`);
   returns=Array.isArray(r.returns)?r.returns:[];
   returnPagination=r.pagination||returnPagination;
   returnSummary=r.summary||{};
-  const all=Array.isArray(o)?o:(o.orders||[]);
-  orders=all.filter(x=>x.status==="DELIVERED");
+ }
+ async function loadReturnOrders(page=returnOrderPage,search=returnOrderSearch){
+  returnOrderPage=Number.isSafeInteger(page)&&page>0?page:1;
+  returnOrderSearch=String(search||"").trim().slice(0,100);
+  const params=new URLSearchParams({
+   picker:"return",page:String(returnOrderPage),
+   pageSize:String(returnOrderPageSize),search:returnOrderSearch
+  });
+  const result=await api(`/admin/orders?${params.toString()}`);
+  orders=Array.isArray(result.items)?result.items:[];
+  returnOrderPagination=result.pagination||returnOrderPagination;
+  selectedOrderId="";
  }
 
  function createForm(){
@@ -2185,13 +2196,24 @@ async function customerReturnsPage(){
      <button class="btn alt" type="button" data-return-action="close-create">بستن</button>
     </div>
     <form data-return-create>
-     ${field("سفارش تحویل‌شده",`
-      <select name="orderId" id="returnOrderSelect" required>
-       <option value="">انتخاب سفارش</option>
-       ${orders.map(o=>`<option value="${esc(o.id)}" ${o.id===selectedOrderId?"selected":""}>
-        ${esc(o.orderNumber||o.id)} — ${esc(o.customerName||"مشتری")} — ${money(o.totalAmount)} تومان
-       </option>`).join("")}
-      </select>`)}
+     <div class="radin-return-order-picker">
+      <label class="radin-return-field">جست‌وجوی سفارش تحویل‌شده
+       <input id="returnOrderSearch" type="search" maxlength="100" value="${esc(returnOrderSearch)}" placeholder="شماره سفارش، نام یا شماره موبایل مشتری">
+      </label>
+      <button class="btn alt" type="button" data-return-action="search-orders">جست‌وجو</button>
+      <div class="radin-return-toolbar">
+       <button class="btn alt" type="button" data-return-action="previous-order-page" ${returnOrderPagination.hasPreviousPage?"":"disabled"}>سفارش‌های جدیدتر</button>
+       <span class="muted">${returnOrderPagination.total.toLocaleString("fa-IR")} سفارش · صفحه ${returnOrderPagination.page.toLocaleString("fa-IR")} از ${returnOrderPagination.totalPages.toLocaleString("fa-IR")}</span>
+       <button class="btn alt" type="button" data-return-action="next-order-page" ${returnOrderPagination.hasNextPage?"":"disabled"}>سفارش‌های قدیمی‌تر</button>
+      </div>
+      ${field("سفارش تحویل‌شده",`
+       <select name="orderId" id="returnOrderSelect" required>
+        <option value="">انتخاب سفارش از نتایج جست‌وجو</option>
+        ${orders.map(o=>`<option value="${esc(o.id)}" ${o.id===selectedOrderId?"selected":""}>
+         ${esc(o.orderNumber||o.id)} — ${esc(o.customerName||"مشتری")} — ${money(o.totalAmount)} تومان
+        </option>`).join("")}
+       </select>`)}
+     </div>
      ${field("علت کلی مرجوعی",'<textarea name="reason" required minlength="2" maxlength="500" rows="2" placeholder="علت درخواست مشتری"></textarea>')}
      ${field("توضیحات تکمیلی (اختیاری)",'<textarea name="note" maxlength="2000" rows="2" placeholder="توضیحات پرونده"></textarea>')}
      <div class="radin-return-items">
@@ -2370,7 +2392,10 @@ async function customerReturnsPage(){
   if(!b)return;
   const action=b.dataset.returnAction,id=b.dataset.id;
   try{
-   if(action==="new"){creating=true;selectedOrderId="";render();return;}
+   if(action==="new"){creating=true;await loadReturnOrders(1,"");render();return;}
+   if(action==="search-orders"){await loadReturnOrders(1,main.querySelector("#returnOrderSearch")?.value||"");render();return;}
+   if(action==="previous-order-page"){await loadReturnOrders(returnOrderPage-1);render();return;}
+   if(action==="next-order-page"){await loadReturnOrders(returnOrderPage+1);render();return;}
    if(action==="close-create"){creating=false;render();return;}
    if(action==="refresh"){await refresh();return;}
    if(action==="cancel"){
