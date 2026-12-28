@@ -6995,7 +6995,7 @@ const statementPanel = root.querySelector("#supplierStatementPanel");
     if (resetPage) supplierDirectoryPage = 1;
     const searchQuery = search ? "?search=" + encodeURIComponent(search) : "";
     const previousSupplierId = supplierSelect.value;
-    const optionsData = await request("/admin/suppliers" + searchQuery);
+    const optionsData = await request("/admin/suppliers?picker=true");
     suppliers = Array.isArray(optionsData) ? optionsData : (optionsData.suppliers || optionsData.items || []);
 
     supplierSelect.innerHTML =
