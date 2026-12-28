@@ -9135,12 +9135,15 @@ async function inventoryValuePage() {
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn alt" id="inventoryValueRefresh">به‌روزرسانی گزارش</button>
+          ${Number(summary.movementUnreconciledQuantity || 0) || Number(summary.movementExcessQuantity || 0) ? '<button class="btn alt" id="inventoryValueCount">رفتن به انبارگردانی و تطبیق موجودی</button>' : ''}
           <button class="btn" id="inventoryValueExport">خروجی CSV اکسل</button>
         </div>
       </section>
     `;
 
     document.getElementById("inventoryValueRefresh").onclick = inventoryValuePage;
+    const countButton = document.getElementById("inventoryValueCount");
+    if (countButton) countButton.onclick = inventoryCountsPage;
 
     document.getElementById("inventoryValueExport").onclick = () => {
       const headers = [
