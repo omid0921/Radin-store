@@ -15,10 +15,13 @@ test("automation run claims are shared across API instances and prevent duplicat
       create: async () => { calls.push({ type: "create" }); throw new Error("must not create a duplicate run"); }
     }
   };
-  const prisma = { $transaction: callback => callback(tx) };
+  let transactionOptions;
+  const prisma = { $transaction: (callback, options) => { transactionOptions = options; return callback(tx); } };
   const claimed = await claimClubAutomationRun(prisma, new Date("2026-12-27T10:00:00Z"));
 
   assert.equal(claimed, null);
+  assert.equal(transactionOptions.maxWait, 10000);
+  assert.equal(transactionOptions.timeout, 10000);
   assert.equal(calls[0].type, "lock");
   assert.match(calls[0].sql, /pg_advisory_xact_lock/);
   assert.match(calls[0].sql, /IS NULL AS lock_result_is_null/);
