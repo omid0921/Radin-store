@@ -127,3 +127,33 @@ test("زمان‌بندی از تاریخ فعلی برای همه عملیات 
     assert.equal(dateFilter.lte, now);
   }
 });
+
+test("حداقل فاصله اجرای باشگاه یک ساعت است و تنظیم قدیمی اصلاح می‌شود", async () => {
+  const startedAt = new Date("2026-12-27T12:00:00Z");
+  let updated = null;
+  let activeCheckCalled = false;
+  const tx = {
+    $queryRaw: async () => {},
+    clubAutomationSettings: {
+      findUnique: async () => ({
+        id: "global",
+        lastRunAt: new Date(startedAt.getTime() - 30 * 60_000),
+        intervalMinutes: 1
+      }),
+      update: async args => { updated = args; return {}; }
+    },
+    clubAutomationRun: {
+      updateMany: async () => ({ count: 0 }),
+      findFirst: async () => { activeCheckCalled = true; return null; },
+      create: async () => { throw new Error("نباید پیش از یک ساعت اجرای جدید ساخته شود."); }
+    }
+  };
+  const prisma = { $transaction: callback => callback(tx) };
+  const claimed = await claimClubAutomationRun(prisma, startedAt);
+  assert.equal(claimed, null);
+  assert.equal(activeCheckCalled, false);
+  assert.deepEqual(updated, {
+    where: { id: "global" },
+    data: { intervalMinutes: 60 }
+  });
+});
