@@ -7094,6 +7094,7 @@ app.post("/admin/finance/expenses/:id/post", requireAuth, allowRoles("OWNER"), a
     await createJournalEntry(tx, {
       sourceType: "OPERATING_EXPENSE",
       sourceId: current.id,
+      occurredAt: current.incurredAt,
       recordedById: req.staff.id,
       description: "ثبت تعهد هزینه: " + current.title,
       lines: [
@@ -7208,6 +7209,7 @@ app.post("/admin/finance/expenses/:id/payments", requireAuth, allowRoles("OWNER"
     await createJournalEntry(tx, {
       sourceType: "OPERATING_EXPENSE_SETTLEMENT",
       sourceId: payment.id,
+      occurredAt: paidAt,
       recordedById: req.staff.id,
       description: "پرداخت بدهی هزینه: " + expense.title,
       lines: [
@@ -7287,6 +7289,7 @@ app.post("/admin/finance/transactions", requireAuth, allowRoles("OWNER", "ORDER_
     await createJournalEntry(tx, {
       sourceType: "DIRECT_CASH_TRANSACTION",
       sourceId,
+      occurredAt,
       recordedById: req.staff.id,
       description,
       lines: category.kind === "INCOME"
@@ -7392,6 +7395,7 @@ app.post("/admin/finance/incomes/:id/post", requireAuth, allowRoles("OWNER"), as
     await createJournalEntry(tx, {
       sourceType: "OTHER_INCOME_ACCRUAL",
       sourceId: current.id,
+      occurredAt: current.incurredAt,
       recordedById: req.staff.id,
       description: "ثبت درآمد تعهدی: " + current.title,
       lines: [
@@ -7479,6 +7483,7 @@ app.post("/admin/finance/incomes/:id/receipts", requireAuth, allowRoles("OWNER",
     await createJournalEntry(tx, {
       sourceType: "INCOME_RECEIPT_SETTLEMENT",
       sourceId: receipt.id,
+      occurredAt: receivedAt,
       recordedById: req.staff.id,
       description: "دریافت درآمد: " + income.title,
       lines: [
@@ -8659,6 +8664,7 @@ const isCheque = body.method === "CHEQUE";
     await createJournalEntry(tx, {
       sourceType: isCheque ? "SUPPLIER_CHEQUE_ISSUED" : "SUPPLIER_PAYMENT",
       sourceId: payment.id,
+      occurredAt: payment.paidAt,
       recordedById: req.staff.id,
       description: isCheque ? "صدور چک پرداختی تأمین‌کننده" : "پرداخت به تأمین‌کننده",
       lines: [
