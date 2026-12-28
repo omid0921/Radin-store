@@ -6994,12 +6994,14 @@ const statementPanel = root.querySelector("#supplierStatementPanel");
   async function loadSuppliers(search = "", { resetPage = false } = {}) {
     if (resetPage) supplierDirectoryPage = 1;
     const searchQuery = search ? "?search=" + encodeURIComponent(search) : "";
+    const previousSupplierId = supplierSelect.value;
     const optionsData = await request("/admin/suppliers" + searchQuery);
     suppliers = Array.isArray(optionsData) ? optionsData : (optionsData.suppliers || optionsData.items || []);
 
     supplierSelect.innerHTML =
       '<option value="">انتخاب تأمین‌کننده</option>' +
       suppliers.map(s => `<option value="${safe(s.id)}">${safe(s.name)}</option>`).join("");
+    if (suppliers.some(s => s.id === previousSupplierId)) supplierSelect.value = previousSupplierId;
 
     const params = new URLSearchParams();
     if (search) params.set("search", search);
