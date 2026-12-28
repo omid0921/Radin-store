@@ -18,7 +18,7 @@ import { calculateStoreCreditApplication, releaseReservedStoreCredit, lockCustom
 import { calculateReferralCreditBalance, calculateReferralCreditReservation, calculateReferralCreditRefund, releaseReservedReferralCredit, spendReservedReferralCredit } from "./club-referral-credit.js";
 import { ensureChartOfAccounts } from "./chart-of-accounts.js";
 import { ensureCashAccountChartAccount } from "./cash-account-ledger.js";
-import { reverseCashJournal } from "./cash-account-ledger.js";
+import { reverseCashJournal, syncCashAccountChartName } from "./cash-account-ledger.js";
 import { calculateServiceFinancials, validateServicePaymentAmount } from "./service-payments.js";
 import { calculateInventoryMovementReconciliation } from "./inventory-movement-reconciliation.js";
 import { calculateReturnedCostSnapshot } from "./profit-calculation.js";
@@ -6350,9 +6350,15 @@ app.patch("/admin/cash-accounts/:id",
       throw Object.assign(new Error("اطلاعاتی برای ویرایش ارسال نشده است."), { status: 400 });
     }
 
-    const account = await prisma.cashAccount.update({
-      where: { id: req.params.id },
-      data
+    const account = await prisma.$transaction(async tx => {
+      const updated = await tx.cashAccount.update({
+        where: { id: req.params.id },
+        data
+      });
+      if (data.name !== undefined) {
+        await syncCashAccountChartName(tx, updated);
+      }
+      return updated;
     });
     return res.json({ account });
   })
