@@ -26,3 +26,31 @@ test("ورودی خالی را به معنی مرز نامحدود می‌گیر
   assert.equal(parseIsoDateBoundary(undefined), null);
   assert.equal(parseIsoDateBoundary(""), null);
 });
+
+
+test("بازه کامل را با روزهای تقویمی شامل ابتدا و انتها می‌سازد", async () => {
+  const { parseIsoDateRange } = await import("../src/finance-date-range.js");
+  const range = parseIsoDateRange("2026-12-01", "2026-12-28");
+  assert.equal(range.from.toISOString(), "2026-12-01T00:00:00.000Z");
+  assert.equal(range.toExclusive.toISOString(), "2026-12-29T00:00:00.000Z");
+});
+
+test("بازه‌های معکوس، هم‌روز و تاریخ نامعتبر را رد می‌کند", async () => {
+  const { parseIsoDateRange } = await import("../src/finance-date-range.js");
+  assert.equal(parseIsoDateRange("2026-12-29", "2026-12-28"), undefined);
+  assert.equal(parseIsoDateRange("2026-12-28", "2026-12-28"), undefined);
+  assert.equal(parseIsoDateRange("2026-02-31", "2026-03-01"), undefined);
+});
+
+test("بازه یک‌طرفه و بدون محدودیت را حفظ می‌کند", async () => {
+  const { parseIsoDateRange } = await import("../src/finance-date-range.js");
+  assert.deepEqual(parseIsoDateRange("2026-12-01", ""), {
+    from: new Date("2026-12-01T00:00:00.000Z"),
+    toExclusive: null
+  });
+  assert.deepEqual(parseIsoDateRange("", "2026-12-28"), {
+    from: null,
+    toExclusive: new Date("2026-12-29T00:00:00.000Z")
+  });
+  assert.deepEqual(parseIsoDateRange("", ""), { from: null, toExclusive: null });
+});
