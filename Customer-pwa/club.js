@@ -285,12 +285,12 @@
         <div class="club-member-grid">
           <article class="club-member-card">
             <div class="club-card-top"><span>خرید خرده‌فروشی</span><b>RADIN CLUB</b></div>
-            <div class="club-rate">۲۰٪ <small>از سود واقعی فاکتور</small></div>
+            <div class="club-rate">${window.RadinLocale.formatNumber(Number(data.retailRateBps || 2000) / 100)}٪ <small>از سود واقعی فاکتور</small></div>
             <p>پس از تحویل سفارش و قطعی‌شدن بهای تمام‌شده</p>
           </article>
           <article class="club-member-card">
             <div class="club-card-top"><span>خرید عمده‌فروشی</span><b>RADIN CLUB</b></div>
-            <div class="club-rate">۱۰٪ <small>از سود واقعی فاکتور</small></div>
+            <div class="club-rate">${window.RadinLocale.formatNumber(Number(data.wholesaleRateBps || 1000) / 100)}٪ <small>از سود واقعی فاکتور</small></div>
             <p>محاسبه مستقل برای هر فاکتور عمده</p>
           </article>
         </div>
