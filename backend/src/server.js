@@ -8566,28 +8566,12 @@ app.post("/admin/supplier-invoices/:id/post", requireAuth, allowRoles("OWNER", "
 
 const supplierPaymentAccount = async (tx, method) => {
   const type = method === "CASH" ? "CASH" : "BANK";
-  const accounts = await tx.cashAccount.findMany({
-    where: { type, isActive: true },
-    select: { id: true }
+  return resolveCashAccountForType(tx, type, {
+    missing: type === "CASH"
+      ? "حساب صندوق فعال برای ثبت پرداخت وجود ندارد."
+      : "حساب بانکی فعال برای ثبت پرداخت وجود ندارد.",
+    ambiguous: "برای این نوع پرداخت چند حساب فعال وجود دارد؛ ابتدا حساب پیش‌فرض را مشخص کنید."
   });
-
-  if (accounts.length === 0) {
-    throw Object.assign(
-      new Error(type === "CASH"
-        ? "حساب صندوق فعال برای ثبت پرداخت وجود ندارد."
-        : "حساب بانکی فعال برای ثبت پرداخت وجود ندارد."),
-      { status: 409 }
-    );
-  }
-
-  if (accounts.length > 1) {
-    throw Object.assign(
-      new Error("برای این نوع پرداخت چند حساب فعال وجود دارد؛ ابتدا حساب پیش‌فرض را مشخص کنید."),
-      { status: 409 }
-    );
-  }
-
-  return accounts[0].id;
 };
 
 const supplierInvoiceBalance = async (tx, supplierId) => {
