@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { linkedCashChartId, nextCashChartCode, syncCashAccountChartName } from "../src/cash-account-ledger.js";
+import { linkedCashChartId, nextCashChartCode, resolveCashAccountForType, syncCashAccountChartName } from "../src/cash-account-ledger.js";
 
 test("کد معین صندوق از حساب مادر ساخته می‌شود", () => {
   assert.equal(nextCashChartCode("1010", []), "10100001");
@@ -103,5 +103,76 @@ test("اتصال موجود با ماهیت بستانکار برای صندوق
   await assert.rejects(
     () => linkedCashChartId(tx, "cash-credit"),
     /اتصال حساب معین با نوع صندوق یا بانک سازگار نیست/
+  );
+});
+
+
+test("یک حساب فعال بدون توجه به پرچم پیش‌فرض قابل استفاده است", async () => {
+  const tx = {
+    cashAccount: {
+      async findMany() { return [{ id: "cash-only", isDefault: false }]; }
+    }
+  };
+  assert.equal(await resolveCashAccountForType(tx, "CASH"), "cash-only");
+});
+
+test("از میان چند حساب فعال، حساب پیش‌فرض انتخاب می‌شود", async () => {
+  const tx = {
+    cashAccount: {
+      async findMany() {
+        return [
+          { id: "cash-old", isDefault: false },
+          { id: "cash-default", isDefault: true },
+          { id: "cash-new", isDefault: false }
+        ];
+      }
+    }
+  };
+  assert.equal(await resolveCashAccountForType(tx, "CASH"), "cash-default");
+});
+
+test("وجود چند حساب فعال بدون پیش‌فرض با خطای روشن رد می‌شود", async () => {
+  const tx = {
+    cashAccount: {
+      async findMany() {
+        return [
+          { id: "bank-1", isDefault: false },
+          { id: "bank-2", isDefault: false }
+        ];
+      }
+    }
+  };
+  await assert.rejects(
+    () => resolveCashAccountForType(tx, "BANK"),
+    error => error.status === 409 && /حساب پیش‌فرض/.test(error.message)
+  );
+});
+
+test("نبود حساب فعال با خطای مناسب گزارش می‌شود", async () => {
+  const tx = {
+    cashAccount: {
+      async findMany() { return []; }
+    }
+  };
+  await assert.rejects(
+    () => resolveCashAccountForType(tx, "BANK", { missing: "حساب بانکی فعال وجود ندارد." }),
+    error => error.status === 409 && error.message === "حساب بانکی فعال وجود ندارد."
+  );
+});
+
+test("چند حساب با پرچم پیش‌فرض، انتخاب مبهم و ناسازگار محسوب می‌شوند", async () => {
+  const tx = {
+    cashAccount: {
+      async findMany() {
+        return [
+          { id: "bank-1", isDefault: true },
+          { id: "bank-2", isDefault: true }
+        ];
+      }
+    }
+  };
+  await assert.rejects(
+    () => resolveCashAccountForType(tx, "BANK"),
+    error => error.status === 409 && /حساب پیش‌فرض/.test(error.message)
   );
 });
