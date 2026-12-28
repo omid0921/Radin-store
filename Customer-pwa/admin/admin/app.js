@@ -5634,6 +5634,7 @@ async function cashAccountsPage() {
       form.reset();
       message("cashEntryMessage", "گردش مالی ثبت شد.");
       await loadAccounts();
+      entriesPage = 1;
       await loadEntries();
     } catch (error) {
       message("cashEntryMessage", error.message || "ثبت گردش انجام نشد.", true);
@@ -5655,6 +5656,7 @@ async function cashAccountsPage() {
       form.reset();
       message("cashTransferMessage", "انتقال وجه ثبت شد.");
       await loadAccounts();
+      entriesPage = 1;
       await loadEntries();
     } catch (error) {
       message("cashTransferMessage", error.message || "انتقال انجام نشد.", true);
