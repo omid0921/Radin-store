@@ -10560,10 +10560,13 @@ async function clubPointsPage() {
     PENDING:"در انتظار تأیید", POSTED:"قطعی", VOIDED:"باطل‌شده"
   };
   let data;
+  let requestsPage = 1;
+  let entriesPage = 1;
+  const pageSize = 50;
 
   async function load() {
     msg("در حال دریافت...");
-    data = await api("/admin/club/points");
+    data = await api("/admin/club/points?requestsPage=" + requestsPage + "&requestsPageSize=" + pageSize + "&entriesPage=" + entriesPage + "&entriesPageSize=" + pageSize);
     el("cpRules").innerHTML = "<h4>قوانین ثبت‌شده</h4>" +
       (data.rules || []).map(r => `
         <div class="panel">
@@ -10603,6 +10606,15 @@ async function clubPointsPage() {
           `<button class="btn alt" data-request="${esc(r.id)}" data-next="${st}">${label}</button>`
         ).join(" ")}
       </div>`).join("") || "<p>درخواستی وجود ندارد.</p>";
+    const requestMeta = data.requestsPagination || { page: requestsPage, total: data.requests?.length || 0, totalPages: 1 };
+    el("cpRequests").insertAdjacentHTML("beforeend", `
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <span class="muted">صفحه ${num(requestMeta.page)} از ${num(requestMeta.totalPages)} · ${num(requestMeta.total)} درخواست</span>
+        <div class="row" style="gap:8px">
+          <button class="btn alt" type="button" data-requests-page="prev" ${!requestMeta.hasPrevious ? "disabled" : ""}>قبلی</button>
+          <button class="btn alt" type="button" data-requests-page="next" ${!requestMeta.hasNext ? "disabled" : ""}>بعدی</button>
+        </div>
+      </div>`);
 
     el("cpEntries").innerHTML = (data.entries || []).map(e => `
       <div class="panel">
@@ -10611,10 +10623,31 @@ async function clubPointsPage() {
         ${e.status === "PENDING" && e.type === "CREDIT" ?
           `<button class="btn alt" data-approve="${esc(e.id)}">تأیید امتیاز</button>` : ""}
       </div>`).join("") || "<p>سابقه‌ای وجود ندارد.</p>";
+    const entryMeta = data.entriesPagination || { page: entriesPage, total: data.entries?.length || 0, totalPages: 1 };
+    el("cpEntries").insertAdjacentHTML("beforeend", `
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <span class="muted">صفحه ${num(entryMeta.page)} از ${num(entryMeta.totalPages)} · ${num(entryMeta.total)} سابقه</span>
+        <div class="row" style="gap:8px">
+          <button class="btn alt" type="button" data-entries-page="prev" ${!entryMeta.hasPrevious ? "disabled" : ""}>قبلی</button>
+          <button class="btn alt" type="button" data-entries-page="next" ${!entryMeta.hasNext ? "disabled" : ""}>بعدی</button>
+        </div>
+      </div>`);
     msg("اطلاعات به‌روزرسانی شد.");
   }
 
   el("cpRefresh").onclick = () => load().catch(e => msg(e.message));
+  el("cpRequests").onclick = event => {
+    const button = event.target.closest("[data-requests-page]");
+    if (!button || button.disabled) return;
+    requestsPage = Math.max(1, requestsPage + (button.dataset.requestsPage === "next" ? 1 : -1));
+    load().catch(e => msg(e.message));
+  };
+  el("cpEntries").onclick = event => {
+    const button = event.target.closest("[data-entries-page]");
+    if (!button || button.disabled) return;
+    entriesPage = Math.max(1, entriesPage + (button.dataset.entriesPage === "next" ? 1 : -1));
+    load().catch(e => msg(e.message));
+  };
 
   el("cpRuleForm").onsubmit = async ev => {
     ev.preventDefault();
