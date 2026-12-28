@@ -6268,7 +6268,7 @@ async function financePageBase() {
                 </div><button class="btn" data-expense-void="${esc(e.id)}">ابطال</button>` : "تسویه کامل"}
           </td>
         </tr>`;
-      }).join("")}</tbody></table></div>` + '<div class="radin-cash-pagination"><button class="btn alt" data-expense-prev ' + (pagination.hasPrevious ? "" : "disabled") + '>قبلی</button><span>صفحه ' + pagination.page + ' از ' + pagination.totalPages + ' · ' + pagination.totalCount + ' سند</span><button class="btn alt" data-expense-next ' + (pagination.hasNext ? "" : "disabled") + '>بعدی</button></div>');
+      }).join("")}</tbody></table></div>` + '<div class="radin-cash-pagination"><button class="btn alt" data-expense-prev ' + (pagination.hasPrevious ? "" : "disabled") + '>قبلی</button><span>صفحه ' + pagination.page + ' از ' + pagination.totalPages + ' · ' + pagination.totalCount + ' سند</span><button class="btn alt" data-expense-next ' + (pagination.hasNext ? "" : "disabled") + '>بعدی</button></div>';
     box.querySelector("[data-expense-prev]")?.addEventListener("click", () => { if (pagination.hasPrevious) { expenseRecordsPage--; loadExpenses().catch(e => alert(e.message)); } });
     box.querySelector("[data-expense-next]")?.addEventListener("click", () => { if (pagination.hasNext) { expenseRecordsPage++; loadExpenses().catch(e => alert(e.message)); } });
   }
