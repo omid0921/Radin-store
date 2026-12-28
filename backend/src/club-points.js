@@ -58,3 +58,27 @@ export function canRequestClubReward({ entries = [], pointsCost, stockQuantity, 
   }
   return { ok: true, available: balance.available, remaining: balance.available - cost };
 }
+
+export function summarizeClubPointGroups(groups = []) {
+  const totals = { earned: 0, spent: 0, reserved: 0 };
+  for (const group of groups) {
+    if (group.status !== "POSTED") continue;
+    const value = Number(group._sum?.amount ?? 0);
+    if (!Number.isSafeInteger(value) || value < 0) {
+      throw new Error("مجموع امتیازها نامعتبر است.");
+    }
+    if (group.type === "CREDIT") totals.earned += value;
+    else if (group.type === "DEBIT") totals.spent += value;
+    else if (group.type === "RESERVE") totals.reserved += value;
+    else if (group.type === "RELEASE") totals.reserved -= value;
+  }
+  if (![totals.earned, totals.spent, totals.reserved].every(Number.isSafeInteger) ||
+      totals.reserved < 0) {
+    throw new Error("وضعیت رزرو امتیازها نامعتبر است.");
+  }
+  const available = totals.earned - totals.spent - totals.reserved;
+  if (!Number.isSafeInteger(available) || available < 0) {
+    throw new Error("موجودی امتیاز نمی‌تواند منفی شود.");
+  }
+  return { ...totals, available };
+}
