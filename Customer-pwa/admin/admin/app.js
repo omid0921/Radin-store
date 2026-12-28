@@ -11291,7 +11291,7 @@ async function clubNewsPage() {
           <button class="btn alt" id="clubNewsRefresh">به‌روزرسانی</button>
         </div>
       </div>
-      <p class="muted">ترجمه با اعتبار AI Gateway انجام می‌شود؛ خبرها فقط برای تأیید آماده می‌شوند و بدون تأیید مدیریت منتشر نخواهند شد.</p>
+      <p class="muted">ترجمه با اعتبار پیش‌پرداختی AI Gateway انجام می‌شود و هزینه بر اساس مصرف مدل از اعتبار کم می‌شود؛ خبرها فقط برای تأیید آماده می‌شوند و بدون تأیید مدیریت منتشر نخواهند شد.</p>
       <div id="clubNewsItems"></div>
     </section>`;
 
