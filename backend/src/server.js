@@ -17,8 +17,7 @@ import { resolveFinanceCategoryAccountCode } from "./finance-category-account.js
 import { calculateStoreCreditApplication, releaseReservedStoreCredit, lockCustomerStoreCredit} from "./store-credit.js";
 import { calculateReferralCreditBalance, calculateReferralCreditReservation, calculateReferralCreditRefund, releaseReservedReferralCredit, spendReservedReferralCredit } from "./club-referral-credit.js";
 import { ensureChartOfAccounts } from "./chart-of-accounts.js";
-import { ensureCashAccountChartAccount, linkedCashChartId, resolveCashAccountForType } from "./cash-account-ledger.js";
-import { reverseCashJournal, syncCashAccountChartName } from "./cash-account-ledger.js";
+import { ensureCashAccountChartAccount, linkedCashChartId, resolveCashAccountForType, reverseCashJournal, syncCashAccountChartName } from "./cash-account-ledger.js";
 import { calculateServiceFinancials, validateServicePaymentAmount } from "./service-payments.js";
 import { calculateInventoryMovementReconciliation } from "./inventory-movement-reconciliation.js";
 import { calculateReturnedCostSnapshot } from "./profit-calculation.js";
@@ -6333,7 +6332,7 @@ app.get("/admin/cash-accounts",
   requireAuth, allowRoles("OWNER", "ORDER_MANAGER"),
   asyncRoute(async (req, res) => {
     const accounts = await prisma.cashAccount.findMany({
-      orderBy: [{ isActive: "desc" }, { createdAt: "asc" }]
+      orderBy: [{ isActive: "desc" }, { isDefault: "desc" }, { createdAt: "asc" }]
     });
     const result = await Promise.all(accounts.map(async account => ({
       ...account,
