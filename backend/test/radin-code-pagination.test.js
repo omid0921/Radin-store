@@ -20,7 +20,7 @@ test("Radin code directory supports stable pagination and complete counts", () =
 test("Radin code and unit history UI expose navigation beyond the former caps", () => {
   assert.match(admin, /pageSize:"50"/);
   assert.match(admin, /data-radin-codes-page=/);
-  assert.match(admin, /نمایش حداکثر ۳۰۰ تنوع/);
+  assert.doesNotMatch(admin, /نمایش حداکثر ۳۰۰ تنوع/);
   assert.match(admin, /history\?take=50&skip=/);
   assert.match(admin, /data-unit-history-page=/);
   assert.doesNotMatch(admin, /آخرین ۱۰۰ رویداد نمایش داده می‌شود/);
