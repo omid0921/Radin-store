@@ -1,9 +1,13 @@
 import { collectClubNews } from "./club-news-service.js";
+import { ensureDefaultClubActivityRules } from "./club-activity-rules.js";
 import { chooseClubContest, buildClubContest } from "./club-contest-bank.js";
 import { chooseClubPoll, buildClubPoll } from "./club-poll-bank.js";
 import { chooseClubProduct, buildClubProductContent } from "./club-product-content.js";
 import { dailyClubContent, clubContentDayRange } from "./club-content-bank.js";
 export async function runClubAutomation(prisma, now = new Date()) {
+  if (prisma.clubPointRule?.findMany && prisma.staff?.findFirst) {
+    await ensureDefaultClubActivityRules(prisma);
+  }
   const settings = await prisma.clubAutomationSettings?.findUnique?.({
     where: { id: "global" }
   });
