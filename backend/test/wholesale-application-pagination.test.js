@@ -11,6 +11,8 @@ test("wholesale applications support bounded pagination while preserving legacy 
   const route = server.slice(start, end);
   assert.notEqual(start, -1);
   assert.ok(route.includes("paginationRequested"));
+  assert.ok(route.includes("!/^\\d+$/.test(value)"));
+  assert.ok(!route.includes("!/^\\\\d+$/.test(value)"));
   assert.ok(route.includes('parsePositiveInteger(req.query.page, 1)'));
   assert.ok(route.includes("Math.min(100, parsePositiveInteger(req.query.pageSize, 25))"));
   assert.ok(route.includes("prisma.wholesaleApplication.count({ where })"));
