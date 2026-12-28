@@ -8038,7 +8038,7 @@ app.get("/admin/finance/receivables-payables", requireAuth, allowRoles("OWNER", 
     });
     const orderDebt = BigInt(account.outstandingReceivable);
     return {
-      id: customer.id, name: customer.name, mobile: customer.mobile,
+      id: customer.id, name: customer.fullName, mobile: customer.mobile,
       orderDebt: String(orderDebt), serviceDebt: "0",
       totalDebt: String(orderDebt),
       overpayment: account.customerOverpayment,
