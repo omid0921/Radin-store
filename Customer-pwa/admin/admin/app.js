@@ -10397,7 +10397,7 @@ async function clubContentPage() {
         <label>عنوان مطلب</label><input id="ccTitle" required minlength="3" maxlength="160">
         <label>نوع محتوا</label>
         <select id="ccType">
-          ${Object.entries(types).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}
+          ${Object.entries(types).filter(([k])=>!k.startsWith("AUTO_")).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}
         </select>
         <label>خلاصه کوتاه</label><textarea id="ccSummary" rows="2" maxlength="500"></textarea>
         <label>متن مطلب</label><textarea id="ccBody" rows="7" required minlength="10" maxlength="12000"></textarea>
