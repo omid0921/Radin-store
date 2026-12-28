@@ -64,6 +64,7 @@ test("شناسه حساب معین متصل به صندوق را برای ثبت
           chartAccount: {
             id: "chart-cash-1",
             type: "ASSET",
+            normalBalance: "DEBIT",
             parentId: "chart-1010"
           }
         };
@@ -71,4 +72,36 @@ test("شناسه حساب معین متصل به صندوق را برای ثبت
     }
   };
   assert.equal(await linkedCashChartId(tx, "cash-1"), "chart-cash-1");
+});
+
+
+test("اتصال موجود با ماهیت بستانکار برای صندوق یا بانک رد می‌شود", async () => {
+  const tx = {
+    chartAccount: {
+      async upsert({ where }) { return { id: `chart-${where.code}`, code: where.code }; },
+      async findUnique({ where }) {
+        return where.code === "1010" ? { id: "chart-1010" } : null;
+      }
+    },
+    cashAccount: {
+      async findUnique() {
+        return {
+          id: "cash-credit",
+          type: "CASH",
+          chartAccountId: "chart-wrong",
+          chartAccount: {
+            id: "chart-wrong",
+            type: "ASSET",
+            normalBalance: "CREDIT",
+            parentId: "chart-1010"
+          }
+        };
+      }
+    }
+  };
+
+  await assert.rejects(
+    () => linkedCashChartId(tx, "cash-credit"),
+    /اتصال حساب معین با نوع صندوق یا بانک سازگار نیست/
+  );
 });

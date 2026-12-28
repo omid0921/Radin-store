@@ -30,6 +30,7 @@ export async function ensureCashAccountChartAccount(tx, cashAccountId) {
   if (cash.chartAccount) {
     if (
       cash.chartAccount.type !== "ASSET" ||
+      cash.chartAccount.normalBalance !== "DEBIT" ||
       cash.chartAccount.parentId !== parent.id
     ) {
       throw new Error("اتصال حساب معین با نوع صندوق یا بانک سازگار نیست.");
