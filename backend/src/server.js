@@ -12789,6 +12789,16 @@ const clubContentData = input => {
 
 // گزارش و مدیریت امتیازها و جوایز باشگاه
 app.get("/admin/club/points", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const defaultRules = [
+    { key: "DAILY_QUIZ_CORRECT", title: "پاسخ درست پرسش روزانه", description: "یک‌بار در روز برای پاسخ درست پرسش روزانه باشگاه.", points: 5, dailyLimit: 1 },
+    { key: "CLUB_POLL_VOTE", title: "شرکت در نظرسنجی", description: "برای شرکت در نظرسنجی‌های فعال باشگاه.", points: 2, dailyLimit: 3 },
+    { key: "CLUB_CONTEST_CORRECT", title: "پاسخ درست مسابقه", description: "برای پاسخ درست به مسابقه‌های رسمی باشگاه.", points: 10, dailyLimit: 1 }
+  ];
+  await Promise.all(defaultRules.map(rule => prisma.clubPointRule.upsert({
+    where: { key: rule.key },
+    create: { ...rule, enabled: true, requiresApproval: false, maxPerCustomer: null, createdById: req.staff.id },
+    update: {}
+  })));
   const requestsPagination = parseClubAdminPagination(req.query, "requests");
   const entriesPagination = parseClubAdminPagination(req.query, "entries");
   const [rules, rewards, requests, requestCount, entries, entryCount] = await Promise.all([
@@ -12934,7 +12944,8 @@ app.post("/admin/club/points/grant", requireAuth, allowRoles("OWNER"), asyncRout
   const input = z.object({
     customerId: z.string().min(1),
     ruleId: z.string().min(1),
-    description: z.string().trim().max(300).optional()
+    description: z.string().trim().max(300).optional(),
+    idempotencyKey: z.string().trim().min(12).max(120).optional()
   }).parse(req.body);
 
   const entry = await prisma.$transaction(async tx => {
@@ -12947,25 +12958,34 @@ app.post("/admin/club/points/grant", requireAuth, allowRoles("OWNER"), asyncRout
     });
     if (!customer) throw Object.assign(new Error("مشتری پیدا نشد."), { status: 404 });
 
+    if (["DAILY_QUIZ_CORRECT", "CLUB_POLL_VOTE", "CLUB_CONTEST_CORRECT"].includes(rule.key)) {
+      throw Object.assign(new Error("امتیاز این فعالیت به‌صورت خودکار ثبت می‌شود و نباید دستی دوباره اعطا شود."), { status: 409 });
+    }
+    const idempotencyKey = input.idempotencyKey || "activity:" + randomUUID();
+    const existing = await tx.clubPointEntry.findUnique({ where: { idempotencyKey } });
+    if (existing) {
+      if (existing.customerId !== input.customerId || existing.sourceId !== rule.id || existing.sourceType !== "ACTIVITY_RULE") {
+        throw Object.assign(new Error("کلید درخواست امتیاز قبلاً برای عملیات دیگری استفاده شده است."), { status: 409 });
+      }
+      return existing;
+    }
     const where = {
       customerId: input.customerId,
       sourceType: "ACTIVITY_RULE",
       sourceId: rule.id,
-      status: "POSTED"
+      status: { in: ["POSTED", "PENDING"] }
     };
-    const previous = await tx.clubPointEntry.findMany({
-      where, select: { amount: true, createdAt: true }
-    });
-    if (rule.maxPerCustomer && previous.length >= rule.maxPerCustomer) {
+    const start = new Date();
+    start.setUTCHours(0, 0, 0, 0);
+    const [previousCount, todayCount] = await Promise.all([
+      tx.clubPointEntry.count({ where }),
+      tx.clubPointEntry.count({ where: { ...where, createdAt: { gte: start } } })
+    ]);
+    if (rule.maxPerCustomer && previousCount >= rule.maxPerCustomer) {
       throw Object.assign(new Error("سقف امتیاز این فعالیت برای این عضو تکمیل شده است."), { status: 409 });
     }
-    if (rule.dailyLimit) {
-      const start = new Date();
-      start.setHours(0, 0, 0, 0);
-      const today = previous.filter(x => x.createdAt >= start).length;
-      if (today >= rule.dailyLimit) {
-        throw Object.assign(new Error("سقف روزانه این فعالیت تکمیل شده است."), { status: 409 });
-      }
+    if (rule.dailyLimit && todayCount >= rule.dailyLimit) {
+      throw Object.assign(new Error("سقف روزانه این فعالیت تکمیل شده است."), { status: 409 });
     }
     return tx.clubPointEntry.create({
       data: {
@@ -12975,7 +12995,7 @@ app.post("/admin/club/points/grant", requireAuth, allowRoles("OWNER"), asyncRout
         amount: rule.points,
         sourceType: "ACTIVITY_RULE",
         sourceId: rule.id,
-        idempotencyKey: "activity:" + randomUUID(),
+        idempotencyKey,
         description: input.description || rule.title,
         actorId: req.staff.id
       }
@@ -13144,9 +13164,17 @@ app.patch("/admin/club/contests/:id", requireAuth, allowRoles("OWNER"), asyncRou
   const data = {};
   if (["DRAFT", "PUBLISHED", "CLOSED", "ARCHIVED"].includes(req.body.status)) data.status = req.body.status;
   if (req.body.title !== undefined || req.body.question !== undefined || req.body.options !== undefined || req.body.correctOptionIndex !== undefined || req.body.description !== undefined) {
-    if (current._count.submissions > 0) throw Object.assign(new Error("پس از شرکت کاربران، سؤال و پاسخ مسابقه قابل تغییر نیست."), { status: 409 });
+    const changesQuestion = ["question", "options", "correctOptionIndex"].some(key => key in req.body);
+    if (current._count.submissions > 0 && changesQuestion) {
+      throw Object.assign(new Error("پس از شرکت کاربران، سؤال، گزینه‌ها و پاسخ صحیح قفل می‌شوند؛ عنوان و توضیح همچنان قابل ویرایش‌اند."), { status: 409 });
+    }
     const merged = validateContestInput({ ...current, ...req.body });
-    Object.assign(data, merged);
+    if (current._count.submissions > 0) {
+      if ("title" in req.body) data.title = merged.title;
+      if ("description" in req.body) data.description = merged.description;
+    } else {
+      Object.assign(data, merged);
+    }
   }
   for (const key of ["startsAt", "endsAt"]) {
     if (key in req.body) {
@@ -13304,6 +13332,15 @@ app.patch("/admin/club/polls/:id", requireAuth, allowRoles("OWNER"), asyncRoute(
     throw Object.assign(new Error("زمان پایان باید بعد از زمان شروع باشد."),{status:400});
   if(input.options && current.status!=="DRAFT" && current.status!=="PUBLISHED")
     throw Object.assign(new Error("گزینه‌های نظرسنجی بسته‌شده یا آرشیوشده قابل تغییر نیستند."),{status:409});
+  if (input.options && JSON.stringify(input.options) !== JSON.stringify(current.options)) {
+    const voteCount = await prisma.clubPollVote.count({ where: { pollId: current.id } });
+    if (voteCount > 0) {
+      throw Object.assign(new Error("پس از ثبت رأی کاربران، گزینه‌های نظرسنجی قابل تغییر نیستند تا نتیجه رأی‌ها مخدوش نشود."), { status: 409 });
+    }
+  }
+  if (input.status === "PUBLISHED" && end && end <= new Date()) {
+    throw Object.assign(new Error("برای انتشار نظرسنجی، زمان پایان باید در آینده باشد."), { status: 400 });
+  }
   const data={...input};
   if("startsAt" in input)data.startsAt=start;
   if("endsAt" in input)data.endsAt=end;
@@ -13472,7 +13509,7 @@ app.get("/admin/club/automation", requireAuth, allowRoles("OWNER"), asyncRoute(a
   const [settings, runs, total] = await Promise.all([
     prisma.clubAutomationSettings.upsert({
       where: { id: "global" },
-      create: { id: "global" },
+      create: { id: "global", intervalMinutes: 60 },
       update: {}
     }),
     prisma.clubAutomationRun.findMany({
@@ -13492,7 +13529,7 @@ app.patch("/admin/club/automation", requireAuth, allowRoles("OWNER"), asyncRoute
     pollsEnabled: z.boolean().optional(),
     contestsEnabled: z.boolean().optional(),
     newsEnabled: z.boolean().optional(),
-    intervalMinutes: z.coerce.number().int().min(1).max(60).optional()
+    intervalMinutes: z.coerce.number().int().min(60).max(1440).optional()
   }).strict().refine(x => Object.keys(x).length > 0).parse(req.body);
 
   const settings = await prisma.clubAutomationSettings.upsert({
