@@ -70,8 +70,8 @@ jobs:
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
             if curl --silent --show-error --fail "https://radin-store.pages.dev/admin/?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-admin.html &&
-               curl --silent --show-error --fail "https://radin-store.pages.dev/admin/admin/app.js?v=20261228-admin-cash-void-14&radin_verify=$GITHUB_SHA" --output /tmp/radin-production-admin.js; then
-              if grep -Fq 'admin-cash-void-14' /tmp/radin-production-admin.html &&
+               curl --silent --show-error --fail "https://radin-store.pages.dev/admin/admin/app.js?v=20261228-admin-tehran-finance-dates-15&radin_verify=$GITHUB_SHA" --output /tmp/radin-production-admin.js; then
+              if grep -Fq 'admin-tehran-finance-dates-15' /tmp/radin-production-admin.html &&
                  grep -Fq 'id="adminNavigation"' /tmp/radin-production-admin.js &&
                  grep -Fq 'id="adminNavToggle"' /tmp/radin-production-admin.js &&
                  grep -Fq 'id="main"' /tmp/radin-production-admin.js; then
