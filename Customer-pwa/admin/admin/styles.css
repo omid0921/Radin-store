@@ -4424,3 +4424,96 @@ body:has(.radin-admin-navigation) #app{width:min(100%,1600px)!important;max-widt
  #main .dashboard-stats,#main .dashboard-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 @media(prefers-reduced-motion:reduce){.radin-admin-sidebar,.radin-admin-nav-items>.btn{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* RADIN COMMAND CENTER — operational dashboard */
+.radin-command-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:188px;overflow:hidden;padding:28px 30px;margin:0 0 18px;border:1px solid #e8dfd1;border-radius:22px;background:linear-gradient(112deg,#fff 0%,#fffaf1 52%,#f3eadc 100%);box-shadow:0 12px 30px rgba(80,64,43,.055)}
+.radin-command-copy{position:relative;z-index:2;max-width:620px}
+.radin-command-eyebrow{display:block;color:#a66b3f;font-size:9px;font-weight:900;letter-spacing:1.4px}
+.radin-command-copy h2{margin:8px 0 7px;color:#2d4035;font-size:clamp(22px,3vw,31px);font-weight:950}
+.radin-command-copy p{margin:0;color:#778279;font-size:12px;line-height:2}
+.radin-command-actions{position:relative;z-index:2;display:flex;gap:9px;flex-wrap:wrap}
+.radin-command-actions .btn{min-height:43px}
+.radin-command-mark{position:absolute;left:8%;top:50%;width:150px;height:150px;transform:translateY(-50%);border:1px solid rgba(183,139,92,.16);border-radius:50%;display:grid;place-items:center}
+.radin-command-mark:before,.radin-command-mark:after{content:"";position:absolute;inset:13px;border:1px solid rgba(183,139,92,.18);border-radius:50%}
+.radin-command-mark:after{inset:28px}
+.radin-command-mark span{display:grid;place-items:center;width:62px;height:62px;border-radius:21px;color:#fff;background:linear-gradient(145deg,#d9a36c,#9b6039);font-size:35px;font-weight:950;box-shadow:0 8px 20px rgba(145,91,49,.2)}
+.radin-command-mark i,.radin-command-mark b{position:absolute;width:9px;height:9px;border-radius:50%;background:#c78b55}
+.radin-command-mark i{top:12px;right:35px}.radin-command-mark b{bottom:19px;left:23px;background:#a7bba9}
+.radin-command-section{padding:21px;margin:0 0 17px;border:1px solid #e8ece8;border-radius:19px;background:#fff;box-shadow:0 7px 22px rgba(40,57,46,.035)}
+.radin-command-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.radin-command-section-head h3{margin:4px 0 0;color:#34473b;font-size:16px;font-weight:950}
+.radin-command-section-head p{margin:5px 0 0;color:#89948c;font-size:10px}
+.radin-live-indicator{display:inline-flex;align-items:center;gap:7px;color:#718177;font-size:10px}
+.radin-live-indicator:before{content:"";width:7px;height:7px;border-radius:50%;background:#6eaa7a;box-shadow:0 0 0 4px #eaf4eb}
+.radin-command-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.radin-metric-card{position:relative;min-width:0;padding:16px;border:1px solid #e9eee9;border-radius:15px;background:#fbfcfa}
+.radin-metric-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#6e7c72;font-size:11px;font-weight:750}
+.radin-metric-top i{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;font-size:17px;font-style:normal;font-weight:900}
+.radin-metric-card>strong{display:block;margin:11px 0 4px;color:#2f4136;font-size:27px;font-weight:950;line-height:1.2;font-variant-numeric:tabular-nums}
+.radin-metric-card>small{color:#879188;font-size:9px}
+.radin-metric-card.sand .radin-metric-top i{color:#a46b3c;background:#f6eadb}
+.radin-metric-card.lavender .radin-metric-top i{color:#8174a7;background:#efedf8}
+.radin-metric-card.mint .radin-metric-top i{color:#52896a;background:#e8f3eb}
+.radin-metric-card.rose .radin-metric-top i{color:#b46b65;background:#f8eae8}
+.radin-metric-card.amber .radin-metric-top i{color:#a17a36;background:#f8f0df}
+.radin-metric-card.blue .radin-metric-top i{color:#5d83a4;background:#eaf1f7}
+.radin-command-workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;align-items:stretch}
+.radin-command-workspace>.radin-command-section{margin:0 0 17px}
+.radin-priority-list{display:flex;flex-direction:column;gap:9px}
+.radin-priority-item{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #edf0ec;border-radius:13px;background:#fcfdfb}
+.radin-priority-item>div{flex:1;min-width:0}
+.radin-priority-item strong{display:block;color:#405046;font-size:11px}
+.radin-priority-item small{display:block;margin-top:4px;color:#879188;font-size:9px;line-height:1.8}
+.radin-priority-symbol{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:10px;color:#8b7044;background:#f5efdf;font-weight:950}
+.radin-priority-item.is-danger .radin-priority-symbol{color:#b36b62;background:#faecea}
+.radin-priority-item.is-info .radin-priority-symbol{color:#5c83a2;background:#eaf2f8}
+.radin-priority-item .btn{min-height:34px;padding:6px 9px!important;white-space:nowrap;font-size:9px!important}
+.radin-priority-clear{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid #e4eee5;border-radius:13px;background:#f6fbf6}
+.radin-priority-clear>span{display:grid;place-items:center;flex:0 0 35px;height:35px;border-radius:50%;color:#4d8c60;background:#e4f2e7;font-size:20px;font-weight:900}
+.radin-priority-clear strong,.radin-priority-clear small{display:block}
+.radin-priority-clear strong{color:#3f6849;font-size:11px}
+.radin-priority-clear small{margin-top:5px;color:#809287;font-size:9px}
+.radin-shortcut-grid{display:flex;flex-direction:column;gap:8px}
+.radin-shortcut{display:flex;align-items:center;gap:10px;width:100%;padding:11px;border:1px solid #e9eee9;border-radius:13px;background:#fff;text-align:right;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.radin-shortcut:hover{border-color:#d8c3a9;background:#fffaf4;transform:translateX(-2px)}
+.radin-shortcut-icon{display:grid;place-items:center;flex:0 0 35px;height:35px;border-radius:11px;color:#98653e;background:#f6eee3;font-size:18px}
+.radin-shortcut>span:nth-child(2){flex:1;min-width:0}
+.radin-shortcut strong,.radin-shortcut small{display:block}
+.radin-shortcut strong{color:#405046;font-size:11px}
+.radin-shortcut small{margin-top:4px;color:#879188;font-size:9px}
+.radin-shortcut>b{color:#a18a70;font-size:16px}
+.radin-recent-orders{display:flex;flex-direction:column;gap:8px}
+.radin-recent-order{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:13px;padding:12px 14px;border:1px solid #edf0ed;border-radius:12px;background:#fcfdfc}
+.radin-recent-order-main{min-width:0}
+.radin-recent-order-main strong,.radin-recent-order-main small{display:block}
+.radin-recent-order-main strong{color:#3e5145;font-size:11px}
+.radin-recent-order-main small{margin-top:5px;color:#89948c;font-size:9px}
+.radin-order-status{padding:5px 9px;border-radius:20px;color:#826d49;background:#f7f1e5;font-size:9px;white-space:nowrap}
+.radin-recent-amount{color:#405046;font-size:11px;white-space:nowrap}
+.radin-command-empty,.radin-command-loading,.radin-command-error{padding:18px;text-align:center;color:#879188;font-size:11px}
+.radin-command-empty>span{display:block;margin-bottom:8px;color:#b8a58d;font-size:25px}
+.radin-command-empty strong,.radin-command-empty small{display:block}
+.radin-command-empty strong{color:#58685d}
+.radin-command-empty small{margin-top:5px;font-size:9px}
+.radin-command-error{color:#a75d55}
+@media(max-width:950px){.radin-command-workspace{grid-template-columns:1fr}.radin-command-workspace>.radin-command-section{margin-bottom:0}}
+@media(max-width:680px){
+ .radin-command-hero{align-items:flex-start;flex-direction:column;padding:21px 18px;min-height:0}
+ .radin-command-mark{left:-22px;top:24px;transform:none;opacity:.5}
+ .radin-command-copy,.radin-command-actions{width:100%}
+ .radin-command-actions .btn{flex:1}
+ .radin-command-section{padding:15px}
+ .radin-command-section-head{align-items:flex-start}
+ .radin-command-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .radin-metric-card{padding:12px}
+ .radin-metric-card>strong{font-size:23px}
+ .radin-command-section-head h3{font-size:14px}
+ .radin-live-indicator{font-size:8px}
+ .radin-priority-item{align-items:flex-start;flex-wrap:wrap}
+ .radin-priority-item>div{flex:1 1 calc(100% - 45px)}
+ .radin-priority-item .btn{margin-right:42px}
+ .radin-recent-order{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .radin-recent-amount{grid-column:1/-1;text-align:left}
+ .radin-command-recent .radin-command-section-head{flex-wrap:wrap}
+}
