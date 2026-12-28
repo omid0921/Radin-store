@@ -6129,10 +6129,15 @@ async function financePageBase() {
 
   const financeSettlementRequestKeys = new Map();
 
+  let incomeRecordsPage = 1;
+  let expenseRecordsPage = 1;
+  const financeRecordsPageSize = 50;
+
   async function loadIncomes() {
     const box = $("incomeRecordsList");
-    const data = await api("/admin/finance/incomes");
+    const data = await api("/admin/finance/incomes?page=" + incomeRecordsPage + "&pageSize=" + financeRecordsPageSize);
     const rows = data.incomes || [];
+    const pagination = data.pagination || { page: incomeRecordsPage, totalCount: rows.length, totalPages: 1, hasPrevious: false, hasNext: false };
     const money = n => Number(n || 0).toLocaleString("fa-IR");
     const labels = {
       DRAFT:"پیش‌نویس", UNRECEIVED:"وصول‌نشده",
@@ -6169,7 +6174,9 @@ async function financePageBase() {
           <td>${money(b.remaining)}</td><td>${x.dueAt ? esc(String(x.dueAt).slice(0,10)) : "—"}</td>
           <td>${x.status === "VOIDED" ? "باطل‌شده" : labels[x.status === "DRAFT" ? "DRAFT" : b.status] || "ثبت‌شده"}</td>
           <td>${history}</td><td>${actions}</td></tr>`;
-      }).join("")}</tbody></table></div>`);
+      }).join("")}</tbody></table></div>` + '<div class="radin-cash-pagination"><button class="btn alt" data-income-prev ' + (pagination.hasPrevious ? "" : "disabled") + '>قبلی</button><span>صفحه ' + pagination.page + ' از ' + pagination.totalPages + ' · ' + pagination.totalCount + ' سند</span><button class="btn alt" data-income-next ' + (pagination.hasNext ? "" : "disabled") + '>بعدی</button></div>');
+    box.querySelector("[data-income-prev]")?.addEventListener("click", () => { if (pagination.hasPrevious) { incomeRecordsPage--; loadIncomes().catch(e => alert(e.message)); } });
+    box.querySelector("[data-income-next]")?.addEventListener("click", () => { if (pagination.hasNext) { incomeRecordsPage++; loadIncomes().catch(e => alert(e.message)); } });
   }
 
   $("incomeRecordForm").onsubmit = async ev => {
@@ -6222,8 +6229,9 @@ async function financePageBase() {
 
   async function loadExpenses() {
     const box = $("expenseRecordsList");
-    const data = await api("/admin/finance/expenses");
+    const data = await api("/admin/finance/expenses?page=" + expenseRecordsPage + "&pageSize=" + financeRecordsPageSize);
     const rows = data.expenses || [];
+    const pagination = data.pagination || { page: expenseRecordsPage, totalCount: rows.length, totalPages: 1, hasPrevious: false, hasNext: false };
     if (!rows.length) {
       box.innerHTML = '<p class="muted">هنوز هزینه‌ای ثبت نشده است.</p>';
       return;
@@ -6260,7 +6268,9 @@ async function financePageBase() {
                 </div><button class="btn" data-expense-void="${esc(e.id)}">ابطال</button>` : "تسویه کامل"}
           </td>
         </tr>`;
-      }).join("")}</tbody></table></div>`;
+      }).join("")}</tbody></table></div>` + '<div class="radin-cash-pagination"><button class="btn alt" data-expense-prev ' + (pagination.hasPrevious ? "" : "disabled") + '>قبلی</button><span>صفحه ' + pagination.page + ' از ' + pagination.totalPages + ' · ' + pagination.totalCount + ' سند</span><button class="btn alt" data-expense-next ' + (pagination.hasNext ? "" : "disabled") + '>بعدی</button></div>';
+    box.querySelector("[data-expense-prev]")?.addEventListener("click", () => { if (pagination.hasPrevious) { expenseRecordsPage--; loadExpenses().catch(e => alert(e.message)); } });
+    box.querySelector("[data-expense-next]")?.addEventListener("click", () => { if (pagination.hasNext) { expenseRecordsPage++; loadExpenses().catch(e => alert(e.message)); } });
   }
 
   $("expenseRecordForm").onsubmit = async ev => {

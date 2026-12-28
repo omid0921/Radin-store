@@ -7175,12 +7175,13 @@ app.patch("/admin/finance/categories/:id", requireAuth, allowRoles("OWNER"), asy
 
 
 app.get("/admin/finance/expenses", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
-  const rows = await prisma.expenseRecord.findMany({
-    where: req.query.status ? { status: String(req.query.status) } : {},
-    include: { category: true, payments: { include: { account: true } } },
-    orderBy: { incurredAt: "desc" },
-    take: 100
-  });
+  const where = req.query.status ? { status: String(req.query.status) } : {};
+  const page = Math.max(1, Number.parseInt(req.query.page || "1", 10) || 1);
+  const pageSize = Math.min(100, Math.max(1, Number.parseInt(req.query.pageSize || "50", 10) || 50));
+  const [rows, totalCount] = await Promise.all([
+    prisma.expenseRecord.findMany({ where, include: { category: true, payments: { include: { account: true } } }, orderBy: [{ incurredAt: "desc" }, { id: "desc" }], skip: (page - 1) * pageSize, take: pageSize }),
+    prisma.expenseRecord.count({ where })
+  ]);
   const { calculateExpenseBalance } = await import("./expense-balance.js");
   res.json({ expenses: rows.map(e => {
     const balance = calculateExpenseBalance(e);
@@ -7194,7 +7195,7 @@ app.get("/admin/finance/expenses", requireAuth, allowRoles("OWNER", "ORDER_MANAG
         status: balance.status
       }
     };
-  }) });
+  }) , pagination: { page, pageSize, totalCount, totalPages: Math.max(1, Math.ceil(totalCount / pageSize)), hasPrevious: page > 1, hasNext: page * pageSize < totalCount } });
 }));
 
 app.post("/admin/finance/expenses", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
@@ -7545,11 +7546,13 @@ app.post("/admin/finance/transactions", requireAuth, allowRoles("OWNER", "ORDER_
 
 
 app.get("/admin/finance/incomes", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
-  const rows = await prisma.incomeRecord.findMany({
-    where: req.query.status ? { status: String(req.query.status) } : {},
-    include: { category: true, receipts: { include: { account: true } } },
-    orderBy: { incurredAt: "desc" }, take: 200
-  });
+  const where = req.query.status ? { status: String(req.query.status) } : {};
+  const page = Math.max(1, Number.parseInt(req.query.page || "1", 10) || 1);
+  const pageSize = Math.min(100, Math.max(1, Number.parseInt(req.query.pageSize || "50", 10) || 50));
+  const [rows, totalCount] = await Promise.all([
+    prisma.incomeRecord.findMany({ where, include: { category: true, receipts: { include: { account: true } } }, orderBy: [{ incurredAt: "desc" }, { id: "desc" }], skip: (page - 1) * pageSize, take: pageSize }),
+    prisma.incomeRecord.count({ where })
+  ]);
   const { calculateIncomeBalance } = await import("./income-balance.js");
   res.json({ incomes: rows.map(x => {
     const b = calculateIncomeBalance(x);
@@ -7557,7 +7560,7 @@ app.get("/admin/finance/incomes", requireAuth, allowRoles("OWNER", "ORDER_MANAGE
       receipts: x.receipts.map(r => ({ ...r, amount: r.amount.toString() })),
       balance: { received: b.received.toString(), remaining: b.remaining.toString(), status: b.status }
     };
-  }) });
+  }) , pagination: { page, pageSize, totalCount, totalPages: Math.max(1, Math.ceil(totalCount / pageSize)), hasPrevious: page > 1, hasNext: page * pageSize < totalCount } });
 }));
 
 app.post("/admin/finance/incomes", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
