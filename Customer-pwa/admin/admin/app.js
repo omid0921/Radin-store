@@ -245,6 +245,93 @@ function initRadinFxMarket(){
 }
 
 async function dashboard(){
+ app.innerHTML=`
+ <header class="header">
+  <div><h1>پنل مدیریت رادین</h1><div class="muted">انتخاب هوشمندانه، خرید مطمئن</div></div>
+  <div class="radin-header-actions"><button class="btn alt radin-mobile-nav-toggle" id="adminNavToggle" type="button" aria-expanded="false" aria-controls="adminNavigation">☰ بخش‌ها</button><button class="btn alt" id="logout">خروج از حساب</button></div>
+ </header>
+ <div class="radin-admin-shell"><aside class="radin-admin-sidebar"><div class="radin-sidebar-brand"><span class="radin-sidebar-mark">ر</span><div><strong>رادین</strong><small>مرکز مدیریت</small></div></div>
+ <nav id="adminNavigation" class="radin-admin-navigation" aria-label="بخش‌های مدیریت رادین">
+  <section class="radin-admin-nav-group radin-nav-sales">
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('store')}</span><div><strong>فروشگاه و سفارش‌ها</strong><small>مدیریت کالا، فروش و درخواست‌های مشتریان</small></div></div>
+   <div class="radin-admin-nav-items">
+    <button class="btn active" id="homeTab"><span class="radin-nav-item-icon">${adminIcon('home')}</span><span class="radin-nav-item-label">نمای کلی</span></button><button class="btn alt" id="productsTab"><span class="radin-nav-item-icon">${adminIcon('products')}</span><span class="radin-nav-item-label">محصولات</span></button><button class="btn alt" id="categoriesTab"><span class="radin-nav-item-icon">${adminIcon('categories')}</span><span class="radin-nav-item-label">دسته‌بندی‌ها</span></button><button class="btn alt" id="ordersTab"><span class="radin-nav-item-icon">${adminIcon('orders')}</span><span class="radin-nav-item-label">سفارش‌ها</span></button><button class="btn alt" id="customerReturnsTab"><span class="radin-nav-item-icon">${adminIcon('returns')}</span><span class="radin-nav-item-label">مرجوعی مشتریان</span></button><button class="btn alt" id="posTab"><span class="radin-nav-item-icon">${adminIcon('pos')}</span><span class="radin-nav-item-label">صندوق فروش</span></button><button class="btn alt" id="comboBasketsTab"><span class="radin-nav-item-icon">${adminIcon('baskets')}</span><span class="radin-nav-item-label">سبدهای آماده</span></button><button class="btn alt" id="pricingTab"><span class="radin-nav-item-icon">${adminIcon('pricing')}</span><span class="radin-nav-item-label">تنظیمات قیمت</span></button>
+   </div>
+  </section>
+  <section class="radin-admin-nav-group radin-nav-inventory">
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('warehouse')}</span><div><strong>انبار و تأمین کالا</strong><small>کنترل موجودی، خرید و گردش کالا</small></div></div>
+   <div class="radin-admin-nav-items">
+    <button class="btn alt" id="suppliersTab"><span class="radin-nav-item-icon">${adminIcon('warehouse')}</span><span class="radin-nav-item-label">تأمین‌کنندگان</span></button><button class="btn alt" id="inventoryCountTab"><span class="radin-nav-item-icon">${adminIcon('inventoryCount')}</span><span class="radin-nav-item-label">انبارگردانی</span></button><button class="btn alt" id="inventoryMovementTab"><span class="radin-nav-item-icon">${adminIcon('movement')}</span><span class="radin-nav-item-label">گردش سرمایه انبار</span></button><button class="btn alt" id="inventoryValueTab"><span class="radin-nav-item-icon">${adminIcon('inventoryValue')}</span><span class="radin-nav-item-label">ارزش موجودی</span></button>
+   </div>
+  </section>
+  <section class="radin-admin-nav-group radin-nav-finance">
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('finance')}</span><div><strong>مالی و حسابداری</strong><small>صندوق، چک‌ها و گزارش‌های مالی</small></div></div>
+   <div class="radin-admin-nav-items">
+    <button class="btn alt radin-cheques-dashboard-button" id="chequesTab"><span class="radin-nav-item-icon">${adminIcon('cheque')}</span><span class="radin-nav-item-label">دفتر چک</span><span id="chequesDashboardBadge" class="radin-cheques-dashboard-badge">…</span></button><button class="btn alt" id="cashAccountsTab"><span class="radin-nav-item-icon">${adminIcon('wallet')}</span><span class="radin-nav-item-label">صندوق و بانک</span></button><button class="btn alt" id="financeTab"><span class="radin-nav-item-icon">${adminIcon('finance')}</span><span class="radin-nav-item-label">درآمد و هزینه</span></button><button class="btn alt" id="chartOfAccountsTab"><span class="radin-nav-item-icon">${adminIcon('ledger')}</span><span class="radin-nav-item-label">کدینگ حساب‌ها</span></button><button class="btn alt" id="financialStatementsTab"><span class="radin-nav-item-icon">${adminIcon('statements')}</span><span class="radin-nav-item-label">صورت‌های مالی</span></button><button class="btn alt" id="receivablesPayablesTab"><span class="radin-nav-item-icon">${adminIcon('receivables')}</span><span class="radin-nav-item-label">بدهکاران و بستانکاران</span></button>
+   </div>
+  </section>
+  <section class="radin-admin-nav-group radin-nav-people">
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('customers')}</span><div><strong>مشتریان و باشگاه رادین</strong><small>ارتباط با مشتریان و مدیریت باشگاه</small></div></div>
+   <div class="radin-admin-nav-items">
+    <button class="btn alt" id="customersTab" onclick="customersPage()"><span class="radin-nav-item-icon">${adminIcon('customers')}</span><span class="radin-nav-item-label">مدیریت مشتریان</span></button><button class="btn alt" id="wholesaleTab"><span class="radin-nav-item-icon">${adminIcon('wholesale')}</span><span class="radin-nav-item-label">همکاری‌ها</span></button><button class="btn alt" id="clubContentTab"><span class="radin-nav-item-icon">${adminIcon('club')}</span><span class="radin-nav-item-label">مدیریت باشگاه</span></button><button class="btn alt" id="clubAutomationTab"><span class="radin-nav-item-icon">${adminIcon('automation')}</span><span class="radin-nav-item-label">مدیریت هوشمند باشگاه</span></button><button class="btn alt" id="clubNewsTab"><span class="radin-nav-item-icon">${adminIcon('news')}</span><span class="radin-nav-item-label">خبرهای فناوری</span></button><button class="btn alt" id="clubReferralSettingsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">اعتبار معرفی دوستان</span></button><button class="btn alt" id="clubPollsTab"><span class="radin-nav-item-icon">${adminIcon('polls')}</span><span class="radin-nav-item-label">نظرسنجی‌ها</span></button><button class="btn alt" id="clubContestsTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">مسابقات باشگاه</span></button><button class="btn alt" id="clubFeedbackTab"><span class="radin-nav-item-icon">${adminIcon('feedback')}</span><span class="radin-nav-item-label">پیام‌های کاربران</span></button><button class="btn alt" id="productReviewsTab"><span class="radin-nav-item-icon">${adminIcon('reviews')}</span><span class="radin-nav-item-label">نظرات محصولات</span></button><button class="btn alt" id="clubPointsTab"><span class="radin-nav-item-icon">${adminIcon('gift')}</span><span class="radin-nav-item-label">امتیازها و هدایا</span></button>
+   </div>
+  </section>
+  <section class="radin-admin-nav-group radin-nav-tools">
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('barcode')}</span><div><strong>ابزارها و هویت رادین</strong><small>کدها، لیبل و ابزارهای شناسایی</small></div></div>
+   <div class="radin-admin-nav-items">
+    <button class="btn alt" id="radinCodesTab"><span class="radin-nav-item-icon">${adminIcon('barcode')}</span><span class="radin-nav-item-label">مرکز کدهای رادین</span></button><button class="btn alt" id="radinLabelTab"><span class="radin-nav-item-icon">${adminIcon('label')}</span><span class="radin-nav-item-label">طراحی و چاپ لیبل</span></button><button class="btn alt" id="radinScannerTab"><span class="radin-nav-item-icon">${adminIcon('scan')}</span><span class="radin-nav-item-label">اسکنر و QR برند</span></button>
+   </div>
+  </section>
+  <section class="radin-admin-nav-group radin-nav-support">
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('warranty')}</span><div><strong>ضمانت و خدمات</strong><small>پیگیری سوابق و درخواست‌های خدماتی</small></div></div>
+   <div class="radin-admin-nav-items">
+    <button class="btn alt" id="warrantyCenterTab"><span class="radin-nav-item-icon">${adminIcon('warranty')}</span><span class="radin-nav-item-label">مرکز ضمانت</span></button><button class="btn alt" id="serviceCasesTab"><span class="radin-nav-item-icon">${adminIcon('service')}</span><span class="radin-nav-item-label">خدمات پس از فروش</span></button>
+   </div>
+  </section>
+ </nav></aside><section class="radin-admin-content"><main id="main">
+  <section class="panel"><h2>خوش آمدید</h2><p class="muted">در حال آماده‌سازی گزارش مدیریت فروشگاه...</p></section>
+ </main></section></div>`;
+ document.getElementById("logout").onclick=()=>{token="";loginPage()};
+ const navToggle=document.getElementById("adminNavToggle");
+ navToggle.onclick=()=>{const opened=app.classList.toggle("radin-nav-open");navToggle.setAttribute("aria-expanded",String(opened));};
+ document.getElementById("adminNavigation").addEventListener("click",event=>{const item=event.target.closest("button");if(!item)return;document.querySelectorAll("#adminNavigation button").forEach(button=>button.classList.toggle("active",button===item));app.classList.remove("radin-nav-open");navToggle.setAttribute("aria-expanded","false");});
+ document.getElementById("homeTab").onclick=dashboard;
+ document.getElementById("productsTab").onclick=productPage;
+ document.getElementById("categoriesTab").onclick=categoriesPage;
+ document.getElementById("ordersTab").onclick=ordersPage;
+ document.getElementById("customerReturnsTab").onclick=customerReturnsPage;
+        document.getElementById("wholesaleTab").onclick=()=>wholesaleApplicationsPage();
+document.getElementById("pricingTab").onclick=pricingSettingsPage;
+ document.getElementById("chequesTab").onclick=async()=>{
+    await chequesPage();
+    await refreshChequeDashboardBadge();
+  };
+document.getElementById("cashAccountsTab").onclick=cashAccountsPage;
+document.getElementById("financeTab").onclick=financePage;
+document.getElementById("chartOfAccountsTab").onclick=chartOfAccountsPage;
+ document.getElementById("financialStatementsTab").onclick=financialStatementsPage;
+document.getElementById("clubContentTab").onclick=clubContentPage;
+document.getElementById("clubAutomationTab").onclick=clubAutomationPage;
+document.getElementById("clubNewsTab").onclick=clubNewsPage;
+document.getElementById("clubReferralSettingsTab").onclick=clubReferralSettingsPage;
+document.getElementById("clubPollsTab").onclick=clubPollsPage;
+document.getElementById("clubContestsTab").onclick=clubContestsPage;
+document.getElementById("clubFeedbackTab").onclick=clubFeedbackPage;
+document.getElementById("productReviewsTab").onclick=productReviewsPage;
+document.getElementById("clubPointsTab").onclick=clubPointsPage;
+document.getElementById("receivablesPayablesTab").onclick=receivablesPayablesPage;
+document.getElementById("suppliersTab").onclick=suppliersManagementPage;
+document.getElementById("radinCodesTab").onclick=radinCodesPage;
+document.getElementById("warrantyCenterTab").onclick=warrantyCenterPage;
+document.getElementById("serviceCasesTab").onclick=serviceCasesPage;
+document.getElementById("radinLabelTab").onclick=radinLabelDesignerPage;
+document.getElementById("radinScannerTab").onclick=radinScannerPage;
+document.getElementById("inventoryCountTab").onclick=inventoryCountsPage;
+document.getElementById("inventoryValueTab").onclick=inventoryValuePage;
+document.getElementById("comboBasketsTab").onclick=comboBasketsPage;
+document.getElementById("posTab").onclick=posPage;
+document.getElementById("inventoryMovementTab").onclick=inventoryMovementPage;
+  refreshChequeDashboardBadge();
  const main=document.getElementById("main");
  if(!main)return;
  main.innerHTML=`
