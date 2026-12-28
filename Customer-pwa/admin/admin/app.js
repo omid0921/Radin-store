@@ -10976,7 +10976,7 @@ async function clubContestsPage() {
           el("ctTitle").value = item.title;
           el("ctDescription").value = item.description || "";
           el("ctQuestion").value = item.question;
-          el("ctOptions").value = (item.options || []).join("\\n");
+          el("ctOptions").value = (item.options || []).join("\n");
           el("ctCorrect").value = Number(item.correctOptionIndex) + 1;
           el("ctStart").value = item.startsAt ? new Date(item.startsAt).toISOString().slice(0,16) : "";
           el("ctEnd").value = item.endsAt ? new Date(item.endsAt).toISOString().slice(0,16) : "";
