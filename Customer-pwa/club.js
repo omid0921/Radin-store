@@ -297,7 +297,8 @@
         <div class="club-savings">
           <span>خالص اعتبار وفاداری ثبت‌شده</span>
           <strong>${money(data.netIssued)}</strong>
-          <small>اعتبار کسب‌شده پس از اصلاح‌های احتمالی مرجوعی‌ها؛ به اعتبار خرید حساب شما افزوده می‌شود.</small>
+          <small>مجموع کسب‌شده: ${money(data.earned)} تومان · اصلاح بابت مرجوعی: ${money(data.reversed)} تومان</small>
+          <small>اعتبار خالص ثبت‌شده پس از اصلاح‌های مرجوعی به اعتبار خرید حساب شما افزوده می‌شود.</small>
         </div>
         <div class="club-savings">
           <span>اعتبار خرید قابل استفاده در سفارش</span>
