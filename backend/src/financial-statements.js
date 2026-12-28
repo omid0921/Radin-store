@@ -7,9 +7,11 @@ export function calculateFinancialStatements({ accounts = [], entries = [], from
     periodDebit: 0n, periodCredit: 0n,
     totalDebit: 0n, totalCredit: 0n
   }]));
+  let postedEntryCount = 0;
 
   for (const entry of entries) {
     if (entry.status !== "POSTED") continue;
+    postedEntryCount++;
     const date = new Date(entry.occurredAt);
     for (const line of entry.lines || []) {
       const account = accountMap.get(line.accountId);
@@ -77,6 +79,7 @@ export function calculateFinancialStatements({ accounts = [], entries = [], from
   const liabilitiesAndEquity = liabilities + totalEquity;
 
   return {
+    postedEntryCount,
     profitLoss: {
       revenue: revenue.toString(),
       expenses: expenses.toString(),
