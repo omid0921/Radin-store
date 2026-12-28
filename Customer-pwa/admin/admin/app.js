@@ -4413,11 +4413,7 @@ rows = rows.filter(c => {
                   <label>عنوان هزینه
                     <input name="title" required maxlength="160" placeholder="مثلاً کارمزد برگشت چک">
                   </label>
-                  <label class="radin-cash-wide">حساب مقابل در دفتر کل
-            <select name="counterpartAccountId" id="cashCounterpartAccount" required>
-              <option value="">در حال دریافت حساب‌ها...</option>
-            </select>
-          </label>
+                  <p class="muted">هزینه پرداختی فروشگاه به‌صورت خودکار در حساب ۶۰۷۰ «هزینه‌های اداری و متفرقه» ثبت می‌شود.</p>
           <label>مبلغ (تومان)
                     <input name="amount" inputmode="numeric" required pattern="[0-9]+" placeholder="مبلغ به تومان">
                   </label>
@@ -5409,10 +5405,9 @@ async function cashAccountsPage() {
   };
 
   const loadAccounts = async () => {
-    const [result, summary, chartResult] = await Promise.all([
+    const [result, summary] = await Promise.all([
       api("/admin/cash-accounts"),
-      api("/admin/cash-ledger/summary"),
-      api("/admin/finance/chart-of-accounts")
+      api("/admin/cash-ledger/summary")
     ]);
 
     const accounts = result.accounts || [];
@@ -5438,21 +5433,6 @@ async function cashAccountsPage() {
       const previous = select.value;
       select.innerHTML = options || '<option value="">حسابی ثبت نشده</option>';
       if (accounts.some(a => a.id === previous)) select.value = previous;
-    }
-
-    const chartAccounts = (chartResult.accounts || []).filter(a =>
-      a.isActive &&
-      !accounts.some(c => c.chartAccountId === a.id) &&
-      !["1000","2000","3000","4000","5000","6000"].includes(a.code)
-    );
-    const counterpart = document.getElementById("cashCounterpartAccount");
-    const previousCounterpart = counterpart.value;
-    counterpart.innerHTML = '<option value="">انتخاب حساب مقابل</option>' +
-      chartAccounts.map(a =>
-        `<option value="${safe(a.id)}">${safe(a.code)} · ${safe(a.name)}</option>`
-      ).join("");
-    if (chartAccounts.some(a => a.id === previousCounterpart)) {
-      counterpart.value = previousCounterpart;
     }
 
     document.getElementById("cashAccountsList").innerHTML = accounts.length
