@@ -117,6 +117,7 @@ const quantity=n=>new Intl.NumberFormat("fa-IR").format(Number(n||0));
 function adminIcon(name){
  const paths={
   home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  store:'<path d="M3 10h18l-2-7H5l-2 7z"/><path d="M4 10v11h16V10M9 21v-7h6v7M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>',
   categories:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',
   returns:'<path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/>',
   pos:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2m4 0h2M8 15h2m4 0h2M8 19h8"/>',
@@ -127,7 +128,33 @@ function adminIcon(name){
   stock:'<path d="M3 21V8l9-5 9 5v13z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
   alert:'<path d="M12 3 2.8 20h18.4L12 3z"/><path d="M12 9v5m0 3h.01"/>',
   orders:'<path d="M3 3h2l2.2 12.5a2 2 0 0 0 2 1.5h8.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>',
-  preparing:'<path d="m3 7 9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>'
+  preparing:'<path d="m3 7 9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>',
+  warehouse:'<path d="M3 21V8l9-5 9 5v13H3z"/><path d="M8 21v-7h8v7M3 9l9 5 9-5"/>',
+  inventoryCount:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2m-6 8 2 2 4-4"/>',
+  movement:'<path d="M7 7h14l-4-4m4 4-4 4M17 17H3l4 4m-4-4 4-4"/>',
+  inventoryValue:'<path d="m3 7 9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>',
+  cheque:'<path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5m-10 5h6m-6 4h6"/>',
+  wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18m-5 5h2"/>',
+  finance:'<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/>',
+  ledger:'<path d="M5 3h14v18H5z"/><path d="M9 3v18m4-13h3m-3 4h3m-3 4h3"/>',
+  statements:'<path d="M5 3h14v18H5z"/><path d="M8 16v-3m4 3V8m4 8v-5"/>',
+  receivables:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1m2-9h5m-2-2 2 2-2 2"/>',
+  customers:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1m2-11h4m-2-2v4"/>',
+  wholesale:'<path d="m3 12 5-5 4 2 4-2 5 5-8 8-10-8z"/><path d="m8 7 4 4 4-4"/>',
+  club:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>',
+  automation:'<rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4m-4 6h.01M16 13h.01M9 17h6"/>',
+  news:'<path d="M4 4h15v16H4z"/><path d="M8 8h7m-7 4h7m-7 4h4m11-9v11"/>',
+  referral:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1m4-12v6m-3-3h6"/>',
+  polls:'<path d="M12 3v9h9A9 9 0 1 1 12 3z"/><path d="M16 3.5A8 8 0 0 1 20.5 8H16z"/>',
+  trophy:'<path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/>',
+  feedback:'<path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8m-8 4h5"/>',
+  reviews:'<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z"/>',
+  gift:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M2 6h20v3H2zM12 6c-5 0-5-5-2-5 2 0 2 5 2 5zm0 0c5 0 5-5 2-5-2 0-2 5-2 5z"/>',
+  barcode:'<path d="M4 4v16M7 4v16M10 4v16m4-16v16m3-16v16m3-16v16"/>',
+  label:'<path d="m3 12 9-9h8v8l-9 9-8-8z"/><circle cx="16" cy="7" r="1"/>',
+  scan:'<path d="M4 8V4h4m8 0h4v4M4 16v4h4m8 0h4v-4M3 12h18"/>',
+  warranty:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m8 12 3 3 5-6"/>',
+  service:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/>'
  };
  return '<svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(paths[name]||'')+'</svg>';
 }
@@ -141,39 +168,39 @@ async function dashboard(){
  </header>
  <nav class="radin-admin-navigation" aria-label="بخش‌های مدیریت رادین">
   <section class="radin-admin-nav-group radin-nav-sales">
-   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">▣</span><div><strong>فروشگاه و سفارش‌ها</strong><small>مدیریت کالا، فروش و درخواست‌های مشتریان</small></div></div>
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('store')}</span><div><strong>فروشگاه و سفارش‌ها</strong><small>مدیریت کالا، فروش و درخواست‌های مشتریان</small></div></div>
    <div class="radin-admin-nav-items">
     <button class="btn active" id="homeTab"><span class="radin-nav-item-icon">${adminIcon('home')}</span><span class="radin-nav-item-label">نمای کلی</span></button><button class="btn alt" id="productsTab"><span class="radin-nav-item-icon">${adminIcon('products')}</span><span class="radin-nav-item-label">محصولات</span></button><button class="btn alt" id="categoriesTab"><span class="radin-nav-item-icon">${adminIcon('categories')}</span><span class="radin-nav-item-label">دسته‌بندی‌ها</span></button><button class="btn alt" id="ordersTab"><span class="radin-nav-item-icon">${adminIcon('orders')}</span><span class="radin-nav-item-label">سفارش‌ها</span></button><button class="btn alt" id="customerReturnsTab"><span class="radin-nav-item-icon">${adminIcon('returns')}</span><span class="radin-nav-item-label">مرجوعی مشتریان</span></button><button class="btn alt" id="posTab"><span class="radin-nav-item-icon">${adminIcon('pos')}</span><span class="radin-nav-item-label">صندوق فروش</span></button><button class="btn alt" id="comboBasketsTab"><span class="radin-nav-item-icon">${adminIcon('baskets')}</span><span class="radin-nav-item-label">سبدهای آماده</span></button><button class="btn alt" id="pricingTab"><span class="radin-nav-item-icon">${adminIcon('pricing')}</span><span class="radin-nav-item-label">تنظیمات قیمت</span></button>
    </div>
   </section>
   <section class="radin-admin-nav-group radin-nav-inventory">
-   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">⬡</span><div><strong>انبار و تأمین کالا</strong><small>کنترل موجودی، خرید و گردش کالا</small></div></div>
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('warehouse')}</span><div><strong>انبار و تأمین کالا</strong><small>کنترل موجودی، خرید و گردش کالا</small></div></div>
    <div class="radin-admin-nav-items">
-    <button class="btn alt" id="suppliersTab">تأمین‌کنندگان</button><button class="btn alt" id="inventoryCountTab">انبارگردانی</button><button class="btn alt" id="inventoryMovementTab">گردش سرمایه انبار</button><button class="btn alt" id="inventoryValueTab">ارزش موجودی</button>
+    <button class="btn alt" id="suppliersTab"><span class="radin-nav-item-icon">${adminIcon('warehouse')}</span><span class="radin-nav-item-label">تأمین‌کنندگان</span></button><button class="btn alt" id="inventoryCountTab"><span class="radin-nav-item-icon">${adminIcon('inventoryCount')}</span><span class="radin-nav-item-label">انبارگردانی</span></button><button class="btn alt" id="inventoryMovementTab"><span class="radin-nav-item-icon">${adminIcon('movement')}</span><span class="radin-nav-item-label">گردش سرمایه انبار</span></button><button class="btn alt" id="inventoryValueTab"><span class="radin-nav-item-icon">${adminIcon('inventoryValue')}</span><span class="radin-nav-item-label">ارزش موجودی</span></button>
    </div>
   </section>
   <section class="radin-admin-nav-group radin-nav-finance">
-   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">◈</span><div><strong>مالی و حسابداری</strong><small>صندوق، چک‌ها و گزارش‌های مالی</small></div></div>
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('finance')}</span><div><strong>مالی و حسابداری</strong><small>صندوق، چک‌ها و گزارش‌های مالی</small></div></div>
    <div class="radin-admin-nav-items">
-    <button class="btn alt radin-cheques-dashboard-button" id="chequesTab"><span>دفتر چک</span><span id="chequesDashboardBadge" class="radin-cheques-dashboard-badge">…</span></button><button class="btn alt" id="cashAccountsTab">صندوق و بانک</button><button class="btn alt" id="financeTab">درآمد و هزینه</button><button class="btn alt" id="chartOfAccountsTab">کدینگ حساب‌ها</button><button class="btn alt" id="financialStatementsTab">صورت‌های مالی</button><button class="btn alt" id="receivablesPayablesTab">بدهکاران و بستانکاران</button>
+    <button class="btn alt radin-cheques-dashboard-button" id="chequesTab"><span class="radin-nav-item-icon">${adminIcon('cheque')}</span><span class="radin-nav-item-label">دفتر چک</span><span id="chequesDashboardBadge" class="radin-cheques-dashboard-badge">…</span></button><button class="btn alt" id="cashAccountsTab"><span class="radin-nav-item-icon">${adminIcon('wallet')}</span><span class="radin-nav-item-label">صندوق و بانک</span></button><button class="btn alt" id="financeTab"><span class="radin-nav-item-icon">${adminIcon('finance')}</span><span class="radin-nav-item-label">درآمد و هزینه</span></button><button class="btn alt" id="chartOfAccountsTab"><span class="radin-nav-item-icon">${adminIcon('ledger')}</span><span class="radin-nav-item-label">کدینگ حساب‌ها</span></button><button class="btn alt" id="financialStatementsTab"><span class="radin-nav-item-icon">${adminIcon('statements')}</span><span class="radin-nav-item-label">صورت‌های مالی</span></button><button class="btn alt" id="receivablesPayablesTab"><span class="radin-nav-item-icon">${adminIcon('receivables')}</span><span class="radin-nav-item-label">بدهکاران و بستانکاران</span></button>
    </div>
   </section>
   <section class="radin-admin-nav-group radin-nav-people">
-   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">◎</span><div><strong>مشتریان و باشگاه رادین</strong><small>ارتباط با مشتریان و مدیریت باشگاه</small></div></div>
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('customers')}</span><div><strong>مشتریان و باشگاه رادین</strong><small>ارتباط با مشتریان و مدیریت باشگاه</small></div></div>
    <div class="radin-admin-nav-items">
-    <button class="btn alt" id="customersTab" onclick="customersPage()">مدیریت مشتریان</button><button class="btn alt" id="wholesaleTab">همکاری‌ها</button><button class="btn alt" id="clubContentTab">مدیریت باشگاه</button><button class="btn alt" id="clubAutomationTab">مدیریت هوشمند باشگاه</button><button class="btn alt" id="clubNewsTab">خبرهای فناوری</button><button class="btn alt" id="clubReferralSettingsTab">اعتبار معرفی دوستان</button><button class="btn alt" id="clubPollsTab">نظرسنجی‌ها</button><button class="btn alt" id="clubContestsTab">مسابقات باشگاه</button><button class="btn alt" id="clubFeedbackTab">پیام‌های کاربران</button><button class="btn alt" id="productReviewsTab">نظرات محصولات</button><button class="btn alt" id="clubPointsTab">امتیازها و هدایا</button>
+    <button class="btn alt" id="customersTab" onclick="customersPage()"><span class="radin-nav-item-icon">${adminIcon('customers')}</span><span class="radin-nav-item-label">مدیریت مشتریان</span></button><button class="btn alt" id="wholesaleTab"><span class="radin-nav-item-icon">${adminIcon('wholesale')}</span><span class="radin-nav-item-label">همکاری‌ها</span></button><button class="btn alt" id="clubContentTab"><span class="radin-nav-item-icon">${adminIcon('club')}</span><span class="radin-nav-item-label">مدیریت باشگاه</span></button><button class="btn alt" id="clubAutomationTab"><span class="radin-nav-item-icon">${adminIcon('automation')}</span><span class="radin-nav-item-label">مدیریت هوشمند باشگاه</span></button><button class="btn alt" id="clubNewsTab"><span class="radin-nav-item-icon">${adminIcon('news')}</span><span class="radin-nav-item-label">خبرهای فناوری</span></button><button class="btn alt" id="clubReferralSettingsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">اعتبار معرفی دوستان</span></button><button class="btn alt" id="clubPollsTab"><span class="radin-nav-item-icon">${adminIcon('polls')}</span><span class="radin-nav-item-label">نظرسنجی‌ها</span></button><button class="btn alt" id="clubContestsTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">مسابقات باشگاه</span></button><button class="btn alt" id="clubFeedbackTab"><span class="radin-nav-item-icon">${adminIcon('feedback')}</span><span class="radin-nav-item-label">پیام‌های کاربران</span></button><button class="btn alt" id="productReviewsTab"><span class="radin-nav-item-icon">${adminIcon('reviews')}</span><span class="radin-nav-item-label">نظرات محصولات</span></button><button class="btn alt" id="clubPointsTab"><span class="radin-nav-item-icon">${adminIcon('gift')}</span><span class="radin-nav-item-label">امتیازها و هدایا</span></button>
    </div>
   </section>
   <section class="radin-admin-nav-group radin-nav-tools">
-   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">✧</span><div><strong>ابزارها و هویت رادین</strong><small>کدها، لیبل و ابزارهای شناسایی</small></div></div>
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('barcode')}</span><div><strong>ابزارها و هویت رادین</strong><small>کدها، لیبل و ابزارهای شناسایی</small></div></div>
    <div class="radin-admin-nav-items">
-    <button class="btn alt" id="radinCodesTab">مرکز کدهای رادین</button><button class="btn alt" id="radinLabelTab">طراحی و چاپ لیبل</button><button class="btn alt" id="radinScannerTab">اسکنر و QR برند</button>
+    <button class="btn alt" id="radinCodesTab"><span class="radin-nav-item-icon">${adminIcon('barcode')}</span><span class="radin-nav-item-label">مرکز کدهای رادین</span></button><button class="btn alt" id="radinLabelTab"><span class="radin-nav-item-icon">${adminIcon('label')}</span><span class="radin-nav-item-label">طراحی و چاپ لیبل</span></button><button class="btn alt" id="radinScannerTab"><span class="radin-nav-item-icon">${adminIcon('scan')}</span><span class="radin-nav-item-label">اسکنر و QR برند</span></button>
    </div>
   </section>
   <section class="radin-admin-nav-group radin-nav-support">
-   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">◇</span><div><strong>ضمانت و خدمات</strong><small>پیگیری سوابق و درخواست‌های خدماتی</small></div></div>
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('warranty')}</span><div><strong>ضمانت و خدمات</strong><small>پیگیری سوابق و درخواست‌های خدماتی</small></div></div>
    <div class="radin-admin-nav-items">
-    <button class="btn alt" id="warrantyCenterTab">مرکز ضمانت</button><button class="btn alt" id="serviceCasesTab">خدمات پس از فروش</button>
+    <button class="btn alt" id="warrantyCenterTab"><span class="radin-nav-item-icon">${adminIcon('warranty')}</span><span class="radin-nav-item-label">مرکز ضمانت</span></button><button class="btn alt" id="serviceCasesTab"><span class="radin-nav-item-icon">${adminIcon('service')}</span><span class="radin-nav-item-label">خدمات پس از فروش</span></button>
    </div>
   </section>
  </nav>
