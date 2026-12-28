@@ -130,6 +130,13 @@ test("ابطال گردش دستی همچنان از مسیر معکوس قبل�
   }).reverseSourceType, "MANUAL_CASH_LEDGER_VOID");
 });
 
+test("ابطال موجودی افتتاحیه به سند معکوس جداگانه متصل می‌شود", () => {
+  const entry = { sourceType: "CASH_ACCOUNT_OPENING", sourceId: "cash-1" };
+  assert.equal(buildCashLedgerReversalInput(entry, {
+    recordedById: "staff-1", reason: "اصلاح موجودی افتتاحیه"
+  }).reverseSourceType, "CASH_ACCOUNT_OPENING_VOID");
+});
+
 test("ابطال گردش‌های متصل به عملیات دیگر از مسیر عمومی رد می‌شود", () => {
   assert.throws(
     () => buildCashLedgerReversalInput({
