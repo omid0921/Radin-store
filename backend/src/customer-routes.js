@@ -1139,15 +1139,23 @@ router.get("/club/missions", requireCustomerAuth, async (req, res, next) => {
     ]) : [[], []];
     const counts = new Map();
     const today = new Map();
-    for (const row of groups) counts.set(row.sourceId, (counts.get(row.sourceId) || 0) + (row._count?._all || 0));
+    for (const row of groups) {
+      const state = counts.get(row.sourceId) || { pending: 0, posted: 0 };
+      if (row.status === "PENDING") state.pending = row._count?._all || 0;
+      if (row.status === "POSTED") state.posted = row._count?._all || 0;
+      counts.set(row.sourceId, state);
+    }
     for (const row of todayGroups) today.set(row.sourceId, (today.get(row.sourceId) || 0) + (row._count?._all || 0));
     res.json({
       items: rules.filter(isClubMissionRule).map(rule => {
-        const submitted = counts.get(rule.id) || 0;
+        const state = counts.get(rule.id) || { pending: 0, posted: 0 };
+        const submitted = state.pending + state.posted;
         const submittedToday = today.get(rule.id) || 0;
         return {
           ...rule,
           submitted,
+          pending: state.pending,
+          posted: state.posted,
           submittedToday,
           canSubmit:
             (rule.maxPerCustomer == null || submitted < rule.maxPerCustomer) &&
