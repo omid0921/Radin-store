@@ -314,7 +314,11 @@
             </div>`).join("") : '<p>هنوز اعتبار وفاداری برای شما ثبت نشده است. پس از تحویل نخستین فاکتور واجد شرایط، اعتبار در این بخش نمایش داده می‌شود.</p>'}
           ${clubPager(data.pagination, "loyaltyHistory")}
         </div>`;
-      await loadClubExtras(token);
+      try {
+        await loadClubExtras(token);
+      } catch (extrasError) {
+        area.insertAdjacentHTML("beforeend", `<section class="club-extra-panel"><p class="club-error">بعض امکانات تکمیلی باشگاه موقتاً در دسترس نیستند: ${esc(extrasError.message)}. اطلاعات اعتبار وفاداری شما همچنان نمایش داده شده است؛ بعداً دوباره به‌روزرسانی کنید.</p></section>`);
+      }
   } catch (error) {
       area.innerHTML = `<div class="club-error">${esc(error.message)}<p>پس از اتصال اینترنت یا ورود دوباره، اطلاعات را به‌روزرسانی کنید.</p></div>`;
     }
