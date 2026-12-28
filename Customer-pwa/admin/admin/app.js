@@ -6626,7 +6626,7 @@ async function financePage() {
           entryTypeLabels[row.entryType]||row.entryType||"نامشخص",row.amount
         ])
       ];
-      const csv="\\uFEFF"+cells.map(line=>line.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
+      const csv="\uFEFF"+cells.map(line=>line.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")).join("\r\n");
       const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
       const url=URL.createObjectURL(blob);const link=document.createElement("a");
       link.href=url;link.download="radin-finance-report.csv";link.click();URL.revokeObjectURL(url);
