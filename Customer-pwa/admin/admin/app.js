@@ -6249,9 +6249,9 @@ async function financePage() {
         : "بهای تمام‌شده بعضی کالاها مشخص نیست؛ سود قطعی قابل اعلام نیست";
 
       summary.innerHTML = `
-        <div><span>فروش ناخالص</span><strong>${profit(result.sales.grossSales)}</strong></div>
+        <div><span>فروش پس از تخفیف‌ها (قبل از مرجوعی)</span><strong>${profit(result.sales.grossSales)}</strong></div>
         <div><span>مرجوعی و اعتبار مشتری</span><strong>${profit(result.sales.returnedRevenue)}</strong></div>
-        <div><span>فروش خالص</span><strong>${profit(result.sales.netSales)}</strong></div>
+        <div><span>فروش خالص پس از مرجوعی</span><strong>${profit(result.sales.netSales)}</strong></div>
         <div><span>بهای تمام‌شده فروش خالص</span><strong>${profit(result.sales.costOfGoodsSold)}</strong></div>
         <div><span>سود ناخالص کالا</span><strong>${profit(result.sales.grossProfit)}</strong></div>
         <div><span>هزینه‌های عملیاتی ثبت‌شده</span><strong>${profit(result.operatingExpenses)}</strong></div>
