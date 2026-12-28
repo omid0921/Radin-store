@@ -161,94 +161,54 @@ function adminIcon(name){
 
 
 async function dashboard(){
- app.innerHTML=`
- <header class="header">
-  <div><h1>پنل مدیریت رادین</h1><div class="muted">انتخاب هوشمندانه، خرید مطمئن</div></div>
-  <div class="radin-header-actions"><button class="btn alt radin-mobile-nav-toggle" id="adminNavToggle" type="button" aria-expanded="false" aria-controls="adminNavigation">☰ بخش‌ها</button><button class="btn alt" id="logout">خروج از حساب</button></div>
- </header>
- <div class="radin-admin-shell"><aside class="radin-admin-sidebar"><div class="radin-sidebar-brand"><span class="radin-sidebar-mark">ر</span><div><strong>رادین</strong><small>مرکز مدیریت</small></div></div>
- <nav id="adminNavigation" class="radin-admin-navigation" aria-label="بخش‌های مدیریت رادین" aria-label="بخش‌های مدیریت رادین">
-  <section class="radin-admin-nav-group radin-nav-sales">
-   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('store')}</span><div><strong>فروشگاه و سفارش‌ها</strong><small>مدیریت کالا، فروش و درخواست‌های مشتریان</small></div></div>
-   <div class="radin-admin-nav-items">
-    <button class="btn active" id="homeTab"><span class="radin-nav-item-icon">${adminIcon('home')}</span><span class="radin-nav-item-label">نمای کلی</span></button><button class="btn alt" id="productsTab"><span class="radin-nav-item-icon">${adminIcon('products')}</span><span class="radin-nav-item-label">محصولات</span></button><button class="btn alt" id="categoriesTab"><span class="radin-nav-item-icon">${adminIcon('categories')}</span><span class="radin-nav-item-label">دسته‌بندی‌ها</span></button><button class="btn alt" id="ordersTab"><span class="radin-nav-item-icon">${adminIcon('orders')}</span><span class="radin-nav-item-label">سفارش‌ها</span></button><button class="btn alt" id="customerReturnsTab"><span class="radin-nav-item-icon">${adminIcon('returns')}</span><span class="radin-nav-item-label">مرجوعی مشتریان</span></button><button class="btn alt" id="posTab"><span class="radin-nav-item-icon">${adminIcon('pos')}</span><span class="radin-nav-item-label">صندوق فروش</span></button><button class="btn alt" id="comboBasketsTab"><span class="radin-nav-item-icon">${adminIcon('baskets')}</span><span class="radin-nav-item-label">سبدهای آماده</span></button><button class="btn alt" id="pricingTab"><span class="radin-nav-item-icon">${adminIcon('pricing')}</span><span class="radin-nav-item-label">تنظیمات قیمت</span></button>
-   </div>
-  </section>
-  <section class="radin-admin-nav-group radin-nav-inventory">
-   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('warehouse')}</span><div><strong>انبار و تأمین کالا</strong><small>کنترل موجودی، خرید و گردش کالا</small></div></div>
-   <div class="radin-admin-nav-items">
-    <button class="btn alt" id="suppliersTab"><span class="radin-nav-item-icon">${adminIcon('warehouse')}</span><span class="radin-nav-item-label">تأمین‌کنندگان</span></button><button class="btn alt" id="inventoryCountTab"><span class="radin-nav-item-icon">${adminIcon('inventoryCount')}</span><span class="radin-nav-item-label">انبارگردانی</span></button><button class="btn alt" id="inventoryMovementTab"><span class="radin-nav-item-icon">${adminIcon('movement')}</span><span class="radin-nav-item-label">گردش سرمایه انبار</span></button><button class="btn alt" id="inventoryValueTab"><span class="radin-nav-item-icon">${adminIcon('inventoryValue')}</span><span class="radin-nav-item-label">ارزش موجودی</span></button>
-   </div>
-  </section>
-  <section class="radin-admin-nav-group radin-nav-finance">
-   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('finance')}</span><div><strong>مالی و حسابداری</strong><small>صندوق، چک‌ها و گزارش‌های مالی</small></div></div>
-   <div class="radin-admin-nav-items">
-    <button class="btn alt radin-cheques-dashboard-button" id="chequesTab"><span class="radin-nav-item-icon">${adminIcon('cheque')}</span><span class="radin-nav-item-label">دفتر چک</span><span id="chequesDashboardBadge" class="radin-cheques-dashboard-badge">…</span></button><button class="btn alt" id="cashAccountsTab"><span class="radin-nav-item-icon">${adminIcon('wallet')}</span><span class="radin-nav-item-label">صندوق و بانک</span></button><button class="btn alt" id="financeTab"><span class="radin-nav-item-icon">${adminIcon('finance')}</span><span class="radin-nav-item-label">درآمد و هزینه</span></button><button class="btn alt" id="chartOfAccountsTab"><span class="radin-nav-item-icon">${adminIcon('ledger')}</span><span class="radin-nav-item-label">کدینگ حساب‌ها</span></button><button class="btn alt" id="financialStatementsTab"><span class="radin-nav-item-icon">${adminIcon('statements')}</span><span class="radin-nav-item-label">صورت‌های مالی</span></button><button class="btn alt" id="receivablesPayablesTab"><span class="radin-nav-item-icon">${adminIcon('receivables')}</span><span class="radin-nav-item-label">بدهکاران و بستانکاران</span></button>
-   </div>
-  </section>
-  <section class="radin-admin-nav-group radin-nav-people">
-   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('customers')}</span><div><strong>مشتریان و باشگاه رادین</strong><small>ارتباط با مشتریان و مدیریت باشگاه</small></div></div>
-   <div class="radin-admin-nav-items">
-    <button class="btn alt" id="customersTab" onclick="customersPage()"><span class="radin-nav-item-icon">${adminIcon('customers')}</span><span class="radin-nav-item-label">مدیریت مشتریان</span></button><button class="btn alt" id="wholesaleTab"><span class="radin-nav-item-icon">${adminIcon('wholesale')}</span><span class="radin-nav-item-label">همکاری‌ها</span></button><button class="btn alt" id="clubContentTab"><span class="radin-nav-item-icon">${adminIcon('club')}</span><span class="radin-nav-item-label">مدیریت باشگاه</span></button><button class="btn alt" id="clubAutomationTab"><span class="radin-nav-item-icon">${adminIcon('automation')}</span><span class="radin-nav-item-label">مدیریت هوشمند باشگاه</span></button><button class="btn alt" id="clubNewsTab"><span class="radin-nav-item-icon">${adminIcon('news')}</span><span class="radin-nav-item-label">خبرهای فناوری</span></button><button class="btn alt" id="clubReferralSettingsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">اعتبار معرفی دوستان</span></button><button class="btn alt" id="clubPollsTab"><span class="radin-nav-item-icon">${adminIcon('polls')}</span><span class="radin-nav-item-label">نظرسنجی‌ها</span></button><button class="btn alt" id="clubContestsTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">مسابقات باشگاه</span></button><button class="btn alt" id="clubFeedbackTab"><span class="radin-nav-item-icon">${adminIcon('feedback')}</span><span class="radin-nav-item-label">پیام‌های کاربران</span></button><button class="btn alt" id="productReviewsTab"><span class="radin-nav-item-icon">${adminIcon('reviews')}</span><span class="radin-nav-item-label">نظرات محصولات</span></button><button class="btn alt" id="clubPointsTab"><span class="radin-nav-item-icon">${adminIcon('gift')}</span><span class="radin-nav-item-label">امتیازها و هدایا</span></button>
-   </div>
-  </section>
-  <section class="radin-admin-nav-group radin-nav-tools">
-   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('barcode')}</span><div><strong>ابزارها و هویت رادین</strong><small>کدها، لیبل و ابزارهای شناسایی</small></div></div>
-   <div class="radin-admin-nav-items">
-    <button class="btn alt" id="radinCodesTab"><span class="radin-nav-item-icon">${adminIcon('barcode')}</span><span class="radin-nav-item-label">مرکز کدهای رادین</span></button><button class="btn alt" id="radinLabelTab"><span class="radin-nav-item-icon">${adminIcon('label')}</span><span class="radin-nav-item-label">طراحی و چاپ لیبل</span></button><button class="btn alt" id="radinScannerTab"><span class="radin-nav-item-icon">${adminIcon('scan')}</span><span class="radin-nav-item-label">اسکنر و QR برند</span></button>
-   </div>
-  </section>
-  <section class="radin-admin-nav-group radin-nav-support">
-   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('warranty')}</span><div><strong>ضمانت و خدمات</strong><small>پیگیری سوابق و درخواست‌های خدماتی</small></div></div>
-   <div class="radin-admin-nav-items">
-    <button class="btn alt" id="warrantyCenterTab"><span class="radin-nav-item-icon">${adminIcon('warranty')}</span><span class="radin-nav-item-label">مرکز ضمانت</span></button><button class="btn alt" id="serviceCasesTab"><span class="radin-nav-item-icon">${adminIcon('service')}</span><span class="radin-nav-item-label">خدمات پس از فروش</span></button>
-   </div>
-  </section>
- </nav></aside><section class="radin-admin-content"><main id="main">
-  <section class="panel"><h2>خوش آمدید</h2><p class="muted">در حال آماده‌سازی گزارش مدیریت فروشگاه...</p></section>
- </main></section></div>`;
- document.getElementById("logout").onclick=()=>{token="";loginPage()};
- const navToggle=document.getElementById("adminNavToggle");
- navToggle.onclick=()=>{const opened=app.classList.toggle("radin-nav-open");navToggle.setAttribute("aria-expanded",String(opened));};
- document.getElementById("adminNavigation").addEventListener("click",event=>{const item=event.target.closest("button");if(!item)return;document.querySelectorAll("#adminNavigation button").forEach(button=>button.classList.toggle("active",button===item));app.classList.remove("radin-nav-open");navToggle.setAttribute("aria-expanded","false");});
- document.getElementById("homeTab").onclick=dashboard;
- document.getElementById("productsTab").onclick=productPage;
- document.getElementById("categoriesTab").onclick=categoriesPage;
- document.getElementById("ordersTab").onclick=ordersPage;
- document.getElementById("customerReturnsTab").onclick=customerReturnsPage;
-        document.getElementById("wholesaleTab").onclick=()=>wholesaleApplicationsPage();
-document.getElementById("pricingTab").onclick=pricingSettingsPage;
- document.getElementById("chequesTab").onclick=async()=>{
-    await chequesPage();
-    await refreshChequeDashboardBadge();
-  };
-document.getElementById("cashAccountsTab").onclick=cashAccountsPage;
-document.getElementById("financeTab").onclick=financePage;
-document.getElementById("chartOfAccountsTab").onclick=chartOfAccountsPage;
- document.getElementById("financialStatementsTab").onclick=financialStatementsPage;
-document.getElementById("clubContentTab").onclick=clubContentPage;
-document.getElementById("clubAutomationTab").onclick=clubAutomationPage;
-document.getElementById("clubNewsTab").onclick=clubNewsPage;
-document.getElementById("clubReferralSettingsTab").onclick=clubReferralSettingsPage;
-document.getElementById("clubPollsTab").onclick=clubPollsPage;
-document.getElementById("clubContestsTab").onclick=clubContestsPage;
-document.getElementById("clubFeedbackTab").onclick=clubFeedbackPage;
-document.getElementById("productReviewsTab").onclick=productReviewsPage;
-document.getElementById("clubPointsTab").onclick=clubPointsPage;
-document.getElementById("receivablesPayablesTab").onclick=receivablesPayablesPage;
-document.getElementById("suppliersTab").onclick=suppliersManagementPage;
-document.getElementById("radinCodesTab").onclick=radinCodesPage;
-document.getElementById("warrantyCenterTab").onclick=warrantyCenterPage;
-document.getElementById("serviceCasesTab").onclick=serviceCasesPage;
-document.getElementById("radinLabelTab").onclick=radinLabelDesignerPage;
-document.getElementById("radinScannerTab").onclick=radinScannerPage;
-document.getElementById("inventoryCountTab").onclick=inventoryCountsPage;
-document.getElementById("inventoryValueTab").onclick=inventoryValuePage;
-document.getElementById("comboBasketsTab").onclick=comboBasketsPage;
-document.getElementById("posTab").onclick=posPage;
-document.getElementById("inventoryMovementTab").onclick=inventoryMovementPage;
-  refreshChequeDashboardBadge();
  const main=document.getElementById("main");
+ if(!main)return;
+ main.innerHTML=`
+  <section class="radin-command-hero">
+   <div class="radin-command-copy">
+    <span class="radin-command-eyebrow">RADIN · MANAGEMENT CENTER</span>
+    <h2>مرکز فرمان رادین</h2>
+    <p>تصویر روشن و به‌روز فروشگاه؛ از موجودی و سفارش‌ها تا اقدام بعدی شما.</p>
+   </div>
+   <div class="radin-command-actions">
+    <button class="btn" id="quickProducts" type="button">＋ ثبت یا مدیریت کالا</button>
+    <button class="btn alt" id="refreshDashboard" type="button">↻ به‌روزرسانی اطلاعات</button>
+   </div>
+   <div class="radin-command-mark" aria-hidden="true"><span>ر</span><i></i><b></b></div>
+  </section>
+  <section class="radin-command-section">
+   <div class="radin-command-section-head"><div><span class="radin-command-eyebrow">LIVE OVERVIEW</span><h3>وضعیت لحظه‌ای فروشگاه</h3></div><span class="radin-live-indicator">اطلاعات دریافتی از سامانه</span></div>
+   <div class="radin-command-stats" id="dashboardStats"><div class="radin-command-loading">در حال دریافت آمار واقعی فروشگاه...</div></div>
+  </section>
+  <section class="radin-command-workspace">
+   <div class="radin-command-section radin-command-priorities">
+    <div class="radin-command-section-head"><div><span class="radin-command-eyebrow">NEEDS ATTENTION</span><h3>موارد نیازمند پیگیری</h3></div></div>
+    <div id="dashboardPriorities" class="radin-priority-list"><div class="radin-command-loading">در حال بررسی...</div></div>
+   </div>
+   <div class="radin-command-section radin-command-shortcuts">
+    <div class="radin-command-section-head"><div><span class="radin-command-eyebrow">QUICK ACCESS</span><h3>دسترسی سریع</h3></div></div>
+    <div class="radin-shortcut-grid">
+     <button type="button" class="radin-shortcut" id="quickOrders"><span class="radin-shortcut-icon">▤</span><span><strong>مدیریت سفارش‌ها</strong><small>بررسی و پیگیری سفارش‌های مشتریان</small></span><b>←</b></button>
+     <button type="button" class="radin-shortcut" id="quickCategories"><span class="radin-shortcut-icon">▦</span><span><strong>دسته‌بندی کالاها</strong><small>مدیریت ساختار ویترین فروشگاه</small></span><b>←</b></button>
+     <button type="button" class="radin-shortcut" id="quickPos"><span class="radin-shortcut-icon">▣</span><span><strong>صندوق فروش</strong><small>ثبت فروش حضوری در فروشگاه</small></span><b>←</b></button>
+    </div>
+   </div>
+  </section>
+  <section class="radin-command-section radin-command-recent">
+   <div class="radin-command-section-head"><div><span class="radin-command-eyebrow">LATEST ACTIVITY</span><h3>آخرین سفارش‌ها</h3><p>آخرین سفارش‌های ثبت‌شده در سامانه</p></div><button class="btn alt" id="allOrders" type="button">مشاهده همه سفارش‌ها ←</button></div>
+   <div id="dashboardRecentOrders" class="radin-recent-orders"><div class="radin-command-loading">در حال دریافت سفارش‌ها...</div></div>
+  </section>`;
+ const stats=document.getElementById("dashboardStats");
+ const priorities=document.getElementById("dashboardPriorities");
+ const recentHost=document.getElementById("dashboardRecentOrders");
+ const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn;};
+ bind("refreshDashboard",dashboard);
+ bind("quickProducts",productPage);
+ bind("quickCategories",categoriesPage);
+ bind("quickOrders",ordersPage);
+ bind("allOrders",ordersPage);
+ bind("quickPos",posPage);
+ const statusLabels={PENDING_REVIEW:"در انتظار بررسی",CONFIRMED:"تأییدشده",PREPARING:"در حال آماده‌سازی",SHIPPED:"ارسال‌شده",DELIVERED:"تحویل‌شده",CANCELLED:"لغوشده",EXPIRED:"منقضی‌شده"};
  try{
   const results=await Promise.allSettled([api("/admin/products"),api("/admin/orders?page=1&pageSize=5")]);
   const productData=results[0].status==="fulfilled"?results[0].value:null;
@@ -262,40 +222,43 @@ document.getElementById("inventoryMovementTab").onclick=inventoryMovementPage;
   const lowStock=variants.filter(v=>Math.max(0,Number(v.stockQuantity||0)-Number(v.reservedQuantity||0))<=Number(v.minimumStock??3)).length;
   const pending=Number(orderData?.pagination?.statusCounts?.PENDING_REVIEW??orders.filter(o=>o.status==="PENDING_REVIEW").length);
   const preparing=Number(orderData?.pagination?.statusCounts?.PREPARING??orders.filter(o=>o.status==="PREPARING").length);
-  const statusLabels={PENDING_REVIEW:"در انتظار بررسی",CONFIRMED:"تأییدشده",PREPARING:"در حال آماده‌سازی",SHIPPED:"ارسال‌شده",DELIVERED:"تحویل‌شده",CANCELLED:"لغوشده",EXPIRED:"منقضی‌شده"};
-  const recent=orders.slice(0,5);
-  main.innerHTML=`
-  <section class="panel">
-   <div class="header"><div><h2>نمای کلی فروشگاه</h2><div class="muted">گزارش زنده محصولات، انبار و سفارش‌ها</div></div><button class="btn alt" id="refreshDashboard">به‌روزرسانی</button></div>
-   <div class="grid dashboard-stats">
-    <article class="item stat-card"><div class="stat-heading">${adminIcon("products")}<span class="muted">محصولات ثبت‌شده</span></div><h2>${productData===null?"—":quantity(products.length)}</h2><div class="muted">تعداد کالاها</div></article>
-    <article class="item stat-card"><div class="stat-heading">${adminIcon("variants")}<span class="muted">تنوع‌های کالا</span></div><h2>${productData===null?"—":quantity(variants.length)}</h2><div class="muted">مدل‌ها و انواع ثبت‌شده</div></article>
-    <article class="item stat-card"><div class="stat-heading">${adminIcon("stock")}<span class="muted">موجودی قابل فروش</span></div><h2>${productData===null?"—":quantity(available)}</h2><div class="muted">از ${productData===null?"—":quantity(stock)} عدد موجودی کل</div></article>
-    <article class="item stat-card"><div class="stat-heading">${adminIcon("alert")}<span class="muted">هشدار کمبود موجودی</span></div><h2>${productData===null?"—":quantity(lowStock)}</h2><div class="muted">تنوع در حداقل موجودی یا کمتر</div></article>
-    <article class="item stat-card"><div class="stat-heading">${adminIcon("orders")}<span class="muted">سفارش‌های جدید</span></div><h2>${orderData===null?"—":quantity(pending)}</h2><div class="muted">در انتظار بررسی</div></article>
-    <article class="item stat-card"><div class="stat-heading">${adminIcon("preparing")}<span class="muted">در حال آماده‌سازی</span></div><h2>${orderData===null?"—":quantity(preparing)}</h2><div class="muted">سفارش‌های فعال این مرحله</div></article>
-   </div>
-   ${results.some(r=>r.status==="rejected")?`<p class="message">بخشی از آمار دریافت نشد. اتصال سرور را بررسی و دوباره به‌روزرسانی کنید.</p>`:""}
-  </section>
-  <section class="panel">
-   <h2>عملیات سریع</h2>
-   <div class="grid dashboard-actions">
-    <button class="btn" id="quickProducts">مدیریت و ثبت محصول</button>
-    <button class="btn alt" id="quickCategories">مدیریت دسته‌بندی‌ها</button>
-    <button class="btn alt" id="quickOrders">بررسی سفارش‌ها</button>
-   </div>
-  </section>
-  <section class="panel">
-   <div class="header"><h2>آخرین سفارش‌ها</h2><button class="btn alt" id="allOrders">مشاهده همه</button></div>
-   ${orderData===null?"<p class=\"message\">دریافت سفارش‌ها ناموفق بود.</p>":recent.length?recent.map(o=>`<article class="item dashboard-order"><strong>سفارش ${esc(o.orderNumber||o.id)}</strong><div class="muted">مشتری: ${esc(o.customerName||"ثبت نشده")} | مبلغ: ${money(o.totalAmount)}</div><div class="muted">وضعیت: ${esc(statusLabels[o.status]||o.status||"نامشخص")}</div></article>`).join(""):"<p class=\"muted\">هنوز سفارشی ثبت نشده است.</p>"}
-  </section>`;
- }catch(e){
-  main.innerHTML=`<section class="panel"><h2>نمای کلی فروشگاه</h2><p class="message">دریافت اطلاعات انجام نشد: ${esc(e.message)}</p><button class="btn" id="retryDashboard">تلاش دوباره</button></section>`;
+  const metric=(label,value,detail,icon,tone)=>`<article class="radin-metric-card ${tone}"><div class="radin-metric-top"><span>${label}</span><i>${icon}</i></div><strong>${value}</strong><small>${detail}</small></article>`;
+  stats.innerHTML=[
+   metric("محصولات ثبت‌شده",productData===null?"—":quantity(products.length),"تعداد کالاهای ثبت‌شده","▦","sand"),
+   metric("تنوع‌های فعال",productData===null?"—":quantity(variants.length),"مدل‌ها و انواع قابل فروش","◇","lavender"),
+   metric("موجودی قابل فروش",productData===null?"—":quantity(available),`از ${productData===null?"—":quantity(stock)} عدد موجودی کل`,"▤","mint"),
+   metric("هشدار کمبود موجودی",productData===null?"—":quantity(lowStock),"تنوع در حداقل موجودی یا کمتر","!","rose"),
+   metric("سفارش‌های در انتظار",orderData===null?"—":quantity(pending),"نیازمند بررسی و تصمیم","◷","amber"),
+   metric("در حال آماده‌سازی",orderData===null?"—":quantity(preparing),"سفارش‌های فعال این مرحله","↗","blue")
+  ].join("");
+  const failures=results.filter(r=>r.status==="rejected").length;
+  if(failures){
+   const failedNames=[results[0].status==="rejected"?"محصولات":null,results[1].status==="rejected"?"سفارش‌ها":null].filter(Boolean).join(" و ");
+   priorities.innerHTML=`<div class="radin-priority-item is-warning"><span class="radin-priority-symbol">!</span><div><strong>دریافت اطلاعات ${failedNames} ناموفق بود</strong><small>برای جلوگیری از نمایش آمار ناقص، اطلاعات ناموجود با صفر جایگزین نشده است.</small></div><button type="button" class="btn alt" id="retryDashboardData">تلاش دوباره</button></div>`;
+   bind("retryDashboardData",dashboard);
+  }else{
+   const tasks=[];
+   if(pending>0)tasks.push({tone:"warning",symbol:"◷",title:`${quantity(pending)} سفارش در انتظار بررسی`,detail:"سفارش‌های جدید را بررسی و وضعیت آن‌ها را مشخص کنید.",action:"بازکردن سفارش‌ها",run:ordersPage});
+   if(lowStock>0)tasks.push({tone:"danger",symbol:"!",title:`${quantity(lowStock)} تنوع در آستانه کمبود موجودی`,detail:"موجودی کالاهای کم‌تعداد را بررسی کنید.",action:"بررسی محصولات",run:productPage});
+   if(preparing>0)tasks.push({tone:"info",symbol:"↗",title:`${quantity(preparing)} سفارش در حال آماده‌سازی`,detail:"سفارش‌های آماده‌سازی را برای مرحله بعد پیگیری کنید.",action:"پیگیری سفارش‌ها",run:ordersPage});
+   priorities.innerHTML=tasks.length?tasks.map((task,index)=>`<article class="radin-priority-item is-${task.tone}"><span class="radin-priority-symbol">${task.symbol}</span><div><strong>${task.title}</strong><small>${task.detail}</small></div><button type="button" class="btn alt" data-priority-action="${index}">${task.action} ←</button></article>`).join(""):`<div class="radin-priority-clear"><span>✓</span><div><strong>در حال حاضر مورد فوری ثبت‌شده‌ای وجود ندارد</strong><small>با دریافت اطلاعات فعلی، سفارش معوق یا هشدار کمبود موجودی شناسایی نشد.</small></div></div>`;
+   priorities.querySelectorAll("[data-priority-action]").forEach(button=>button.onclick=tasks[Number(button.dataset.priorityAction)]?.run);
+  }
+  recentHost.innerHTML=orderData===null?`<div class="radin-command-empty">دریافت سفارش‌ها ناموفق بود. <button class="btn alt" id="retryRecentOrders" type="button">تلاش دوباره</button></div>`:orders.length?orders.map(order=>{
+   const orderNumber=esc(order.orderNumber||order.id||"—");
+   const customer=esc(order.customerName||"ثبت نشده");
+   const status=esc(statusLabels[order.status]||order.status||"نامشخص");
+   const amount=money(order.totalAmount||"0");
+   const date=order.createdAt?new Date(order.createdAt).toLocaleDateString("fa-IR"):"—";
+   return `<article class="radin-recent-order"><div class="radin-recent-order-main"><strong>سفارش ${orderNumber}</strong><small>${customer} · ${date}</small></div><span class="radin-order-status">${status}</span><strong class="radin-recent-amount">${amount} تومان</strong></article>`;
+  }).join(""):`<div class="radin-command-empty"><span>▤</span><strong>هنوز سفارشی ثبت نشده است</strong><small>با ثبت اولین سفارش، فعالیت‌های اخیر اینجا نمایش داده می‌شوند.</small></div>`;
+  bind("retryRecentOrders",dashboard);
+ }catch(error){
+  stats.innerHTML='<div class="radin-command-error">دریافت آمار فروشگاه انجام نشد.</div>';
+  priorities.innerHTML=`<div class="radin-command-error">${esc(error.message||"خطای نامشخص")}</div><button type="button" class="btn alt" id="retryDashboardData">تلاش دوباره</button>`;
+  bind("retryDashboardData",dashboard);
+  recentHost.innerHTML='<div class="radin-command-empty">اطلاعات سفارش‌ها در دسترس نیست.</div>';
  }
- const refresh=document.getElementById("refreshDashboard");if(refresh)refresh.onclick=dashboard;
- const retry=document.getElementById("retryDashboard");if(retry)retry.onclick=dashboard;
- const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn};
- bind("quickProducts",productPage);bind("quickCategories",categoriesPage);bind("quickOrders",ordersPage);bind("allOrders",ordersPage);
 }
 
 async function loadCategories(){
