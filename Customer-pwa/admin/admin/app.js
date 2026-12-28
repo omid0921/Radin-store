@@ -10555,7 +10555,7 @@ async function clubPointsPage() {
     <section class="panel">
       <h3>ثبت امتیاز برای عضو</h3>
       <form id="cpGrantForm">
-        <label>شناسه مشتری</label><input id="cpCustomer" required>
+        <label>جست‌وجوی عضو با نام یا شماره موبایل</label><input id="cpCustomerSearch" autocomplete="off" placeholder="نام یا شماره موبایل را وارد کن"><input id="cpCustomer" type="hidden" required><div id="cpCustomerSearchResults"></div><p id="cpSelectedCustomer" class="muted">هنوز عضوی انتخاب نشده است.</p>
         <label>قانون فعالیت</label><select id="cpGrantRule" required></select>
         <label>توضیح</label><input id="cpGrantDesc" maxlength="300">
         <button class="btn" type="submit">ثبت امتیاز</button>
@@ -10585,6 +10585,8 @@ async function clubPointsPage() {
   let data;
   let requestsPage = 1;
   let entriesPage = 1;
+  let grantRequestKey = null;
+  let customerSearchTimer = null;
   const pageSize = 50;
 
   async function load() {
@@ -10606,10 +10608,10 @@ async function clubPointsPage() {
           <p>${num(r.pointsCost)} امتیاز | موجودی ${num(r.stockQuantity)} | بهای هدیه ${money(r.costAmount)} تومان | ${r.isActive ? "فعال" : "غیرفعال"}</p>
           <small>شروع: ${esc(dateLabel(r.availableFrom))} | پایان: ${esc(dateLabel(r.availableUntil))} | سقف هر عضو: ${r.maxPerCustomer == null ? "بدون سقف" : num(r.maxPerCustomer)}</small>
           <button class="btn alt" data-reward-edit="${esc(r.id)}">ویرایش کامل هدیه</button>
-        </div>`).join("") || "<p>هدیه‌ای ثبت نشده است.</p>";
+        </div>`).join("") || "<p>هنوز هدیه‌ای تعریف نشده است. برای فعال‌شدن دریافت هدیه، موجودی واقعی، بهای تمام‌شده و امتیاز لازم را ثبت کن؛ هدیه بدون موجودی نمایش داده نمی‌شود.</p>";
 
     el("cpGrantRule").innerHTML = '<option value="">انتخاب قانون</option>' +
-      (data.rules || []).filter(r => r.enabled).map(r =>
+      (data.rules || []).filter(r => r.enabled && !["DAILY_QUIZ_CORRECT","CLUB_POLL_VOTE","CLUB_CONTEST_CORRECT"].includes(r.key)).map(r =>
         `<option value="${esc(r.id)}">${esc(r.title)} (${num(r.points)})</option>`
       ).join("");
 
@@ -10707,16 +10709,50 @@ async function clubPointsPage() {
     } catch(e) { msg(e.message); }
   };
 
+  el("cpCustomerSearch").addEventListener("input", () => {
+    el("cpCustomer").value = "";
+    el("cpSelectedCustomer").textContent = "عضوی انتخاب نشده است.";
+    clearTimeout(customerSearchTimer);
+    const query = el("cpCustomerSearch").value.trim();
+    if (query.length < 2) { el("cpCustomerSearchResults").innerHTML = ""; return; }
+    customerSearchTimer = setTimeout(async () => {
+      try {
+        const result = await api("/admin/customers?search=" + encodeURIComponent(query) + "&page=1&pageSize=10");
+        const items = Array.isArray(result) ? result : (result.items || []);
+        el("cpCustomerSearchResults").innerHTML = items.map(customer => `
+          <button type="button" class="btn alt" data-cp-customer="${esc(customer.id)}" data-cp-name="${esc(customer.fullName || customer.name || "")}" data-cp-mobile="${esc(customer.mobile || "")}" style="display:block;width:100%;text-align:right;margin:4px 0">
+            ${esc(customer.fullName || customer.name || "مشتری")} · ${esc(customer.mobile || "")}
+          </button>`).join("") || "<small>مشتری پیدا نشد.</small>";
+      } catch(error) { el("cpCustomerSearchResults").textContent = error.message; }
+    }, 300);
+  });
+  el("cpCustomerSearchResults").addEventListener("click", event => {
+    const button = event.target.closest("[data-cp-customer]");
+    if (!button) return;
+    grantRequestKey = null;
+    el("cpCustomer").value = button.dataset.cpCustomer;
+    el("cpCustomerSearch").value = button.dataset.cpName + " · " + button.dataset.cpMobile;
+    el("cpSelectedCustomer").textContent = "عضو انتخاب‌شده: " + el("cpCustomerSearch").value;
+    el("cpCustomerSearchResults").innerHTML = "";
+  });
+  el("cpGrantRule").addEventListener("change", () => { grantRequestKey = null; });
   el("cpGrantForm").onsubmit = async ev => {
     ev.preventDefault();
+    const submit = ev.submitter || el("cpGrantForm").querySelector('[type="submit"]');
+    if (submit) submit.disabled = true;
     try {
+      if (!el("cpCustomer").value.trim()) throw new Error("ابتدا مشتری را از نتایج جست‌وجو انتخاب کن.");
+      if (!grantRequestKey) grantRequestKey = "activity:" + (window.crypto?.randomUUID?.() || (Date.now() + "-" + Math.random().toString(16).slice(2)));
       await api("/admin/club/points/grant", {method:"POST", body:JSON.stringify({
         customerId:el("cpCustomer").value.trim(),
         ruleId:el("cpGrantRule").value,
-        description:el("cpGrantDesc").value.trim() || null
+        description:el("cpGrantDesc").value.trim() || null,
+        idempotencyKey:grantRequestKey
       })});
+      grantRequestKey = null;
       el("cpGrantDesc").value = ""; await load();
     } catch(e) { msg(e.message); }
+    finally { if (submit) submit.disabled = false; }
   };
 
   el("cpRules").onclick = async ev => {
@@ -10923,6 +10959,7 @@ async function clubPollsPage() {
 async function clubContestsPage() {
   const main = document.getElementById("main");
   let editingId = null;
+  let editingHasSubmissions = false;
   let page = 1;
   const pageSize = 25;
   const statuses = {DRAFT:"پیش‌نویس",PUBLISHED:"در حال برگزاری",CLOSED:"پایان‌یافته",ARCHIVED:"آرشیو"};
@@ -10939,7 +10976,7 @@ async function clubContestsPage() {
         <p class="muted">شماره گزینه از ۱ شروع می‌شود.</p>
         <label>زمان شروع</label><input id="ctStart" type="datetime-local">
         <label>زمان پایان</label><input id="ctEnd" type="datetime-local">
-        <label>وضعیت</label><select id="ctStatus"><option value="DRAFT">پیش‌نویس</option><option value="PUBLISHED">انتشار فوری</option></select>
+        <label>وضعیت</label><select id="ctStatus"><option value="DRAFT">پیش‌نویس</option><option value="PUBLISHED">در حال برگزاری</option><option value="CLOSED">پایان‌یافته</option><option value="ARCHIVED">آرشیو</option></select>
         <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
           <button class="btn" id="ctSave" type="submit">ثبت مسابقه</button>
           <button class="btn alt" type="button" id="ctCancel" hidden>لغو ویرایش</button>
@@ -10963,7 +11000,7 @@ async function clubContestsPage() {
           <p>شرکت‌کنندگان: ${item.stats.total} · پاسخ صحیح: ${item.stats.correct} · پاسخ نادرست: ${item.stats.incorrect} · درصد موفقیت: ${item.stats.accuracy}٪</p>
           <div>${(item.options || []).map((option,i) => `<p>${i+1}. ${esc(option)} ${i===item.correctOptionIndex ? "✓ پاسخ صحیح" : ""}</p>`).join("")}</div>
           <div class="row" style="gap:8px;flex-wrap:wrap">
-            ${item.stats.total===0 ? `<button class="btn alt" data-contest-edit="${item.id}">ویرایش</button>` : ""}
+            ${`<button class="btn alt" data-contest-edit="${item.id}">${item.stats.total===0 ? "ویرایش کامل" : "ویرایش عنوان و توضیح"}</button>`}
             ${item.status==="DRAFT" ? `<button class="btn alt" data-publish="${item.id}">انتشار فوری</button>` : ""}
             ${item.status!=="ARCHIVED" ? `<button class="btn alt" data-archive="${item.id}">آرشیو</button>` : ""}
           </div>
@@ -10977,10 +11014,12 @@ async function clubContestsPage() {
           el("ctDescription").value = item.description || "";
           el("ctQuestion").value = item.question;
           el("ctOptions").value = (item.options || []).join("\n");
+          editingHasSubmissions = item.stats.total > 0;
           el("ctCorrect").value = Number(item.correctOptionIndex) + 1;
           el("ctStart").value = item.startsAt ? new Date(item.startsAt).toISOString().slice(0,16) : "";
           el("ctEnd").value = item.endsAt ? new Date(item.endsAt).toISOString().slice(0,16) : "";
-          el("ctStatus").value = item.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
+          el("ctStatus").value = item.status;
+          ["ctQuestion","ctOptions","ctCorrect"].forEach(id => { el(id).disabled = editingHasSubmissions; });
           el("ctSave").textContent = "ذخیره ویرایش";
           el("ctCancel").hidden = false;
           main.scrollIntoView({behavior:"smooth"});
@@ -11005,6 +11044,8 @@ async function clubContestsPage() {
   });
   const resetContestForm = () => {
     editingId = null;
+    editingHasSubmissions = false;
+    ["ctQuestion","ctOptions","ctCorrect"].forEach(id => { el(id).disabled = false; });
     el("contestForm").reset();
     el("ctSave").textContent = "ثبت مسابقه";
     el("ctCancel").hidden = true;
@@ -11012,17 +11053,18 @@ async function clubContestsPage() {
   el("ctCancel").onclick = resetContestForm;
   el("contestForm").addEventListener("submit", async event => {
     event.preventDefault();
-    const options = el("ctOptions").value.split("\n").map(x=>x.trim()).filter(Boolean);
-    const correctOptionIndex = Number(el("ctCorrect").value)-1;
     const payload = {
       title:el("ctTitle").value.trim(),
       description:el("ctDescription").value.trim() || null,
-      question:el("ctQuestion").value.trim(),
-      options, correctOptionIndex,
       status:el("ctStatus").value,
       startsAt:el("ctStart").value ? new Date(el("ctStart").value).toISOString() : null,
       endsAt:el("ctEnd").value ? new Date(el("ctEnd").value).toISOString() : null
     };
+    if (!editingHasSubmissions || !editingId) {
+      payload.question = el("ctQuestion").value.trim();
+      payload.options = el("ctOptions").value.split("\n").map(x=>x.trim()).filter(Boolean);
+      payload.correctOptionIndex = Number(el("ctCorrect").value)-1;
+    }
     try {
       const result = await api(editingId ? "/admin/club/contests/" + encodeURIComponent(editingId) : "/admin/club/contests",{method:editingId ? "PATCH" : "POST",body:JSON.stringify(payload)});
       el("ctMessage").textContent = result.message || "مسابقه ثبت شد.";
@@ -11172,7 +11214,7 @@ async function clubAutomationPage() {
         <label><input type="checkbox" name="pollsEnabled" ${x.pollsEnabled ? "checked" : ""}> زمان‌بندی نظرسنجی‌ها</label><br>
         <label><input type="checkbox" name="contestsEnabled" ${x.contestsEnabled ? "checked" : ""}> زمان‌بندی مسابقه‌ها</label><br>
         <label>فاصله بررسی زمان‌بندی (دقیقه)
-          <input type="number" name="intervalMinutes" min="1" max="60" value="${x.intervalMinutes}">
+          <input type="number" name="intervalMinutes" min="60" max="1440" value="${Math.max(60, Number(x.intervalMinutes) || 60)}">
         </label>
         <p>آخرین بررسی: ${x.lastRunAt ? new Date(x.lastRunAt).toLocaleString("fa-IR") : "هنوز ثبت نشده"}</p>
         <button class="btn" type="submit">ذخیره تنظیمات</button>
@@ -11274,7 +11316,7 @@ async function clubNewsPage() {
       <div class="panel"><b>${counts.NEEDS_TRANSLATION || 0}</b><p>نیازمند ترجمه</p></div>
       <div class="panel"><b>${counts.PENDING_APPROVAL || 0}</b><p>آماده تأیید</p></div>
       <div class="panel"><b>${counts.PUBLISHED || 0}</b><p>منتشرشده</p></div>
-      <div class="panel"><b>${data.items.length}</b><p>آخرین خبرها</p></div>`;
+      <div class="panel"><b>${Number(data.pagination?.total || 0)}</b><p>کل خبرهای صف</p></div>`;
 
     sourcesBox.innerHTML = (data.sources || []).map(source => `
       <div class="panel" style="margin:5px 0">

@@ -1383,17 +1383,69 @@ router.post("/club/contests/:id/answer", requireCustomerAuth, async (req, res, n
     if (!Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex >= options.length) {
       return res.status(400).json({ message: "گزینه انتخاب‌شده معتبر نیست." });
     }
-    const submission = await prisma.clubContestSubmission.create({
-      data: {
-        contestId: contest.id,
-        customerId: req.customer.id,
-        answerIndex,
-        isCorrect: answerIndex === contest.correctOptionIndex
+    const result = await prisma.$transaction(async tx => {
+      const isCorrect = answerIndex === contest.correctOptionIndex;
+      const submission = await tx.clubContestSubmission.create({
+        data: {
+          contestId: contest.id,
+          customerId: req.customer.id,
+          answerIndex,
+          isCorrect
+        }
+      });
+      let pointsAwarded = 0;
+      let pointStatus = null;
+      let pointReason = "DISABLED";
+      if (isCorrect) {
+        const rule = await tx.clubPointRule.findUnique({ where: { key: "CLUB_CONTEST_CORRECT" } });
+        if (rule?.enabled && rule.points > 0) {
+          pointReason = "LIMIT";
+          const where = {
+            customerId: req.customer.id,
+            sourceType: "CLUB_CONTEST",
+            status: { in: ["POSTED", "PENDING"] }
+          };
+          const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+          const [previousCount, todayCount] = await Promise.all([
+            tx.clubPointEntry.count({ where }),
+            tx.clubPointEntry.count({ where: { ...where, createdAt: { gte: dayStart } } })
+          ]);
+          const allowed = (!rule.maxPerCustomer || previousCount < rule.maxPerCustomer) &&
+            (!rule.dailyLimit || todayCount < rule.dailyLimit);
+          if (allowed) {
+            const entry = await tx.clubPointEntry.create({
+              data: {
+                customerId: req.customer.id,
+                type: "CREDIT",
+                status: rule.requiresApproval ? "PENDING" : "POSTED",
+                amount: rule.points,
+                sourceType: "CLUB_CONTEST",
+                sourceId: contest.id,
+                idempotencyKey: "club-contest:" + contest.id + ":" + req.customer.id,
+                description: "پاسخ درست مسابقه: " + contest.title
+              }
+            });
+            pointsAwarded = entry.amount;
+            pointStatus = entry.status;
+          }
+        }
       }
-    });
+      return { submission, pointsAwarded, pointStatus, pointReason };
+    }, { isolationLevel: "Serializable" });
+    const message = !result.submission.isCorrect
+      ? "پاسخ ثبت شد؛ این بار درست نبود."
+      : result.pointsAwarded > 0
+        ? result.pointStatus === "POSTED"
+          ? "آفرین! پاسخ درست است و " + result.pointsAwarded + " امتیاز برایت ثبت شد."
+          : "آفرین! پاسخ درست است؛ امتیاز برای بررسی ثبت شد."
+        : result.pointReason === "DISABLED"
+          ? "آفرین! پاسخ درست است؛ امتیاز این فعالیت در حال حاضر فعال نیست."
+          : "آفرین! پاسخ درست است؛ سهمیه امتیاز این بازه تکمیل شده است.";
     res.status(201).json({
-      message: submission.isCorrect ? "آفرین! پاسخ شما درست است." : "پاسخ ثبت شد؛ این بار درست نبود.",
-      isCorrect: submission.isCorrect
+      message,
+      isCorrect: result.submission.isCorrect,
+      pointsAwarded: result.pointsAwarded,
+      pointStatus: result.pointStatus
     });
   } catch (error) {
     if (error.code === "P2002") {
