@@ -5644,25 +5644,54 @@ async function cashAccountsPage() {
     }
   };
 
+  let cashTransferRequestKey = null;
+  let cashTransferRequestSignature = null;
+  let cashTransferSubmitting = false;
   document.getElementById("cashTransferForm").onsubmit = async event => {
     event.preventDefault();
+    if (cashTransferSubmitting) return;
+
     const form = event.currentTarget;
     const data = formData(form);
     if (data.fromAccountId === data.toAccountId) {
       message("cashTransferMessage", "حساب مبدأ و مقصد باید متفاوت باشند.", true);
       return;
     }
+
+    const signature = JSON.stringify(data);
+    if (!cashTransferRequestKey || cashTransferRequestSignature !== signature) {
+      cashTransferRequestKey = crypto.randomUUID
+        ? crypto.randomUUID()
+        : "radin-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      cashTransferRequestSignature = signature;
+    }
+    data.idempotencyKey = cashTransferRequestKey;
+
+    const submitButton = form.querySelector('button[type="submit"]');
+    cashTransferSubmitting = true;
+    if (submitButton) submitButton.disabled = true;
+
     try {
       await api("/admin/cash-ledger/transfers", {
         method:"POST", body:JSON.stringify(data)
       });
+      cashTransferRequestKey = null;
+      cashTransferRequestSignature = null;
       form.reset();
       message("cashTransferMessage", "انتقال وجه ثبت شد.");
-      await loadAccounts();
-      entriesPage = 1;
-      await loadEntries();
+
+      try {
+        await loadAccounts();
+        entriesPage = 1;
+        await loadEntries();
+      } catch (refreshError) {
+        message("cashTransferMessage", "انتقال ثبت شد؛ اما بروزرسانی فهرست حساب‌ها انجام نشد. صفحه را تازه‌سازی کن.", true);
+      }
     } catch (error) {
-      message("cashTransferMessage", error.message || "انتقال انجام نشد.", true);
+      message("cashTransferMessage", error.message || "انتقال انجام نشد؛ برای تلاش دوباره همین اطلاعات را حفظ کن.", true);
+    } finally {
+      cashTransferSubmitting = false;
+      if (submitButton) submitButton.disabled = false;
     }
   };
 
