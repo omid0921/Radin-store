@@ -11,7 +11,7 @@ import { inspectProductImage } from "./product-image-validation.js";
 import { optimizeProductImage, uploadProductImageObject, deleteProductImageObject, getProductImagePublicUrl, getProductImageObjectKeyFromPublicUrl } from "./product-image-storage.js";
 import { randomUUID } from "node:crypto";
 import { createSecureQrToken } from "./radin-identity.js";
-import { buildCashLedgerReversalInput, recordCashLedgerOnce, requireCashLedgerSource } from "./cash-ledger.js";
+import { buildCashLedgerReversalInput, recordCashLedgerOnce, requireCashLedgerSource, resolveCashLedgerReversalSource } from "./cash-ledger.js";
 import { createJournalEntry, requirePostedJournalEntry } from "./journal-ledger.js";
 import { resolveFinanceCategoryAccountCode } from "./finance-category-account.js";
 import { calculateStoreCreditApplication, releaseReservedStoreCredit, lockCustomerStoreCredit} from "./store-credit.js";
@@ -6623,7 +6623,8 @@ app.patch("/admin/cash-ledger/:id/void",
       if (entry.transferGroupId || entry.entryType === "TRANSFER") {
         throw Object.assign(new Error("ابطال انتقال باید دوطرفه انجام شود."), { status: 409 });
       }
-      await reverseCashJournal(tx, buildCashLedgerReversalInput(entry, {
+      const reversalEntry = await resolveCashLedgerReversalSource(tx, entry);
+      await reverseCashJournal(tx, buildCashLedgerReversalInput(reversalEntry, {
         recordedById: req.staff.id,
         reason
       }));
@@ -6631,6 +6632,8 @@ app.patch("/admin/cash-ledger/:id/void",
       const changed = await tx.cashLedgerEntry.updateMany({
         where: { id: entry.id, status: "POSTED" },
         data: {
+          sourceType: reversalEntry.sourceType,
+          sourceId: reversalEntry.sourceId,
           status: "VOIDED", voidedAt: new Date(),
           voidReason: reason, voidedById: req.staff.id
         }
