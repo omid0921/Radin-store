@@ -10532,7 +10532,7 @@ async function clubPointsPage() {
       <p id="cpMessage" class="muted"></p>
     </section>
     <section class="panel">
-      <h3>تعریف فعالیت و امتیاز</h3>
+      <h3>تعریف فعالیت و امتیاز</h3><p class="muted">برای ساخت ماموریت قابل مشاهده برای اعضا، شناسه را با MISSION_ شروع کن، گزینه «نیازمند تأیید مدیریت» را روشن بگذار و حد روزانه یا سقف هر عضو تعیین کن. امتیاز فقط پس از تأیید ثبت می‌شود.</p>
       <form id="cpRuleForm">
         <label>شناسه انگلیسی و یکتا</label><input id="cpKey" required maxlength="60" placeholder="DAILY_QUIZ">
         <label>عنوان فعالیت</label><input id="cpTitle" required maxlength="120">
@@ -10657,7 +10657,7 @@ async function clubPointsPage() {
         <b>${esc(e.customer?.fullName)} — ${esc(e.customer?.mobile)}</b>
         <p>${esc(e.description)} | ${num(e.amount)} امتیاز | ${names[e.status] || esc(e.status)}</p>
         ${e.status === "PENDING" && e.type === "CREDIT" ?
-          `<button class="btn alt" data-approve="${esc(e.id)}">تأیید امتیاز</button>` : ""}
+          `<button class="btn alt" data-approve="${esc(e.id)}">تأیید امتیاز</button><button class="btn alt" data-reject="${esc(e.id)}">رد درخواست</button>` : ""}
       </div>`).join("") || "<p>سابقه‌ای وجود ندارد.</p>";
     const entryMeta = data.entriesPagination || { page: entriesPage, total: data.entries?.length || 0, totalPages: 1 };
     el("cpEntries").insertAdjacentHTML("beforeend", `
@@ -10849,10 +10849,14 @@ async function clubPointsPage() {
   };
 
   el("cpEntries").onclick = async ev => {
-    const b = ev.target.closest("[data-approve]");
-    if (!b) return;
+    const approve = ev.target.closest("[data-approve]");
+    const reject = ev.target.closest("[data-reject]");
+    if (!approve && !reject) return;
+    if (reject && !confirm("این درخواست امتیاز رد شود؟ امتیاز به حساب عضو اضافه نخواهد شد.")) return;
+    const id = approve ? approve.dataset.approve : reject.dataset.reject;
+    const action = approve ? "approve" : "reject";
     try {
-      await api("/admin/club/points/" + encodeURIComponent(b.dataset.approve) + "/approve",
+      await api("/admin/club/points/" + encodeURIComponent(id) + "/" + action,
         {method:"PATCH", body:JSON.stringify({})});
       await load();
     } catch(e) { msg(e.message); }
