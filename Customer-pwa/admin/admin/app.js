@@ -6079,6 +6079,17 @@ async function financePage() {
     <div class="finance-report-summary" id="financeReportSummary">
       در حال دریافت گزارش...
     </div>
+    <section class="radin-finance-analytics" id="financeAnalytics" aria-label="تحلیل تصویری گردش مالی">
+      <article class="radin-finance-chart-card">
+        <div class="radin-finance-chart-head"><div><h3>روند گردش مالی ماهانه</h3><p>مقایسه ورودی و خروجی عملیاتی در شش ماه اخیرِ داده‌های گزارش</p></div></div>
+        <div id="financeMonthlyChart" class="radin-finance-monthly-chart"><p class="muted">در حال آماده‌سازی نمودار...</p></div>
+        <div class="radin-finance-legend"><span><i class="income"></i> ورودی عملیاتی</span><span><i class="expense"></i> خروجی عملیاتی</span></div>
+      </article>
+      <article class="radin-finance-chart-card">
+        <div class="radin-finance-chart-head"><div><h3>ترکیب هزینه‌ها</h3><p>دسته‌های دارای بیشترین پرداخت در بازه انتخابی</p></div></div>
+        <div id="financeCategoryChart" class="radin-finance-category-chart"><p class="muted">در حال آماده‌سازی نمودار...</p></div>
+      </article>
+    </section>
     <div class="finance-report-table-wrap">
       <table class="finance-report-table">
         <thead>
@@ -6233,6 +6244,38 @@ async function financePage() {
       <div><span>گردش غیرعملیاتی خروجی</span><strong>${money(movementOut)}</strong></div>
       <div><span>تعداد گردش غیرعملیاتی</span><strong>${nonOperatingEntries.length.toLocaleString("fa-IR")}</strong></div>
     `;
+
+
+    const monthMap = new Map();
+    for (const row of operationalEntries) {
+      const date = new Date(row.occurredAt);
+      if (Number.isNaN(date.getTime())) continue;
+      const key = date.getFullYear() + "-" + String(date.getMonth()+1).padStart(2,"0");
+      if (!monthMap.has(key)) monthMap.set(key,{income:0n,expense:0n});
+      const bucket = monthMap.get(key);
+      if (row.direction === "IN") bucket.income += BigInt(row.amount || 0);
+      else bucket.expense += BigInt(row.amount || 0);
+    }
+    const months = Array.from(monthMap.entries()).sort((a,b)=>a[0].localeCompare(b[0])).slice(-6);
+    const maxMonth = months.reduce((m,x)=>x[1].income>m?x[1].income:x[1].expense>m?x[1].expense:m,0n);
+    const pct = (value,max) => max>0n ? Math.max(1,Number(value*1000n/max)/10) : 0;
+    const monthlyBox = panel.querySelector("#financeMonthlyChart");
+    monthlyBox.innerHTML = months.length ? months.map(([key,v]) => {
+      const [year,month]=key.split("-").map(Number);
+      const label=new Date(year,month-1,1).toLocaleDateString("fa-IR",{month:"short",year:"2-digit"});
+      return '<div class="radin-finance-month-row"><span class="radin-finance-month-label">'+safe(label)+'</span><div class="radin-finance-month-bars"><div class="radin-finance-bar-line"><i class="income" style="width:'+pct(v.income,maxMonth)+'%"></i></div><div class="radin-finance-bar-line"><i class="expense" style="width:'+pct(v.expense,maxMonth)+'%"></i></div></div><span class="radin-finance-month-values"><b>'+money(v.income)+'</b><b>'+money(v.expense)+'</b></span></div>';
+    }).join("") : '<p class="muted">برای این بازه دادهٔ ماهانه‌ای وجود ندارد.</p>';
+    const categoryMap = new Map();
+    for (const row of operationalEntries) {
+      if (row.direction !== "OUT" || row.entryType === "REFUND") continue;
+      const name = row.categoryName || "بدون دسته";
+      categoryMap.set(name,(categoryMap.get(name)||0n)+BigInt(row.amount||0));
+    }
+    const topCategories = Array.from(categoryMap.entries()).sort((a,b)=>a[1]===b[1]?0:a[1]>b[1]?-1:1).slice(0,6);
+    const maxCategory = topCategories.reduce((m,x)=>x[1]>m?x[1]:m,0n);
+    panel.querySelector("#financeCategoryChart").innerHTML = topCategories.length ? topCategories.map(([name,value]) =>
+      '<div class="radin-finance-category-row"><div><span>'+safe(name)+'</span><strong>'+money(value)+' ریال</strong></div><div class="radin-finance-category-track"><i style="width:'+pct(value,maxCategory)+'%"></i></div></div>'
+    ).join("") : '<p class="muted">هزینهٔ دسته‌بندی‌شده‌ای در این بازه ثبت نشده است.</p>';
 
     const body = panel.querySelector("#financeReportRows");
     if (!visibleEntries.length) {
