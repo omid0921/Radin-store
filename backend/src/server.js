@@ -25,6 +25,7 @@ import { parseIsoDateBoundary, parseIsoDateRange } from "./finance-date-range.js
 import { buildOrderCostSnapshot } from "./order-cost-snapshot.js";
 import { requireActiveOrderChequeForDelivery } from "./order-cheque-guard.js";
 import { addCalendarMonthsClamped } from "./service-warranty-dates.js";
+import { parseClubAdminPagination } from "./club-admin-pagination.js";
 import {
   assertServiceCaseCanClose,
   assertWarrantyDecisionCanChange,
@@ -12780,25 +12781,31 @@ const clubContentData = input => {
 
 // گزارش و مدیریت امتیازها و جوایز باشگاه
 app.get("/admin/club/points", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const [rules, rewards, requests, entries] = await Promise.all([
-    prisma.clubPointRule.findMany({ orderBy: { createdAt: "asc" } }),
-    prisma.clubReward.findMany({ orderBy: { pointsCost: "asc" } }),
+  const requestsPagination = parseClubAdminPagination(req.query, "requests");
+  const entriesPagination = parseClubAdminPagination(req.query, "entries");
+  const [rules, rewards, requests, requestCount, entries, entryCount] = await Promise.all([
+    prisma.clubPointRule.findMany({ orderBy: [{ createdAt: "asc" }, { id: "asc" }] }),
+    prisma.clubReward.findMany({ orderBy: [{ pointsCost: "asc" }, { id: "asc" }] }),
     prisma.clubRewardRequest.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 150,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: requestsPagination.skip,
+      take: requestsPagination.pageSize,
       include: {
         customer: { select: { id: true, fullName: true, mobile: true } },
         reward: { select: { title: true, pointsCost: true, costAmount: true } }
       }
     }),
+    prisma.clubRewardRequest.count(),
     prisma.clubPointEntry.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 200,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: entriesPagination.skip,
+      take: entriesPagination.pageSize,
       include: {
         customer: { select: { fullName: true, mobile: true } },
         actor: { select: { fullName: true } }
       }
-    })
+    }),
+    prisma.clubPointEntry.count()
   ]);
   res.json({
     rules,
@@ -12807,7 +12814,19 @@ app.get("/admin/club/points", requireAuth, allowRoles("OWNER"), asyncRoute(async
       ...request,
       reward: request.reward ? { ...request.reward, costAmount: String(request.reward.costAmount ?? 0n) } : null
     })),
-    entries
+    entries,
+    requestsPagination: {
+      ...requestsPagination, total: requestCount,
+      totalPages: Math.ceil(requestCount / requestsPagination.pageSize),
+      hasPrevious: requestsPagination.page > 1,
+      hasNext: requestsPagination.page * requestsPagination.pageSize < requestCount
+    },
+    entriesPagination: {
+      ...entriesPagination, total: entryCount,
+      totalPages: Math.ceil(entryCount / entriesPagination.pageSize),
+      hasPrevious: entriesPagination.page > 1,
+      hasNext: entriesPagination.page * entriesPagination.pageSize < entryCount
+    }
   });
 }));
 
