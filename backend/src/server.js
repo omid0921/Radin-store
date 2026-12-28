@@ -8387,7 +8387,7 @@ app.get("/admin/finance/receivables-payables", requireAuth, allowRoles("OWNER", 
 }));
 
 app.get("/admin/suppliers", requireAuth, allowRoles("OWNER", "WAREHOUSE", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
-  const q = String(req.query.q ?? req.query.search ?? "").trim().slice(0, 150);
+  const q = String(req.query.q || req.query.search || "").trim().slice(0, 150);
   const where = q ? {
     OR: [
       { name: { contains: q } },
