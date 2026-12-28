@@ -10622,7 +10622,7 @@ async function clubPointsPage() {
         </div>`).join("") || "<p>هنوز هدیه‌ای تعریف نشده است. برای فعال‌شدن دریافت هدیه، موجودی واقعی، بهای تمام‌شده و امتیاز لازم را ثبت کن؛ هدیه بدون موجودی نمایش داده نمی‌شود.</p>";
 
     el("cpGrantRule").innerHTML = '<option value="">انتخاب قانون</option>' +
-      (data.rules || []).filter(r => r.enabled && !["DAILY_QUIZ_CORRECT","CLUB_POLL_VOTE","CLUB_CONTEST_CORRECT"].includes(r.key)).map(r =>
+      (data.rules || []).filter(r => r.enabled && !r.key.startsWith("MISSION_") && !["DAILY_QUIZ_CORRECT","CLUB_POLL_VOTE","CLUB_CONTEST_CORRECT"].includes(r.key)).map(r =>
         `<option value="${esc(r.id)}">${esc(r.title)} (${num(r.points)})</option>`
       ).join("");
 
