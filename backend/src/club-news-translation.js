@@ -40,7 +40,7 @@ export async function translateClubNewsBatch(prisma, options = {}) {
   const baseUrl = String(process.env.NEON_AI_GATEWAY_BASE_URL || "").replace(/\/+$/, "");
   const token = String(process.env.NEON_AI_GATEWAY_TOKEN || "");
   const configuredModel = String(process.env.RADIN_AI_MODEL || "").trim();
-  const model = configuredModel && !/(codex|pro)$/i.test(configuredModel) ? configuredModel : "gpt-5-4-mini";
+  const model = configuredModel && !/(codex|pro)$/i.test(configuredModel) ? configuredModel : "gpt-5-mini";
   if (!baseUrl || !token) {
     throw Object.assign(new Error("درگاه هوش مصنوعی رادین تنظیم نشده است."), { status: 503 });
   }
@@ -71,7 +71,7 @@ export async function translateClubNewsBatch(prisma, options = {}) {
     },
     body: JSON.stringify({
       model,
-      max_tokens: 3500,
+      max_completion_tokens: 3500,
       messages: [
         { role: "system", content: prompt },
         { role: "user", content: JSON.stringify({
