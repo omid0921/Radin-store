@@ -1,12 +1,17 @@
 const PERSIAN_RE = /[\u0600-\u06FF]/;
 
 export function parseClubNewsTranslationOutput(raw, expectedIds) {
-  let text = String(raw ?? "").trim();
-  text = text.replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "");
-  const first = text.indexOf("{");
-  const last = text.lastIndexOf("}");
-  if (first < 0 || last <= first) throw new Error("پاسخ مترجم قالب JSON معتبر ندارد.");
-  const parsed = JSON.parse(text.slice(first, last + 1));
+  let parsed;
+  if (raw && typeof raw === "object") {
+    parsed = raw;
+  } else {
+    let text = String(raw ?? "").trim();
+    text = text.replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "");
+    const first = text.indexOf("{");
+    const last = text.lastIndexOf("}");
+    if (first < 0 || last <= first) throw new Error("پاسخ مترجم قالب JSON معتبر ندارد.");
+    parsed = JSON.parse(text.slice(first, last + 1));
+  }
   const rows = Array.isArray(parsed) ? parsed : parsed.items;
   if (!Array.isArray(rows)) throw new Error("فهرست ترجمه‌ها در پاسخ هوش مصنوعی وجود ندارد.");
 
