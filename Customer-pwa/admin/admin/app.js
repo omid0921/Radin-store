@@ -6988,21 +6988,36 @@ invoiceItemsBox.addEventListener("click", event => {
 const statementPanel = root.querySelector("#supplierStatementPanel");
 
   let suppliers = [];
+  let supplierDirectoryPage = 1;
+  const supplierDirectoryPageSize = 50;
 
-  async function loadSuppliers(search = "") {
-    const data = await request(
-      "/admin/suppliers" + (search ? "?search=" + encodeURIComponent(search) : "")
-    );
-    suppliers = Array.isArray(data) ? data : (data.suppliers || data.items || []);
+  async function loadSuppliers(search = "", { resetPage = false } = {}) {
+    if (resetPage) supplierDirectoryPage = 1;
+    const searchQuery = search ? "?search=" + encodeURIComponent(search) : "";
+    const previousSupplierId = supplierSelect.value;
+    const optionsData = await request("/admin/suppliers" + searchQuery);
+    suppliers = Array.isArray(optionsData) ? optionsData : (optionsData.suppliers || optionsData.items || []);
 
     supplierSelect.innerHTML =
       '<option value="">انتخاب تأمین‌کننده</option>' +
       suppliers.map(s => `<option value="${safe(s.id)}">${safe(s.name)}</option>`).join("");
+    if (suppliers.some(s => s.id === previousSupplierId)) supplierSelect.value = previousSupplierId;
 
-    supplierList.innerHTML = suppliers.length ? `
+    const params = new URLSearchParams();
+    if (search) params.set("search", search);
+    params.set("page", String(supplierDirectoryPage));
+    params.set("pageSize", String(supplierDirectoryPageSize));
+    const listData = await request("/admin/suppliers?" + params.toString());
+    const rows = Array.isArray(listData) ? listData : (listData.items || []);
+    const pagination = listData.pagination || {
+      page: supplierDirectoryPage, pageSize: supplierDirectoryPageSize,
+      totalCount: rows.length, totalPages: 1, hasPrevious: false, hasNext: false
+    };
+
+    supplierList.innerHTML = rows.length ? `
       <div class="radin-supplier-table-wrap"><table>
         <thead><tr><th>نام</th><th>موبایل</th><th>تعداد فاکتور</th><th>عملیات</th></tr></thead>
-        <tbody>${suppliers.map(s => `
+        <tbody>${rows.map(s => `
           <tr>
             <td>${safe(s.name)}</td>
             <td>${safe(s.mobile || "—")}</td>
@@ -7010,9 +7025,29 @@ const statementPanel = root.querySelector("#supplierStatementPanel");
             <td><button class="btn alt" data-supplier-statement="${safe(s.id)}">صورت‌حساب</button></td>
           </tr>`).join("")}
         </tbody>
-      </table></div>` : "<p>هنوز تأمین‌کننده‌ای ثبت نشده است.</p>";
-  }
+      </table></div>` : "<p>تأمین‌کننده‌ای با این مشخصات پیدا نشد.</p>";
 
+    supplierList.insertAdjacentHTML("beforeend",
+      '<div class="radin-cash-pagination"><button class="btn alt" data-supplier-dir-prev ' +
+      (pagination.hasPrevious ? "" : "disabled") + '>قبلی</button><span>صفحه ' +
+      Number(pagination.page || 1).toLocaleString("fa-IR") + ' از ' +
+      Number(pagination.totalPages || 0).toLocaleString("fa-IR") + ' · ' +
+      Number(pagination.totalCount || 0).toLocaleString("fa-IR") +
+      ' تأمین‌کننده</span><button class="btn alt" data-supplier-dir-next ' +
+      (pagination.hasNext ? "" : "disabled") + '>بعدی</button></div>');
+    supplierList.querySelector("[data-supplier-dir-prev]")?.addEventListener("click", () => {
+      if (pagination.hasPrevious) {
+        supplierDirectoryPage -= 1;
+        loadSuppliers(search).catch(error => supplierList.textContent = error.message);
+      }
+    });
+    supplierList.querySelector("[data-supplier-dir-next]")?.addEventListener("click", () => {
+      if (pagination.hasNext) {
+        supplierDirectoryPage += 1;
+        loadSuppliers(search).catch(error => supplierList.textContent = error.message);
+      }
+    });
+  }
 
   async function loadRadinVariants(search = "") {
     const data = await request(
@@ -7078,7 +7113,7 @@ const statementPanel = root.querySelector("#supplierStatementPanel");
       });
       alert("تأمین‌کننده ثبت شد.");
       event.currentTarget.reset();
-      await loadSuppliers(root.querySelector("#supplierSearch").value);
+      await loadSuppliers(root.querySelector("#supplierSearch").value, { resetPage: true });
     } catch (error) {
       alert(error.message || "ثبت تأمین‌کننده انجام نشد.");
     }
@@ -7979,7 +8014,7 @@ variantSearch.addEventListener("input", async event => {
   });
 
   root.querySelector("#supplierSearch").addEventListener("input", async event => {
-    try { await loadSuppliers(event.target.value.trim()); }
+    try { await loadSuppliers(event.target.value.trim(), { resetPage: true }); }
     catch (error) { supplierList.textContent = error.message || "خطا در جست‌وجو"; }
   });
 

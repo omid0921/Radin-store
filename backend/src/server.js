@@ -8387,7 +8387,7 @@ app.get("/admin/finance/receivables-payables", requireAuth, allowRoles("OWNER", 
 }));
 
 app.get("/admin/suppliers", requireAuth, allowRoles("OWNER", "WAREHOUSE", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
-  const q = String(req.query.q || "").trim();
+  const q = String(req.query.q || req.query.search || "").trim().slice(0, 150);
   const where = q ? {
     OR: [
       { name: { contains: q } },
@@ -8396,14 +8396,31 @@ app.get("/admin/suppliers", requireAuth, allowRoles("OWNER", "WAREHOUSE", "ORDER
     ]
   } : {};
 
+  const paginationRequested = req.query.page !== undefined || req.query.pageSize !== undefined;
+  const page = Math.max(1, Math.min(1000000, Number.parseInt(req.query.page, 10) || 1));
+  const pageSize = Math.max(1, Math.min(100, Number.parseInt(req.query.pageSize, 10) || 50));
   const rows = await prisma.supplier.findMany({
     where,
-    orderBy: { createdAt: "desc" },
-    take: 200,
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    ...(paginationRequested ? {
+      skip: (page - 1) * pageSize,
+      take: pageSize
+    } : { take: 200 }),
     include: { _count: { select: { invoices: true } } }
   });
 
-  res.json(rows);
+  if (!paginationRequested) return res.json(rows);
+
+  const totalCount = await prisma.supplier.count({ where });
+  res.json({
+    items: rows,
+    pagination: {
+      page, pageSize, totalCount,
+      totalPages: Math.ceil(totalCount / pageSize),
+      hasPrevious: page > 1,
+      hasNext: page * pageSize < totalCount
+    }
+  });
 }));
 
 // ثبت تأمین‌کننده
