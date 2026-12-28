@@ -9854,10 +9854,15 @@ async function financialStatementsPage() {
         <div class="panel"><small>کل هزینه‌ها</small><h3>${money(pl.expenses)}</h3></div>
         <div class="panel"><small>سود / زیان خالص دوره</small><h3>${money(pl.netProfit)}</h3></div>`;
 
+      const magnitude = value => {
+        const amount = BigInt(value || 0);
+        return amount < 0n ? -amount : amount;
+      };
       const chartBar = (label, value, max, tone) => {
         const amount = BigInt(value || 0);
+        const absolute = magnitude(amount);
         const ceiling = BigInt(max || 0);
-        const width = ceiling > 0n ? Math.max(amount > 0n ? 1 : 0, Number(amount * 1000n / ceiling) / 10) : 0;
+        const width = ceiling > 0n ? Math.max(absolute > 0n ? 1 : 0, Number(absolute * 1000n / ceiling) / 10) : 0;
         return '<div class="radin-statement-bar-row"><div><span>'+safe(label)+'</span><strong>'+money(amount)+'</strong></div><div class="radin-statement-bar-track"><i class="'+tone+'" style="width:'+width+'%"></i></div></div>';
       };
       const profitItems = [
@@ -9865,7 +9870,7 @@ async function financialStatementsPage() {
         ["هزینه",pl.expenses,"expense"],
         ["سود خالص",pl.netProfit,"result"]
       ];
-      const profitMax = profitItems.reduce((m,x)=>BigInt(x[1]||0)>m?BigInt(x[1]||0):m,0n);
+      const profitMax = profitItems.reduce((m,x)=>magnitude(x[1])>m?magnitude(x[1]):m,0n);
       el("statementProfitChart").innerHTML = profitItems.map(x=>chartBar(x[0],x[1],profitMax,x[2])).join("");
       const balanceItems = [
         ["دارایی",bs.assets,"asset"],
