@@ -8387,6 +8387,14 @@ app.get("/admin/finance/receivables-payables", requireAuth, allowRoles("OWNER", 
 }));
 
 app.get("/admin/suppliers", requireAuth, allowRoles("OWNER", "WAREHOUSE", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
+  if (String(req.query.picker || "") === "true") {
+    const pickerRows = await prisma.supplier.findMany({
+      select: { id: true, name: true },
+      orderBy: [{ name: "asc" }, { id: "asc" }]
+    });
+    return res.json(pickerRows);
+  }
+
   const q = String(req.query.q || req.query.search || "").trim().slice(0, 150);
   const where = q ? {
     OR: [
