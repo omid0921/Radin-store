@@ -1395,23 +1395,15 @@ app.post("/admin/variants/:id/stock-movements", requireAuth, allowRoles("OWNER",
 // گزارش ارزش موجودی بر اساس مانده واقعی محموله‌های خرید
 
 app.get("/admin/inventory-movement", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const parseDate = (value, nextDay = false) => {
-    if (!value) return null;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
-    const date = new Date(value + "T00:00:00.000Z");
-    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) return undefined;
-    if (nextDay) date.setUTCDate(date.getUTCDate() + 1);
-    return date;
-  };
-  const from = parseDate(req.query.from);
-  const to = parseDate(req.query.to, true);
-  if (from === undefined || to === undefined || (from && to && from >= to)) {
+  const dateRange = parseIsoDateRange(req.query.from, req.query.to);
+  if (!dateRange) {
     return res.status(400).json({ error: "بازه تاریخ گزارش معتبر نیست." });
   }
+  const { from, toExclusive } = dateRange;
   const range = {};
   if (from) range.gte = from;
-  if (to) range.lt = to;
-  const dated = from || to ? range : undefined;
+  if (toExclusive) range.lt = toExclusive;
+  const dated = from || toExclusive ? range : undefined;
 
   const [purchases, sales, supplierReturns, customerReturns] = await Promise.all([
     prisma.supplierInvoice.findMany({
@@ -6794,19 +6786,13 @@ app.patch("/admin/finance/chart-of-accounts/:id", requireAuth, allowRoles("OWNER
 
 // Radin general ledger trial balance
 app.get("/admin/finance/trial-balance", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const parseDate = (value, endOfDay = false) => {
-    if (!value) return null;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-    const date = new Date(value + (endOfDay ? "T23:59:59.999Z" : "T00:00:00.000Z"));
-    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) return null;
-    return date;
-  };
-  const from = req.query.from ? parseDate(req.query.from) : null;
-  const to = req.query.to ? parseDate(req.query.to, true) : null;
-  if ((req.query.from && !from) || (req.query.to && !to))
+  const from = parseIsoDateBoundary(req.query.from);
+  const toExclusive = parseIsoDateBoundary(req.query.to, { exclusiveEnd: true });
+  if (from === undefined || toExclusive === undefined)
     return res.status(400).json({ message: "تاریخ گزارش معتبر نیست." });
-  if (from && to && from > to)
+  if (from && toExclusive && from >= toExclusive)
     return res.status(400).json({ message: "تاریخ شروع نباید بعد از تاریخ پایان باشد." });
+  const to = toExclusive ? new Date(toExclusive.getTime() - 1) : null;
 
   const accounts = await prisma.chartAccount.findMany({
     where: { isActive: true },
@@ -6891,17 +6877,11 @@ app.get("/admin/finance/trial-balance", requireAuth, allowRoles("OWNER"), asyncR
 }));
 // Financial statements based exclusively on posted general-ledger entries
 app.get("/admin/finance/statements", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const parseDate = (value, end = false) => {
-    if (!value) return null;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return undefined;
-    const d = new Date(String(value) + (end ? "T23:59:59.999Z" : "T00:00:00.000Z"));
-    if (Number.isNaN(d.getTime()) || d.toISOString().slice(0,10) !== value) return undefined;
-    return d;
-  };
-  const from = parseDate(req.query.from);
-  const to = parseDate(req.query.to, true);
-  if (from === undefined || to === undefined || (from && to && from > to))
+  const from = parseIsoDateBoundary(req.query.from);
+  const toExclusive = parseIsoDateBoundary(req.query.to, { exclusiveEnd: true });
+  if (from === undefined || toExclusive === undefined || (from && toExclusive && from >= toExclusive))
     return res.status(400).json({ message: "بازه تاریخ گزارش معتبر نیست." });
+  const to = toExclusive ? new Date(toExclusive.getTime() - 1) : null;
 
   const [accounts, entries] = await Promise.all([
     prisma.chartAccount.findMany({ orderBy: { code: "asc" } }),
@@ -7513,28 +7493,19 @@ app.post("/admin/finance/incomes/:id/receipts", requireAuth, allowRoles("OWNER",
 
 
 app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
-  const parseDate = (value, nextDay = false) => {
-    if (!value) return null;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
-    const date = new Date(value + "T00:00:00.000Z");
-    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) return undefined;
-    if (nextDay) date.setUTCDate(date.getUTCDate() + 1);
-    return date;
-  };
-
-  const from = parseDate(req.query.from);
-  const to = parseDate(req.query.to, true);
-  if (from === undefined || to === undefined || (from && to && from >= to)) {
-    return res.status(400).json({ error: "بازه تاریخ گزارش معتبر نیست." });
+  const dateRange = parseIsoDateRange(req.query.from, req.query.to);
+  if (!dateRange) {
+    return res.status(400).json({ error: "بازه تاریخ معتبر نیست." });
   }
+  const { from, toExclusive } = dateRange;
 
   const range = {};
   if (from) range.gte = from;
-  if (to) range.lt = to;
+  if (toExclusive) range.lt = toExclusive;
 
   const salesWhere = { status: "DELIVERED" };
   const returnsWhere = { status: "COMPLETED" };
-  if (from || to) {
+  if (from || toExclusive) {
     salesWhere.deliveredAt = range;
     returnsWhere.completedAt = range;
   }
@@ -7551,14 +7522,14 @@ app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MA
     prisma.supplierReturn.findMany({
       where: {
         status: "POSTED",
-        ...(from || to ? { postedAt: range } : {})
+        ...(from || toExclusive ? { postedAt: range } : {})
       },
       select: { items: { select: { quantity: true, lineTotal: true, returnedLandedCost: true, returnedCostEstimated: true } } }
     }),
     prisma.cashLedgerEntry.findMany({
       where: {
         status: "POSTED",
-        ...(from || to ? { occurredAt: range } : {}),
+        ...(from || toExclusive ? { occurredAt: range } : {}),
         entryType: { in: ["EXPENSE", "OTHER_INCOME", "CHEQUE_EXPENSE", "CHEQUE_EXPENSE_RECOVERY"] }
       },
       select: { entryType: true, direction: true, amount: true, sourceType: true }
@@ -7566,12 +7537,12 @@ app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MA
     prisma.expenseRecord.findMany({
       where: {
         status: "POSTED",
-        ...(from || to ? { incurredAt: range } : {})
+        ...(from || toExclusive ? { incurredAt: range } : {})
       },
       select: { totalAmount: true, status: true }
     }),
     prisma.incomeRecord.findMany({
-      where: { status: "POSTED", ...(from || to ? { incurredAt: range } : {}) },
+      where: { status: "POSTED", ...(from || toExclusive ? { incurredAt: range } : {}) },
       select: { totalAmount: true, status: true }
     })
   ]);

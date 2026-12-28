@@ -6461,7 +6461,7 @@ async function financePage() {
 
     body.innerHTML = visibleEntries.map(row => `
       <tr>
-        <td>${safe(new Date(row.occurredAt).toLocaleDateString("fa-IR"))}</td>
+        <td>${safe(new Date(row.occurredAt).toLocaleDateString("fa-IR", { timeZone: "Asia/Tehran" }))}</td>
         <td>${safe(row.description || "—")}</td>
         <td>${safe(row.categoryName || "بدون دسته")}</td>
         <td>${safe(row.accountName || "—")}</td>
