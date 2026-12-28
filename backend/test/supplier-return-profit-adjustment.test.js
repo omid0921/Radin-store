@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateSupplierReturnCostAdjustment } from "../src/supplier-return-profit-adjustment.js";
+import { calculateSupplierReturnCostAdjustment, calculateSupplierReturnCostAdjustmentDetails } from "../src/supplier-return-profit-adjustment.js";
 
 test("اختلاف بهای محموله برگشتی و مبلغ بستانکاری را به هزینه اضافه می‌کند", () => {
   const result = calculateSupplierReturnCostAdjustment([
