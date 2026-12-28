@@ -1532,7 +1532,7 @@ app.get("/admin/inventory-movement", requireAuth, allowRoles("OWNER"), asyncRout
 }));
 
 app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const [variants, movementGroups] = await Promise.all([
+  const [variants, allVariants, movementGroups] = await Promise.all([
     prisma.productVariant.findMany({
     where: { stockQuantity: { gt: 0 } },
     include: {
@@ -1558,6 +1558,9 @@ app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(a
     },
     orderBy: { updatedAt: "desc" }
     }),
+    prisma.productVariant.findMany({
+      select: { id: true, stockQuantity: true }
+    }),
     prisma.stockMovement.findMany({
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       select: {
@@ -1571,7 +1574,7 @@ app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(a
   ]);
 
   const movementReconciliation = calculateInventoryMovementReconciliation(
-    variants.map(variant => ({ variantId: variant.id, stockQuantity: variant.stockQuantity })),
+    allVariants.map(variant => ({ variantId: variant.id, stockQuantity: variant.stockQuantity })),
     movementGroups
   );
   const movementByVariant = new Map(
@@ -1699,6 +1702,7 @@ app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(a
       mismatchCount,
       movementUnreconciledQuantity: movementReconciliation.summary.unreconciledQuantity,
       movementExcessQuantity: movementReconciliation.summary.excessQuantity,
+      movementMismatchVariantCount: movementReconciliation.rows.filter(row => row.unreconciledQuantity !== 0).length,
       productCount: rows.length
     },
     rows
