@@ -13280,12 +13280,7 @@ app.patch("/admin/club/feedback/:id", requireAuth, allowRoles("OWNER"), asyncRou
 }));
 
 app.get("/admin/club/polls", requireAuth, allowRoles("OWNER"), asyncRoute(async (req,res) => {
-  const now = new Date();
   const pagination = parseClubAdminPagination(req.query, "polls");
-  await prisma.clubPoll.updateMany({
-    where: { status: "PUBLISHED", endsAt: { lte: now } },
-    data: { status: "CLOSED" }
-  });
   const [items, total] = await Promise.all([
     prisma.clubPoll.findMany({
       orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
@@ -13374,14 +13369,6 @@ app.get("/admin/club/news", requireAuth, allowRoles("OWNER"), asyncRoute(async (
     q: z.string().trim().max(200).optional()
   }).parse(req.query);
   const where = buildClubNewsAdminWhere(filters);
-  const { CLUB_NEWS_SOURCES } = await import("./club-news-sources.js");
-  for (const source of CLUB_NEWS_SOURCES) {
-    await prisma.clubNewsSource.upsert({
-      where: { key: source.key },
-      create: { key: source.key, name: source.name, url: source.url, host: source.host, enabled: source.enabled },
-      update: { name: source.name, url: source.url, host: source.host }
-    });
-  }
   const [sources, items, total, counts] = await Promise.all([
     prisma.clubNewsSource.findMany({ orderBy: { name: "asc" } }),
     prisma.clubNewsItem.findMany({
@@ -13556,12 +13543,8 @@ app.patch("/admin/club/referrals/:id/reject", requireAuth, allowRoles("OWNER"), 
 }));
 
 app.get("/admin/club/referral-settings", requireAuth, allowRoles("OWNER"), asyncRoute(async (_req, res) => {
-  const settings = await prisma.clubReferralSettings.upsert({
-    where: { id: "GLOBAL" },
-    create: { id: "GLOBAL", enabled: true, rateBps: 500, validityMonths: 12 },
-    update: {}
-  });
-  res.json(settings);
+  const settings = await prisma.clubReferralSettings.findUnique({ where: { id: "GLOBAL" } });
+  res.json(settings || { id: "GLOBAL", enabled: true, rateBps: 500, validityMonths: 12, updatedAt: null });
 }));
 
 app.patch("/admin/club/referral-settings", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
@@ -13586,11 +13569,12 @@ app.patch("/admin/club/referral-settings", requireAuth, allowRoles("OWNER"), asy
 app.get("/admin/club/automation", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
   const pagination = parseClubAdminPagination(req.query, "runs");
   const [settings, runs, total] = await Promise.all([
-    prisma.clubAutomationSettings.upsert({
-      where: { id: "global" },
-      create: { id: "global", intervalMinutes: 60 },
-      update: {}
-    }),
+    prisma.clubAutomationSettings.findUnique({ where: { id: "global" } }).then(settings =>
+      settings || {
+        id: "global", enabled: true, contentEnabled: true, pollsEnabled: true,
+        contestsEnabled: true, newsEnabled: true, intervalMinutes: 60, lastRunAt: null
+      }
+    ),
     prisma.clubAutomationRun.findMany({
       orderBy: [{ startedAt: "desc" }, { id: "desc" }],
       skip: pagination.skip,
@@ -13620,16 +13604,7 @@ app.patch("/admin/club/automation", requireAuth, allowRoles("OWNER"), asyncRoute
 }));
 
 app.get("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const now = new Date();
   const pagination = parseClubAdminPagination(req.query, "content");
-  await prisma.clubContent.updateMany({
-    where: { status: "SCHEDULED", scheduledAt: { lte: now } },
-    data: { status: "PUBLISHED", publishedAt: now }
-  });
-  await prisma.clubContent.updateMany({
-    where: { status: "PUBLISHED", expiresAt: { lte: now } },
-    data: { status: "ARCHIVED" }
-  });
   const [items, total] = await Promise.all([
     prisma.clubContent.findMany({
       orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
