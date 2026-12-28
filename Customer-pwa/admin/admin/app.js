@@ -10888,7 +10888,7 @@ async function clubPollsPage() {
   };
   const load=async()=>{
     try{
-      const data=await api("/admin/club/polls?pollsPage=" + page + "&pageSize=" + pageSize);
+      const data=await api("/admin/club/polls?pollsPage=" + page + "&pollsPageSize=" + pageSize);
       el("pollList").innerHTML=data.items.length?data.items.map(p=>{
         const voteCounts=new Map((p.voteStats||[]).map(v=>[Number(v.optionIndex),Number(v.count)||0]));
         const total=Array.from(voteCounts.values()).reduce((sum,value)=>sum+value,0);
@@ -10991,7 +10991,7 @@ async function clubContestsPage() {
 
   const load = async () => {
     try {
-      const result = await api("/admin/club/contests?contestsPage=" + page + "&pageSize=" + pageSize);
+      const result = await api("/admin/club/contests?contestsPage=" + page + "&contestsPageSize=" + pageSize);
       el("ctList").innerHTML = result.items.length ? result.items.map(item => `
         <article class="panel" style="margin:10px 0">
           <strong>${esc(item.title)}</strong>
@@ -11087,7 +11087,7 @@ async function clubFeedbackPage() {
   const el=id=>document.getElementById(id);
   async function load(){
     try{
-      const result=await api("/admin/club/feedback?feedbackPage=" + page + "&pageSize=" + pageSize);
+      const result=await api("/admin/club/feedback?feedbackPage=" + page + "&feedbackPageSize=" + pageSize);
       el("cfList").innerHTML=result.items.length?result.items.map(x=>`
         <article class="panel" style="margin:12px 0">
           <strong>${esc(x.title)}</strong>
