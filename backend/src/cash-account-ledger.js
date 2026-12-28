@@ -120,3 +120,28 @@ export async function syncCashAccountChartName(tx, account) {
   });
   return account;
 }
+
+
+export async function resolveCashAccountForType(tx, type, messages = {}) {
+  const accounts = await tx.cashAccount.findMany({
+    where: { type, isActive: true },
+    select: { id: true, isDefault: true }
+  });
+
+  if (accounts.length === 0) {
+    throw Object.assign(
+      new Error(messages.missing || "حساب فعال مناسب تعریف نشده است."),
+      { status: 409 }
+    );
+  }
+
+  if (accounts.length === 1) return accounts[0].id;
+
+  const defaults = accounts.filter(account => account.isDefault === true);
+  if (defaults.length === 1) return defaults[0].id;
+
+  throw Object.assign(
+    new Error(messages.ambiguous || "چند حساب فعال وجود دارد؛ ابتدا حساب پیش‌فرض را مشخص کنید."),
+    { status: 409 }
+  );
+}
