@@ -1418,12 +1418,19 @@ router.post("/club/feedback", requireCustomerAuth, async (req, res, next) => {
 
 router.get("/club/feedback/mine", requireCustomerAuth, async (req,res,next)=>{
   try {
-    const items = await prisma.clubFeedback.findMany({
-      where:{customerId:req.customer.id},
-      orderBy:{createdAt:"desc"},take:50,
-      select:{id:true,category:true,title:true,body:true,wantsPublic:true,status:true,adminReply:true,repliedAt:true,createdAt:true}
-    });
-    res.json({items});
+    const pagination = parseClubAdminPagination(req.query, "feedback");
+    const where = { customerId: req.customer.id };
+    const [items, total] = await Promise.all([
+      prisma.clubFeedback.findMany({
+        where,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: pagination.skip,
+        take: pagination.pageSize,
+        select:{id:true,category:true,title:true,body:true,wantsPublic:true,status:true,adminReply:true,repliedAt:true,createdAt:true}
+      }),
+      prisma.clubFeedback.count({ where })
+    ]);
+    res.json({ items, pagination: buildClubAdminPagination(pagination, total) });
   } catch(error){next(error);}
 });
 
