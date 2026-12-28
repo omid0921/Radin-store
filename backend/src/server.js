@@ -23,6 +23,7 @@ import { calculateServiceFinancials, validateServicePaymentAmount } from "./serv
 import { calculateInventoryMovementReconciliation } from "./inventory-movement-reconciliation.js";
 import { calculateReturnedCostSnapshot } from "./profit-calculation.js";
 import { parseIsoDateBoundary } from "./finance-date-range.js";
+import { buildOrderCostSnapshot } from "./order-cost-snapshot.js";
 import { addCalendarMonthsClamped } from "./service-warranty-dates.js";
 import {
   assertServiceCaseCanClose,
@@ -2525,6 +2526,7 @@ app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (
           customBasketDiscountAmount,
           customBasketProfitShareBps: isCustomBasketItem ? customBasketProfitShareBps : 0,
           customBasketFallbackUnitCost: isCustomBasketItem && BigInt(v.purchasePrice || 0) > 0n ? BigInt(v.purchasePrice) : null,
+          legacyFallbackUnitCost: !isCustomBasketItem && BigInt(v.purchasePrice || 0) > 0n ? BigInt(v.purchasePrice) : null,
           comboBasketId: comboMeta?.comboBasketId || null,
           comboBasketTitle: comboMeta?.comboBasketTitle || null,
           serialTrackingEnabled: Boolean(v.serialTrackingEnabled)
@@ -2586,7 +2588,7 @@ app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (
       const orderItemCreates = [];
 
       for (const line of lines) {
-        const { serialTrackingEnabled, customBasketFallbackUnitCost, ...orderLine } = line;
+        const { serialTrackingEnabled, customBasketFallbackUnitCost, legacyFallbackUnitCost, ...orderLine } = line;
         let portions = [];
 
         if (serialTrackingEnabled) {
@@ -2685,6 +2687,12 @@ app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (
           remainingCustomBasketDiscount -= portionCustomBasketDiscount;
           remainingLineQuantity -= qty;
 
+          const costSnapshot = lot
+            ? buildOrderCostSnapshot({ quantity: qty, lotCost: portion.cost })
+            : line.isCustomBasketItem && customBasketFallbackUnitCost != null
+              ? { unitCostSnapshot: customBasketFallbackUnitCost, totalCostSnapshot: customBasketFallbackUnitCost * BigInt(qty) }
+              : buildOrderCostSnapshot({ quantity: qty, fallbackUnitCost: legacyFallbackUnitCost });
+
           orderItemCreates.push({
             ...orderLine,
             quantity: qty,
@@ -2692,8 +2700,7 @@ app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (
             customBasketDiscountAmount: portionCustomBasketDiscount,
             comboBasketId: line.comboBasketId || null,
             comboBasketTitle: line.comboBasketTitle || null,
-            unitCostSnapshot: lot ? portion.cost / BigInt(qty) : (line.isCustomBasketItem ? customBasketFallbackUnitCost : null),
-            totalCostSnapshot: lot ? portion.cost : (line.isCustomBasketItem && customBasketFallbackUnitCost != null ? customBasketFallbackUnitCost * BigInt(qty) : null),
+            ...costSnapshot,
             supplierInvoiceItemId: lot ? lot.id : null,
             warrantyEnabled: lot
               ? Boolean(lot.warrantyEnabled ?? line.warrantyEnabled)
@@ -3044,7 +3051,8 @@ app.post("/admin/pos/sales", requireAuth, allowRoles("OWNER", "SELLER"), asyncRo
         warrantyEnabled: Boolean(v.warrantyEnabled),
         warrantyMonths: v.warrantyEnabled ? (v.warrantyMonths ?? null) : null,
         warrantyTerms: v.warrantyEnabled ? (v.warrantyTerms ?? null) : null,
-        serialTrackingEnabled: Boolean(v.serialTrackingEnabled)
+        serialTrackingEnabled: Boolean(v.serialTrackingEnabled),
+        legacyFallbackUnitCost: BigInt(v.purchasePrice || 0) > 0n ? BigInt(v.purchasePrice) : null
       });
     }
 
@@ -3140,6 +3148,10 @@ app.post("/admin/pos/sales", requireAuth, allowRoles("OWNER", "SELLER"), asyncRo
           warrantyEndAt = addCalendarMonthsClamped(now, warrantyMonths);
         }
 
+        const costSnapshot = lot
+          ? buildOrderCostSnapshot({ quantity: qty, lotCost: portion.cost })
+          : buildOrderCostSnapshot({ quantity: qty, fallbackUnitCost: line.legacyFallbackUnitCost });
+
         orderItemCreates.push({
           variantId: line.variantId,
           productTitle: line.productTitle,
@@ -3149,8 +3161,7 @@ app.post("/admin/pos/sales", requireAuth, allowRoles("OWNER", "SELLER"), asyncRo
           lineTotal: portionLineTotal,
           comboBasketId: line.comboBasketId || null,
           comboBasketTitle: line.comboBasketTitle || null,
-          unitCostSnapshot: lot ? portion.cost / BigInt(qty) : null,
-          totalCostSnapshot: lot ? portion.cost : null,
+          ...costSnapshot,
           supplierInvoiceItemId: lot ? lot.id : null,
           warrantyEnabled,
           warrantyMonths,
