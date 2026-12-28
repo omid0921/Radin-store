@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { recordCashLedgerOnce, requireCashLedgerSource } from "../src/cash-ledger.js";
+import { buildCashLedgerReversalInput, recordCashLedgerOnce, requireCashLedgerSource } from "../src/cash-ledger.js";
 
 function fakeTx() {
   const rows = [];
@@ -106,4 +106,35 @@ test("ابطال گردش مالی بدون منبع قابل ردیابی را 
   );
   const entry = { sourceType: "MANUAL_CASH_LEDGER", sourceId: "manual-1" };
   assert.equal(requireCashLedgerSource(entry), entry);
+});
+
+
+test("ابطال تراکنش مستقیم مالی به سند معکوس متناظر وصل می‌شود", () => {
+  const entry = { sourceType: "DIRECT_CASH_TRANSACTION", sourceId: "direct-1" };
+  assert.deepEqual(buildCashLedgerReversalInput(entry, {
+    recordedById: "staff-1", reason: "اصلاح ثبت اشتباه"
+  }), {
+    sourceType: "DIRECT_CASH_TRANSACTION",
+    sourceId: "direct-1",
+    reverseSourceType: "DIRECT_CASH_TRANSACTION_VOID",
+    reverseSourceId: "direct-1",
+    recordedById: "staff-1",
+    reason: "اصلاح ثبت اشتباه"
+  });
+});
+
+test("ابطال گردش دستی همچنان از مسیر معکوس قبلی استفاده می‌کند", () => {
+  const entry = { sourceType: "MANUAL_CASH_LEDGER", sourceId: "manual-1" };
+  assert.equal(buildCashLedgerReversalInput(entry, {
+    recordedById: "staff-1", reason: "اصلاح ثبت"
+  }).reverseSourceType, "MANUAL_CASH_LEDGER_VOID");
+});
+
+test("ابطال گردش‌های متصل به عملیات دیگر از مسیر عمومی رد می‌شود", () => {
+  assert.throws(
+    () => buildCashLedgerReversalInput({
+      sourceType: "CUSTOMER_PAYMENT", sourceId: "payment-1"
+    }, { recordedById: "staff-1", reason: "اصلاح" }),
+    error => error.status === 409
+  );
 });
