@@ -13,7 +13,7 @@ test("سود پس از بازپرداخت و بازگشت کالای سالم م
     refundAmount: 500n,
     items: [{
       quantity: 1, disposition: "RESTOCK",
-      orderItem: { unitCostSnapshot: 300n }
+      restockedCostSnapshot: 300n, restockedCostEstimated: false
     }]
   }]);
   assert.equal(result.profit, 1200n);
@@ -60,4 +60,52 @@ test("محاسبه پنج درصد سود با دقت عدد صحیح", () => {
 
 test("نرخ نامعتبر پذیرفته نمی‌شود", () => {
   assert.throws(() => calculateReferralCredit(1000n, 12000));
+});
+
+
+test("بهای واحد به‌تنهایی برای صدور اعتبار بر مبنای سود واقعی کافی نیست", () => {
+  const result = calculateReferralProfit([
+    { quantity: 2, lineTotal: 2000n, unitCostSnapshot: 300n, totalCostSnapshot: null }
+  ]);
+  assert.equal(result.completeCost, false);
+  assert.equal(result.profit, 0n);
+});
+
+test("بهای تخمینی کالای مرجوعی مانع صدور اعتبار قطعی می‌شود", () => {
+  const result = calculateReferralProfit([
+    { quantity: 1, lineTotal: 1000n, totalCostSnapshot: 400n }
+  ], [{
+    decision: "REFUND", refundAmount: 200n,
+    items: [{
+      quantity: 1, disposition: "RESTOCK",
+      restockedCostSnapshot: 400n, restockedCostEstimated: true
+    }]
+  }]);
+  assert.equal(result.completeCost, false);
+  assert.equal(result.profit, 0n);
+});
+
+test("بهای دقیق ثبت‌شده مرجوعی بر بهای واحد گرد‌شده اولویت دارد", () => {
+  const result = calculateReferralProfit([
+    { quantity: 3, lineTotal: 150n, unitCostSnapshot: 33n, totalCostSnapshot: 100n }
+  ], [{
+    decision: "REFUND", refundAmount: 50n,
+    items: [{
+      quantity: 1, disposition: "RESTOCK",
+      restockedCostSnapshot: 34n, restockedCostEstimated: false
+    }]
+  }]);
+  assert.equal(result.completeCost, true);
+  assert.equal(result.profit, 34n);
+});
+
+test("مرجوعی قدیمی بدون snapshot بهای برگشتی، سود قطعی معرفی تولید نمی‌کند", () => {
+  const result = calculateReferralProfit([
+    { quantity: 1, lineTotal: 1000n, totalCostSnapshot: 400n }
+  ], [{
+    decision: "REFUND", refundAmount: 200n,
+    items: [{ quantity: 1, disposition: "RESTOCK" }]
+  }]);
+  assert.equal(result.completeCost, false);
+  assert.equal(result.profit, 0n);
 });

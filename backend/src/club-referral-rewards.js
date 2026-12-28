@@ -11,18 +11,12 @@ export function calculateReferralProfit(orderItems = [], completedReturns = []) 
     if (qty < 0n || line < 0n) throw new Error("اطلاعات فروش نامعتبر است.");
     revenue += line;
 
-    if (item.unitCostSnapshot == null) {
+    if (item.totalCostSnapshot == null) {
       completeCost = false;
       continue;
     }
-
-    const unit = BigInt(item.unitCostSnapshot);
-    const total = item.totalCostSnapshot == null
-      ? unit * qty : BigInt(item.totalCostSnapshot);
-
-    if (unit < 0n || total !== unit * qty) {
-      throw new Error("بهای تمام‌شده سفارش ناسازگار است.");
-    }
+    const total = BigInt(item.totalCostSnapshot);
+    if (total < 0n) throw new Error("بهای تمام‌شده سفارش نامعتبر است.");
     cost += total;
   }
 
@@ -35,15 +29,13 @@ export function calculateReferralProfit(orderItems = [], completedReturns = []) 
 
     for (const item of ret.items || []) {
       if (item.disposition !== "RESTOCK") continue;
-
-      const source = item.orderItem;
-      if (!source || source.unitCostSnapshot == null) {
+      if (item.restockedCostSnapshot == null || item.restockedCostEstimated === true) {
         completeCost = false;
         continue;
       }
-
-      recoveredCost +=
-        BigInt(source.unitCostSnapshot) * BigInt(item.quantity || 0);
+      const returnedCost = BigInt(item.restockedCostSnapshot);
+      if (returnedCost < 0n) throw new Error("بهای کالای مرجوعی نامعتبر است.");
+      recoveredCost += returnedCost;
     }
   }
 
@@ -56,7 +48,6 @@ export function calculateReferralProfit(orderItems = [], completedReturns = []) 
   const profit = revenue - returnedRevenue - cost + recoveredCost;
   return { completeCost: true, profit: profit > 0n ? profit : 0n };
 }
-
 export function calculateReferralCredit(profit, rateBps = 500) {
   const amount = BigInt(profit);
   if (!Number.isInteger(rateBps) || rateBps < 0 || rateBps > 10000) {
@@ -157,7 +148,8 @@ export async function syncReferralOrderReward(tx, {
         select: {
           quantity: true,
           disposition: true,
-          orderItem: { select: { unitCostSnapshot: true } }
+          restockedCostSnapshot: true,
+          restockedCostEstimated: true
         }
       }
     }
