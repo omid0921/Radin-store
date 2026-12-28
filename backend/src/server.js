@@ -8466,6 +8466,19 @@ app.patch("/admin/suppliers/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE"),
 
 // فهرست فاکتورهای خرید
 app.get("/admin/supplier-invoices", requireAuth, allowRoles("OWNER", "WAREHOUSE", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
+  if (String(req.query.picker || "") === "true") {
+    const pickerRows = await prisma.supplierInvoice.findMany({
+      where: { status: "POSTED" },
+      select: {
+        id: true,
+        invoiceNumber: true,
+        supplier: { select: { name: true } }
+      },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }]
+    });
+    return res.json(pickerRows);
+  }
+
   const where = {};
   if (req.query.status && ["DRAFT", "POSTED", "VOIDED"].includes(String(req.query.status))) {
     where.status = String(req.query.status);
@@ -9151,31 +9164,37 @@ app.get("/admin/suppliers/:id/statement", requireAuth, allowRoles("OWNER", "WARE
     throw Object.assign(new Error("تأمین‌کننده پیدا نشد."), { status: 404 });
   }
 
-  const invoices = await prisma.supplierInvoice.findMany({
-    where: { supplierId: supplier.id },
-    include: {
-      payments: {
-        orderBy: { createdAt: "desc" }
-      },
-      returns: {
-        where: { status: "POSTED" },
-        orderBy: { returnDate: "desc" },
-        select: {
-          id: true,
-          returnNumber: true,
-          returnDate: true,
-          reason: true,
-          status: true,
-          totalAmount: true,
-          note: true
+  const page = Math.max(1, Number.parseInt(req.query.page || "1", 10) || 1);
+  const pageSize = Math.min(100, Math.max(1, Number.parseInt(req.query.pageSize || "50", 10) || 50));
+  const invoiceWhere = { supplierId: supplier.id };
+  const [invoices, totalCount, balance] = await Promise.all([
+    prisma.supplierInvoice.findMany({
+      where: invoiceWhere,
+      include: {
+        payments: {
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }]
+        },
+        returns: {
+          where: { status: "POSTED" },
+          orderBy: [{ returnDate: "desc" }, { id: "desc" }],
+          select: {
+            id: true,
+            returnNumber: true,
+            returnDate: true,
+            reason: true,
+            status: true,
+            totalAmount: true,
+            note: true
+          }
         }
-      }
-    },
-    orderBy: { createdAt: "desc" },
-    take: 300
-  });
-
-  const balance = await supplierInvoiceBalance(prisma, supplier.id);
+      },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize
+    }),
+    prisma.supplierInvoice.count({ where: invoiceWhere }),
+    supplierInvoiceBalance(prisma, supplier.id)
+  ]);
 
   res.json({
     supplier,
@@ -9205,7 +9224,15 @@ app.get("/admin/suppliers/:id/statement", requireAuth, allowRoles("OWNER", "WARE
         paidAt: payment.paidAt,
         confirmedAt: payment.confirmedAt
       }))
-    }))
+    })),
+    pagination: {
+      page,
+      pageSize,
+      totalCount,
+      totalPages: Math.max(1, Math.ceil(totalCount / pageSize)),
+      hasPrevious: page > 1,
+      hasNext: page * pageSize < totalCount
+    }
   });
 }));
 
