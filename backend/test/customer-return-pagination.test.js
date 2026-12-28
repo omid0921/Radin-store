@@ -6,7 +6,7 @@ const server = await readFile(new URL("../src/server.js", import.meta.url), "utf
 const admin = await readFile(new URL("../../Customer-pwa/admin/admin/app.js", import.meta.url), "utf8");
 
 test("customer return history supports stable bounded pagination and full status totals", () => {
-  const start = server.indexOf('" /admin/customer-returns"'.trim());
+  const start = server.indexOf('"/admin/customer-returns"');
   const end = server.indexOf('app.post(\n  "/admin/customer-returns"', start);
   const route = server.slice(start, end);
   assert.notEqual(start, -1);
