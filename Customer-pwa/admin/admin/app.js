@@ -2981,16 +2981,12 @@ async function ordersPage(page=1){
  }catch(e){host.textContent="دریافت سفارش‌ها انجام نشد: "+e.message;}
 }
 
-async function wholesaleApplicationsPage(selectedStatus=""){
+async function wholesaleApplicationsPage(selectedStatus="",page=1){
+  page=Number.isSafeInteger(page)&&page>0?page:1;
   const main=document.getElementById("main");
   if(!main)return;
 
-  const labels={
-    PENDING:"در انتظار بررسی",
-    APPROVED:"تأییدشده",
-    REJECTED:"ردشده"
-  };
-
+  const labels={PENDING:"در انتظار بررسی",APPROVED:"تأییدشده",REJECTED:"ردشده"};
   const creditLabels={
     NOT_REQUIRED:"نیازی به اعتبارسنجی ندارد",
     PENDING:"در انتظار اعتبارسنجی",
@@ -3005,15 +3001,13 @@ async function wholesaleApplicationsPage(selectedStatus=""){
           <h2>درخواست‌های همکاری</h2>
           <div class="muted">بررسی درخواست همکاری نقدی و اعتباری مشتریان</div>
         </div>
-        <button class="btn alt" id="refreshWholesale">به‌روزرسانی</button>
+        <button class="btn alt" id="refreshWholesale" type="button">به‌روزرسانی</button>
       </div>
-
       <div class="wholesale-admin-notice">
         درخواست نقدی مستقل از اعتبارسنجی چکی است.
         برای تأیید درخواست اعتباری، نتیجه موفق اعتبارسنجی الزامی است.
         در نسخه‌های بعدی، استعلام‌های واقعی به فرایند فعال‌سازی خودکار اعتبار متصل می‌شوند.
       </div>
-
       <label class="field">
         فیلتر وضعیت
         <select id="wholesaleStatusFilter">
@@ -3023,21 +3017,20 @@ async function wholesaleApplicationsPage(selectedStatus=""){
           <option value="REJECTED">ردشده</option>
         </select>
       </label>
-
       <div id="wholesaleApplicationsList" class="muted">در حال دریافت درخواست‌ها...</div>
     </section>`;
 
   const filter=document.getElementById("wholesaleStatusFilter");
   const host=document.getElementById("wholesaleApplicationsList");
-
   filter.value=selectedStatus;
-  document.getElementById("refreshWholesale").onclick=()=>wholesaleApplicationsPage(filter.value);
-  filter.onchange=()=>wholesaleApplicationsPage(filter.value);
+  document.getElementById("refreshWholesale").onclick=()=>wholesaleApplicationsPage(filter.value,page);
+  filter.onchange=()=>wholesaleApplicationsPage(filter.value,1);
 
   try{
-    const query=selectedStatus?"?status="+encodeURIComponent(selectedStatus):"";
-    const data=await api("/admin/wholesale-applications"+query);
-    const rows=Array.isArray(data)?data:[];
+    const statusQuery=selectedStatus?"&status="+encodeURIComponent(selectedStatus):"";
+    const data=await api(`/admin/wholesale-applications?page=${page}&pageSize=25${statusQuery}`);
+    const rows=Array.isArray(data)?data:(data.items||[]);
+    const pagination=data.pagination||{page:1,pageSize:rows.length,total:rows.length,totalPages:1,hasPreviousPage:false,hasNextPage:false};
 
     if(!rows.length){
       host.innerHTML='<p class="muted">درخواستی با این وضعیت ثبت نشده است.</p>';
@@ -3045,7 +3038,7 @@ async function wholesaleApplicationsPage(selectedStatus=""){
     }
 
     host.innerHTML=`
-      <div class="wholesale-admin-count">تعداد درخواست‌ها: ${quantity(rows.length)}</div>
+      <div class="wholesale-admin-count">تعداد کل درخواست‌ها: ${quantity(pagination.total)}</div>
       ${rows.map(item=>{
         const isCredit=item.type==="CREDIT";
         const type=isCredit?"همکاری اعتباری":"همکاری نقدی";
@@ -3054,39 +3047,33 @@ async function wholesaleApplicationsPage(selectedStatus=""){
         const reviewer=item.reviewedBy?.fullName||"ثبت نشده";
         const checkStatus=item.creditCheckStatus||"NOT_REQUIRED";
         const checkLabel=creditLabels[checkStatus]||"نامشخص";
-
         const creditEditor=isCredit?`
           <div class="wholesale-credit-review">
             <strong>اعتبارسنجی خرید چکی</strong>
             <div class="muted">وضعیت فعلی: ${esc(checkLabel)}</div>
             ${item.creditCheckedAt?`<div class="muted">زمان بررسی: ${esc(checkedDate)}</div>`:""}
-            <label class="field">
-              نتیجه اعتبارسنجی
+            <label class="field">نتیجه اعتبارسنجی
               <select data-credit-status>
                 <option value="">بدون تغییر</option>
                 <option value="VERIFIED" ${checkStatus==="VERIFIED"?"selected":""}>موفق و تأییدشده</option>
                 <option value="FAILED" ${checkStatus==="FAILED"?"selected":""}>ناموفق</option>
               </select>
             </label>
-            <label class="field">
-              توضیحات اعتبارسنجی
+            <label class="field">توضیحات اعتبارسنجی
               <textarea data-credit-note rows="2" maxlength="1000" placeholder="نتیجه استعلام یا علت مغایرت...">${esc(item.creditCheckNote||"")}</textarea>
             </label>
           </div>`:"";
-
         const actions=item.status==="PENDING"?`
           <div class="wholesale-admin-actions">
             <button class="btn" type="button" data-review-id="${esc(item.id)}" data-review-status="APPROVED">تأیید درخواست</button>
             <button class="btn alt" type="button" data-review-id="${esc(item.id)}" data-review-status="REJECTED">رد درخواست</button>
           </div>`:"";
-
         return `
           <article class="item wholesale-admin-card">
             <div class="wholesale-admin-card-head">
               <strong>${esc(item.businessName||"کسب‌وکار ثبت‌نشده")}</strong>
               <span class="wholesale-status wholesale-status-${esc(item.status)}">${esc(labels[item.status]||"نامشخص")}</span>
             </div>
-
             <div class="wholesale-admin-details">
               <div><b>نوع درخواست:</b> ${type}</div>
               <div><b>نام متقاضی:</b> ${esc(item.fullName||"ثبت نشده")}</div>
@@ -3104,16 +3091,22 @@ async function wholesaleApplicationsPage(selectedStatus=""){
                 <div><b>زمان اعتبارسنجی:</b> ${esc(checkedDate)}</div>
               `:""}
             </div>
-
             ${creditEditor}
             ${actions}
           </article>`;
-      }).join("")}`;
+      }).join("")}
+      <div class="radin-orders-pagination">
+        <button class="btn alt" id="wholesalePrev" type="button" ${pagination.hasPreviousPage?"":"disabled"}>صفحه قبل</button>
+        <span class="muted">صفحه ${quantity(pagination.page)} از ${quantity(Math.max(1,pagination.totalPages))} · ${quantity(pagination.total)} درخواست</span>
+        <button class="btn alt" id="wholesaleNext" type="button" ${pagination.hasNextPage?"":"disabled"}>صفحه بعد</button>
+      </div>`;
+
+    document.getElementById("wholesalePrev").onclick=()=>wholesaleApplicationsPage(selectedStatus,page-1);
+    document.getElementById("wholesaleNext").onclick=()=>wholesaleApplicationsPage(selectedStatus,page+1);
 
     host.addEventListener("click",async event=>{
       const button=event.target.closest("[data-review-id]");
       if(!button||button.disabled)return;
-
       const nextStatus=button.dataset.reviewStatus;
       const action=nextStatus==="APPROVED"?"تأیید":"رد";
       const card=button.closest(".wholesale-admin-card");
@@ -3122,53 +3115,35 @@ async function wholesaleApplicationsPage(selectedStatus=""){
       const creditStatus=creditSelect?.value||"";
       const creditNote=creditNoteField?.value?.trim()||null;
 
-      if(creditSelect && nextStatus==="APPROVED" && creditStatus!=="VERIFIED"){
+      if(creditSelect&&nextStatus==="APPROVED"&&creditStatus!=="VERIFIED"){
         alert("برای تأیید همکاری اعتباری، ابتدا نتیجه موفق اعتبارسنجی را ثبت کنید.");
         creditSelect.focus();
         return;
       }
-
-      if(creditSelect && creditStatus==="FAILED" && nextStatus==="APPROVED"){
+      if(creditSelect&&creditStatus==="FAILED"&&nextStatus==="APPROVED"){
         alert("درخواست دارای اعتبارسنجی ناموفق قابل تأیید نیست.");
         return;
       }
-
       if(!window.confirm("درخواست همکاری را "+action+" می‌کنید؟"))return;
-
       const note=window.prompt("یادداشت مدیر (اختیاری):","");
       if(note===null)return;
-
       button.disabled=true;
       button.textContent="در حال ثبت...";
-
       try{
-        const payload={
-          status:nextStatus,
-          adminNote:note.trim()||null
-        };
-
-        if(creditSelect && creditStatus){
-          payload.creditCheckStatus=creditStatus;
-        }
-
-        if(creditSelect){
-          payload.creditCheckNote=creditNote;
-        }
-
+        const payload={status:nextStatus,adminNote:note.trim()||null};
+        if(creditSelect&&creditStatus)payload.creditCheckStatus=creditStatus;
+        if(creditSelect)payload.creditCheckNote=creditNote;
         await api("/admin/wholesale-applications/"+encodeURIComponent(button.dataset.reviewId),{
-          method:"PATCH",
-          body:JSON.stringify(payload)
+          method:"PATCH",body:JSON.stringify(payload)
         });
-
         alert("بررسی درخواست با موفقیت ثبت شد.");
-        await wholesaleApplicationsPage(selectedStatus);
+        await wholesaleApplicationsPage(selectedStatus,page);
       }catch(error){
         alert("ثبت بررسی انجام نشد: "+error.message);
         button.disabled=false;
         button.textContent=action+" درخواست";
       }
     });
-
   }catch(error){
     host.innerHTML='<p class="message">دریافت درخواست‌ها ناموفق بود: '+esc(error.message)+'</p>';
   }
