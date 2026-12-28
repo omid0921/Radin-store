@@ -9706,17 +9706,24 @@ app.get("/admin/supplier-payment-cheques", requireAuth, allowRoles("OWNER", "WAR
 
   const where = { method: "CHEQUE", ...(status ? { chequeStatus: status } : {}) };
 
-  const rows = await prisma.supplierPayment.findMany({
-    where,
-    include: {
-      invoice: { include: { supplier: true } },
-      chequeStatusHistory: { orderBy: { createdAt: "asc" } }
-    },
-    orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }],
-    take: 500
-  });
+  const page = Math.max(1, Number.parseInt(req.query.page || "1", 10) || 1);
+  const pageSize = Math.min(100, Math.max(1, Number.parseInt(req.query.pageSize || "50", 10) || 50));
+  const [rows, totalCount] = await Promise.all([
+    prisma.supplierPayment.findMany({
+      where,
+      include: {
+        invoice: { include: { supplier: true } },
+        chequeStatusHistory: { orderBy: { createdAt: "asc" } }
+      },
+      orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }, { id: "desc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize
+    }),
+    prisma.supplierPayment.count({ where })
+  ]);
 
   res.json({
+    pagination: { page, pageSize, totalCount, totalPages: Math.max(1, Math.ceil(totalCount / pageSize)), hasPrevious: page > 1, hasNext: page * pageSize < totalCount },
     items: rows.map(item => ({
       id: item.id,
       amount: item.amount.toString(),

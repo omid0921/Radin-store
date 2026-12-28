@@ -7553,13 +7553,17 @@ function chequeDate(value) {
   return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("fa-IR");
 }
 
+let supplierPayableChequePage = 1;
+const supplierPayableChequePageSize = 50;
 async function loadSupplierPayableCheques() {
   const status = chequeFilter.value;
-  const url = "/admin/supplier-payment-cheques" +
-    (status ? "?status=" + encodeURIComponent(status) : "");
+  const params = new URLSearchParams({page:String(supplierPayableChequePage),pageSize:String(supplierPayableChequePageSize)});
+  if (status) params.set("status", status);
+  const url = "/admin/supplier-payment-cheques?" + params.toString();
   chequeList.textContent = "در حال دریافت...";
   const data = await request(url);
   const items = data.items || [];
+  const pagination = data.pagination || {page:supplierPayableChequePage,totalCount:items.length,totalPages:1,hasPrevious:false,hasNext:false};
 
   if (!items.length) {
     chequeList.innerHTML = "<p>چکی برای نمایش وجود ندارد.</p>";
@@ -7617,6 +7621,9 @@ async function loadSupplierPayableCheques() {
       }).join("")}
       </tbody>
     </table></div>`;
+  chequeList.insertAdjacentHTML("beforeend", '<div class="radin-cash-pagination"><button class="btn alt" data-supplier-cheque-prev ' + (pagination.hasPrevious ? "" : "disabled") + '>قبلی</button><span>صفحه ' + pagination.page + ' از ' + pagination.totalPages + ' · ' + pagination.totalCount + ' چک</span><button class="btn alt" data-supplier-cheque-next ' + (pagination.hasNext ? "" : "disabled") + '>بعدی</button></div>');
+  chequeList.querySelector("[data-supplier-cheque-prev]")?.addEventListener("click", () => { if (pagination.hasPrevious) { supplierPayableChequePage--; loadSupplierPayableCheques().catch(e => chequeList.textContent = e.message); } });
+  chequeList.querySelector("[data-supplier-cheque-next]")?.addEventListener("click", () => { if (pagination.hasNext) { supplierPayableChequePage++; loadSupplierPayableCheques().catch(e => chequeList.textContent = e.message); } });
 }
 
 chequePanel.addEventListener("submit", async event => {
@@ -7666,9 +7673,10 @@ chequePanel.addEventListener("click", async event => {
   }
 });
 
-chequeFilter.addEventListener("change", () =>
-  loadSupplierPayableCheques().catch(e => chequeList.textContent = e.message)
-);
+chequeFilter.addEventListener("change", () => {
+  supplierPayableChequePage = 1;
+  loadSupplierPayableCheques().catch(e => chequeList.textContent = e.message);
+});
 root.querySelector("#supplierChequesRefresh").addEventListener("click", () =>
   loadSupplierPayableCheques().catch(e => alert(e.message))
 );
