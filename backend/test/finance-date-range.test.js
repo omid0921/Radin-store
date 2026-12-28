@@ -31,7 +31,7 @@ test("ورودی خالی را به معنی مرز نامحدود می‌گیر
 test("بازه کامل را با روزهای تقویمی شامل ابتدا و انتها می‌سازد", async () => {
   const { parseIsoDateRange } = await import("../src/finance-date-range.js");
   const range = parseIsoDateRange("2026-12-01", "2026-12-28");
-  assert.equal(range.from.toISOString(), "2026-12-01T00:00:00.000Z");
+  assert.equal(range.from.toISOString(), "2026-11-30T20:30:00.000Z");
   assert.equal(range.toExclusive.toISOString(), "2026-12-28T20:30:00.000Z");
 });
 
@@ -47,7 +47,7 @@ test("بازه‌های معکوس، هم‌روز و تاریخ نامعتبر 
 test("بازه یک‌طرفه و بدون محدودیت را حفظ می‌کند", async () => {
   const { parseIsoDateRange } = await import("../src/finance-date-range.js");
   assert.deepEqual(parseIsoDateRange("2026-12-01", ""), {
-    from: new Date("2026-12-01T00:00:00.000Z"),
+    from: new Date("2026-11-30T20:30:00.000Z"),
     toExclusive: null
   });
   assert.deepEqual(parseIsoDateRange("", "2026-12-28"), {
@@ -59,9 +59,15 @@ test("بازه یک‌طرفه و بدون محدودیت را حفظ می‌ک�
 
 
 test("مرزهای گزارش دقیقاً با روز تقویمی تهران منطبق هستند", () => {
-  const format = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit" });
+  const format = date => {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit"
+    }).formatToParts(date);
+    const part = type => parts.find(item => item.type === type).value;
+    return `${part("year")}-${part("month")}-${part("day")}`;
+  };
   const start = parseIsoDateBoundary("2026-12-28");
   const end = parseIsoDateBoundary("2026-12-28", { exclusiveEnd: true });
-  assert.equal(format.format(start), "2026-12-28");
-  assert.equal(format.format(end), "2026-12-29");
+  assert.equal(format(start), "2026-12-28");
+  assert.equal(format(end), "2026-12-29");
 });
