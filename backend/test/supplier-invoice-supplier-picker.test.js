@@ -14,6 +14,6 @@ test("purchase invoice supplier selector can load all suppliers with a lightweig
   assert.notEqual(end, -1);
   assert.ok(route.includes('String(req.query.picker || "") === "true"'));
   assert.ok(route.includes("select: { id: true, name: true }"));
-  assert.ok(route.includes('request("/admin/suppliers?picker=true")'));
+  assert.ok(admin.includes("/admin/suppliers?picker=true"));
   assert.ok(!route.slice(0, route.indexOf("const q =")).includes("take:"));
 });
