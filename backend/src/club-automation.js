@@ -124,7 +124,7 @@ export async function runClubAutomation(prisma, now = new Date()) {
       const existingPoll = await prisma.clubPoll.findFirst({
         where: { createdAt: range }
       });
-      const pollCount = await prisma.clubPoll.count();
+      const pollCount = prisma.clubPoll.count ? await prisma.clubPoll.count() : 0;
       if (!existingPoll && (pollCount === 0 || day % 3 === 0)) {
         const recent = await prisma.clubPoll.findMany({
           where: { createdAt: { gte: new Date(now.getTime() - 30 * 86400000) } },
@@ -165,7 +165,7 @@ export async function runClubAutomation(prisma, now = new Date()) {
       const existingContest = await prisma.clubContest.findFirst({
         where: { createdAt: range }
       });
-      const contestCount = await prisma.clubContest.count();
+      const contestCount = prisma.clubContest.count ? await prisma.clubContest.count() : 0;
       if (!existingContest && (contestCount === 0 || day % 3 === 1)) {
         const recent = await prisma.clubContest.findMany({
           where: { createdAt: { gte: new Date(now.getTime() - 30 * 86400000) } },
