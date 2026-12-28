@@ -31,3 +31,10 @@ test("صفحه‌بندی امتیازها و گزارش زمان‌بندی ن�
   assert.ok(app.includes("entriesPage=") && app.includes("entriesPageSize="));
   assert.ok(app.includes("runsPage=") && app.includes("runsPageSize="));
 });
+
+test("محتوای خودکار باشگاه قابل ویرایش و بایگانی است", () => {
+  assert.ok(server.includes("AUTO_NEWS, \"AUTO_GADGET\", \"AUTO_TIP\""));
+  assert.ok(server.includes("\"PUBLISHED\", \"ARCHIVED\"]).optional()"));
+  assert.ok(app.includes('AUTO_NEWS:"خبر فناوری خودکار"'));
+  assert.ok(app.includes('option.dataset.generatedType = "true"'));
+});
