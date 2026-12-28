@@ -217,7 +217,10 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(editorialStyles.includes("display:block!important"));
   assert.ok(html.includes("photos/4195335/pexels-photo-4195335.jpeg"));
   assert.ok(html.includes("photos/11297769/pexels-photo-11297769.jpeg"));
-  for (const id of ["25384403","6716692","5349808","20692999","32967534","25526522","4511372","32698507","9709852","17330220","5050305"]) {
+  for (const id of ["1557597774-9d273605dfa9","1591488320449-011701bb6704","1605236453806-6ff36851218e","1527864550417-7fd91fc51a46","1592840496694-26d035b52b48","1496181133206-80ce9b88a853","1606144042614-b2417e99c4e3","1558494949-ef010cbdcc31"]) {
+    assert.ok(app.includes("photo-"+id), "Missing curated real main-category photo: "+id);
+  }
+  for (const id of ["9709852","17330220","5050305"]) {
     assert.ok(app.includes("photos/"+id+"/pexels-photo-"+id+".jpeg"), "Missing curated real category photo: "+id);
   }
   assert.ok(html.includes("همکاری تجاری با رادین"));
@@ -306,8 +309,9 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(app.includes("لوازم.?جانبی|جانبی|پایه|نگهدارنده"));
   assert.ok(app.includes("ماوس|موس"));
   assert.ok(app.includes("category-photo-unavailable"));
-  assert.ok(app.includes('loading="lazy" decoding="async"'));
-  assert.ok(app.includes("category-icon-fallback"));
+  assert.ok(app.includes('loading="eager" decoding="async" fetchpriority="high"'));
+  assert.ok(app.includes("category-photo-unavailable"));
+  assert.ok(!app.includes("category-icon-fallback"));
   for (const categoryName of [
     "تجهیزات شبکه، نظارتی و تولید محتوا", "مودم", "تجهیزات شبکه", "اکسس پوینت", "تجهیزات فیبر نوری",
     "قطعات و سخت افزار کامپیوتر", "ایرپاد و هندزفری گردنی", "هندزفری سیم دار",
