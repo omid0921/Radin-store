@@ -73,7 +73,8 @@ export function requireCashLedgerSource(entry) {
 
 const CASH_LEDGER_REVERSAL_TYPES = Object.freeze({
   MANUAL_CASH_LEDGER: "MANUAL_CASH_LEDGER_VOID",
-  DIRECT_CASH_TRANSACTION: "DIRECT_CASH_TRANSACTION_VOID"
+  DIRECT_CASH_TRANSACTION: "DIRECT_CASH_TRANSACTION_VOID",
+  CASH_ACCOUNT_OPENING: "CASH_ACCOUNT_OPENING_VOID"
 });
 
 export function buildCashLedgerReversalInput(entry, { recordedById, reason } = {}) {
