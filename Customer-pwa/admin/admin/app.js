@@ -9082,6 +9082,28 @@ async function inventoryValuePage() {
         ${Number(summary.movementUnreconciledQuantity || 0) || Number(summary.movementExcessQuantity || 0) ? '<p style="color:#b45309">هشدار: گردش ثبت‌شده با موجودی فعلی انبار تطبیق ندارد. پیش از اتکا به ارزش موجودی یا ثبت مانده افتتاحیه، انبارگردانی و تطبیق گردش‌ها لازم است.</p>' : ''}
       </section>
 
+      ${(result.movementDiscrepancies || []).length ? `
+        <section class="panel">
+          <h3>تنوع‌های دارای مغایرت گردش</h3>
+          <p class="muted">این فهرست همه تنوع‌ها را نشان می‌دهد؛ حتی کالاهایی که موجودی فعلی آن‌ها صفر است اما سابقه گردش ثبت‌شده با موجودی تطبیق ندارد.</p>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>کالا</th><th>موجودی فعلی</th><th>گردش خالص ثبت‌شده</th><th>اختلاف</th></tr></thead>
+              <tbody>
+                ${result.movementDiscrepancies.map(item => `
+                  <tr>
+                    <td><strong>${esc(item.productName)}</strong><small>${esc(item.variantTitle)}</small><small>${esc(item.sku || item.barcode || "")}</small></td>
+                    <td>${qtyValue(item.stockQuantity)}</td>
+                    <td>${qtyValue(item.movementNetQuantity)}</td>
+                    <td>${item.unreconciledQuantity > 0 ? "بدون گردش: " + qtyValue(item.unreconciledQuantity) : "گردش اضافه: " + qtyValue(Math.abs(item.unreconciledQuantity))}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ` : ""}
+
       <section class="panel">
         <h3>جزئیات کالاهای موجود</h3>
         <div style="overflow-x:auto">
