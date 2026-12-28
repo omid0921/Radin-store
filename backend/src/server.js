@@ -8664,6 +8664,7 @@ const isCheque = body.method === "CHEQUE";
     await createJournalEntry(tx, {
       sourceType: isCheque ? "SUPPLIER_CHEQUE_ISSUED" : "SUPPLIER_PAYMENT",
       sourceId: payment.id,
+      occurredAt: payment.paidAt,
       recordedById: req.staff.id,
       description: isCheque ? "صدور چک پرداختی تأمین‌کننده" : "پرداخت به تأمین‌کننده",
       lines: [
