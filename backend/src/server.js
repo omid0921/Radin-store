@@ -22,6 +22,7 @@ import { reverseCashJournal } from "./cash-account-ledger.js";
 import { calculateServiceFinancials, validateServicePaymentAmount } from "./service-payments.js";
 import { calculateInventoryMovementReconciliation } from "./inventory-movement-reconciliation.js";
 import { calculateReturnedCostSnapshot } from "./profit-calculation.js";
+import { parseIsoDateBoundary } from "./finance-date-range.js";
 import { addCalendarMonthsClamped } from "./service-warranty-dates.js";
 import {
   assertServiceCaseCanClose,
@@ -3757,7 +3758,7 @@ app.get("/admin/cheque-expenses/summary", requireAuth, allowRoles("OWNER", "ORDE
       date.setUTCDate(date.getUTCDate() + 1);
       createdAt.lt = date;
     }
-    if (from && to && from > to) {
+    if (from && toExclusive && from >= toExclusive) {
       return res.status(400).json({ error: "تاریخ شروع نباید بعد از تاریخ پایان باشد." });
     }
 
@@ -7562,27 +7563,20 @@ app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MA
 }));
 
 app.get("/admin/finance/report", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
-  const parseBoundary = (value, endOfDay = false) => {
-    if (!value) return null;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return null;
-    const d = new Date(String(value) + (endOfDay ? "T23:59:59.999" : "T00:00:00.000"));
-    return Number.isNaN(d.getTime()) ? null : d;
-  };
-
-  const from = parseBoundary(req.query.from);
-  const to = parseBoundary(req.query.to, true);
-  if ((req.query.from && !from) || (req.query.to && !to)) {
+  const from = parseIsoDateBoundary(req.query.from);
+  const toExclusive = parseIsoDateBoundary(req.query.to, { exclusiveEnd: true });
+  if (from === undefined || toExclusive === undefined) {
     return res.status(400).json({ error: "بازه تاریخ نامعتبر است." });
   }
-  if (from && to && from > to) {
+  if (from && toExclusive && from >= toExclusive) {
     return res.status(400).json({ error: "تاریخ شروع نباید بعد از تاریخ پایان باشد." });
   }
 
   const where = { status: "POSTED" };
-  if (from || to) {
+  if (from || toExclusive) {
     where.occurredAt = {};
     if (from) where.occurredAt.gte = from;
-    if (to) where.occurredAt.lte = to;
+    if (toExclusive) where.occurredAt.lt = toExclusive;
   }
 
   const rows = await prisma.cashLedgerEntry.findMany({
