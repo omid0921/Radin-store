@@ -567,3 +567,11 @@ test("v143 mobile bottom navigation uses refined icon tiles and preserves touch 
   assert.ok(worker.includes("radin-customer-v150-club-missions"));
   assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v150-club-missions"));
 });
+
+
+test("Club fallback contests clearly disclose that practice questions award no points or prizes", () => {
+  const source = readFileSync(resolve(pwaRoot, "club-contests.js"), "utf8");
+  assert.match(source, /localOnly:true/);
+  assert.match(source, /امتیاز یا جایزه‌ای ثبت نمی‌کنند/);
+  assert.match(source, /host\.innerHTML = practiceNotice \+ result\.items\.map/);
+});
