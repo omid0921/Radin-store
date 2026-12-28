@@ -33,7 +33,7 @@ test("صفحه‌بندی امتیازها و گزارش زمان‌بندی ن�
 });
 
 test("محتوای خودکار باشگاه قابل ویرایش و بایگانی است", () => {
-  assert.ok(server.includes("AUTO_NEWS, \"AUTO_GADGET\", \"AUTO_TIP\""));
+  assert.ok(server.includes("\"AUTO_NEWS\", \"AUTO_GADGET\", \"AUTO_TIP\""));
   assert.ok(server.includes("\"PUBLISHED\", \"ARCHIVED\"]).optional()"));
   assert.ok(app.includes('AUTO_NEWS:"خبر فناوری خودکار"'));
   assert.ok(app.includes('option.dataset.generatedType = "true"'));
