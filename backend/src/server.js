@@ -22,7 +22,7 @@ import { reverseCashJournal, syncCashAccountChartName } from "./cash-account-led
 import { calculateServiceFinancials, validateServicePaymentAmount } from "./service-payments.js";
 import { calculateInventoryMovementReconciliation } from "./inventory-movement-reconciliation.js";
 import { calculateReturnedCostSnapshot } from "./profit-calculation.js";
-import { parseIsoDateBoundary } from "./finance-date-range.js";
+import { parseIsoDateBoundary, parseIsoDateRange } from "./finance-date-range.js";
 import { buildOrderCostSnapshot } from "./order-cost-snapshot.js";
 import { addCalendarMonthsClamped } from "./service-warranty-dates.js";
 import {
