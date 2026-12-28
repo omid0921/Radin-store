@@ -13345,6 +13345,19 @@ app.patch("/admin/club/polls/:id", requireAuth, allowRoles("OWNER"), asyncRoute(
 
 app.get("/admin/club/news", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
   const pagination = parseClubAdminPagination(req.query, "news");
+  const filters = z.object({
+    status: z.enum(["NEEDS_TRANSLATION", "TRANSLATED", "PENDING_APPROVAL", "PUBLISHED", "REJECTED", "ARCHIVED"]).optional(),
+    q: z.string().trim().max(200).optional()
+  }).parse(req.query);
+  const where = {};
+  if (filters.status) where.status = filters.status;
+  if (filters.q) {
+    where.OR = [
+      { title: { contains: filters.q, mode: "insensitive" } },
+      { excerpt: { contains: filters.q, mode: "insensitive" } },
+      { externalUrl: { contains: filters.q, mode: "insensitive" } }
+    ];
+  }
   const { CLUB_NEWS_SOURCES } = await import("./club-news-sources.js");
   for (const source of CLUB_NEWS_SOURCES) {
     await prisma.clubNewsSource.upsert({
@@ -13356,12 +13369,13 @@ app.get("/admin/club/news", requireAuth, allowRoles("OWNER"), asyncRoute(async (
   const [sources, items, total, counts] = await Promise.all([
     prisma.clubNewsSource.findMany({ orderBy: { name: "asc" } }),
     prisma.clubNewsItem.findMany({
+      where,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       skip: pagination.skip,
       take: pagination.pageSize,
       include: { source: { select: { name: true } } }
     }),
-    prisma.clubNewsItem.count(),
+    prisma.clubNewsItem.count({ where }),
     prisma.clubNewsItem.groupBy({ by: ["status"], _count: { _all: true } })
   ]);
   res.json({ sources, items, counts, pagination: buildClubAdminPagination(pagination, total) });
