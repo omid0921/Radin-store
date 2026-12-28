@@ -2132,6 +2132,10 @@ async function customerReturnsPage(){
  const main=document.getElementById("main");
  let returns=[];
  let orders=[];
+ let returnPage=1;
+ const returnPageSize=25;
+ let returnPagination={page:1,pageSize:returnPageSize,total:0,totalPages:1,hasPreviousPage:false,hasNextPage:false};
+ let returnSummary={};
  let creating=false;
  let selectedOrderId="";
  const statusLabels={
@@ -2159,12 +2163,15 @@ async function customerReturnsPage(){
  const dateLabel=v=>v?new Date(v).toLocaleString("fa-IR"):"—";
  const field=(label,content)=>`<label class="radin-return-field">${label}${content}</label>`;
 
- async function load(){
+ async function load(page=returnPage){
+  returnPage=Number.isSafeInteger(page)&&page>0?page:1;
   const [r,o]=await Promise.all([
-   api("/admin/customer-returns?take=100"),
+   api(`/admin/customer-returns?page=${returnPage}&pageSize=${returnPageSize}`),
    api("/admin/orders")
   ]);
   returns=Array.isArray(r.returns)?r.returns:[];
+  returnPagination=r.pagination||returnPagination;
+  returnSummary=r.summary||{};
   const all=Array.isArray(o)?o:(o.orders||[]);
   orders=all.filter(x=>x.status==="DELIVERED");
  }
@@ -2329,21 +2336,26 @@ async function customerReturnsPage(){
      <button class="btn" data-return-action="new">ثبت مرجوعی جدید</button>
     </div>
     <div class="radin-return-stats">
-     <div><b>${returns.length}</b><span>کل پرونده‌ها</span></div>
-     <div><b>${returns.filter(x=>x.status==="REQUESTED").length}</b><span>درخواست جدید</span></div>
-     <div><b>${returns.filter(x=>["RECEIVED","INSPECTING"].includes(x.status)).length}</b><span>در انتظار کارشناسی</span></div>
-     <div><b>${returns.filter(x=>x.status==="REVIEWED").length}</b><span>آماده تکمیل</span></div>
+     <div><b>${returnPagination.total.toLocaleString("fa-IR")}</b><span>کل پرونده‌ها</span></div>
+     <div><b>${(returnSummary.REQUESTED||0).toLocaleString("fa-IR")}</b><span>درخواست جدید</span></div>
+     <div><b>${((returnSummary.RECEIVED||0)+(returnSummary.INSPECTING||0)).toLocaleString("fa-IR")}</b><span>در انتظار کارشناسی</span></div>
+     <div><b>${(returnSummary.REVIEWED||0).toLocaleString("fa-IR")}</b><span>آماده تکمیل</span></div>
     </div>
     <div class="radin-return-toolbar">
      <button class="btn alt" data-return-action="refresh">به‌روزرسانی</button>
-     <span class="muted">آخرین ۱۰۰ پرونده</span>
+     <span class="muted">صفحه ${returnPagination.page.toLocaleString("fa-IR")} از ${returnPagination.totalPages.toLocaleString("fa-IR")}</span>
     </div>
    </section>
    ${creating?createForm():""}
    <section class="panel">
     <h3>پرونده‌های مرجوعی</h3>
     <div class="radin-return-list">
-     ${returns.length?returns.map(card).join(""):'<p class="muted">هنوز پرونده مرجوعی ثبت نشده است.</p>'}
+     ${returns.length?returns.map(card).join(""):'<p class="muted">در این صفحه پرونده‌ای وجود ندارد.</p>'}
+    </div>
+    <div class="radin-return-toolbar">
+     <button class="btn alt" data-return-action="previous-page" ${returnPagination.hasPreviousPage?"":"disabled"}>صفحه قبل</button>
+     <span class="muted">${returnPagination.total.toLocaleString("fa-IR")} پرونده</span>
+     <button class="btn alt" data-return-action="next-page" ${returnPagination.hasNextPage?"":"disabled"}>صفحه بعد</button>
     </div>
    </section>`;
  }
