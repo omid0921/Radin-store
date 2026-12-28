@@ -7689,7 +7689,10 @@ app.post("/admin/finance/incomes/:id/receipts", requireAuth, allowRoles("OWNER",
     if (existing) {
       if (existing.incomeId !== req.params.id || existing.accountId !== accountId || BigInt(existing.amount) !== BigInt(amount))
         throw Object.assign(new Error("این شناسه درخواست قبلاً برای دریافت دیگری استفاده شده است."), { status: 409 });
-      return { receipt: existing, remaining: "0" };
+      const currentIncome = await tx.incomeRecord.findUnique({ where: { id: req.params.id }, include: { receipts: true } });
+      if (!currentIncome) throw Object.assign(new Error("سند درآمد پیدا نشد."), { status: 404 });
+      const { calculateIncomeBalance } = await import("./income-balance.js");
+      return { receipt: existing, remaining: calculateIncomeBalance(currentIncome).remaining.toString() };
     }
     const income = await tx.incomeRecord.findUnique({ where: { id: req.params.id }, include: { receipts: true } });
     if (!income || income.status !== "POSTED")
