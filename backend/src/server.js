@@ -4823,7 +4823,7 @@ app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELL
         ...item,
         amount: item.amount.toString()
       })),
-      customer,
+      customer: { ...customer, name: customer.fullName },
       totals: {
         paymentRecords: payments.length,
         chequeRecords: cheques.length,
