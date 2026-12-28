@@ -6172,7 +6172,7 @@ async function financePageBase() {
           <td>${money(b.remaining)}</td><td>${x.dueAt ? esc(String(x.dueAt).slice(0,10)) : "—"}</td>
           <td>${x.status === "VOIDED" ? "باطل‌شده" : labels[x.status === "DRAFT" ? "DRAFT" : b.status] || "ثبت‌شده"}</td>
           <td>${history}</td><td>${actions}</td></tr>`;
-      }).join("")}</tbody></table></div>` + '<div class="radin-cash-pagination"><button class="btn alt" data-income-prev ' + (pagination.hasPrevious ? "" : "disabled") + '>قبلی</button><span>صفحه ' + pagination.page + ' از ' + pagination.totalPages + ' · ' + pagination.totalCount + ' سند</span><button class="btn alt" data-income-next ' + (pagination.hasNext ? "" : "disabled") + '>بعدی</button></div>';
+      }).join("")}</tbody></table></div>` + '<div class="radin-cash-pagination"><button class="btn alt" data-income-prev ' + (pagination.hasPrevious ? "" : "disabled") + '>قبلی</button><span>صفحه ' + pagination.page + ' از ' + pagination.totalPages + ' · ' + pagination.totalCount + ' سند</span><button class="btn alt" data-income-next ' + (pagination.hasNext ? "" : "disabled") + '>بعدی</button></div>');
     box.querySelector("[data-income-prev]")?.addEventListener("click", () => { if (pagination.hasPrevious) { incomeRecordsPage--; loadIncomes().catch(e => alert(e.message)); } });
     box.querySelector("[data-income-next]")?.addEventListener("click", () => { if (pagination.hasNext) { incomeRecordsPage++; loadIncomes().catch(e => alert(e.message)); } });
   }
@@ -6262,7 +6262,7 @@ async function financePageBase() {
                 </div><button class="btn" data-expense-void="${esc(e.id)}">ابطال</button>` : "تسویه کامل"}
           </td>
         </tr>`;
-      }).join("")}</tbody></table></div>` + '<div class="radin-cash-pagination"><button class="btn alt" data-expense-prev ' + (pagination.hasPrevious ? "" : "disabled") + '>قبلی</button><span>صفحه ' + pagination.page + ' از ' + pagination.totalPages + ' · ' + pagination.totalCount + ' سند</span><button class="btn alt" data-expense-next ' + (pagination.hasNext ? "" : "disabled") + '>بعدی</button></div>';
+      }).join("")}</tbody></table></div>` + '<div class="radin-cash-pagination"><button class="btn alt" data-expense-prev ' + (pagination.hasPrevious ? "" : "disabled") + '>قبلی</button><span>صفحه ' + pagination.page + ' از ' + pagination.totalPages + ' · ' + pagination.totalCount + ' سند</span><button class="btn alt" data-expense-next ' + (pagination.hasNext ? "" : "disabled") + '>بعدی</button></div>');
     box.querySelector("[data-expense-prev]")?.addEventListener("click", () => { if (pagination.hasPrevious) { expenseRecordsPage--; loadExpenses().catch(e => alert(e.message)); } });
     box.querySelector("[data-expense-next]")?.addEventListener("click", () => { if (pagination.hasNext) { expenseRecordsPage++; loadExpenses().catch(e => alert(e.message)); } });
   }
