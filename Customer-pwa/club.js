@@ -8,6 +8,7 @@
   const clubHistoryPageSize = 20;
   const clubPager = (meta, key) => {
     const page = meta || {};
+    if (Number(page.totalPages) <= 1) return "";
     return `<div class="club-history-row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
       <small>صفحه ${Number(page.page)||1} از ${Number(page.totalPages)||0} · ${Number(page.total)||0} مورد</small>
       <span>
@@ -319,9 +320,6 @@
   const dayNumber = Math.floor(quizDate.getTime()/86400000);
   const dailyQuizIndex = ((dayNumber % dailyQuestions.length)+dailyQuestions.length)%dailyQuestions.length;
   const dailyQuiz = dailyQuestions[dailyQuizIndex];
-  const quizTitle = document.getElementById("clubQuizQuestion");
-  const quizOptions = document.getElementById("clubQuizOptions");
-  const quizResult = document.getElementById("clubQuizResult");
   const quizTitle = document.getElementById("clubQuizQuestion");
   const quizOptions = document.getElementById("clubQuizOptions");
   const quizResult = document.getElementById("clubQuizResult");
