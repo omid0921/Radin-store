@@ -4590,3 +4590,29 @@ body:has(.radin-admin-navigation) #app{width:min(100%,1600px)!important;max-widt
  .radin-finance-month-values{font-size:8px}
  .radin-finance-chart-head h3{font-size:14px}
 }
+
+
+/* RADIN FINANCIAL STATEMENTS — readable analysis */
+.radin-statement-analytics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.radin-statement-chart{padding:18px;border:1px solid #e8e4dc;border-radius:17px;background:linear-gradient(145deg,#fff,#fbfaf7);box-shadow:0 6px 20px rgba(48,57,45,.04);min-width:0}
+.radin-statement-chart h3{margin:0 0 5px;color:#34463a;font-size:15px}
+.radin-statement-chart>p{margin:0 0 18px;color:#8a938b;font-size:11px;line-height:1.8}
+.radin-statement-bars{display:grid;gap:15px}
+.radin-statement-bar-row>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
+.radin-statement-bar-row span{font-size:11px;color:#657168;font-weight:750}
+.radin-statement-bar-row strong{font-size:11px;color:#46554a;direction:ltr;font-variant-numeric:tabular-nums}
+.radin-statement-bar-track{height:10px;border-radius:20px;background:#eef0eb;overflow:hidden}
+.radin-statement-bar-track i{height:100%;display:block;border-radius:20px;background:#8da58e}
+.radin-statement-bar-track i.income{background:linear-gradient(90deg,#79b58a,#4c9468)}
+.radin-statement-bar-track i.expense{background:linear-gradient(90deg,#e9b27b,#c98250)}
+.radin-statement-bar-track i.result{background:linear-gradient(90deg,#d9bd80,#a77b42)}
+.radin-statement-bar-track i.asset{background:linear-gradient(90deg,#84b59a,#4e9272)}
+.radin-statement-bar-track i.liability{background:linear-gradient(90deg,#e8b17f,#c77c52)}
+.radin-statement-bar-track i.equity{background:linear-gradient(90deg,#b3a0cf,#8170a6)}
+.radin-statement-balance-check{padding:13px 15px;border-radius:13px;margin:12px 0;display:grid;gap:4px}
+.radin-statement-balance-check strong{font-size:13px}
+.radin-statement-balance-check span{font-size:11px;line-height:1.8}
+.radin-statement-balance-check.good{background:#edf6ef;color:#39734e;border:1px solid #d5e9d9}
+.radin-statement-balance-check.warning{background:#fff5e9;color:#9b632d;border:1px solid #f0dfc8}
+@media(max-width:780px){.radin-statement-analytics{grid-template-columns:1fr}}
+@media(max-width:600px){.radin-statement-chart{padding:14px;border-radius:14px}.radin-statement-chart h3{font-size:14px}}

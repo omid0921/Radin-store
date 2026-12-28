@@ -9787,6 +9787,18 @@ async function financialStatementsPage() {
         <button class="btn" id="statementsRun">نمایش صورت‌های مالی</button>
       </div>
       <div id="statementsMessage" class="muted">برای دریافت گزارش، تاریخ را انتخاب کنید یا نمایش گزارش را بزنید.</div>
+      <section class="radin-statement-analytics" aria-label="تحلیل تصویری صورت‌های مالی">
+        <article class="radin-statement-chart">
+          <h3>ترکیب سود و زیان دوره</h3>
+          <p>مقایسه درآمد، هزینه و نتیجه خالص بر اساس دفتر کل</p>
+          <div id="statementProfitChart" class="radin-statement-bars"><span class="muted">در انتظار داده‌ها...</span></div>
+        </article>
+        <article class="radin-statement-chart">
+          <h3>ساختار مالی در تاریخ گزارش</h3>
+          <p>مقایسه دارایی‌ها، بدهی‌ها و حقوق مالکانه</p>
+          <div id="statementBalanceChart" class="radin-statement-bars"><span class="muted">در انتظار داده‌ها...</span></div>
+        </article>
+      </section>
       <section class="panel">
         <h3>صورت سود و زیان</h3>
         <div class="finance-report-summary" id="statementsProfitSummary"></div>
@@ -9841,7 +9853,34 @@ async function financialStatementsPage() {
         <div class="panel"><small>کل درآمد خالص</small><h3>${money(pl.revenue)}</h3></div>
         <div class="panel"><small>کل هزینه‌ها</small><h3>${money(pl.expenses)}</h3></div>
         <div class="panel"><small>سود / زیان خالص دوره</small><h3>${money(pl.netProfit)}</h3></div>`;
-      el("statementsProfitRows").innerHTML = pl.rows.length
+
+      const magnitude = value => {
+        const amount = BigInt(value || 0);
+        return amount < 0n ? -amount : amount;
+      };
+      const chartBar = (label, value, max, tone) => {
+        const amount = BigInt(value || 0);
+        const absolute = magnitude(amount);
+        const ceiling = BigInt(max || 0);
+        const width = ceiling > 0n ? Math.max(absolute > 0n ? 1 : 0, Number(absolute * 1000n / ceiling) / 10) : 0;
+        return '<div class="radin-statement-bar-row"><div><span>'+safe(label)+'</span><strong>'+money(amount)+'</strong></div><div class="radin-statement-bar-track"><i class="'+tone+'" style="width:'+width+'%"></i></div></div>';
+      };
+      const profitItems = [
+        ["درآمد",pl.revenue,"income"],
+        ["هزینه",pl.expenses,"expense"],
+        ["سود خالص",pl.netProfit,"result"]
+      ];
+      const profitMax = profitItems.reduce((m,x)=>magnitude(x[1])>m?magnitude(x[1]):m,0n);
+      el("statementProfitChart").innerHTML = profitItems.map(x=>chartBar(x[0],x[1],profitMax,x[2])).join("");
+      const balanceItems = [
+        ["دارایی",bs.assets,"asset"],
+        ["بدهی",bs.liabilities,"liability"],
+        ["حقوق مالکانه",bs.totalEquity,"equity"]
+      ];
+      const balanceMax = balanceItems.reduce((m,x)=>BigInt(x[1]||0)>m?BigInt(x[1]||0):m,0n);
+      el("statementBalanceChart").innerHTML = balanceItems.map(x=>chartBar(x[0],x[1],balanceMax,x[2])).join("");
+
+            el("statementsProfitRows").innerHTML = pl.rows.length
         ? pl.rows.map(r => `<tr><td>${safe(r.code)}</td><td>${safe(r.name)}</td><td>${typeNames[r.type] || safe(r.type)}</td><td>${money(r.amount)}</td></tr>`).join("")
         : '<tr><td colspan="4">در این بازه سند درآمد یا هزینه‌ای ثبت نشده است.</td></tr>';
 
@@ -9855,8 +9894,10 @@ async function financialStatementsPage() {
         : '<tr><td colspan="4">مانده‌ای برای نمایش وجود ندارد.</td></tr>';
 
       el("statementsBalanceStatus").innerHTML = bs.balanced
-        ? '<p style="color:green">تراز حسابداری برقرار است.</p>'
-        : `<p style="color:#b45309">اختلاف تراز: ${money(bs.difference)}؛ اسناد و مانده‌های افتتاحیه باید بررسی شوند.</p>`;
+        ? '<div class="radin-statement-balance-check good"><strong>تراز حسابداری برقرار است</strong><span>جمع دارایی‌ها با مجموع بدهی‌ها و حقوق مالکانه برابر است.</span></div>'
+        : '<div class="radin-statement-balance-check warning"><strong>اختلاف در ترازنامه</strong><span>اختلاف تراز: '+money(bs.difference)+'؛ اسناد و مانده‌های افتتاحیه باید بررسی شوند.</span></div>';
+      /* balance status rendered above; legacy block replaced */
+
       el("statementsMessage").textContent =
         `گزارش دریافت شد. سود و زیان: ${from || "ابتدای سوابق"} تا ${to || "آخرین سند"}؛ ترازنامه تا ${to || "آخرین سند ثبت‌شده"}.`;
     } catch (error) {
