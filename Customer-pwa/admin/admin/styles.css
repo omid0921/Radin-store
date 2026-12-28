@@ -2698,6 +2698,7 @@ body:has(.login-screen) #app{
 .radin-cash-account-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .radin-cash-account{display:grid;gap:10px}
 .radin-cash-account-top span{font-size:11px;color:#a85d20;background:#fff2e2;padding:5px 8px;border-radius:20px}
+.radin-cash-default-label{display:inline-flex;align-self:start;width:max-content;padding:4px 8px;border-radius:20px;background:#fff5e8;color:#8c541e;font-size:11px;font-weight:700}
 .radin-cash-balance{font-size:19px;color:#a65316;overflow-wrap:anywhere}
 .radin-cash-actions{display:flex;flex-wrap:wrap;gap:7px}
 .radin-cash-actions button{font-size:12px}

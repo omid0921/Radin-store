@@ -17,8 +17,7 @@ import { resolveFinanceCategoryAccountCode } from "./finance-category-account.js
 import { calculateStoreCreditApplication, releaseReservedStoreCredit, lockCustomerStoreCredit} from "./store-credit.js";
 import { calculateReferralCreditBalance, calculateReferralCreditReservation, calculateReferralCreditRefund, releaseReservedReferralCredit, spendReservedReferralCredit } from "./club-referral-credit.js";
 import { ensureChartOfAccounts } from "./chart-of-accounts.js";
-import { ensureCashAccountChartAccount, linkedCashChartId } from "./cash-account-ledger.js";
-import { reverseCashJournal, syncCashAccountChartName } from "./cash-account-ledger.js";
+import { ensureCashAccountChartAccount, linkedCashChartId, resolveCashAccountForType, reverseCashJournal, syncCashAccountChartName } from "./cash-account-ledger.js";
 import { calculateServiceFinancials, validateServicePaymentAmount } from "./service-payments.js";
 import { calculateInventoryMovementReconciliation } from "./inventory-movement-reconciliation.js";
 import { calculateReturnedCostSnapshot } from "./profit-calculation.js";
@@ -6226,19 +6225,10 @@ const cashAccountForMethod = async (tx, method) => {
     throw Object.assign(new Error("روش پرداخت معتبر نیست."), { status: 409 });
   }
 
-  const accounts = await tx.cashAccount.findMany({
-    where: { type, isActive: true },
-    select: { id: true }
+  return resolveCashAccountForType(tx, type, {
+    missing: "حساب فعال مناسب تعریف نشده است.",
+    ambiguous: "چند حساب فعال وجود دارد؛ ابتدا حساب پیش‌فرض را مشخص کنید."
   });
-
-  if (accounts.length !== 1) {
-    throw Object.assign(new Error(
-      accounts.length === 0
-        ? "حساب فعال مناسب تعریف نشده است."
-        : "چند حساب فعال وجود دارد؛ انتخاب حساب پیش‌فرض لازم است."
-    ), { status: 409 });
-  }
-  return accounts[0].id;
 };
 
 
@@ -6264,10 +6254,15 @@ app.post("/admin/cash-accounts",
       ? 0n : cashAmount(body.openingBalance);
 
     const account = await prisma.$transaction(async tx => {
+      const existingDefault = await tx.cashAccount.findFirst({
+        where: { type, isActive: true, isDefault: true },
+        select: { id: true }
+      });
       const created = await tx.cashAccount.create({
         data: {
           name,
           type,
+          isDefault: !existingDefault,
           bankName: type === "BANK" ? bankName : null,
           accountHolder: body.accountHolder ? String(body.accountHolder).trim() : null,
           accountNumberMasked: body.accountNumberMasked
@@ -6337,7 +6332,7 @@ app.get("/admin/cash-accounts",
   requireAuth, allowRoles("OWNER", "ORDER_MANAGER"),
   asyncRoute(async (req, res) => {
     const accounts = await prisma.cashAccount.findMany({
-      orderBy: [{ isActive: "desc" }, { createdAt: "asc" }]
+      orderBy: [{ isActive: "desc" }, { isDefault: "desc" }, { createdAt: "asc" }]
     });
     const result = await Promise.all(accounts.map(async account => ({
       ...account,
@@ -6353,6 +6348,17 @@ app.patch("/admin/cash-accounts/:id",
   asyncRoute(async (req, res) => {
     const body = req.body || {};
     const data = {};
+    const wantsDefault = body.isDefault === true;
+
+    if (body.isDefault !== undefined && body.isDefault !== true) {
+      throw Object.assign(
+        new Error("برای تغییر حساب پیش‌فرض، حساب فعال دیگری را انتخاب کنید."),
+        { status: 400 }
+      );
+    }
+    if (wantsDefault && body.isActive === false) {
+      throw Object.assign(new Error("حساب غیرفعال نمی‌تواند پیش‌فرض باشد."), { status: 400 });
+    }
 
     if (body.name !== undefined) {
       const name = String(body.name).trim();
@@ -6373,20 +6379,59 @@ app.patch("/admin/cash-accounts/:id",
       if (body[key] !== undefined) data[key] = String(body[key]).trim();
     }
 
-    if (!Object.keys(data).length) {
+    if (!Object.keys(data).length && !wantsDefault) {
       throw Object.assign(new Error("اطلاعاتی برای ویرایش ارسال نشده است."), { status: 400 });
     }
 
     const account = await prisma.$transaction(async tx => {
+      const current = await tx.cashAccount.findUnique({
+        where: { id: req.params.id }
+      });
+      if (!current) {
+        throw Object.assign(new Error("حساب صندوق یا بانک پیدا نشد."), { status: 404 });
+      }
+
+      if (wantsDefault) {
+        if (!(data.isActive ?? current.isActive)) {
+          throw Object.assign(new Error("حساب غیرفعال نمی‌تواند پیش‌فرض باشد."), { status: 409 });
+        }
+        await tx.cashAccount.updateMany({
+          where: { type: current.type, isDefault: true },
+          data: { isDefault: false }
+        });
+        data.isDefault = true;
+      } else if (data.isActive === false && current.isDefault) {
+        const otherActiveCount = await tx.cashAccount.count({
+          where: {
+            type: current.type,
+            isActive: true,
+            id: { not: current.id }
+          }
+        });
+        if (otherActiveCount > 0) {
+          throw Object.assign(
+            new Error("ابتدا یک حساب فعال دیگر را به‌عنوان پیش‌فرض انتخاب کنید."),
+            { status: 409 }
+          );
+        }
+        data.isDefault = false;
+      } else if (data.isActive === true) {
+        const existingDefault = await tx.cashAccount.findFirst({
+          where: { type: current.type, isActive: true, isDefault: true },
+          select: { id: true }
+        });
+        if (!existingDefault) data.isDefault = true;
+      }
+
       const updated = await tx.cashAccount.update({
-        where: { id: req.params.id },
+        where: { id: current.id },
         data
       });
       if (data.name !== undefined) {
         await syncCashAccountChartName(tx, updated);
       }
       return updated;
-    });
+    }, { isolationLevel: "Serializable" });
     return res.json({ account });
   })
 );
@@ -8520,28 +8565,12 @@ app.post("/admin/supplier-invoices/:id/post", requireAuth, allowRoles("OWNER", "
 
 const supplierPaymentAccount = async (tx, method) => {
   const type = method === "CASH" ? "CASH" : "BANK";
-  const accounts = await tx.cashAccount.findMany({
-    where: { type, isActive: true },
-    select: { id: true }
+  return resolveCashAccountForType(tx, type, {
+    missing: type === "CASH"
+      ? "حساب صندوق فعال برای ثبت پرداخت وجود ندارد."
+      : "حساب بانکی فعال برای ثبت پرداخت وجود ندارد.",
+    ambiguous: "برای این نوع پرداخت چند حساب فعال وجود دارد؛ ابتدا حساب پیش‌فرض را مشخص کنید."
   });
-
-  if (accounts.length === 0) {
-    throw Object.assign(
-      new Error(type === "CASH"
-        ? "حساب صندوق فعال برای ثبت پرداخت وجود ندارد."
-        : "حساب بانکی فعال برای ثبت پرداخت وجود ندارد."),
-      { status: 409 }
-    );
-  }
-
-  if (accounts.length > 1) {
-    throw Object.assign(
-      new Error("برای این نوع پرداخت چند حساب فعال وجود دارد؛ ابتدا حساب پیش‌فرض را مشخص کنید."),
-      { status: 409 }
-    );
-  }
-
-  return accounts[0].id;
 };
 
 const supplierInvoiceBalance = async (tx, supplierId) => {

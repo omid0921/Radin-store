@@ -1135,6 +1135,7 @@ model CashAccount {
   accountHolder       String?
   accountNumberMasked String?
   isActive            Boolean         @default(true)
+  isDefault           Boolean         @default(false)
   note                String?
   entries             CashLedgerEntry[]
   expensePayments      ExpensePayment[]

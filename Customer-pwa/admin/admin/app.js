@@ -5463,6 +5463,7 @@ async function cashAccountsPage() {
 
     <section class="radin-cash-panel">
       <h3>حساب‌های ثبت‌شده</h3>
+      <p class="radin-cash-hint">برای هر نوع حساب (صندوق و بانک) یک پیش‌فرض انتخاب می‌شود؛ پرداخت‌های خودکار از همان حساب استفاده می‌کنند.</p>
       <div id="cashAccountsList">در حال دریافت...</div>
     </section>
 
@@ -5531,10 +5532,12 @@ async function cashAccountsPage() {
             <span>${safe(types[a.type] || a.type)}</span>
           </div>
           <small>${safe(a.bankName || "حساب صندوق")}</small>
+          <small class="radin-cash-default-label">${a.isDefault ? "حساب پیش‌فرض پرداخت" : a.isActive ? "حساب فعال" : "غیرفعال"}</small>
           <strong class="radin-cash-balance">${money(a.balance)}</strong>
           <small>دریافت: ${money(a.incoming)} · پرداخت: ${money(a.outgoing)}</small>
           <div class="radin-cash-actions">
             <button class="btn alt cash-open" data-id="${safe(a.id)}" data-name="${safe(a.name)}">گردش حساب</button>
+            ${a.isActive && !a.isDefault ? `<button class="btn alt cash-default" data-id="${safe(a.id)}" data-name="${safe(a.name)}" data-type="${safe(a.type)}">انتخاب پیش‌فرض</button>` : ""}
             <button class="btn alt cash-toggle" data-id="${safe(a.id)}" data-active="${a.isActive ? "1":"0"}">${a.isActive ? "غیرفعال‌سازی":"فعال‌سازی"}</button>
           </div>
         </article>`).join("")}</div>`
@@ -5666,6 +5669,22 @@ async function cashAccountsPage() {
   document.getElementById("cashAccountsList").addEventListener("click", async event => {
     const open = event.target.closest(".cash-open");
     const toggle = event.target.closest(".cash-toggle");
+    const makeDefault = event.target.closest(".cash-default");
+
+    if (makeDefault) {
+      const accountType = types[makeDefault.dataset.type] || "حساب";
+      if (!confirm(`حساب «${makeDefault.dataset.name}» به‌عنوان ${accountType} پیش‌فرض پرداخت انتخاب شود؟`)) return;
+      try {
+        await api("/admin/cash-accounts/" + encodeURIComponent(makeDefault.dataset.id), {
+          method:"PATCH", body:JSON.stringify({isDefault:true})
+        });
+        alert("حساب پیش‌فرض پرداخت تغییر کرد.");
+        await loadAccounts();
+      } catch (error) {
+        alert(error.message || "تغییر حساب پیش‌فرض انجام نشد.");
+      }
+      return;
+    }
 
     if (open) {
       selectedAccountId = open.dataset.id;
