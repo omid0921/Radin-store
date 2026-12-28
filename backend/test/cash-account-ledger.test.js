@@ -64,6 +64,7 @@ test("شناسه حساب معین متصل به صندوق را برای ثبت
           chartAccount: {
             id: "chart-cash-1",
             type: "ASSET",
+            normalBalance: "DEBIT",
             parentId: "chart-1010"
           }
         };
