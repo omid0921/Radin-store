@@ -11152,6 +11152,8 @@ async function productReviewsPage() {
 
 async function clubAutomationPage() {
   const main = document.getElementById("main");
+  let runsPage = 1;
+  const pageSize = 25;
   main.innerHTML = `<section class="panel">
     <h2>مدیریت هوشمند باشگاه</h2>
     <p>زمان‌بندی انتشار محتوای ثبت‌شده، نظرسنجی‌ها و مسابقه‌ها</p>
@@ -11161,7 +11163,7 @@ async function clubAutomationPage() {
   </section>`;
 
   const load = async () => {
-    const data = await api("/admin/club/automation");
+    const data = await api("/admin/club/automation?runsPage=" + runsPage + "&runsPageSize=" + pageSize);
     const x = data.settings;
     el("clubAutomationForm").innerHTML = `
       <form id="clubAutomationSettingsForm">
@@ -11199,13 +11201,22 @@ async function clubAutomationPage() {
         ${r.error ? `<p>${esc(r.error)}</p>` : ""}
         ${r.result ? `<pre>${esc(JSON.stringify(r.result, null, 2))}</pre>` : ""}
       </article>`).join("") : "هنوز گزارشی ثبت نشده است.";
+    el("clubAutomationRuns").insertAdjacentHTML("beforeend", clubAdminPaginationMarkup(data.pagination));
   };
+  el("clubAutomationRuns").addEventListener("click", event => {
+    const button=event.target.closest("[data-club-page]");
+    if(!button||button.disabled)return;
+    runsPage=Math.max(1,runsPage+(button.dataset.clubPage==="next"?1:-1));
+    load().catch(error=>alert(error.message));
+  });
   try { await load(); } catch (error) { main.innerHTML = `<p>${esc(error.message)}</p>`; }
 }
 
 
 async function clubNewsPage() {
   const root = document.getElementById("main");
+  let page = 1;
+  const pageSize = 25;
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[ch]);
@@ -11245,7 +11256,7 @@ async function clubNewsPage() {
   async function load() {
     summary.innerHTML = "در حال دریافت اطلاعات...";
     const [data, automation] = await Promise.all([
-      api("/admin/club/news"),
+      api("/admin/club/news?page=" + page + "&pageSize=" + pageSize),
       api("/admin/club/automation")
     ]);
 
@@ -11302,6 +11313,7 @@ async function clubNewsPage() {
             <button class="btn" data-news-publish="${esc(item.id)}">تأیید و انتشار عمومی</button>` : ""}
         </div>
       </article>`).join("") || "<p>هنوز خبری دریافت نشده است.</p>";
+    itemsBox.insertAdjacentHTML("beforeend", clubAdminPaginationMarkup(data.pagination));
   }
 
   document.getElementById("clubNewsAutomationToggle").onclick = async () => {
@@ -11319,6 +11331,12 @@ async function clubNewsPage() {
     }
   };
 
+  itemsBox.addEventListener("click", event => {
+    const button=event.target.closest("[data-club-page]");
+    if(!button||button.disabled)return;
+    page=Math.max(1,page+(button.dataset.clubPage==="next"?1:-1));
+    load().catch(e=>alert(e.message));
+  });
   document.getElementById("clubNewsRefresh").onclick = () => load().catch(e => alert(e.message));
 
   sourcesBox.onclick = async event => {
