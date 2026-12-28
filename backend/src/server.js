@@ -12769,7 +12769,8 @@ const clubContentSchema = z.object({
 });
 
 const clubContentUpdateSchema = clubContentSchema.partial().extend({
-  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "AUTO_NEWS", "AUTO_GADGET", "AUTO_TIP"]).optional()
+  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "AUTO_NEWS", "AUTO_GADGET", "AUTO_TIP"]).optional(),
+  status: z.enum(["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"]).optional()
 });
 
 const clubContentData = input => {
