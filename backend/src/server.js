@@ -7126,6 +7126,7 @@ app.post("/admin/finance/expenses/:id/void", requireAuth, allowRoles("OWNER"), a
       if (expense.payments.length)
         throw Object.assign(new Error("این هزینه پرداخت دارد؛ برای حفظ سوابق مالی قابل ابطال مستقیم نیست."), { status: 409 });
 
+      const voidedAt = new Date();
       if (expense.status === "POSTED") {
         const original = await tx.journalEntry.findFirst({
           where: { sourceType: "OPERATING_EXPENSE", sourceId: expense.id },
@@ -7136,6 +7137,7 @@ app.post("/admin/finance/expenses/:id/void", requireAuth, allowRoles("OWNER"), a
           await createJournalEntry(tx, {
             sourceType: "OPERATING_EXPENSE_VOID",
             sourceId: expense.id,
+            occurredAt: voidedAt,
             recordedById: req.staff.id,
             description: "سند معکوس ابطال هزینه: " + expense.title,
             lines: original.lines.map(line => ({
@@ -7417,6 +7419,7 @@ app.post("/admin/finance/incomes/:id/void", requireAuth, allowRoles("OWNER"), as
       if (income.status === "VOIDED") return;
       if (!["DRAFT", "POSTED"].includes(income.status) || income.receipts.length)
         throw Object.assign(new Error("سند دارای دریافت یا وضعیت غیرقابل ابطال است."), { status: 409 });
+      const voidedAt = new Date();
       if (income.status === "POSTED") {
         const original = await tx.journalEntry.findFirst({
           where: { sourceType: "OTHER_INCOME_ACCRUAL", sourceId: income.id },
@@ -7427,6 +7430,7 @@ app.post("/admin/finance/incomes/:id/void", requireAuth, allowRoles("OWNER"), as
           await createJournalEntry(tx, {
             sourceType: "OTHER_INCOME_VOID",
             sourceId: income.id,
+            occurredAt: voidedAt,
             recordedById: req.staff.id,
             description: "سند معکوس ابطال درآمد: " + income.title,
             lines: original.lines.map(line => ({
