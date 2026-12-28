@@ -4105,3 +4105,21 @@ body:has(.radin-admin-navigation) #app{max-width:1440px!important;margin:48px au
 @media(max-width:900px){body:has(.radin-admin-navigation) #app{margin-top:42px!important}.radin-admin-navigation{grid-template-columns:1fr!important}}
 @media(max-width:560px){body:has(.radin-admin-navigation){padding:16px 9px!important}body:has(.radin-admin-navigation) #app{margin-top:38px!important}#app>.header{padding:17px 15px!important;border-radius:17px!important}.radin-admin-nav-group:not(.radin-nav-sales){padding:14px!important;border-radius:16px!important}.radin-admin-nav-group:not(.radin-nav-sales) .radin-admin-nav-items{grid-template-columns:1fr!important}.radin-admin-nav-group:not(.radin-nav-sales) .radin-admin-nav-items>.btn{min-height:46px!important}#main .panel{padding:15px!important}}
 @media(prefers-reduced-motion:reduce){#main .btn,.radin-admin-nav-group .btn{transition:none!important}}
+
+
+/* RADIN ADMIN — refined category tiles, replacing emoji-style folder art */
+.product-folder-grid{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:16px;margin:20px 0 26px}
+.product-folder{min-height:178px;padding:0;border:1px solid #eadbc9;border-radius:20px;background:linear-gradient(150deg,#fff 0%,#fffaf3 58%,#f8eee2 100%);box-shadow:0 7px 22px rgba(73,49,26,.055);text-align:right;isolation:isolate}
+.product-folder::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:105px;background:linear-gradient(120deg,rgba(244,224,199,.8),rgba(255,249,239,.55));border-bottom:1px solid rgba(226,205,181,.55)}
+.product-folder::after{width:132px;height:132px;left:-42px;top:-50px;background:radial-gradient(circle,rgba(195,133,75,.16),rgba(195,133,75,0) 70%)}
+.product-folder:hover{transform:translateY(-3px);border-color:#d6ad82;box-shadow:0 13px 28px rgba(73,49,26,.11)}
+.folder-icon{width:100%;height:105px;flex:0 0 105px;border-radius:0;padding:17px 18px;justify-content:flex-start;background:transparent;color:#98622f;box-shadow:none;font-size:initial}
+.folder-icon svg{width:62px;height:62px;display:block;filter:drop-shadow(0 5px 5px rgba(113,75,39,.10))}
+.folder-info{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0;padding:12px 15px 14px}
+.folder-info strong{font-size:13px;font-weight:800;line-height:1.8;color:#30271f}
+.folder-info small{font-size:10.5px;line-height:1.8;color:#8b765f}
+.folder-info small i{font-style:normal;color:#c39a70;padding:0 2px}
+.folder-open-hint{display:flex;align-items:center;gap:6px;margin-top:3px;color:#a66b35;font-size:10px;font-weight:700}
+.folder-open-hint b{font-size:14px;line-height:1}
+@media(max-width:500px){.product-folder-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.product-folder{min-height:164px;border-radius:17px}.product-folder::before,.folder-icon{height:92px;flex-basis:92px}.folder-icon{padding:14px}.folder-icon svg{width:55px;height:55px}.folder-info{padding:10px 12px 12px;gap:5px}.folder-info strong{font-size:12px}.folder-info small{font-size:9.5px}}
+@media(prefers-reduced-motion:reduce){.product-folder{transition:none}}
