@@ -26,7 +26,7 @@ import { buildOrderCostSnapshot } from "./order-cost-snapshot.js";
 import { requireActiveOrderChequeForDelivery } from "./order-cheque-guard.js";
 import { addCalendarMonthsClamped } from "./service-warranty-dates.js";
 import { parseClubAdminPagination, buildClubAdminPagination } from "./club-admin-pagination.js";
-import { ensureDefaultClubActivityRules, isAutoClubActivityRule } from "./club-activity-rules.js";
+import { isAutoClubActivityRule } from "./club-activity-rules.js";
 import { translateClubNewsBatch } from "./club-news-translation.js";
 import { buildClubNewsAdminWhere } from "./club-news-admin-query.js";
 import { archiveClubNewsItem, publishClubNewsItem, rejectClubNewsItem, saveClubNewsTranslation } from "./club-news-workflow.js";
