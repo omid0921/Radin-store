@@ -10923,6 +10923,7 @@ async function clubPollsPage() {
 async function clubContestsPage() {
   const main = document.getElementById("main");
   let editingId = null;
+  let editingHasSubmissions = false;
   let page = 1;
   const pageSize = 25;
   const statuses = {DRAFT:"پیش‌نویس",PUBLISHED:"در حال برگزاری",CLOSED:"پایان‌یافته",ARCHIVED:"آرشیو"};
@@ -10939,7 +10940,7 @@ async function clubContestsPage() {
         <p class="muted">شماره گزینه از ۱ شروع می‌شود.</p>
         <label>زمان شروع</label><input id="ctStart" type="datetime-local">
         <label>زمان پایان</label><input id="ctEnd" type="datetime-local">
-        <label>وضعیت</label><select id="ctStatus"><option value="DRAFT">پیش‌نویس</option><option value="PUBLISHED">انتشار فوری</option></select>
+        <label>وضعیت</label><select id="ctStatus"><option value="DRAFT">پیش‌نویس</option><option value="PUBLISHED">در حال برگزاری</option><option value="CLOSED">پایان‌یافته</option><option value="ARCHIVED">آرشیو</option></select>
         <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
           <button class="btn" id="ctSave" type="submit">ثبت مسابقه</button>
           <button class="btn alt" type="button" id="ctCancel" hidden>لغو ویرایش</button>
@@ -10963,7 +10964,7 @@ async function clubContestsPage() {
           <p>شرکت‌کنندگان: ${item.stats.total} · پاسخ صحیح: ${item.stats.correct} · پاسخ نادرست: ${item.stats.incorrect} · درصد موفقیت: ${item.stats.accuracy}٪</p>
           <div>${(item.options || []).map((option,i) => `<p>${i+1}. ${esc(option)} ${i===item.correctOptionIndex ? "✓ پاسخ صحیح" : ""}</p>`).join("")}</div>
           <div class="row" style="gap:8px;flex-wrap:wrap">
-            ${item.stats.total===0 ? `<button class="btn alt" data-contest-edit="${item.id}">ویرایش</button>` : ""}
+            ${`<button class="btn alt" data-contest-edit="${item.id}">${item.stats.total===0 ? "ویرایش کامل" : "ویرایش عنوان و توضیح"}</button>`}
             ${item.status==="DRAFT" ? `<button class="btn alt" data-publish="${item.id}">انتشار فوری</button>` : ""}
             ${item.status!=="ARCHIVED" ? `<button class="btn alt" data-archive="${item.id}">آرشیو</button>` : ""}
           </div>
@@ -10977,10 +10978,12 @@ async function clubContestsPage() {
           el("ctDescription").value = item.description || "";
           el("ctQuestion").value = item.question;
           el("ctOptions").value = (item.options || []).join("\n");
+          editingHasSubmissions = item.stats.total > 0;
           el("ctCorrect").value = Number(item.correctOptionIndex) + 1;
           el("ctStart").value = item.startsAt ? new Date(item.startsAt).toISOString().slice(0,16) : "";
           el("ctEnd").value = item.endsAt ? new Date(item.endsAt).toISOString().slice(0,16) : "";
-          el("ctStatus").value = item.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
+          el("ctStatus").value = item.status;
+          ["ctQuestion","ctOptions","ctCorrect"].forEach(id => { el(id).disabled = editingHasSubmissions; });
           el("ctSave").textContent = "ذخیره ویرایش";
           el("ctCancel").hidden = false;
           main.scrollIntoView({behavior:"smooth"});
@@ -11005,6 +11008,8 @@ async function clubContestsPage() {
   });
   const resetContestForm = () => {
     editingId = null;
+    editingHasSubmissions = false;
+    ["ctQuestion","ctOptions","ctCorrect"].forEach(id => { el(id).disabled = false; });
     el("contestForm").reset();
     el("ctSave").textContent = "ثبت مسابقه";
     el("ctCancel").hidden = true;
@@ -11012,17 +11017,18 @@ async function clubContestsPage() {
   el("ctCancel").onclick = resetContestForm;
   el("contestForm").addEventListener("submit", async event => {
     event.preventDefault();
-    const options = el("ctOptions").value.split("\n").map(x=>x.trim()).filter(Boolean);
-    const correctOptionIndex = Number(el("ctCorrect").value)-1;
     const payload = {
       title:el("ctTitle").value.trim(),
       description:el("ctDescription").value.trim() || null,
-      question:el("ctQuestion").value.trim(),
-      options, correctOptionIndex,
       status:el("ctStatus").value,
       startsAt:el("ctStart").value ? new Date(el("ctStart").value).toISOString() : null,
       endsAt:el("ctEnd").value ? new Date(el("ctEnd").value).toISOString() : null
     };
+    if (!editingHasSubmissions || !editingId) {
+      payload.question = el("ctQuestion").value.trim();
+      payload.options = el("ctOptions").value.split("\n").map(x=>x.trim()).filter(Boolean);
+      payload.correctOptionIndex = Number(el("ctCorrect").value)-1;
+    }
     try {
       const result = await api(editingId ? "/admin/club/contests/" + encodeURIComponent(editingId) : "/admin/club/contests",{method:editingId ? "PATCH" : "POST",body:JSON.stringify(payload)});
       el("ctMessage").textContent = result.message || "مسابقه ثبت شد.";
@@ -11172,7 +11178,7 @@ async function clubAutomationPage() {
         <label><input type="checkbox" name="pollsEnabled" ${x.pollsEnabled ? "checked" : ""}> زمان‌بندی نظرسنجی‌ها</label><br>
         <label><input type="checkbox" name="contestsEnabled" ${x.contestsEnabled ? "checked" : ""}> زمان‌بندی مسابقه‌ها</label><br>
         <label>فاصله بررسی زمان‌بندی (دقیقه)
-          <input type="number" name="intervalMinutes" min="1" max="60" value="${x.intervalMinutes}">
+          <input type="number" name="intervalMinutes" min="60" max="1440" value="${Math.max(60, Number(x.intervalMinutes) || 60)}">
         </label>
         <p>آخرین بررسی: ${x.lastRunAt ? new Date(x.lastRunAt).toLocaleString("fa-IR") : "هنوز ثبت نشده"}</p>
         <button class="btn" type="submit">ذخیره تنظیمات</button>
@@ -11274,7 +11280,7 @@ async function clubNewsPage() {
       <div class="panel"><b>${counts.NEEDS_TRANSLATION || 0}</b><p>نیازمند ترجمه</p></div>
       <div class="panel"><b>${counts.PENDING_APPROVAL || 0}</b><p>آماده تأیید</p></div>
       <div class="panel"><b>${counts.PUBLISHED || 0}</b><p>منتشرشده</p></div>
-      <div class="panel"><b>${data.items.length}</b><p>آخرین خبرها</p></div>`;
+      <div class="panel"><b>${Number(data.pagination?.total || 0)}</b><p>کل خبرهای صف</p></div>`;
 
     sourcesBox.innerHTML = (data.sources || []).map(source => `
       <div class="panel" style="margin:5px 0">
