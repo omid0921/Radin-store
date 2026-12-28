@@ -12038,9 +12038,10 @@ app.patch(
         });
       }
 
+      const completedAt = new Date();
       const changed = await tx.customerReturn.updateMany({
         where: { id: current.id, status: "REVIEWED" },
-        data: { status: "COMPLETED", completedAt: new Date() }
+        data: { status: "COMPLETED", completedAt }
       });
 
       if (changed.count !== 1) {
@@ -12085,6 +12086,7 @@ app.patch(
         await createJournalEntry(tx,{
           sourceType:"CUSTOMER_RETURN_COMPLETION",
           sourceId:current.id,
+          occurredAt:completedAt,
           description:"سند تکمیل مرجوعی "+current.returnNumber,
           recordedById:req.staff.id,
           lines:returnLines
@@ -12167,13 +12169,16 @@ app.patch(
       }
 
       const accountId = await cashAccountForMethod(tx, payment.method);
+      const confirmedAt = payment.status === "PENDING"
+        ? new Date()
+        : (payment.confirmedAt || new Date());
 
       if (payment.status === "PENDING") {
         const changed = await tx.paymentRecord.updateMany({
           where: { id: payment.id, status: "PENDING" },
           data: {
             status: "CONFIRMED",
-            confirmedAt: new Date(),
+            confirmedAt,
             confirmedById: req.staff.id,
             note: body.note || payment.note
           }
@@ -12190,12 +12195,14 @@ app.patch(
         description:"بازپرداخت مرجوعی "+current.returnNumber,
         reference:payment.reference || payment.id,
         sourceType:"PAYMENT_RECORD", sourceId:payment.id,
+        occurredAt:confirmedAt,
         recordedById:req.staff.id
       });
       await ensureChartOfAccounts(tx);
       await createJournalEntry(tx,{
         sourceType:"CUSTOMER_REFUND_PAYMENT",
         sourceId:payment.id,
+        occurredAt:confirmedAt,
         description:"پرداخت بازپرداخت مرجوعی "+current.returnNumber,
         recordedById:req.staff.id,
         lines:[
