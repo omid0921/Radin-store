@@ -10608,7 +10608,7 @@ async function clubPointsPage() {
           <p>${num(r.pointsCost)} امتیاز | موجودی ${num(r.stockQuantity)} | بهای هدیه ${money(r.costAmount)} تومان | ${r.isActive ? "فعال" : "غیرفعال"}</p>
           <small>شروع: ${esc(dateLabel(r.availableFrom))} | پایان: ${esc(dateLabel(r.availableUntil))} | سقف هر عضو: ${r.maxPerCustomer == null ? "بدون سقف" : num(r.maxPerCustomer)}</small>
           <button class="btn alt" data-reward-edit="${esc(r.id)}">ویرایش کامل هدیه</button>
-        </div>`).join("") || "<p>هدیه‌ای ثبت نشده است.</p>";
+        </div>`).join("") || "<p>هنوز هدیه‌ای تعریف نشده است. برای فعال‌شدن دریافت هدیه، موجودی واقعی، بهای تمام‌شده و امتیاز لازم را ثبت کن؛ هدیه بدون موجودی نمایش داده نمی‌شود.</p>";
 
     el("cpGrantRule").innerHTML = '<option value="">انتخاب قانون</option>' +
       (data.rules || []).filter(r => r.enabled && !["DAILY_QUIZ_CORRECT","CLUB_POLL_VOTE","CLUB_CONTEST_CORRECT"].includes(r.key)).map(r =>
