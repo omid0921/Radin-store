@@ -6512,14 +6512,42 @@ app.post("/admin/cash-ledger",
       }
 
       const occurredAt = cashDate(body.occurredAt);
+      const suppliedKey = String(body.idempotencyKey || "").trim();
+      const idempotencyKey = /^[a-zA-Z0-9_-]{16,100}$/.test(suppliedKey)
+        ? suppliedKey
+        : `legacy-${randomUUID()}`;
+      const sourceId = `MANUAL-${idempotencyKey}`;
+      const reference = body.reference ? String(body.reference).trim() : null;
+      const counterparty = body.counterparty ? String(body.counterparty).trim() : null;
+      const existing = await tx.cashLedgerEntry.findFirst({
+        where: { sourceType: "MANUAL_CASH_LEDGER", sourceId, entryType }
+      });
+      if (existing) {
+        const same = existing.accountId === account.id &&
+          existing.direction === direction &&
+          BigInt(existing.amount) === amount &&
+          existing.description === description &&
+          existing.reference === reference &&
+          existing.counterparty === counterparty &&
+          (!body.occurredAt || existing.occurredAt.getTime() === occurredAt.getTime());
+        if (!same) {
+          throw Object.assign(new Error("شناسه تکرار این گردش قبلاً با اطلاعات متفاوت استفاده شده است."), { status: 409 });
+        }
+        const journal = await tx.journalEntry.findFirst({
+          where: { sourceType: "MANUAL_CASH_LEDGER", sourceId },
+          select: { id: true, status: true }
+        });
+        if (!journal || journal.status !== "POSTED") {
+          throw Object.assign(new Error("سند دفتر کل گردش پیدا نشد؛ ثبت مجدد برای جلوگیری از مغایرت متوقف شد."), { status: 409 });
+        }
+        return existing;
+      }
+
       const created = await tx.cashLedgerEntry.create({
         data: {
           accountId: account.id, direction, entryType, amount, description,
-          reference: body.reference ? String(body.reference).trim() : null,
-          counterparty: body.counterparty ? String(body.counterparty).trim() : null,
-          occurredAt, recordedById: req.staff.id,
-          sourceType: "MANUAL_CASH_LEDGER",
-          sourceId: `MANUAL-${randomUUID()}`
+          reference, counterparty, occurredAt, recordedById: req.staff.id,
+          sourceType: "MANUAL_CASH_LEDGER", sourceId
         }
       });
 

@@ -5627,13 +5627,22 @@ async function cashAccountsPage() {
     }
   };
 
+  let cashEntryRequestKey = null;
+  let cashEntrySubmitting = false;
   document.getElementById("cashEntryForm").onsubmit = async event => {
     event.preventDefault();
+    if (cashEntrySubmitting) return;
     const form = event.currentTarget;
+    const submitButton = form.querySelector('button[type="submit"]');
+    cashEntrySubmitting = true;
+    if (submitButton) submitButton.disabled = true;
+    cashEntryRequestKey ||= crypto.randomUUID().replace(/-/g, "");
     try {
       await api("/admin/cash-ledger", {
-        method:"POST", body:JSON.stringify(formData(form))
+        method:"POST",
+        body:JSON.stringify({...formData(form), idempotencyKey:cashEntryRequestKey})
       });
+      cashEntryRequestKey = null;
       form.reset();
       message("cashEntryMessage", "گردش مالی ثبت شد.");
       await loadAccounts();
@@ -5641,6 +5650,9 @@ async function cashAccountsPage() {
       await loadEntries();
     } catch (error) {
       message("cashEntryMessage", error.message || "ثبت گردش انجام نشد.", true);
+    } finally {
+      cashEntrySubmitting = false;
+      if (submitButton) submitButton.disabled = false;
     }
   };
 
