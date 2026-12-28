@@ -486,7 +486,7 @@ function renderCategories(){
   const childCount=getChildren(x.id).length;
   const photo=categoryPhoto(x.name);
   const meta=moneyCount(count)+' کالا'+(childCount?' · '+moneyCount(childCount)+' زیر‌دسته':'');
-  return '<button type="button" class="category-tile" data-category-open="'+escapeHtml(x.id)+'"><span class="category-icon"><img src="'+photo+'" alt="'+escapeHtml(x.name)+'" loading="eager" decoding="async" fetchpriority="high" onerror="this.hidden=true;this.closest(\\'.category-icon\\').classList.add(\\'category-photo-unavailable\\')"></span><span class="category-tile-name">'+escapeHtml(x.name)+'</span><span class="category-tile-meta">'+meta+'</span><span class="category-arrow">←</span></button>';
+  return '<button type="button" class="category-tile" data-category-open="'+escapeHtml(x.id)+'"><span class="category-icon"><img src="'+photo+'" alt="'+escapeHtml(x.name)+'" loading="eager" decoding="async" fetchpriority="high" onerror="this.hidden=true;this.parentElement.classList.add(&quot;category-photo-unavailable&quot;)"></span><span class="category-tile-name">'+escapeHtml(x.name)+'</span><span class="category-tile-meta">'+meta+'</span><span class="category-arrow">←</span></button>';
  }).join('');
  // Bind each rendered tile directly as well as keeping native button semantics.
  // This avoids relying on delegated bubbling through nested image/fallback layers.
