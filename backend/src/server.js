@@ -1763,7 +1763,13 @@ app.post("/admin/inventory-counts", requireAuth, allowRoles("OWNER", "WAREHOUSE"
     if (active) throw Object.assign(new Error("یک دوره انبارگردانی باز وجود دارد؛ ابتدا آن را تکمیل یا لغو کنید."), { status: 409 });
 
     const variants = await tx.productVariant.findMany({
-      where: { isActive: true, product: { isActive: true } },
+      where: {
+        OR: [
+          { isActive: true, product: { isActive: true } },
+          { stockQuantity: { gt: 0 } },
+          { movements: { some: {} } }
+        ]
+      },
       select: { id: true, stockQuantity: true }
     });
     if (!variants.length) throw Object.assign(new Error("کالای فعالی برای انبارگردانی وجود ندارد."), { status: 400 });
