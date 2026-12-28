@@ -39,6 +39,7 @@ test("سود و زیان دوره، برگشت فروش را از درآمد ک�
   assert.equal(r.profitLoss.revenue,"450");
   assert.equal(r.profitLoss.expenses,"100");
   assert.equal(r.profitLoss.netProfit,"350");
+  assert.equal(r.postedEntryCount,4);
 });
 
 test("ترازنامه سود انباشته را تا تاریخ گزارش لحاظ می‌کند",()=>{
@@ -49,6 +50,7 @@ test("ترازنامه سود انباشته را تا تاریخ گزارش ل�
   assert.equal(r.balanceSheet.cumulativeEarnings,"350");
   assert.equal(r.balanceSheet.liabilitiesAndEquity,"1400");
   assert.equal(r.balanceSheet.balanced,true);
+  assert.equal(r.postedEntryCount,4);
 });
 
 test("سند باطل‌شده در صورت‌های مالی وارد نمی‌شود",()=>{
@@ -77,4 +79,20 @@ test("تراز نامتوازن به‌درستی گزارش می‌شود",()=>
   });
   assert.equal(r.balanceSheet.balanced,false);
   assert.equal(r.balanceSheet.difference,"100");
+});
+
+
+test("دفتر کل خالی را از تراز حسابداری تأییدشده متمایز می‌کند", () => {
+  const r = calculateFinancialStatements({ accounts, entries: [] });
+  assert.equal(r.postedEntryCount, 0);
+  assert.equal(r.balanceSheet.balanced, true);
+  assert.equal(r.profitLoss.netProfit, "0");
+});
+
+test("اسناد باطل‌شده در شمارش اسناد قطعی محاسبه نمی‌شوند", () => {
+  const r = calculateFinancialStatements({
+    accounts,
+    entries: entries.filter(entry => entry.status === "VOIDED")
+  });
+  assert.equal(r.postedEntryCount, 0);
 });
