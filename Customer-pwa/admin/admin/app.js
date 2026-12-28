@@ -11395,17 +11395,19 @@ async function clubNewsPage() {
         <p><a href="${esc(item.externalUrl)}" target="_blank" rel="noopener noreferrer">مشاهده خبر اصلی</a></p>
         ${item.imageUrl ? `<img src="${esc(item.imageUrl)}" alt="" style="max-width:180px;border-radius:10px">` : ""}
         <label>عنوان فارسی</label>
-        <input id="newsTitle-${esc(item.id)}" value="${esc(item.translatedTitle || "")}" maxlength="250" placeholder="عنوان فارسی خبر">
+        <input id="newsTitle-${esc(item.id)}" value="${esc(item.translatedTitle || "")}" maxlength="250" placeholder="عنوان فارسی خبر" ${["NEEDS_TRANSLATION","TRANSLATED","PENDING_APPROVAL"].includes(item.status) ? "" : "readonly"}>
         <label>خلاصه فارسی</label>
-        <textarea id="newsSummary-${esc(item.id)}" rows="3" maxlength="1200" placeholder="خلاصه روان و دقیق فارسی">${esc(item.translatedSummary || "")}</textarea>
+        <textarea id="newsSummary-${esc(item.id)}" rows="3" maxlength="1200" placeholder="خلاصه روان و دقیق فارسی" ${["NEEDS_TRANSLATION","TRANSLATED","PENDING_APPROVAL"].includes(item.status) ? "" : "readonly"}>${esc(item.translatedSummary || "")}</textarea>
         <label>متن فارسی خبر</label>
-        <textarea id="newsBody-${esc(item.id)}" rows="6" maxlength="12000" placeholder="متن فارسی بازنویسی‌شده و قابل انتشار">${esc(item.translatedBody || "")}</textarea>
+        <textarea id="newsBody-${esc(item.id)}" rows="6" maxlength="12000" placeholder="متن فارسی بازنویسی‌شده و قابل انتشار" ${["NEEDS_TRANSLATION","TRANSLATED","PENDING_APPROVAL"].includes(item.status) ? "" : "readonly"}>${esc(item.translatedBody || "")}</textarea>
         <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
           ${["NEEDS_TRANSLATION","TRANSLATED","PENDING_APPROVAL"].includes(item.status) ? `
             <button class="btn" data-news-save="${esc(item.id)}">ذخیره ترجمه فارسی</button>
             <button class="btn alt" data-news-reject="${esc(item.id)}">رد خبر</button>` : ""}
           ${item.status === "PENDING_APPROVAL" ? `
             <button class="btn" data-news-publish="${esc(item.id)}">تأیید و انتشار عمومی</button>` : ""}
+          ${item.status === "PUBLISHED" ? `
+            <button class="btn alt" data-news-archive="${esc(item.id)}">بایگانی خبر</button>` : ""}
         </div>
       </article>`).join("") || "<p>هنوز خبری دریافت نشده است.</p>";
     itemsBox.insertAdjacentHTML("beforeend", clubAdminPaginationMarkup(data.pagination));
@@ -11496,7 +11498,7 @@ async function clubNewsPage() {
   itemsBox.onclick = async event => {
     const button = event.target.closest("button");
     if (!button) return;
-    const id = button.dataset.newsSave || button.dataset.newsPublish || button.dataset.newsReject;
+    const id = button.dataset.newsSave || button.dataset.newsPublish || button.dataset.newsReject || button.dataset.newsArchive;
     if (!id) return;
 
     try {
@@ -11518,6 +11520,10 @@ async function clubNewsPage() {
         if (!confirm("این خبر رد شود؟")) return;
         await api(`/admin/club/news/items/${id}/reject`, { method: "PATCH" });
         alert("خبر رد شد.");
+      } else if (button.dataset.newsArchive) {
+        if (!confirm("خبر از بخش منتشرشده خارج و به بایگانی منتقل شود؟")) return;
+        await api("/admin/club/news/items/" + id + "/archive", { method: "POST" });
+        alert("خبر و مطلب باشگاه بایگانی شدند.");
       }
       await load();
     } catch (e) {

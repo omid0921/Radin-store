@@ -29,6 +29,7 @@ import { parseClubAdminPagination, buildClubAdminPagination } from "./club-admin
 import { ensureDefaultClubActivityRules, isAutoClubActivityRule } from "./club-activity-rules.js";
 import { translateClubNewsBatch } from "./club-news-translation.js";
 import { buildClubNewsAdminWhere } from "./club-news-admin-query.js";
+import { archiveClubNewsItem, publishClubNewsItem, rejectClubNewsItem, saveClubNewsTranslation } from "./club-news-workflow.js";
 import { syncClubLoyaltyReward } from "./club-loyalty-rewards.js";
 import {
   assertServiceCaseCanClose,
@@ -13419,83 +13420,24 @@ app.patch("/admin/club/news/items/:id", requireAuth, allowRoles("OWNER"), asyncR
     throw Object.assign(new Error("عنوان، خلاصه و متن خبر باید فارسی باشند."), { status: 400 });
   }
 
-  const item = await prisma.clubNewsItem.findUnique({ where: { id: req.params.id } });
-  if (!item) throw Object.assign(new Error("خبر پیدا نشد."), { status: 404 });
-  if (item.status === "PUBLISHED" || item.status === "REJECTED" || item.status === "ARCHIVED") {
-    throw Object.assign(new Error("وضعیت این خبر اجازه ویرایش ترجمه را نمی‌دهد."), { status: 409 });
-  }
-
-  const updated = await prisma.clubNewsItem.update({
-    where: { id: item.id },
-    data: {
-      ...input,
-      status: "PENDING_APPROVAL",
-      reviewedAt: null
-    }
-  });
+  const updated = await saveClubNewsTranslation(prisma, req.params.id, input);
 
   res.json({ message: "ترجمه فارسی ذخیره و برای تأیید آماده شد.", item: updated });
 }));
 
 app.post("/admin/club/news/items/:id/publish", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const item = await prisma.clubNewsItem.findUnique({
-    where: { id: req.params.id },
-    include: { source: true }
-  });
-
-  if (!item) throw Object.assign(new Error("خبر پیدا نشد."), { status: 404 });
-  if (item.status !== "PENDING_APPROVAL") {
-    throw Object.assign(new Error("ابتدا ترجمه فارسی خبر را ذخیره کنید."), { status: 409 });
-  }
-
-  const fields = [item.translatedTitle, item.translatedSummary, item.translatedBody];
-  if (!fields.every(value => value && /[\u0600-\u06FF]/.test(value))) {
-    throw Object.assign(new Error("متن فارسی خبر کامل نیست."), { status: 400 });
-  }
-
-  const existing = await prisma.clubContent.findFirst({
-    where: { sourceUrl: item.externalUrl }
-  });
-  if (existing) {
-    throw Object.assign(new Error("این خبر قبلاً در باشگاه ثبت شده است."), { status: 409 });
-  }
-
-  const content = await prisma.$transaction(async tx => {
-    const created = await tx.clubContent.create({
-      data: {
-        title: item.translatedTitle,
-        summary: item.translatedSummary,
-        body: item.translatedBody,
-        type: "AUTO_NEWS",
-        status: "PUBLISHED",
-        publishedAt: new Date(),
-        expiresAt: new Date(Date.now() + 7 * 86400000),
-        audience: "ALL",
-        featured: false,
-        imageUrl: item.imageUrl,
-        sourceName: item.source.name,
-        sourceUrl: item.externalUrl,
-        createdById: req.staff.id
-      }
-    });
-
-    await tx.clubNewsItem.update({
-      where: { id: item.id },
-      data: { status: "PUBLISHED", publishedAt: new Date(), reviewedAt: new Date() }
-    });
-
-    return created;
-  });
-
+  const content = await publishClubNewsItem(prisma, req.params.id, req.staff.id);
   res.status(201).json({ message: "خبر فارسی در باشگاه منتشر شد.", content });
 }));
 
 app.patch("/admin/club/news/items/:id/reject", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const item = await prisma.clubNewsItem.update({
-    where: { id: req.params.id },
-    data: { status: "REJECTED", reviewedAt: new Date() }
-  });
+  const item = await rejectClubNewsItem(prisma, req.params.id);
   res.json({ message: "خبر رد شد.", item });
+}));
+
+app.post("/admin/club/news/items/:id/archive", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const item = await archiveClubNewsItem(prisma, req.params.id);
+  res.json({ message: "خبر و مطلب منتشرشده آن به بایگانی منتقل شدند.", item });
 }));
 
 
