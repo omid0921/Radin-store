@@ -7442,13 +7442,30 @@ invoiceList.addEventListener("click", async event => {
   }
 });
 
+let activeSupplierStatementId = null;
+let supplierStatementPage = 1;
+const supplierStatementPageSize = 50;
+
+statementPanel.addEventListener("click", event => {
+  const pageButton = event.target.closest("[data-supplier-statement-page]");
+  if (!pageButton || pageButton.disabled || !activeSupplierStatementId) return;
+  const supplierButton = supplierList.querySelector(
+    `[data-supplier-statement="${CSS.escape(activeSupplierStatementId)}"]`
+  );
+  if (!supplierButton) return;
+  supplierButton.dataset.statementPage = pageButton.dataset.supplierStatementPage;
+  supplierButton.click();
+});
+
 supplierList.addEventListener("click", async event => {
     const button = event.target.closest("[data-supplier-statement]");
     if (!button) return;
 
     try {
+      activeSupplierStatementId = button.dataset.supplierStatement;
+      supplierStatementPage = Math.max(1, Number(button.dataset.statementPage || 1));
       const data = await request(
-        `/admin/suppliers/${encodeURIComponent(button.dataset.supplierStatement)}/statement`
+        `/admin/suppliers/${encodeURIComponent(activeSupplierStatementId)}/statement?page=${supplierStatementPage}&pageSize=${supplierStatementPageSize}`
       );
       const balance = data.balance || {};
       const payableNow = BigInt(balance.availableBalance || "0");
@@ -7456,6 +7473,10 @@ supplierList.addEventListener("click", async event => {
       const supplierCredit = debtBalance < 0n ? -debtBalance : 0n;
 
       const invoices = data.invoices || [];
+      const pagination = data.pagination || {};
+      supplierStatementPage = Number(pagination.page || supplierStatementPage);
+      button.dataset.statementPage = String(supplierStatementPage);
+      const totalPages = Math.max(1, Number(pagination.totalPages || 1));
       const paymentMethodLabels = {
         CASH: "نقدی",
         BANK_TRANSFER: "انتقال بانکی",
@@ -7495,6 +7516,13 @@ supplierList.addEventListener("click", async event => {
             </tr>`).join("")}
           </tbody>
         </table></div>
+        <div class="radin-supplier-pagination" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <span>صفحه ${supplierStatementPage} از ${totalPages} · مجموع ${Number(pagination.totalCount || 0)} فاکتور</span>
+          <div style="display:flex;gap:8px">
+            <button class="btn alt" type="button" data-supplier-statement-page="${supplierStatementPage - 1}" ${!pagination.hasPrevious ? "disabled" : ""}>قبلی</button>
+            <button class="btn alt" type="button" data-supplier-statement-page="${supplierStatementPage + 1}" ${!pagination.hasNext ? "disabled" : ""}>بعدی</button>
+          </div>
+        </div>
         <form id="supplierPaymentForm" class="radin-supplier-form">
           <h4>ثبت پرداخت تأمین‌کننده</h4>
           <select name="invoiceId" required>
@@ -7728,11 +7756,10 @@ function returnDateText(value) {
 }
 
 async function loadReturnInvoices() {
-  const data = await request("/admin/supplier-invoices");
-  const rows = Array.isArray(data) ? data : (data.invoices || data.items || []);
+  const rows = await request("/admin/supplier-invoices?picker=true");
   returnInvoiceSelect.innerHTML =
     '<option value="">انتخاب فاکتور خرید قطعی</option>' +
-    rows.filter(x => x.status === "POSTED").map(x =>
+    rows.map(x =>
       `<option value="${safe(x.id)}">${safe(x.invoiceNumber || x.id)} | ${safe(x.supplier?.name || "تأمین‌کننده")}</option>`
     ).join("");
 }
