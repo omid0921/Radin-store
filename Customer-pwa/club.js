@@ -104,7 +104,7 @@
             <div>
               <strong>${esc(m.title)}</strong>
               <small>${esc(m.description || "")}</small>
-              <small>${esc(m.points)} امتیاز · ثبت‌شده: ${esc(m.submitted)} · امروز: ${esc(m.submittedToday)}</small>
+              <small>${esc(m.points)} امتیاز · درخواست‌ها: ${esc(m.submitted)} · در انتظار تأیید: ${esc(m.pending)} · تأییدشده: ${esc(m.posted)} · امروز: ${esc(m.submittedToday)}</small>
               ${!m.canSubmit ? "<small>سهمیه این ماموریت فعلاً تکمیل شده است.</small>" : ""}
               <textarea data-mission-evidence="${esc(m.id)}" maxlength="1000" minlength="10" rows="2" placeholder="شرح انجام ماموریت (حداقل ۱۰ نویسه)" ${!m.canSubmit ? "disabled" : ""}></textarea>
             </div>
