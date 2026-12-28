@@ -54,6 +54,9 @@ test("ترجمه دسته‌ای فقط خبرهای نیازمند ترجمه �
       fetchImpl: async (url, options) => {
         assert.equal(url, "https://gateway.example/v1/chat/completions");
         assert.equal(options.headers.Authorization, "Bearer test-token");
+        const body = JSON.parse(options.body);
+        assert.equal(body.model, "test-model");
+        assert.equal(body.max_completion_tokens, 3500);
         return new Response(JSON.stringify({
           choices: [{ message: { content: JSON.stringify({ items: [{
             id:"a",
