@@ -11536,22 +11536,54 @@ app.get(
       ]).optional(),
       orderId: z.string().trim().min(1).optional(),
       customerId: z.string().trim().min(1).optional(),
+      page: z.coerce.number().int().min(1).optional(),
+      pageSize: z.coerce.number().int().min(1).max(100).optional(),
       take: z.coerce.number().int().min(1).max(100).default(50)
     }).parse(req.query);
 
-    const rows = await prisma.customerReturn.findMany({
-      where: {
-        ...(query.status ? { status: query.status } : {}),
-        ...(query.orderId ? { orderId: query.orderId } : {}),
-        ...(query.customerId ? { customerId: query.customerId } : {})
-      },
-      include: customerReturnInclude,
-      orderBy: { createdAt: "desc" },
-      take: query.take
-    });
+    const where = {
+      ...(query.status ? { status: query.status } : {}),
+      ...(query.orderId ? { orderId: query.orderId } : {}),
+      ...(query.customerId ? { customerId: query.customerId } : {})
+    };
+    const paginationRequested = query.page !== undefined || query.pageSize !== undefined;
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? 25;
+    const skip = (page - 1) * pageSize;
+    if (paginationRequested && !Number.isSafeInteger(skip)) {
+      throw Object.assign(new Error("شماره صفحه بیش از حد مجاز است."), { status: 400 });
+    }
+
+    const [rows, total, statusGroups] = await Promise.all([
+      prisma.customerReturn.findMany({
+        where,
+        include: customerReturnInclude,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        ...(paginationRequested ? { skip, take: pageSize } : { take: query.take })
+      }),
+      prisma.customerReturn.count({ where }),
+      prisma.customerReturn.groupBy({
+        by: ["status"],
+        where: {
+          ...(query.orderId ? { orderId: query.orderId } : {}),
+          ...(query.customerId ? { customerId: query.customerId } : {})
+        },
+        _count: { _all: true }
+      })
+    ]);
+    const summary = Object.fromEntries(statusGroups.map(group => [group.status, group._count._all]));
 
     res.json({
-      returns: rows.map(serializeCustomerReturn)
+      returns: rows.map(serializeCustomerReturn),
+      ...(paginationRequested ? {
+        pagination: {
+          page, pageSize, total,
+          totalPages: Math.ceil(total / pageSize),
+          hasPreviousPage: page > 1,
+          hasNextPage: skip + rows.length < total
+        }
+      } : {}),
+      summary
     });
   })
 );
