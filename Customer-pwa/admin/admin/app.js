@@ -10729,16 +10729,19 @@ async function clubPointsPage() {
   el("cpCustomerSearchResults").addEventListener("click", event => {
     const button = event.target.closest("[data-cp-customer]");
     if (!button) return;
+    grantRequestKey = null;
     el("cpCustomer").value = button.dataset.cpCustomer;
     el("cpCustomerSearch").value = button.dataset.cpName + " · " + button.dataset.cpMobile;
     el("cpSelectedCustomer").textContent = "عضو انتخاب‌شده: " + el("cpCustomerSearch").value;
     el("cpCustomerSearchResults").innerHTML = "";
   });
+  el("cpGrantRule").addEventListener("change", () => { grantRequestKey = null; });
   el("cpGrantForm").onsubmit = async ev => {
     ev.preventDefault();
     const submit = ev.submitter || el("cpGrantForm").querySelector('[type="submit"]');
     if (submit) submit.disabled = true;
     try {
+      if (!el("cpCustomer").value.trim()) throw new Error("ابتدا مشتری را از نتایج جست‌وجو انتخاب کن.");
       if (!grantRequestKey) grantRequestKey = "activity:" + (window.crypto?.randomUUID?.() || (Date.now() + "-" + Math.random().toString(16).slice(2)));
       await api("/admin/club/points/grant", {method:"POST", body:JSON.stringify({
         customerId:el("cpCustomer").value.trim(),
