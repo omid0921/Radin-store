@@ -7568,12 +7568,12 @@ app.get("/admin/finance/report", requireAuth, allowRoles("OWNER", "ORDER_MANAGER
   if (from === undefined || toExclusive === undefined) {
     return res.status(400).json({ error: "بازه تاریخ نامعتبر است." });
   }
-  if (from && to && from > to) {
+  if (from && toExclusive && from >= toExclusive) {
     return res.status(400).json({ error: "تاریخ شروع نباید بعد از تاریخ پایان باشد." });
   }
 
   const where = { status: "POSTED" };
-  if (from || to) {
+  if (from || toExclusive) {
     where.occurredAt = {};
     if (from) where.occurredAt.gte = from;
     if (toExclusive) where.occurredAt.lt = toExclusive;
