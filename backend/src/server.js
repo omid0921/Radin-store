@@ -9396,7 +9396,8 @@ app.patch("/admin/supplier-payments/:paymentId/cheque-status", requireAuth, allo
         fromStatus: current,
         toStatus: nextStatus,
         note: note || null,
-        changedById: req.staff.id
+        changedById: req.staff.id,
+        createdAt: now
       }
     });
 
