@@ -4363,3 +4363,64 @@ body:has(.radin-admin-navigation) #app{
 @media(prefers-reduced-motion:reduce){
   .radin-admin-nav-group,.radin-admin-nav-items>.btn{transition:none!important}
 }
+
+
+/* RADIN ADMIN WORKSPACE SHELL v2 — genuine app workspace, not a card-only skin */
+body:has(.radin-admin-navigation){padding:18px clamp(10px,2vw,28px) 36px!important}
+body:has(.radin-admin-navigation) #app{width:min(100%,1600px)!important;max-width:1600px!important;margin:28px auto 0!important}
+#app>.header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;margin:0 0 16px!important;padding:16px 22px!important;min-height:76px!important;border-radius:18px!important}
+.radin-header-actions{display:flex;align-items:center;gap:9px}
+.radin-mobile-nav-toggle{display:none!important}
+.radin-admin-shell{display:grid;grid-template-columns:minmax(265px,292px) minmax(0,1fr);gap:18px;align-items:start;direction:rtl}
+.radin-admin-sidebar{position:sticky;top:14px;min-width:0;max-height:calc(100vh - 28px);overflow:auto;padding:14px;border:1px solid #e1e9e3;border-radius:20px;background:linear-gradient(180deg,#fff 0%,#f8fbf8 100%);box-shadow:0 10px 28px rgba(37,54,44,.075);scrollbar-width:thin;scrollbar-color:#d8e2d9 transparent}
+.radin-sidebar-brand{display:flex;align-items:center;gap:11px;padding:5px 5px 14px;margin-bottom:12px;border-bottom:1px solid #e7eee8}
+.radin-sidebar-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;color:#fff;background:linear-gradient(145deg,#d18b50,#9b552d);font-size:23px;font-weight:950;box-shadow:0 5px 13px rgba(169,93,46,.2)}
+.radin-sidebar-brand div{display:flex;flex-direction:column;gap:2px}
+.radin-sidebar-brand strong{font-size:15px;color:#2d3e35;font-weight:950}
+.radin-sidebar-brand small{font-size:10px;color:#849087}
+.radin-admin-navigation{display:flex!important;flex-direction:column!important;grid-template-columns:none!important;gap:10px!important;margin:0!important}
+.radin-admin-nav-group,.radin-nav-sales{grid-column:auto!important;padding:12px!important;border-radius:15px!important;box-shadow:none!important}
+.radin-admin-nav-group:before{height:3px!important}
+.radin-admin-nav-heading{gap:9px!important;margin-bottom:9px!important;padding-bottom:9px!important}
+.radin-admin-nav-symbol{width:35px!important;height:35px!important;flex-basis:35px!important;border-radius:11px!important}
+.radin-admin-nav-heading strong{font-size:12px!important}
+.radin-admin-nav-heading small{font-size:9px!important}
+.radin-admin-nav-items,.radin-nav-sales .radin-admin-nav-items{grid-template-columns:1fr!important;gap:4px!important}
+.radin-admin-nav-items>.btn,.radin-admin-nav-items>.btn.alt,.radin-nav-sales .radin-admin-nav-items>.btn{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;min-height:39px!important;padding:5px 7px!important;border-radius:10px!important;font-size:11px!important;text-align:right!important}
+.radin-nav-sales .radin-nav-item-icon,.radin-nav-item-icon{width:29px!important;height:29px!important;flex-basis:29px!important;border-radius:9px!important}
+.radin-nav-sales .radin-nav-item-icon .admin-icon,.radin-nav-item-icon .admin-icon{width:17px!important;height:17px!important}
+.radin-nav-sales .radin-admin-nav-items>.btn{gap:8px!important}
+.radin-admin-content{min-width:0;max-width:100%}
+#main{margin:0!important;min-width:0}
+#main>.panel:first-child{margin-top:0!important}
+#main>.panel{border-radius:19px!important}
+#main .dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+#main .dashboard-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+#main .dashboard-order{padding:14px 16px;margin:9px 0}
+#main .dashboard-order strong{display:block;margin-bottom:5px;color:#34473c}
+#main .dashboard-order .muted{line-height:1.9}
+@media(max-width:1050px){
+ .radin-admin-shell{grid-template-columns:minmax(235px,255px) minmax(0,1fr);gap:12px}
+ .radin-admin-sidebar{padding:10px}
+ .radin-admin-nav-group{padding:10px!important}
+ #main .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ body:has(.radin-admin-navigation) #app{margin:14px auto 0!important}
+ #app>.header{padding:13px 14px!important;min-height:66px!important}
+ .radin-mobile-nav-toggle{display:inline-flex!important;align-items:center;gap:6px;min-height:42px!important}
+ .radin-admin-shell{display:block;position:relative}
+ .radin-admin-sidebar{display:none;position:absolute;z-index:50;top:0;right:0;width:min(92vw,370px);max-height:calc(100dvh - 105px);overflow:auto;box-shadow:0 20px 55px rgba(28,42,33,.22)}
+ #app.radin-nav-open .radin-admin-sidebar{display:block}
+ .radin-admin-content{width:100%}
+ #main>.panel{margin:10px 0!important}
+}
+@media(max-width:480px){
+ #app>.header{align-items:flex-start!important}
+ #app>.header h1{font-size:19px!important}
+ #app>.header .muted{font-size:10px!important}
+ .radin-header-actions{flex-direction:column;align-items:stretch}
+ .radin-header-actions .btn{min-height:37px!important;font-size:10px!important;padding:6px 9px!important}
+ #main .dashboard-stats,#main .dashboard-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(prefers-reduced-motion:reduce){.radin-admin-sidebar,.radin-admin-nav-items>.btn{scroll-behavior:auto!important;transition:none!important}}
