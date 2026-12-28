@@ -233,8 +233,16 @@ export async function claimClubAutomationRun(prisma, startedAt = new Date()) {
     const settings = await tx.clubAutomationSettings.findUnique({
       where: { id: "global" }
     });
+    const configuredInterval = Number(settings?.intervalMinutes) || 60;
+    const intervalMinutes = Math.max(60, configuredInterval);
+    if (settings && configuredInterval < 60 && tx.clubAutomationSettings.update) {
+      await tx.clubAutomationSettings.update({
+        where: { id: "global" },
+        data: { intervalMinutes: 60 }
+      });
+    }
     if (settings?.lastRunAt) {
-      const wait = Math.max(1, settings.intervalMinutes || 1) * 60_000;
+      const wait = intervalMinutes * 60_000;
       if (startedAt.getTime() - new Date(settings.lastRunAt).getTime() < wait) return null;
     }
 
@@ -251,7 +259,7 @@ export async function claimClubAutomationRun(prisma, startedAt = new Date()) {
 }
 
 export function startClubAutomation(prisma, options = {}) {
-  const intervalMs = options.intervalMs ?? 60_000;
+  const intervalMs = options.intervalMs ?? 5 * 60_000;
   let stopped = false;
   let running = false;
 
@@ -269,7 +277,7 @@ export function startClubAutomation(prisma, options = {}) {
       const result = await runClubAutomation(prisma, startedAt);
       await prisma.clubAutomationSettings.upsert({
         where: { id: "global" },
-        create: { id: "global", lastRunAt: startedAt },
+        create: { id: "global", lastRunAt: startedAt, intervalMinutes: 60 },
         update: { lastRunAt: startedAt }
       });
       await prisma.clubAutomationRun.update({
