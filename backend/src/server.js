@@ -7505,7 +7505,7 @@ app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MA
 
   const salesWhere = { status: "DELIVERED" };
   const returnsWhere = { status: "COMPLETED" };
-  if (from || to) {
+  if (from || toExclusive) {
     salesWhere.deliveredAt = range;
     returnsWhere.completedAt = range;
   }
@@ -7522,14 +7522,14 @@ app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MA
     prisma.supplierReturn.findMany({
       where: {
         status: "POSTED",
-        ...(from || to ? { postedAt: range } : {})
+        ...(from || toExclusive ? { postedAt: range } : {})
       },
       select: { items: { select: { quantity: true, lineTotal: true, returnedLandedCost: true, returnedCostEstimated: true } } }
     }),
     prisma.cashLedgerEntry.findMany({
       where: {
         status: "POSTED",
-        ...(from || to ? { occurredAt: range } : {}),
+        ...(from || toExclusive ? { occurredAt: range } : {}),
         entryType: { in: ["EXPENSE", "OTHER_INCOME", "CHEQUE_EXPENSE", "CHEQUE_EXPENSE_RECOVERY"] }
       },
       select: { entryType: true, direction: true, amount: true, sourceType: true }
@@ -7537,12 +7537,12 @@ app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MA
     prisma.expenseRecord.findMany({
       where: {
         status: "POSTED",
-        ...(from || to ? { incurredAt: range } : {})
+        ...(from || toExclusive ? { incurredAt: range } : {})
       },
       select: { totalAmount: true, status: true }
     }),
     prisma.incomeRecord.findMany({
-      where: { status: "POSTED", ...(from || to ? { incurredAt: range } : {}) },
+      where: { status: "POSTED", ...(from || toExclusive ? { incurredAt: range } : {}) },
       select: { totalAmount: true, status: true }
     })
   ]);
