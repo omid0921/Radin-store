@@ -24,6 +24,7 @@ import { calculateInventoryMovementReconciliation } from "./inventory-movement-r
 import { calculateReturnedCostSnapshot } from "./profit-calculation.js";
 import { parseIsoDateBoundary, parseIsoDateRange } from "./finance-date-range.js";
 import { buildOrderCostSnapshot } from "./order-cost-snapshot.js";
+import { requireActiveOrderChequeForDelivery } from "./order-cheque-guard.js";
 import { addCalendarMonthsClamped } from "./service-warranty-dates.js";
 import {
   assertServiceCaseCanClose,
@@ -5966,7 +5967,6 @@ app.patch("/admin/orders/:id/status", requireAuth, allowRoles("OWNER", "ORDER_MA
           ? BigInt(order.chequeAmount || 0n) : 0n;
 
       if (chequePart > 0n) {
-        const { requireActiveOrderChequeForDelivery } = await import("./order-cheque-guard.js");
         const orderCheques = await tx.chequeRecord.findMany({
           where: { orderId: order.id },
           select: { id: true, amount: true, status: true }
