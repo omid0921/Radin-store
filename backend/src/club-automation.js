@@ -5,9 +5,6 @@ import { chooseClubPoll, buildClubPoll } from "./club-poll-bank.js";
 import { chooseClubProduct, buildClubProductContent } from "./club-product-content.js";
 import { dailyClubContent, clubContentDayRange } from "./club-content-bank.js";
 export async function runClubAutomation(prisma, now = new Date()) {
-  if (prisma.clubPointRule?.findMany && prisma.staff?.findFirst) {
-    await ensureDefaultClubActivityRules(prisma);
-  }
   const settings = await prisma.clubAutomationSettings?.findUnique?.({
     where: { id: "global" }
   });
@@ -127,7 +124,8 @@ export async function runClubAutomation(prisma, now = new Date()) {
       const existingPoll = await prisma.clubPoll.findFirst({
         where: { createdAt: range }
       });
-      if (!existingPoll && day % 3 === 0) {
+      const pollCount = prisma.clubPoll.count ? await prisma.clubPoll.count() : 0;
+      if (!existingPoll && (pollCount === 0 || day % 3 === 0)) {
         const recent = await prisma.clubPoll.findMany({
           where: { createdAt: { gte: new Date(now.getTime() - 30 * 86400000) } },
           select: { title: true }
@@ -167,7 +165,8 @@ export async function runClubAutomation(prisma, now = new Date()) {
       const existingContest = await prisma.clubContest.findFirst({
         where: { createdAt: range }
       });
-      if (!existingContest && day % 3 === 1) {
+      const contestCount = prisma.clubContest.count ? await prisma.clubContest.count() : 0;
+      if (!existingContest && (contestCount === 0 || day % 3 === 1)) {
         const recent = await prisma.clubContest.findMany({
           where: { createdAt: { gte: new Date(now.getTime() - 30 * 86400000) } },
           select: { title: true }
@@ -220,6 +219,9 @@ export async function runClubAutomation(prisma, now = new Date()) {
 const CLUB_AUTOMATION_STALE_RUN_MS = 30 * 60 * 1000;
 
 export async function claimClubAutomationRun(prisma, startedAt = new Date()) {
+  if (prisma.clubPointRule?.findMany && prisma.staff?.findFirst) {
+    await ensureDefaultClubActivityRules(prisma);
+  }
   return prisma.$transaction(async tx => {
     // The transaction-scoped lock serializes claims across every API instance.
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('radin-club-automation'), hashtext('global')) IS NULL AS lock_result_is_null`;
@@ -237,6 +239,19 @@ export async function claimClubAutomationRun(prisma, startedAt = new Date()) {
     const settings = await tx.clubAutomationSettings.findUnique({
       where: { id: "global" }
     });
+    const config = settings || {
+      enabled: true, contentEnabled: true, pollsEnabled: true, contestsEnabled: true
+    };
+    const [contentCount, pollCount, contestCount] = await Promise.all([
+      tx.clubContent?.count ? tx.clubContent.count() : 1,
+      tx.clubPoll?.count ? tx.clubPoll.count() : 1,
+      tx.clubContest?.count ? tx.clubContest.count() : 1
+    ]);
+    const needsBootstrap = config.enabled !== false && (
+      (config.contentEnabled !== false && contentCount === 0) ||
+      (config.pollsEnabled !== false && pollCount === 0) ||
+      (config.contestsEnabled !== false && contestCount === 0)
+    );
     const configuredInterval = Number(settings?.intervalMinutes) || 60;
     const intervalMinutes = Math.max(60, configuredInterval);
     if (settings && configuredInterval < 60 && tx.clubAutomationSettings.update) {
@@ -245,7 +260,7 @@ export async function claimClubAutomationRun(prisma, startedAt = new Date()) {
         data: { intervalMinutes: 60 }
       });
     }
-    if (settings?.lastRunAt) {
+    if (settings?.lastRunAt && !needsBootstrap) {
       const wait = intervalMinutes * 60_000;
       if (startedAt.getTime() - new Date(settings.lastRunAt).getTime() < wait) return null;
     }
