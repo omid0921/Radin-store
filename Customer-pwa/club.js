@@ -4,6 +4,19 @@
   const api = (window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/$/, "");
   const area = document.getElementById("clubMemberArea");
   const money = value => window.RadinLocale.formatMoney(value);
+  const clubHistoryPages = { pointsHistory: 1, rewardRequests: 1, referrals: 1, referralCredits: 1 };
+  const clubHistoryPageSize = 20;
+  const clubPager = (meta, key) => {
+    const page = meta || {};
+    return `<div class="club-history-row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <small>صفحه ${Number(page.page)||1} از ${Number(page.totalPages)||0} · ${Number(page.total)||0} مورد</small>
+      <span>
+        <button type="button" data-club-pager="${key}" data-direction="prev" ${!page.hasPrevious?"disabled":""}>قبلی</button>
+        <button type="button" data-club-pager="${key}" data-direction="next" ${!page.hasNext?"disabled":""}>بعدی</button>
+      </span>
+    </div>`;
+  };
+
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
@@ -50,9 +63,9 @@
   async function loadClubExtras(token) {
     const headers = {Authorization:"Bearer " + token};
     const [pointsResponse, referralResponse, creditResponse] = await Promise.all([
-      fetch(api + "/customer/club/points", {headers}),
-      fetch(api + "/customer/club/referrals/me", {headers}),
-      fetch(api + "/customer/club/referrals/credits/me", {headers})
+      fetch(api + "/customer/club/points?historyPage=" + clubHistoryPages.pointsHistory + "&historyPageSize=" + clubHistoryPageSize + "&requestsPage=" + clubHistoryPages.rewardRequests + "&requestsPageSize=" + clubHistoryPageSize, {headers}),
+      fetch(api + "/customer/club/referrals/me?referralsPage=" + clubHistoryPages.referrals + "&referralsPageSize=" + clubHistoryPageSize, {headers}),
+      fetch(api + "/customer/club/referrals/credits/me?entriesPage=" + clubHistoryPages.referralCredits + "&entriesPageSize=" + clubHistoryPageSize, {headers})
     ]);
     if (!pointsResponse.ok) throw new Error("دریافت امتیازهای باشگاه انجام نشد.");
     if (!referralResponse.ok) throw new Error("دریافت اطلاعات معرفی دوستان انجام نشد.");
@@ -115,12 +128,14 @@
           </div>
           ${r.status === "REQUESTED" ? `<button type="button" data-reward-cancel="${esc(r.id)}">لغو درخواست</button>` : ""}
         </div>`).join("") : "<p>هنوز درخواستی ثبت نکرده‌ای.</p>"}
+      ${clubPager(points.requestsPagination, "rewardRequests")}
       <h3>سوابق امتیاز</h3>
       ${history.length ? history.map(h => `
         <div class="club-history-row">
           <span>${esc(h.description)}</span>
           <small>${esc(h.type)} · ${esc(h.amount)} امتیاز</small>
         </div>`).join("") : "<p>هنوز فعالیت امتیازی ثبت نشده است.</p>"}
+      ${clubPager(points.historyPagination, "pointsHistory")}
       <hr>
       <h3>معرفی دوستان؛ سود دوستی برای هر دو طرف 🤝</h3>
       <p>فرقی نمی‌کند خریدار عادی باشی یا عمده؛ دوستان، آشنایان و همکارانت را دعوت کن. پاداش معرفی پس از خرید واجد شرایط آن‌ها و طبق قوانین رادین محاسبه می‌شود.</p>
@@ -146,6 +161,7 @@
             <span>${esc(entry.description || (entry.type === "EARNED" ? "اعتبار معرفی" : "اصلاح اعتبار معرفی"))}</span>
             <small>${entry.type === "EARNED" ? "افزایش" : "اصلاح کاهشی"} · ${money(entry.amount)} تومان</small>
           </div>`).join("") : "<p>هنوز اعتبار معرفی برای حساب شما ثبت نشده است.</p>"}
+        ${clubPager(referralCredits.pagination, "referralCredits")}
       </section>
       <form id="clubAcceptReferral">
         <label>اگر دوستی شما را دعوت کرده، کد او را وارد کنید:</label>
@@ -159,10 +175,19 @@
           <span>${esc(r.invitee?.fullName || "عضو دعوت‌شده")}</span>
           <small>${statusNames[r.status] || esc(r.status)}</small>
         </div>`).join("") : "<p>هنوز کسی را دعوت نکرده‌ای.</p>"}
+      ${clubPager(referral.pagination, "referrals")}
     `;
     area.appendChild(panel);
 
     const message = panel.querySelector("#clubExtraMessage");
+    panel.addEventListener("click", event => {
+      const button = event.target.closest("[data-club-pager]");
+      if (!button || button.disabled) return;
+      const key = button.dataset.clubPager;
+      if (!(key in clubHistoryPages)) return;
+      clubHistoryPages[key] = Math.max(1, clubHistoryPages[key] + (button.dataset.direction === "next" ? 1 : -1));
+      loadClubExtras(token).catch(error => { message.textContent = error.message; });
+    });
     panel.querySelectorAll("[data-reward-request]").forEach(button => {
       button.addEventListener("click", async () => {
         if (!confirm("درخواست این هدیه ثبت شود و امتیاز آن رزرو شود؟")) return;
@@ -297,55 +322,91 @@
   const quizTitle = document.getElementById("clubQuizQuestion");
   const quizOptions = document.getElementById("clubQuizOptions");
   const quizResult = document.getElementById("clubQuizResult");
-  const quizKey = "radin-club-quiz-v1-" + dayKey;
+  const quizTitle = document.getElementById("clubQuizQuestion");
+  const quizOptions = document.getElementById("clubQuizOptions");
+  const quizResult = document.getElementById("clubQuizResult");
 
   if (quizTitle && quizOptions && quizResult) {
     quizTitle.textContent = dailyQuiz.q;
-    let previous = null;
-    try { previous = JSON.parse(localStorage.getItem(quizKey) || "null"); } catch {}
-    quizOptions.innerHTML = dailyQuiz.o.map((option,index)=>
-      `<button type="button" data-answer="${index}">${option}</button>`
-    ).join("");
-    const finishQuiz = (answer, submit = false) => {
+    const buttons = () => [...quizOptions.querySelectorAll("button")];
+    const showSubmitted = (answer, message = "پاسخ امروز قبلاً ثبت شده است.") => {
       const correct = answer === dailyQuiz.a;
-      quizResult.textContent = (correct ? "آفرین! پاسخ درست است. " : "این بار پاسخ درست نبود. ") + dailyQuiz.e;
-      quizOptions.querySelectorAll("button").forEach((button,index)=>{
+      quizResult.textContent = (correct ? "آفرین! پاسخ درست بود. " : "این بار پاسخ درست نبود. ") +
+        dailyQuiz.e + " " + message;
+      buttons().forEach((button,index) => {
         button.disabled = true;
-        if(index === dailyQuiz.a) button.classList.add("club-answer-correct");
-        if(index === answer && !correct) button.classList.add("club-answer-wrong");
+        if (index === dailyQuiz.a) button.classList.add("club-answer-correct");
+        if (index === answer && !correct) button.classList.add("club-answer-wrong");
       });
-
-      if (submit) {
-        const token = window.RadinCustomerAuth?.getToken();
-        if (!token) {
-          quizResult.textContent += " برای ثبت امتیاز، ابتدا وارد حساب کاربری شو.";
+    };
+    const syncDailyQuizSubmission = async () => {
+      const token = window.RadinCustomerAuth?.getToken();
+      if (!token) {
+        buttons().forEach(button => { button.disabled = false; });
+        return;
+      }
+      buttons().forEach(button => { button.disabled = true; });
+      try {
+        const response = await fetch(api + "/customer/club/quiz/submission", {
+          headers: { Authorization: "Bearer " + token }
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.message || "بررسی پاسخ امروز انجام نشد.");
+        if (data.submitted && data.submission) {
+          showSubmitted(Number(data.submission.answer), "امتیاز ثبت‌شده: " +
+            window.RadinLocale.formatNumber(data.submission.pointsAwarded || 0));
         } else {
-          fetch(api + "/customer/club/quiz/answer", {
-            method:"POST",
-            headers:{Authorization:"Bearer " + token,"Content-Type":"application/json"},
-            body:JSON.stringify({questionIndex:dailyQuizIndex,answer})
-          }).then(async response => {
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.message || "ثبت پاسخ انجام نشد.");
-            quizResult.textContent += " " + data.message;
-            if (data.explanation && !correct) quizResult.textContent += " " + data.explanation;
-            if (data.pointsAwarded > 0 && data.pointStatus === "POSTED") {
-              await load();
-            }
-          }).catch(error => {
-            quizResult.textContent += " " + error.message;
-          });
+          buttons().forEach(button => { button.disabled = false; });
+          quizResult.textContent = "پاسخت را انتخاب کن؛ برای ثبت و دریافت امتیاز باید وارد حساب باشی.";
         }
+      } catch (error) {
+        buttons().forEach(button => { button.disabled = false; });
+        quizResult.textContent = error.message;
       }
     };
-    if (previous && Number.isInteger(previous.answer)) finishQuiz(previous.answer);
-    else quizOptions.querySelectorAll("button").forEach(button=>{
-      button.addEventListener("click",()=>{
-        const answer = Number(button.dataset.answer);
-        try { localStorage.setItem(quizKey,JSON.stringify({answer,at:new Date().toISOString()})); } catch {}
-        finishQuiz(answer, true);
-      });
+    quizOptions.innerHTML = dailyQuiz.o.map((option,index)=>
+      `<button type="button" data-answer="${index}">${esc(option)}</button>`
+    ).join("");
+    quizOptions.addEventListener("click", async event => {
+      const button = event.target.closest("[data-answer]");
+      if (!button || button.disabled) return;
+      const token = window.RadinCustomerAuth?.getToken();
+      if (!token) {
+        quizResult.textContent = "برای ثبت پاسخ و دریافت امتیاز، ابتدا وارد حساب کاربری شو؛ سپس دوباره گزینه را انتخاب کن.";
+        document.getElementById("accountOpen")?.click();
+        return;
+      }
+      buttons().forEach(item => { item.disabled = true; });
+      quizResult.textContent = "در حال ثبت پاسخ...";
+      try {
+        const response = await fetch(api + "/customer/club/quiz/answer", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+          body: JSON.stringify({ questionIndex: dailyQuizIndex, answer: Number(button.dataset.answer) })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          if (response.status === 409 && String(data.message || "").includes("قبلاً")) {
+            await syncDailyQuizSubmission();
+            return;
+          }
+          throw new Error(data.message || "ثبت پاسخ انجام نشد.");
+        }
+        try {
+          localStorage.setItem("radin-club-quiz-v1-" + dayKey, JSON.stringify({
+            answer: Number(button.dataset.answer), submitted: true, at: new Date().toISOString()
+          }));
+        } catch {}
+        showSubmitted(Number(button.dataset.answer), data.message || "پاسخ ثبت شد.");
+        if (data.pointsAwarded > 0 && data.pointStatus === "POSTED") await load();
+      } catch (error) {
+        buttons().forEach(item => { item.disabled = false; });
+        quizResult.textContent = error.message + " می‌توانی دوباره تلاش کنی.";
+      }
     });
+    void syncDailyQuizSubmission();
+    window.addEventListener("radin:customer-auth-changed", syncDailyQuizSubmission);
+    window.addEventListener("radin:customer-authenticated", syncDailyQuizSubmission);
   }
 
   const magazine = document.getElementById("clubMagazineTrack");
