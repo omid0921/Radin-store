@@ -26,6 +26,7 @@ import { buildOrderCostSnapshot } from "./order-cost-snapshot.js";
 import { requireActiveOrderChequeForDelivery } from "./order-cheque-guard.js";
 import { addCalendarMonthsClamped } from "./service-warranty-dates.js";
 import { parseClubAdminPagination, buildClubAdminPagination } from "./club-admin-pagination.js";
+import { ensureDefaultClubActivityRules, isAutoClubActivityRule } from "./club-activity-rules.js";
 import { syncClubLoyaltyReward } from "./club-loyalty-rewards.js";
 import {
   assertServiceCaseCanClose,
@@ -12789,16 +12790,7 @@ const clubContentData = input => {
 
 // گزارش و مدیریت امتیازها و جوایز باشگاه
 app.get("/admin/club/points", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const defaultRules = [
-    { key: "DAILY_QUIZ_CORRECT", title: "پاسخ درست پرسش روزانه", description: "یک‌بار در روز برای پاسخ درست پرسش روزانه باشگاه.", points: 5, dailyLimit: 1 },
-    { key: "CLUB_POLL_VOTE", title: "شرکت در نظرسنجی", description: "برای شرکت در نظرسنجی‌های فعال باشگاه.", points: 2, dailyLimit: 3 },
-    { key: "CLUB_CONTEST_CORRECT", title: "پاسخ درست مسابقه", description: "برای پاسخ درست به مسابقه‌های رسمی باشگاه.", points: 10, dailyLimit: 1 }
-  ];
-  await Promise.all(defaultRules.map(rule => prisma.clubPointRule.upsert({
-    where: { key: rule.key },
-    create: { ...rule, enabled: true, requiresApproval: false, maxPerCustomer: null, createdById: req.staff.id },
-    update: {}
-  })));
+  await ensureDefaultClubActivityRules(prisma);
   const requestsPagination = parseClubAdminPagination(req.query, "requests");
   const entriesPagination = parseClubAdminPagination(req.query, "entries");
   const [rules, rewards, requests, requestCount, entries, entryCount] = await Promise.all([
@@ -12958,7 +12950,7 @@ app.post("/admin/club/points/grant", requireAuth, allowRoles("OWNER"), asyncRout
     });
     if (!customer) throw Object.assign(new Error("مشتری پیدا نشد."), { status: 404 });
 
-    if (["DAILY_QUIZ_CORRECT", "CLUB_POLL_VOTE", "CLUB_CONTEST_CORRECT"].includes(rule.key)) {
+    if (isAutoClubActivityRule(rule.key)) {
       throw Object.assign(new Error("امتیاز این فعالیت به‌صورت خودکار ثبت می‌شود و نباید دستی دوباره اعطا شود."), { status: 409 });
     }
     const idempotencyKey = input.idempotencyKey || "activity:" + randomUUID();
