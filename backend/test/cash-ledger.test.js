@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { recordCashLedgerOnce } from "../src/cash-ledger.js";
+import { recordCashLedgerOnce, requireCashLedgerSource } from "../src/cash-ledger.js";
 
 function fakeTx() {
   const rows = [];
@@ -96,4 +96,14 @@ test("تکرار منبع با جهت متفاوت، تعارض ایجاد می�
     error => error.status === 409
   );
   assert.equal(tx.rows.length, 1);
+});
+
+
+test("ابطال گردش مالی بدون منبع قابل ردیابی را متوقف می‌کند", () => {
+  assert.throws(
+    () => requireCashLedgerSource({ sourceType: null, sourceId: null }),
+    error => error.status === 409
+  );
+  const entry = { sourceType: "MANUAL_CASH_LEDGER", sourceId: "manual-1" };
+  assert.equal(requireCashLedgerSource(entry), entry);
 });
