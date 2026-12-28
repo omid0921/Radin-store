@@ -190,3 +190,29 @@ test("قوانین پیش‌فرض فعالیت پیش از رد اجرای زو
   assert.equal(upserts.length, 3);
   assert.ok(upserts.every(item => item.create.enabled === true));
 });
+
+test("در صورت خالی بودن بخش‌های اصلی باشگاه، اجرای اولیه از محدودیت یک‌ساعته عبور می‌کند", async () => {
+  const startedAt = new Date("2026-12-29T12:00:00Z");
+  const tx = {
+    $queryRaw: async () => {},
+    clubAutomationSettings: {
+      findUnique: async () => ({
+        id: "global", enabled: true, contentEnabled: true,
+        pollsEnabled: true, contestsEnabled: true,
+        lastRunAt: new Date(startedAt.getTime() - 10 * 60_000),
+        intervalMinutes: 60
+      })
+    },
+    clubContent: { count: async () => 0 },
+    clubPoll: { count: async () => 0 },
+    clubContest: { count: async () => 0 },
+    clubAutomationRun: {
+      updateMany: async () => ({ count: 0 }),
+      findFirst: async () => null,
+      create: async () => ({ id: "bootstrap-run" })
+    }
+  };
+  const prisma = { $transaction: callback => callback(tx) };
+  const claimed = await claimClubAutomationRun(prisma, startedAt);
+  assert.equal(claimed.id, "bootstrap-run");
+});
