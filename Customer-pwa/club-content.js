@@ -22,6 +22,7 @@ const sections = [
   ["🤝","معرفی دوستان","club-referrals","دوستت را به رادین معرفی کن. پس از خرید واجد شرایط او، پاداش معرفی طبق قوانین باشگاه برایت ثبت می‌شود.","https://images.pexels.com/photos/4526419/pexels-photo-4526419.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["📊","نظرسنجی‌ها","club-polls","در نظرسنجی‌ها شرکت کن و به رادین کمک کن محصولات و خدمات بهتری ارائه دهد.","https://images.pexels.com/photos/7856670/pexels-photo-7856670.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["⭐","تجربه مشتریان","club-reviews","تجربه خریدت را ثبت کن و از تجربه دیگر اعضای باشگاه برای انتخاب بهتر استفاده کن.","https://images.pexels.com/photos/8166442/pexels-photo-8166442.jpeg?auto=compress&cs=tinysrgb&w=700"],
+  ["🎯","ماموریت‌های باشگاه","club-missions","ماموریت‌های فعال را انجام بده، شرح کار را ارسال کن و پس از تأیید مدیریت امتیاز بگیر.","https://images.pexels.com/photos/6693655/pexels-photo-6693655.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🧭","راهنمای انتخاب رادین","club-assistant","راهنمای سریع و آماده برای انتخاب شارژر، کابل، هندزفری و لوازم دیجیتال؛ بدون نیاز به حساب یا سرویس خارجی.","https://images.pexels.com/photos/4526429/pexels-photo-4526429.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["💬","صدای مشتری و پیشنهادات","club-suggestions","پیشنهاد، انتقاد، شکایت، سؤال یا درخواستت را مستقیم به رادین بگو و پاسخ را پیگیری کن.","https://images.pexels.com/photos/9956763/pexels-photo-9956763.jpeg?auto=compress&cs=tinysrgb&w=700"]
 ];
@@ -141,7 +142,7 @@ function addNavigation() {
       proxy.remove();
       return;
     }
-    if (id === "club-referrals" || id === "club-offers") {
+    if (id === "club-referrals" || id === "club-offers" || id === "club-missions") {
       const token = window.RadinCustomerAuth?.getToken?.();
       if (!token) {
         document.getElementById("clubLogin")?.click();
@@ -149,9 +150,10 @@ function addNavigation() {
       }
       const target = document.getElementById("clubExtrasPanel") || document.getElementById("clubMemberArea");
       target?.scrollIntoView({behavior:"smooth",block:"start"});
-      if (id === "club-offers") {
+      if (id === "club-offers" || id === "club-missions") {
+        const phrase = id === "club-offers" ? "هدیه‌های قابل دریافت" : "ماموریت‌های باشگاه";
         const heading = [...(target?.querySelectorAll("h3,h4") || [])]
-          .find(node => node.textContent.includes("هدیه‌های قابل دریافت"));
+          .find(node => node.textContent.includes(phrase));
         heading?.scrollIntoView({behavior:"smooth",block:"center"});
       }
       return;
