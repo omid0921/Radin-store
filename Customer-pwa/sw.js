@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v149-club-referral-refresh';
+const CACHE = 'radin-customer-v150-club-missions';
 const RUNTIME = 'radin-customer-runtime-v32';
 
 const CORE = [

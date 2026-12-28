@@ -70,8 +70,8 @@ jobs:
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
             if curl --silent --show-error --fail "https://radin-store.pages.dev/admin/?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-admin.html &&
-               curl --silent --show-error --fail "https://radin-store.pages.dev/admin/admin/app.js?v=20261229-club-referral-admin-17&radin_verify=$GITHUB_SHA" --output /tmp/radin-production-admin.js; then
-              if grep -Fq '20261229-club-referral-admin-17' /tmp/radin-production-admin.html &&
+               curl --silent --show-error --fail "https://radin-store.pages.dev/admin/admin/app.js?v=20261229-club-missions-admin-18&radin_verify=$GITHUB_SHA" --output /tmp/radin-production-admin.js; then
+              if grep -Fq '20261229-club-missions-admin-18' /tmp/radin-production-admin.html &&
                  grep -Fq 'id="adminNavigation"' /tmp/radin-production-admin.js &&
                  grep -Fq 'id="adminNavToggle"' /tmp/radin-production-admin.js &&
                  grep -Fq 'id="main"' /tmp/radin-production-admin.js; then
@@ -87,7 +87,7 @@ jobs:
 
       - name: Verify the production domain serves the deployed PWA
         env:
-          EXPECTED_CACHE: radin-customer-v149-club-referral-refresh
+          EXPECTED_CACHE: radin-customer-v150-club-missions
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
             if curl --silent --show-error --fail "https://radin-store.pages.dev/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-sw.js &&

@@ -12959,7 +12959,7 @@ app.post("/admin/club/points/grant", requireAuth, allowRoles("OWNER"), asyncRout
     });
     if (!customer) throw Object.assign(new Error("مشتری پیدا نشد."), { status: 404 });
 
-    if (isAutoClubActivityRule(rule.key)) {
+    if (isAutoClubActivityRule(rule.key) || rule.key.startsWith("MISSION_")) {
       throw Object.assign(new Error("امتیاز این فعالیت به‌صورت خودکار ثبت می‌شود و نباید دستی دوباره اعطا شود."), { status: 409 });
     }
     const idempotencyKey = input.idempotencyKey || "activity:" + randomUUID();
@@ -13010,6 +13010,15 @@ app.post("/admin/club/points/grant", requireAuth, allowRoles("OWNER"), asyncRout
 }));
 
 // تأیید امتیازهای در انتظار
+app.patch("/admin/club/points/:id/reject", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const result = await prisma.clubPointEntry.updateMany({
+    where: { id: req.params.id, status: "PENDING", type: "CREDIT" },
+    data: { status: "VOIDED", actorId: req.staff.id }
+  });
+  if (!result.count) throw Object.assign(new Error("امتیاز در انتظار بررسی پیدا نشد."), { status: 404 });
+  res.json({ message: "درخواست امتیاز رد شد و به موجودی عضو اضافه نمی‌شود." });
+}));
+
 app.patch("/admin/club/points/:id/approve", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
   const result = await prisma.clubPointEntry.updateMany({
     where: { id: req.params.id, status: "PENDING", type: "CREDIT" },
