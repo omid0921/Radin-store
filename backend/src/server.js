@@ -6559,9 +6559,90 @@ app.post("/admin/cash-ledger/transfers",
     const amount = cashAmount(body.amount);
     const description = String(body.description || "انتقال بین حساب‌ها").trim();
     const occurredAt = cashDate(body.occurredAt);
-    const groupId = `TR-${randomUUID()}`;
+    const suppliedKey = String(body.idempotencyKey || "").trim();
+    const idempotencyKey = /^[a-zA-Z0-9_-]{16,100}$/.test(suppliedKey)
+      ? suppliedKey
+      : `legacy-${randomUUID()}`;
+    const groupId = `TR-${idempotencyKey}`;
+    const reference = body.reference ? String(body.reference).trim() : null;
 
     const entries = await prisma.$transaction(async tx => {
+      const existing = await tx.cashLedgerEntry.findMany({
+        where: { transferGroupId: groupId }
+      });
+
+      if (existing.length) {
+        const outgoing = existing.find(x => x.direction === "OUT");
+        const incoming = existing.find(x => x.direction === "IN");
+        const sameEntries = existing.length === 2 &&
+          outgoing && incoming &&
+          outgoing.entryType === "TRANSFER" &&
+          incoming.entryType === "TRANSFER" &&
+          outgoing.accountId === fromId &&
+          incoming.accountId === toId &&
+          outgoing.amount === amount &&
+          incoming.amount === amount &&
+          outgoing.description === description &&
+          incoming.description === description &&
+          outgoing.reference === reference &&
+          incoming.reference === reference &&
+          outgoing.sourceType === "CASH_TRANSFER_OUT" &&
+          incoming.sourceType === "CASH_TRANSFER_IN" &&
+          outgoing.sourceId === groupId &&
+          incoming.sourceId === groupId &&
+          outgoing.recordedById === req.staff.id &&
+          incoming.recordedById === req.staff.id &&
+          (!body.occurredAt ||
+            (outgoing.occurredAt.getTime() === occurredAt.getTime() &&
+             incoming.occurredAt.getTime() === occurredAt.getTime()));
+
+        if (!sameEntries) {
+          throw Object.assign(new Error("شناسه تکرار این انتقال قبلاً با اطلاعات متفاوت یا اسناد ناقص استفاده شده است."), { status: 409 });
+        }
+
+        const journal = await tx.journalEntry.findFirst({
+          where: { sourceType: "CASH_TRANSFER", sourceId: groupId }
+        });
+        if (!journal || journal.status !== "POSTED" ||
+            journal.createdById !== req.staff.id ||
+            journal.description !== description ||
+            BigInt(journal.totalDebit) !== amount ||
+            BigInt(journal.totalCredit) !== amount) {
+          throw Object.assign(new Error("سند دفتر کل انتقال پیدا نشد یا با اطلاعات درخواست سازگار نیست؛ ثبت مجدد متوقف شد."), { status: 409 });
+        }
+
+        const accounts = await tx.cashAccount.findMany({
+          where: { id: { in: [fromId, toId] } },
+          select: { id: true, chartAccountId: true }
+        });
+        const from = accounts.find(x => x.id === fromId);
+        const to = accounts.find(x => x.id === toId);
+        if (accounts.length !== 2 || !from?.chartAccountId || !to?.chartAccountId) {
+          throw Object.assign(new Error("حساب‌های متصل به انتقال قبلی کامل نیستند؛ ثبت مجدد متوقف شد."), { status: 409 });
+        }
+
+        const lines = await tx.journalLine.findMany({ where: { entryId: journal.id } });
+        const debitLine = lines.find(x => x.accountId === to.chartAccountId);
+        const creditLine = lines.find(x => x.accountId === from.chartAccountId);
+        const sameJournalLines = lines.length === 2 &&
+          debitLine && creditLine &&
+          BigInt(debitLine.debit) === amount && BigInt(debitLine.credit) === 0n &&
+          BigInt(creditLine.debit) === 0n && BigInt(creditLine.credit) === amount;
+        if (!sameJournalLines) {
+          throw Object.assign(new Error("ردیف‌های سند دفتر کل با انتقال قبلی سازگار نیستند؛ ثبت مجدد متوقف شد."), { status: 409 });
+        }
+
+        return [outgoing, incoming];
+      }
+
+      const orphanJournal = await tx.journalEntry.findFirst({
+        where: { sourceType: "CASH_TRANSFER", sourceId: groupId },
+        select: { id: true }
+      });
+      if (orphanJournal) {
+        throw Object.assign(new Error("برای این شناسه سند دفتر کل وجود دارد اما گردش‌های انتقال پیدا نشدند؛ ثبت مجدد متوقف شد."), { status: 409 });
+      }
+
       const accounts = await tx.cashAccount.findMany({
         where: { id: { in: [fromId, toId] }, isActive: true }
       });
@@ -6576,16 +6657,14 @@ app.post("/admin/cash-ledger/transfers",
         accountId: fromId, direction: "OUT", entryType: "TRANSFER",
         amount, description, occurredAt, transferGroupId: groupId,
         sourceType: "CASH_TRANSFER_OUT", sourceId: groupId,
-        reference: body.reference ? String(body.reference).trim() : null,
-        recordedById: req.staff.id
+        reference, recordedById: req.staff.id
       }});
 
       const incoming = await tx.cashLedgerEntry.create({ data: {
         accountId: toId, direction: "IN", entryType: "TRANSFER",
         amount, description, occurredAt, transferGroupId: groupId,
         sourceType: "CASH_TRANSFER_IN", sourceId: groupId,
-        reference: body.reference ? String(body.reference).trim() : null,
-        recordedById: req.staff.id
+        reference, recordedById: req.staff.id
       }});
 
       await createJournalEntry(tx, {
