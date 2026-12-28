@@ -7503,7 +7503,7 @@ app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MA
     returnsWhere.completedAt = range;
   }
 
-  const [orders, returns, financeEntries, expenseRecords, incomeRecords] = await Promise.all([
+  const [orders, returns, supplierReturns, financeEntries, expenseRecords, incomeRecords] = await Promise.all([
     prisma.order.findMany({
       where: salesWhere,
       select: { items: true }
@@ -7511,6 +7511,13 @@ app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MA
     prisma.customerReturn.findMany({
       where: returnsWhere,
       include: { items: { include: { orderItem: true } } }
+    }),
+    prisma.supplierReturn.findMany({
+      where: {
+        status: "POSTED",
+        ...(from || to ? { postedAt: range } : {})
+      },
+      select: { items: { select: { lineTotal: true, returnedLandedCost: true } } }
     }),
     prisma.cashLedgerEntry.findMany({
       where: {
@@ -7548,7 +7555,9 @@ app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MA
   const { calculateFinancePeriodTotals } = await import("./finance-period-totals.js");
   const legacyTotals = calculateFinancePeriodTotals(legacyEntries);
   const accrualExpenses = calculatePostedExpenseTotal(expenseRecords);
-  const operatingExpenses = legacyTotals.operatingExpenses + accrualExpenses;
+  const { calculateSupplierReturnCostAdjustment } = await import("./supplier-return-profit-adjustment.js");
+  const supplierReturnAdjustment = calculateSupplierReturnCostAdjustment(supplierReturns);
+  const operatingExpenses = legacyTotals.operatingExpenses + accrualExpenses + supplierReturnAdjustment;
   const { calculatePostedIncomeTotal } = await import("./income-balance.js");
   const accruedIncome = calculatePostedIncomeTotal(incomeRecords);
   const otherIncome = legacyTotals.otherIncome + accruedIncome;
@@ -7575,6 +7584,7 @@ app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MA
       costCoverage: sales.costCoverage
     },
     operatingExpenses: asText(operatingExpenses),
+    supplierReturnAdjustment: asText(supplierReturnAdjustment),
     otherIncome: asText(otherIncome),
     accruedIncome: asText(accruedIncome),
     grossProfit: asText(grossProfit),
