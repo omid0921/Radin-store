@@ -11347,7 +11347,7 @@ async function clubNewsPage() {
       <div class="panel"><b>${counts.NEEDS_TRANSLATION || 0}</b><p>نیازمند ترجمه</p></div>
       <div class="panel"><b>${counts.PENDING_APPROVAL || 0}</b><p>آماده تأیید</p></div>
       <div class="panel"><b>${counts.PUBLISHED || 0}</b><p>منتشرشده</p></div>
-      <div class="panel"><b>${Number(data.pagination?.total || 0)}</b><p>کل خبرهای صف</p></div>`;
+      <div class="panel"><b>${Number(data.pagination?.total || 0)}</b><p>خبرهای منطبق با فیلتر</p></div>`;
 
     sourcesBox.innerHTML = (data.sources || []).map(source => `
       <div class="panel" style="margin:5px 0">
