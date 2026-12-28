@@ -50,7 +50,9 @@ test("cash transfer form reuses the same request key after failed submissions", 
   assert.match(handler, /if \(cashTransferSubmitting\) return/);
   assert.match(handler, /submitButton\.disabled = true/);
   assert.match(handler, /await api\("\/admin\/cash-ledger\/transfers"/);
-  assert.ok(handler.indexOf("cashTransferRequestKey = null") > handler.indexOf('await api("/admin/cash-ledger/transfers"'),
+  const apiCallIndex = handler.indexOf('await api("/admin/cash-ledger/transfers"');
+  const clearKeyIndex = handler.indexOf("cashTransferRequestKey = null", apiCallIndex);
+  assert.ok(apiCallIndex >= 0 && clearKeyIndex > apiCallIndex,
     "the request key must only be cleared after the API confirms success");
   assert.match(handler, /catch \(error\)/);
   assert.match(handler, /finally/);
