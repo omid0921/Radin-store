@@ -1893,7 +1893,7 @@ async function serviceCasesPage(){
      ${field("شماره موبایل مشتری","svcMobile","شماره مشتری","tel")}
      ${field("عنوان پرونده","svcTitle","مثلاً تعمیر گوشی")}
      <label class="field">نوع درخواست<select id="svcType">
-      ${Object.entries(types).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}
+      ${Object.entries(types).filter(([k])=>!k.startsWith("AUTO_")).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}
      </select></label>
      ${field("شناسه سفارش (اختیاری)","svcOrder","شناسه سفارش")}
      ${field("شناسه قلم سفارش (اختیاری)","svcItem","شناسه قلم سفارش")}
@@ -10381,7 +10381,8 @@ async function clubContentPage() {
   const pageSize = 25;
   const types = {
     NEWS:"خبر فناوری", ARTICLE:"مقاله", GUIDE:"راهنمای خرید",
-    TIP:"نکته کاربردی", GADGET:"معرفی گجت", OFFER:"پیشنهاد ویژه"
+    TIP:"نکته کاربردی", GADGET:"معرفی گجت", OFFER:"پیشنهاد ویژه",
+    AUTO_NEWS:"خبر فناوری خودکار", AUTO_GADGET:"معرفی محصول خودکار", AUTO_TIP:"نکته روزانه خودکار"
   };
   const statuses = {
     DRAFT:"پیش‌نویس", SCHEDULED:"زمان‌بندی‌شده",
@@ -10435,7 +10436,9 @@ async function clubContentPage() {
     featured:el("ccFeatured").checked
   });
   const reset = () => {
-    editingId = null; el("clubContentForm").reset();
+    editingId = null;
+    [...el("ccType").options].filter(option => option.dataset.generatedType === "true").forEach(option => option.remove());
+    el("clubContentForm").reset();
     el("ccCancel").hidden = true; el("ccSave").textContent = "ذخیره محتوا";
   };
   const load = async () => {
@@ -10459,6 +10462,13 @@ async function clubContentPage() {
         edit?.addEventListener("click", () => {
           editingId = item.id;
           el("ccTitle").value = item.title;
+          if (![...el("ccType").options].some(option => option.value === item.type)) {
+            const option = document.createElement("option");
+            option.value = item.type;
+            option.textContent = types[item.type] || item.type;
+            option.dataset.generatedType = "true";
+            el("ccType").appendChild(option);
+          }
           el("ccType").value = item.type;
           el("ccSummary").value = item.summary || "";
           el("ccBody").value = item.body;
