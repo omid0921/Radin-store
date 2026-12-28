@@ -11287,7 +11287,7 @@ async function clubNewsPage() {
       <div class="row" style="align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <h3>صف خبرهای دریافتی</h3>
         <div class="row" style="gap:8px;flex-wrap:wrap">
-          <button class="btn" id="clubNewsTranslateBatch">ترجمه خودکار ۵ خبر بعدی</button>
+          <button class="btn" id="clubNewsTranslateBatch">ترجمه ۵۰ خبر بعدی</button>
           <button class="btn alt" id="clubNewsRefresh">به‌روزرسانی</button>
         </div>
       </div>
@@ -11318,6 +11318,7 @@ async function clubNewsPage() {
     );
     pendingTranslationCount = Number(counts.NEEDS_TRANSLATION || 0);
     document.getElementById("clubNewsTranslateBatch").disabled = pendingTranslationCount === 0;
+    document.getElementById("clubNewsTranslateBatch").textContent = pendingTranslationCount === 0 ? "صف ترجمه خالی است" : "ترجمه ۵۰ خبر بعدی (" + pendingTranslationCount + " در صف)";
 
     summary.innerHTML = `
       <div class="panel"><b>${counts.NEEDS_TRANSLATION || 0}</b><p>نیازمند ترجمه</p></div>
@@ -11382,21 +11383,35 @@ async function clubNewsPage() {
 
   document.getElementById("clubNewsTranslateBatch").onclick = async event => {
     const button = event.currentTarget;
+    if (!pendingTranslationCount) return;
+    if (!confirm("این عملیات حداکثر ۵۰ خبر را در دسته‌های ۵تایی ترجمه می‌کند. هزینه مصرف مدل از اعتبار پیش‌پرداختی AI Gateway کسر می‌شود. خبرها منتشر نمی‌شوند و برای تأیید مدیریت باقی می‌مانند. ادامه می‌دهی؟")) return;
+    const initialCount = pendingTranslationCount;
+    let translatedTotal = 0;
+    let completedBatches = 0;
     button.disabled = true;
-    button.textContent = "در حال ترجمه...";
     try {
-      const result = await api("/admin/club/news/translate-batch", {
-        method: "POST",
-        body: JSON.stringify({ limit: 5 })
-      });
+      while (pendingTranslationCount > 0 && completedBatches < 10) {
+        button.textContent = "در حال ترجمه... " + translatedTotal + " از " + initialCount;
+        const result = await api("/admin/club/news/translate-batch", {
+          method: "POST",
+          body: JSON.stringify({ limit: 5 })
+        });
+        completedBatches++;
+        translatedTotal += Number(result.translated || 0);
+        pendingTranslationCount = Number(result.remaining || 0);
+        if (!result.translated && result.requested) break;
+      }
       page = 1;
       await load();
-      alert(result.message || "ترجمه دسته‌ای انجام شد.");
+      alert(translatedTotal
+        ? translatedTotal + " خبر ترجمه و برای تأیید آماده شد. " + pendingTranslationCount + " خبر در صف باقی مانده است."
+        : "ترجمه‌ای انجام نشد؛ وضعیت درگاه هوش مصنوعی یا قالب خروجی را بررسی کن.");
     } catch (error) {
+      await load().catch(() => {});
       alert(error.message);
     } finally {
       button.disabled = pendingTranslationCount === 0;
-      button.textContent = "ترجمه خودکار ۵ خبر بعدی";
+      button.textContent = pendingTranslationCount === 0 ? "صف ترجمه خالی است" : "ترجمه ۵۰ خبر بعدی (" + pendingTranslationCount + " در صف)";
     }
   };
 
