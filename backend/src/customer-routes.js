@@ -1,6 +1,6 @@
 import { validateProductReviewInput } from "./product-reviews.js";
 import { validateContestOptions } from "./club-contests.js";
-import { summarizePollVotes, validatePollOptions } from "./club-polls.js";
+import { summarizePollVotes, summarizePollVoteGroups, validatePollOptions } from "./club-polls.js";
 import { getDailyClubQuiz } from "./club-quiz.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { Router } from "express";
@@ -1449,14 +1449,25 @@ router.get("/club/polls", async (req, res, next) => {
           { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }
         ]
       },
-      include: { votes: { select: { optionIndex: true } } },
-      orderBy: [{ startsAt: "desc" }, { createdAt: "desc" }],
+      orderBy: [{ startsAt: "desc" }, { createdAt: "desc" }, { id: "desc" }],
       take: 30
     });
+    const ids = polls.map(poll => poll.id);
+    const grouped = ids.length ? await prisma.clubPollVote.groupBy({
+      by: ["pollId", "optionIndex"],
+      where: { pollId: { in: ids } },
+      _count: { _all: true }
+    }) : [];
+    const votesByPoll = new Map();
+    for (const row of grouped) {
+      const rows = votesByPoll.get(row.pollId) || [];
+      rows.push({ optionIndex: row.optionIndex, _count: row._count });
+      votesByPoll.set(row.pollId, rows);
+    }
     res.json({
       items: polls.map(poll => {
         const options = Array.isArray(poll.options) ? poll.options : [];
-        const summary = summarizePollVotes(options, poll.votes);
+        const summary = summarizePollVoteGroups(options, votesByPoll.get(poll.id) || []);
         return {
           id: poll.id,
           title: poll.title,
@@ -1561,12 +1572,13 @@ router.post("/club/polls/:id/vote", requireCustomerAuth, async (req, res, next) 
         }
       }
 
-      const votes = await tx.clubPollVote.findMany({
+      const voteGroups = await tx.clubPollVote.groupBy({
+        by: ["optionIndex"],
         where: { pollId: poll.id },
-        select: { optionIndex: true }
+        _count: { _all: true }
       });
       return {
-        ...summarizePollVotes(options, votes),
+        ...summarizePollVoteGroups(options, voteGroups),
         pointsAwarded,
         pointStatus
       };
