@@ -1,6 +1,6 @@
 import { validateProductReviewInput } from "./product-reviews.js";
 import { validateContestOptions } from "./club-contests.js";
-import { summarizePollVotes, summarizePollVoteGroups, validatePollOptions } from "./club-polls.js";
+import { summarizePollVoteGroups, validatePollOptions } from "./club-polls.js";
 import { getDailyClubQuiz } from "./club-quiz.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { Router } from "express";
