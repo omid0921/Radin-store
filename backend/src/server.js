@@ -7267,18 +7267,25 @@ app.post("/admin/finance/transactions", requireAuth, allowRoles("OWNER", "ORDER_
 
   const [account, category] = await Promise.all([
     prisma.cashAccount.findUnique({ where: { id: accountId } }),
-    prisma.financeCategory.findUnique({ where: { id: categoryId } })
+    prisma.financeCategory.findUnique({
+      where: { id: categoryId },
+      include: { chartAccount: true }
+    })
   ]);
 
   if (!account || !account.isActive) {
     return res.status(400).json({ error: "حساب نقدی یا بانکی فعال پیدا نشد." });
   }
-  if (!category || !category.isActive) {
-    return res.status(400).json({ error: "دسته‌بندی مالی فعال پیدا نشد." });
+  if (!category || !category.isActive || !["INCOME", "EXPENSE"].includes(category.kind)) {
+    return res.status(400).json({ error: "دسته‌بندی مالی فعال و معتبر پیدا نشد." });
   }
 
   const direction = category.kind === "INCOME" ? "IN" : "OUT";
   const entryType = category.kind === "INCOME" ? "OTHER_INCOME" : "EXPENSE";
+  const categoryAccountCode = resolveFinanceCategoryAccountCode(
+    category,
+    category.kind
+  );
 
   const entry = await prisma.$transaction(async tx => {
     const created = await tx.cashLedgerEntry.create({
@@ -7308,10 +7315,10 @@ app.post("/admin/finance/transactions", requireAuth, allowRoles("OWNER", "ORDER_
       lines: category.kind === "INCOME"
         ? [
             { accountId: cashAccountId, debit: amount, credit: 0n },
-            { accountCode: "4030", debit: 0n, credit: amount }
+            { accountCode: categoryAccountCode, debit: 0n, credit: amount }
           ]
         : [
-            { accountCode: "6070", debit: amount, credit: 0n },
+            { accountCode: categoryAccountCode, debit: amount, credit: 0n },
             { accountId: cashAccountId, debit: 0n, credit: amount }
           ]
     });
