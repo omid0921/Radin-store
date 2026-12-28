@@ -58,3 +58,14 @@ export async function recordCashLedgerOnce(tx, data) {
 
   return entry;
 }
+
+
+export function requireCashLedgerSource(entry) {
+  if (!entry?.sourceType || !entry?.sourceId) {
+    throw Object.assign(
+      new Error("منبع گردش مالی مشخص نیست؛ برای جلوگیری از مغایرت، ابطال متوقف شد."),
+      { status: 409 }
+    );
+  }
+  return entry;
+}
