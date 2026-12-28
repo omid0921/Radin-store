@@ -6127,6 +6127,15 @@ async function financePageBase() {
 
 
 
+  const financeSettlementRequestKeys = new Map();
+  const financeSettlementKey = kind => {
+    const key = kind + ":" + (kind === "expense" ? window.__radinExpenseId : window.__radinIncomeId);
+    if (!financeSettlementRequestKeys.has(key)) {
+      financeSettlementRequestKeys.set(key, crypto.randomUUID().replace(/-/g, ""));
+    }
+    return financeSettlementRequestKeys.get(key);
+  };
+
   async function loadIncomes() {
     const box = $("incomeRecordsList");
     const data = await api("/admin/finance/incomes");
@@ -6203,9 +6212,13 @@ async function financePageBase() {
         const amount = String($("incomeRecordsList").querySelector(`[data-income-amount="${receiveId}"]`)?.value || "").replace(/[٬,\s]/g, "");
         const receivedAt = $("incomeRecordsList").querySelector(`[data-income-date="${receiveId}"]`)?.value;
         if (!accountId || !amount) return alert("حساب و مبلغ دریافتی را وارد کن.");
+        const requestKeyId = "income:" + receiveId;
+        if (!financeSettlementRequestKeys.has(requestKeyId)) financeSettlementRequestKeys.set(requestKeyId, crypto.randomUUID().replace(/-/g, ""));
+        const requestKey = financeSettlementRequestKeys.get(requestKeyId);
         await api("/admin/finance/incomes/" + encodeURIComponent(receiveId) + "/receipts", {
-          method:"POST", body:JSON.stringify({ accountId, amount, ...(receivedAt ? { receivedAt } : {}) })
+          method:"POST", body:JSON.stringify({ accountId, amount, idempotencyKey: requestKey, ...(receivedAt ? { receivedAt } : {}) })
         });
+        financeSettlementRequestKeys.delete(requestKeyId);
       } else return;
       await loadIncomes();
       await loadRecent();
@@ -6292,9 +6305,13 @@ async function financePageBase() {
         const amount = String(amountInput?.value || "").replace(/[٬,\s]/g, "");
         const paidAt = $(`expenseRecordsList`).querySelector(`[data-expense-date="${payId}"]`)?.value;
         if (!accountId || !amount) return alert("حساب و مبلغ پرداخت را وارد کن.");
+        const requestKeyId = "expense:" + payId;
+        if (!financeSettlementRequestKeys.has(requestKeyId)) financeSettlementRequestKeys.set(requestKeyId, crypto.randomUUID().replace(/-/g, ""));
+        const requestKey = financeSettlementRequestKeys.get(requestKeyId);
         await api("/admin/finance/expenses/" + encodeURIComponent(payId) + "/payments", {
-          method:"POST", body:JSON.stringify({ accountId, amount, ...(paidAt ? { paidAt } : {}) })
+          method:"POST", body:JSON.stringify({ accountId, amount, idempotencyKey: requestKey, ...(paidAt ? { paidAt } : {}) })
         });
+        financeSettlementRequestKeys.delete(requestKeyId);
       } else return;
       await loadExpenses();
       await loadRecent();
