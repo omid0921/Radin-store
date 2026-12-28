@@ -9519,7 +9519,10 @@ app.get("/admin/warranties", requireAuth,
 );
 
 app.get("/admin/radin-codes", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
-  const search = String(req.query.search || "").trim();
+  const search = String(req.query.search || "").trim().slice(0, 100);
+  const paginationRequested = req.query.page !== undefined || req.query.pageSize !== undefined;
+  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  const pageSize = Math.min(100, Math.max(1, Number.parseInt(req.query.pageSize, 10) || 50));
 
   const where = search ? {
     OR: [
@@ -9532,15 +9535,19 @@ app.get("/admin/radin-codes", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asy
     ]
   } : {};
 
-  const variants = await prisma.productVariant.findMany({
-    where,
-    include: { product: true },
-    orderBy: { createdAt: "desc" },
-    take: 300
-  });
+  const [variants, total] = await Promise.all([
+    prisma.productVariant.findMany({
+      where,
+      include: { product: true },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      ...(paginationRequested
+        ? { skip: (page - 1) * pageSize, take: pageSize }
+        : { take: 300 })
+    }),
+    paginationRequested ? prisma.productVariant.count({ where }) : Promise.resolve(null)
+  ]);
 
-  res.json({
-    items: variants.map(v => ({
+  const items = variants.map(v => ({
       variantId: v.id,
       productName: v.product?.name || "",
       variantName: v.title,
@@ -9555,7 +9562,16 @@ app.get("/admin/radin-codes", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asy
       retailPrice: String(v.retailPrice),
       stockQuantity: v.stockQuantity,
       isActive: v.isActive
-    }))
+    }));
+  if (!paginationRequested) return res.json({ items });
+  res.json({
+    items,
+    pagination: {
+      page, pageSize, total,
+      totalPages: Math.ceil(total / pageSize),
+      hasPreviousPage: page > 1,
+      hasNextPage: page * pageSize < total
+    }
   });
 }));
 
