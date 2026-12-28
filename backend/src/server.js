@@ -6078,31 +6078,65 @@ app.get("/admin/wholesale-applications", requireAuth, allowRoles("OWNER"), async
   const query = z.object({
     status: z.enum(["PENDING", "APPROVED", "REJECTED"]).optional()
   }).parse(req.query);
-
-  const applications = await prisma.wholesaleApplication.findMany({
-    where: query.status ? { status: query.status } : {},
-    select: {
-      id: true,
-      mobile: true,
-      fullName: true,
-      type: true,
-      creditCheckStatus: true,
-      creditCheckedAt: true,
-      creditCheckNote: true,
-      businessName: true,
-      city: true,
-      address: true,
-      status: true,
-      adminNote: true,
-      reviewedAt: true,
-      reviewedBy: { select: { fullName: true } },
-      createdAt: true
-    },
-    orderBy: { createdAt: "desc" },
-    take: 100
+  const paginationRequested = req.query.page !== undefined || req.query.pageSize !== undefined;
+  const parsePositiveInteger = (value, fallback) => {
+    if (value === undefined) return fallback;
+    if (typeof value !== "string" || !/^\d+$/.test(value)) {
+      throw Object.assign(new Error("شماره صفحه یا اندازه صفحه معتبر نیست."), { status: 400 });
+    }
+    const parsed = Number(value);
+    if (!Number.isSafeInteger(parsed) || parsed < 1) {
+      throw Object.assign(new Error("شماره صفحه یا اندازه صفحه معتبر نیست."), { status: 400 });
+    }
+    return parsed;
+  };
+  const page = parsePositiveInteger(req.query.page, 1);
+  const pageSize = Math.min(100, parsePositiveInteger(req.query.pageSize, 25));
+  const where = query.status ? { status: query.status } : {};
+  const skip = (page - 1) * pageSize;
+  if (paginationRequested && !Number.isSafeInteger(skip)) {
+    throw Object.assign(new Error("شماره صفحه بیش از حد مجاز است."), { status: 400 });
+  }
+  const select = {
+    id: true,
+    mobile: true,
+    fullName: true,
+    type: true,
+    creditCheckStatus: true,
+    creditCheckedAt: true,
+    creditCheckNote: true,
+    businessName: true,
+    city: true,
+    address: true,
+    status: true,
+    adminNote: true,
+    reviewedAt: true,
+    reviewedBy: { select: { fullName: true } },
+    createdAt: true
+  };
+  if (!paginationRequested) {
+    const applications = await prisma.wholesaleApplication.findMany({
+      where, select, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 100
+    });
+    return res.json(applications);
+  }
+  const [items, total] = await Promise.all([
+    prisma.wholesaleApplication.findMany({
+      where, select, orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip, take: pageSize
+    }),
+    prisma.wholesaleApplication.count({ where })
+  ]);
+  res.json({
+    items,
+    pagination: {
+      page,
+      pageSize,
+      total,
+      totalPages: Math.ceil(total / pageSize),
+      hasPreviousPage: page > 1,
+      hasNextPage: page * pageSize < total
+    }
   });
-
-  res.json(applications);
 }));
 
 app.patch("/admin/wholesale-applications/:id", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
