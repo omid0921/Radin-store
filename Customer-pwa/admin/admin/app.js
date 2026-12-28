@@ -4413,7 +4413,7 @@ rows = rows.filter(c => {
                   <label>عنوان هزینه
                     <input name="title" required maxlength="160" placeholder="مثلاً کارمزد برگشت چک">
                   </label>
-                  <p class="muted">هزینه پرداختی فروشگاه به‌صورت خودکار در حساب ۶۰۷۰ «هزینه‌های متفرقه» ثبت می‌شود.</p>
+                  <p class="muted">هزینه پرداختی فروشگاه به‌صورت خودکار در حساب ۶۰۷۰ «هزینه‌های اداری و متفرقه» ثبت می‌شود.</p>
           <label>مبلغ (تومان)
                     <input name="amount" inputmode="numeric" required pattern="[0-9]+" placeholder="مبلغ به تومان">
                   </label>
