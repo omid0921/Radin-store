@@ -11284,10 +11284,14 @@ async function clubNewsPage() {
       <div id="clubNewsSummary" class="grid"></div>
       <h3>منابع خبری</h3>
       <div id="clubNewsSources" class="grid"></div>
-      <div class="row" style="align-items:center;justify-content:space-between;gap:12px">
+      <div class="row" style="align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <h3>صف خبرهای دریافتی</h3>
-        <button class="btn" id="clubNewsRefresh">به‌روزرسانی</button>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button class="btn" id="clubNewsTranslateBatch">ترجمه خودکار ۵ خبر بعدی</button>
+          <button class="btn alt" id="clubNewsRefresh">به‌روزرسانی</button>
+        </div>
       </div>
+      <p class="muted">ترجمه با اعتبار AI Gateway انجام می‌شود؛ خبرها فقط برای تأیید آماده می‌شوند و بدون تأیید مدیریت منتشر نخواهند شد.</p>
       <div id="clubNewsItems"></div>
     </section>`;
 
@@ -11370,6 +11374,26 @@ async function clubNewsPage() {
       await load();
     } catch (e) {
       alert(e.message);
+    }
+  };
+
+  document.getElementById("clubNewsTranslateBatch").onclick = async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    button.textContent = "در حال ترجمه...";
+    try {
+      const result = await api("/admin/club/news/translate-batch", {
+        method: "POST",
+        body: JSON.stringify({ limit: 5 })
+      });
+      page = 1;
+      await load();
+      alert(result.message || "ترجمه دسته‌ای انجام شد.");
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      button.disabled = false;
+      button.textContent = "ترجمه خودکار ۵ خبر بعدی";
     }
   };
 
