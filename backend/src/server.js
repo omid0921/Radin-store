@@ -13192,19 +13192,26 @@ app.patch("/admin/club/contests/:id", requireAuth, allowRoles("OWNER"), asyncRou
 
 
 app.get("/admin/product-reviews", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const status = ["PENDING", "APPROVED", "REJECTED"].includes(String(req.query.status))
-    ? String(req.query.status) : undefined;
-  const items = await prisma.productReview.findMany({
-    where: status ? { status } : {},
-    orderBy: { createdAt: "desc" },
-    take: 250,
-    include: {
-      customer: { select: { fullName: true, mobile: true } },
-      product: { select: { name: true, brand: true } },
-      orderItem: { select: { productTitle: true, variantTitle: true, order: { select: { orderNumber: true } } } }
-    }
-  });
-  res.json({ items });
+  const pagination = parseClubAdminPagination(req.query, "reviews");
+  const filters = z.object({
+    status: z.enum(["PENDING", "APPROVED", "REJECTED"]).optional()
+  }).parse(req.query);
+  const where = filters.status ? { status: filters.status } : {};
+  const [items, total] = await Promise.all([
+    prisma.productReview.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: pagination.skip,
+      take: pagination.pageSize,
+      include: {
+        customer: { select: { fullName: true, mobile: true } },
+        product: { select: { name: true, brand: true } },
+        orderItem: { select: { productTitle: true, variantTitle: true, order: { select: { orderNumber: true } } } }
+      }
+    }),
+    prisma.productReview.count({ where })
+  ]);
+  res.json({ items, pagination: buildClubAdminPagination(pagination, total) });
 }));
 
 app.patch("/admin/product-reviews/:id", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
