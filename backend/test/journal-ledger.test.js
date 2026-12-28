@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createJournalEntry } from "../src/journal-ledger.js";
+import { createJournalEntry, requirePostedJournalEntry } from "../src/journal-ledger.js";
 
 function fakeTx() {
   const entries = [], lines = [];
@@ -62,4 +62,25 @@ test("تعارض منبع با مبلغ متفاوت", async () => {
     {accountId:"cash",debit:1200n,credit:0n},
     {accountId:"sales",debit:0n,credit:1200n}
   ]}),e => e.status === 409);
+});
+
+
+test("ابطال سند مالی بدون سند دفتر کل را متوقف می‌کند", () => {
+  assert.throws(
+    () => requirePostedJournalEntry(null, "هزینه"),
+    error => error.status === 409 && /پیدا نشد/.test(error.message)
+  );
+});
+
+test("ابطال فقط با سند قطعی و دارای ردیف مجاز است", () => {
+  assert.throws(
+    () => requirePostedJournalEntry({ status: "DRAFT", lines: [{}, {}] }, "درآمد"),
+    error => error.status === 409
+  );
+  assert.throws(
+    () => requirePostedJournalEntry({ status: "POSTED", lines: [{}] }, "درآمد"),
+    error => error.status === 409
+  );
+  const entry = { status: "POSTED", lines: [{}, {}] };
+  assert.equal(requirePostedJournalEntry(entry, "هزینه"), entry);
 });
