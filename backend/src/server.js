@@ -28,6 +28,7 @@ import { addCalendarMonthsClamped } from "./service-warranty-dates.js";
 import { parseClubAdminPagination, buildClubAdminPagination } from "./club-admin-pagination.js";
 import { ensureDefaultClubActivityRules, isAutoClubActivityRule } from "./club-activity-rules.js";
 import { translateClubNewsBatch } from "./club-news-translation.js";
+import { buildClubNewsAdminWhere } from "./club-news-admin-query.js";
 import { syncClubLoyaltyReward } from "./club-loyalty-rewards.js";
 import {
   assertServiceCaseCanClose,
@@ -13349,15 +13350,7 @@ app.get("/admin/club/news", requireAuth, allowRoles("OWNER"), asyncRoute(async (
     status: z.enum(["NEEDS_TRANSLATION", "TRANSLATED", "PENDING_APPROVAL", "PUBLISHED", "REJECTED", "ARCHIVED"]).optional(),
     q: z.string().trim().max(200).optional()
   }).parse(req.query);
-  const where = {};
-  if (filters.status) where.status = filters.status;
-  if (filters.q) {
-    where.OR = [
-      { title: { contains: filters.q, mode: "insensitive" } },
-      { excerpt: { contains: filters.q, mode: "insensitive" } },
-      { externalUrl: { contains: filters.q, mode: "insensitive" } }
-    ];
-  }
+  const where = buildClubNewsAdminWhere(filters);
   const { CLUB_NEWS_SOURCES } = await import("./club-news-sources.js");
   for (const source of CLUB_NEWS_SOURCES) {
     await prisma.clubNewsSource.upsert({
