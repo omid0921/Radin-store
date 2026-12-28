@@ -8387,14 +8387,20 @@ app.get("/admin/supplier-invoices", requireAuth, allowRoles("OWNER", "WAREHOUSE"
   }
   if (req.query.supplierId) where.supplierId = String(req.query.supplierId);
 
-  const rows = await prisma.supplierInvoice.findMany({
-    where,
-    include: supplierInvoiceInclude,
-    orderBy: { createdAt: "desc" },
-    take: 200
+  const page = Math.max(1, Number.parseInt(req.query.page || "1", 10) || 1);
+  const pageSize = Math.min(100, Math.max(1, Number.parseInt(req.query.pageSize || "50", 10) || 50));
+  const [rows, totalCount] = await Promise.all([
+    prisma.supplierInvoice.findMany({
+      where, include: supplierInvoiceInclude,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: (page - 1) * pageSize, take: pageSize
+    }),
+    prisma.supplierInvoice.count({ where })
+  ]);
+  res.json({
+    items: rows.map(supplierInvoiceView),
+    pagination: { page, pageSize, totalCount, totalPages: Math.max(1, Math.ceil(totalCount / pageSize)), hasPrevious: page > 1, hasNext: page * pageSize < totalCount }
   });
-
-  res.json(rows.map(supplierInvoiceView));
 }));
 
 // ساخت پیش‌نویس فاکتور خرید

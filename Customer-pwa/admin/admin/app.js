@@ -7055,9 +7055,12 @@ const statementPanel = root.querySelector("#supplierStatementPanel");
     }
   }
 
+  let supplierInvoicePage = 1;
+  const supplierInvoicePageSize = 50;
   async function loadInvoices() {
-    const data = await request("/admin/supplier-invoices");
+    const data = await request("/admin/supplier-invoices?page=" + supplierInvoicePage + "&pageSize=" + supplierInvoicePageSize);
     const invoices = Array.isArray(data) ? data : (data.invoices || data.items || []);
+    const pagination = data.pagination || { page: supplierInvoicePage, totalCount: invoices.length, totalPages: 1, hasPrevious: false, hasNext: false };
 
     invoiceList.innerHTML = invoices.length ? `
       <div class="radin-supplier-table-wrap"><table>
@@ -7076,6 +7079,9 @@ const statementPanel = root.querySelector("#supplierStatementPanel");
           </tr>`).join("")}
         </tbody>
       </table></div>` : "<p>هنوز فاکتوری ثبت نشده است.</p>";
+    invoiceList.insertAdjacentHTML("beforeend", '<div class="radin-cash-pagination"><button class="btn alt" data-supplier-invoice-prev ' + (pagination.hasPrevious ? "" : "disabled") + '>قبلی</button><span>صفحه ' + pagination.page + ' از ' + pagination.totalPages + ' · ' + pagination.totalCount + ' فاکتور</span><button class="btn alt" data-supplier-invoice-next ' + (pagination.hasNext ? "" : "disabled") + '>بعدی</button></div>');
+    invoiceList.querySelector("[data-supplier-invoice-prev]")?.addEventListener("click", () => { if (pagination.hasPrevious) { supplierInvoicePage--; loadInvoices().catch(e => alert(e.message)); } });
+    invoiceList.querySelector("[data-supplier-invoice-next]")?.addEventListener("click", () => { if (pagination.hasNext) { supplierInvoicePage++; loadInvoices().catch(e => alert(e.message)); } });
   }
 
   root.querySelector("#supplierCreateForm").addEventListener("submit", async event => {
