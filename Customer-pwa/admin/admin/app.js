@@ -8337,6 +8337,10 @@ async function radinCodesPage() {
   const unitsHistory=root.querySelector("#radinUnitsHistory");
   const unitsSearch=root.querySelector("#radinUnitsSearch");
   let activeVariantId="";
+  let activeHistoryUnitId="";
+  let activeHistorySkip=0;
+  let radinCodesPage=1;
+  let radinCodesPagination={page:1,pageSize:50,total:0,totalPages:0,hasPreviousPage:false,hasNextPage:false};
 
   async function loadUnits(id,skip=0){
     activeVariantId=id;
@@ -8362,9 +8366,11 @@ async function radinCodesPage() {
     `:"دستگاهی پیدا نشد.";
   }
 
-  async function loadUnitHistory(id){
+  async function loadUnitHistory(id,skip=0){
+    activeHistoryUnitId=id;
+    activeHistorySkip=Math.max(0,Number(skip)||0);
     unitsHistory.textContent="در حال دریافت تاریخچه...";
-    const d=await api(`/admin/inventory-units/${encodeURIComponent(id)}/history?take=100`);
+    const d=await api(`/admin/inventory-units/${encodeURIComponent(id)}/history?take=50&skip=${activeHistorySkip}`);
 
     const statusNames={
       DRAFT:"پیش‌نویس",IN_STOCK:"موجود در انبار",
@@ -8418,7 +8424,11 @@ async function radinCodesPage() {
           `).join("")}</tbody>
         </table></div>
       `:"<p>برای این دستگاه هنوز رویدادی ثبت نشده است.</p>"}
-      <p class="radin-supplier-hint">آخرین ۱۰۰ رویداد نمایش داده می‌شود.</p>
+      ${d.total?`<div class="radin-customer-pagination">
+        <button class="btn alt" data-unit-history-page="${Math.max(0,activeHistorySkip-50)}" ${activeHistorySkip===0?"disabled":""}>رویدادهای جدیدتر</button>
+        <span>${activeHistorySkip+1} تا ${Math.min(activeHistorySkip+50,d.total)} از ${d.total} رویداد</span>
+        <button class="btn alt" data-unit-history-page="${activeHistorySkip+50}" ${activeHistorySkip+50>=d.total?"disabled":""}>رویدادهای قدیمی‌تر</button>
+      </div>`:""}
     `;
   }
 
@@ -8428,15 +8438,18 @@ async function radinCodesPage() {
   unitsPanel.addEventListener("click",e=>{
     const h=e.target.closest("[data-unit-history]");
     const pg=e.target.closest("[data-units-page]");
-    if(h) loadUnitHistory(h.dataset.unitHistory).catch(e=>unitsHistory.textContent=e.message);
+    const historyPage=e.target.closest("[data-unit-history-page]");
+    if(h) loadUnitHistory(h.dataset.unitHistory,0).catch(e=>unitsHistory.textContent=e.message);
+    if(historyPage&&!historyPage.disabled) loadUnitHistory(activeHistoryUnitId,Number(historyPage.dataset.unitHistoryPage)).catch(e=>unitsHistory.textContent=e.message);
     if(pg&&!pg.disabled) loadUnits(activeVariantId,Number(pg.dataset.unitsPage)).catch(e=>unitsList.textContent=e.message);
   });
 
-  async function load(searchText = "") {
-    const data = await api(
-      "/admin/radin-codes" + (searchText ? "?search=" + encodeURIComponent(searchText) : "")
-    );
-    const items = Array.isArray(data) ? data : (data.items || []);
+  async function load(searchText = search.value.trim(), page = radinCodesPage) {
+    radinCodesPage=Math.max(1,Number(page)||1);
+    const params=new URLSearchParams({page:String(radinCodesPage),pageSize:"50",search:String(searchText||"")});
+    const data = await api("/admin/radin-codes?" + params.toString());
+    const items = data.items || [];
+    radinCodesPagination=data.pagination||radinCodesPagination;
 
     list.innerHTML = items.length ? `
       <div class="radin-supplier-table-wrap"><table>
@@ -8474,7 +8487,11 @@ async function radinCodesPage() {
           `).join("")}
         </tbody>
       </table></div>
-      <p class="radin-supplier-hint">نمایش حداکثر ۳۰۰ تنوع در هر بار دریافت.</p>
+      <div class="radin-customer-pagination">
+        <button class="btn alt" data-radin-codes-page="${radinCodesPage-1}" ${radinCodesPagination.hasPreviousPage?"":"disabled"}>قبلی</button>
+        <span>${radinCodesPagination.total.toLocaleString("fa-IR")} تنوع · صفحه ${radinCodesPagination.page.toLocaleString("fa-IR")} از ${radinCodesPagination.totalPages.toLocaleString("fa-IR")}</span>
+        <button class="btn alt" data-radin-codes-page="${radinCodesPage+1}" ${radinCodesPagination.hasNextPage?"":"disabled"}>بعدی</button>
+      </div>
     ` : "<p>تنوع کالایی پیدا نشد.</p>";
   }
 
@@ -8482,6 +8499,8 @@ async function radinCodesPage() {
     const generate = event.target.closest("[data-generate-code]");
     const copy = event.target.closest("[data-copy-code]");
     const showUnits = event.target.closest("[data-show-units]");
+    const pageButton=event.target.closest("[data-radin-codes-page]");
+    if(pageButton&&!pageButton.disabled){await load(search.value.trim(),Number(pageButton.dataset.radinCodesPage));return;}
     if (showUnits) {
       try { await loadUnits(showUnits.dataset.showUnits, 0); }
       catch (error) { alert(error.message || "دریافت دستگاه‌ها ناموفق بود."); }
@@ -8509,7 +8528,7 @@ async function radinCodesPage() {
         body: JSON.stringify({})
       });
       alert("کدهای اختصاصی رادین ساخته شدند.");
-      await load(search.value.trim());
+      await load(search.value.trim(),radinCodesPage);
     } catch (error) {
       alert(error.message || "ساخت کدها انجام نشد.");
       generate.disabled = false;
@@ -8517,12 +8536,12 @@ async function radinCodesPage() {
   });
 
   search.addEventListener("input", async event => {
-    try { await load(event.target.value.trim()); }
+    try { await load(event.target.value.trim(),1); }
     catch (error) { list.textContent = error.message || "دریافت اطلاعات ناموفق بود."; }
   });
 
   root.querySelector("#radinCodesRefresh").addEventListener("click", async () => {
-    try { await load(search.value.trim()); }
+    try { await load(search.value.trim(),radinCodesPage); }
     catch (error) { alert(error.message || "به‌روزرسانی ناموفق بود."); }
   });
 
