@@ -7984,7 +7984,9 @@ app.get("/admin/finance/report", requireAuth, allowRoles("OWNER", "ORDER_MANAGER
       monthWhere += ' AND "categoryId" IS NULL';
     } else {
       monthParams.push(categoryFilter);
-      monthWhere += ' AND "categoryId" = 
+      monthWhere += ' AND "categoryId" = $' + monthParams.length;
+    }
+  }
   const monthlyRows = await prisma.$queryRawUnsafe(
     'SELECT date_trunc(\'month\', "occurredAt") AS "month", "direction", SUM("amount")::text AS "total" FROM "CashLedgerEntry" WHERE ' +
     monthWhere + ' GROUP BY 1, 2 ORDER BY 1 ASC',
