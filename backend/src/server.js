@@ -8734,12 +8734,13 @@ if (payment.invoice.status !== "POSTED") {
     }
 
     const accountId = await supplierPaymentAccount(tx, "BANK");
+    const clearedAt = new Date();
 
     const changed = await tx.supplierPayment.updateMany({
       where: { id: payment.id, status: "PENDING", method: "CHEQUE" },
       data: {
         status: "CONFIRMED",
-        confirmedAt: new Date()
+        confirmedAt: clearedAt
       }
     });
 
@@ -8752,7 +8753,7 @@ if (payment.invoice.status !== "POSTED") {
       direction: "OUT",
       entryType: "SUPPLIER_PAYMENT",
       amount: payment.amount,
-      occurredAt: new Date(),
+      occurredAt: clearedAt,
       description: "وصول چک پرداختی تأمین‌کننده - " + payment.invoice.id,
       reference: payment.id,
       sourceType: "SUPPLIER_PAYMENT",
@@ -8763,7 +8764,7 @@ if (payment.invoice.status !== "POSTED") {
     await createJournalEntry(tx, {
       sourceType: "SUPPLIER_CHEQUE_CLEARANCE",
       sourceId: payment.id,
-      occurredAt: new Date(),
+      occurredAt: clearedAt,
       recordedById: req.staff.id,
       description: "وصول چک پرداختی تأمین‌کننده",
       lines: [
