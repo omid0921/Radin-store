@@ -317,7 +317,6 @@
     {q:"برای افزایش عمر کابل شارژ چه کاری بهتر است؟",o:["کشیدن کابل از خود سیم","خم‌کردن شدید نزدیک سوکت","جداکردن با گرفتن بدنه سوکت"],a:2,e:"برای جداکردن کابل، بدنه سوکت را بگیرید و از کشیدن یا خم‌کردن شدید سیم پرهیز کنید."}
   ];
   const quizDate = new Date();
-  const dayKey = quizDate.toISOString().slice(0,10);
   const dayNumber = Math.floor(quizDate.getTime()/86400000);
   const dailyQuizIndex = ((dayNumber % dailyQuestions.length)+dailyQuestions.length)%dailyQuestions.length;
   const dailyQuiz = dailyQuestions[dailyQuizIndex];
@@ -391,11 +390,6 @@
           }
           throw new Error(data.message || "ثبت پاسخ انجام نشد.");
         }
-        try {
-          localStorage.setItem("radin-club-quiz-v1-" + dayKey, JSON.stringify({
-            answer: Number(button.dataset.answer), submitted: true, at: new Date().toISOString()
-          }));
-        } catch {}
         showSubmitted(Number(button.dataset.answer), data.message || "پاسخ ثبت شد.");
         if (data.pointsAwarded > 0 && data.pointStatus === "POSTED") await load();
       } catch (error) {
