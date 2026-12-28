@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v148-shipping-tracking';
+const CACHE = 'radin-customer-v149-club-referral-refresh';
 const RUNTIME = 'radin-customer-runtime-v32';
 
 const CORE = [
