@@ -3771,8 +3771,13 @@ app.get("/admin/cheque-expenses/summary", requireAuth, allowRoles("OWNER", "ORDE
     const status = String(req.query.status || "").trim();
     const payer = String(req.query.payer || "").trim();
     const category = String(req.query.category || "").trim();
-    const from = String(req.query.from || "").trim();
-    const to = String(req.query.to || "").trim();
+    const fromInput = String(req.query.from || "").trim();
+    const toInput = String(req.query.to || "").trim();
+    const dateRange = parseIsoDateRange(fromInput, toInput);
+    if (!dateRange) {
+      return res.status(400).json({ error: "بازه تاریخ معتبر نیست." });
+    }
+    const { from, toExclusive } = dateRange;
 
     if (status && !allowedStatuses.includes(status)) {
       return res.status(400).json({ error: "وضعیت هزینه معتبر نیست." });
@@ -3785,24 +3790,8 @@ app.get("/admin/cheque-expenses/summary", requireAuth, allowRoles("OWNER", "ORDE
     }
 
     const createdAt = {};
-    if (from) {
-      const date = new Date(from + "T00:00:00.000Z");
-      if (Number.isNaN(date.getTime())) {
-        return res.status(400).json({ error: "تاریخ شروع معتبر نیست." });
-      }
-      createdAt.gte = date;
-    }
-    if (to) {
-      const date = new Date(to + "T00:00:00.000Z");
-      if (Number.isNaN(date.getTime())) {
-        return res.status(400).json({ error: "تاریخ پایان معتبر نیست." });
-      }
-      date.setUTCDate(date.getUTCDate() + 1);
-      createdAt.lt = date;
-    }
-    if (from && toExclusive && from >= toExclusive) {
-      return res.status(400).json({ error: "تاریخ شروع نباید بعد از تاریخ پایان باشد." });
-    }
+    if (from) createdAt.gte = from;
+    if (toExclusive) createdAt.lt = toExclusive;
 
     const where = {};
     if (status) where.status = status;
@@ -3839,7 +3828,7 @@ app.get("/admin/cheque-expenses/summary", requireAuth, allowRoles("OWNER", "ORDE
       byStatus.find(row => row.status === key)?.amount || "0";
 
     return res.json({
-      filters: { status: status || null, payer: payer || null, category: category || null, from: from || null, to: to || null },
+      filters: { status: status || null, payer: payer || null, category: category || null, from: fromInput || null, to: toInput || null },
       total: {
         count: total._count._all,
         amount: (total._sum.amount || 0n).toString()
