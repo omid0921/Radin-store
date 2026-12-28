@@ -7510,9 +7510,9 @@ app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MA
       where: {
         status: "POSTED",
         ...(from || to ? { occurredAt: range } : {}),
-        entryType: { in: ["EXPENSE", "OTHER_INCOME"] }
+        entryType: { in: ["EXPENSE", "OTHER_INCOME", "CHEQUE_EXPENSE", "CHEQUE_EXPENSE_RECOVERY"] }
       },
-      select: { entryType: true, amount: true, sourceType: true }
+      select: { entryType: true, direction: true, amount: true, sourceType: true }
     }),
     prisma.expenseRecord.findMany({
       where: {
