@@ -12799,7 +12799,6 @@ const clubContentData = input => {
 
 // گزارش و مدیریت امتیازها و جوایز باشگاه
 app.get("/admin/club/points", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  await ensureDefaultClubActivityRules(prisma);
   const requestsPagination = parseClubAdminPagination(req.query, "requests");
   const entriesPagination = parseClubAdminPagination(req.query, "entries");
   const [rules, rewards, requests, requestCount, entries, entryCount] = await Promise.all([
