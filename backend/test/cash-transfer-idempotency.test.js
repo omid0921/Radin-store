@@ -40,7 +40,7 @@ test("cash transfer form reuses the same request key after failed submissions", 
   const formStart = app.indexOf('document.getElementById("cashTransferForm").onsubmit');
   const formEnd = app.indexOf('document.getElementById("cashAccountsList").addEventListener', formStart);
   assert.ok(formStart >= 0 && formEnd > formStart, "cash transfer form handler must exist");
-  const handler = app.slice(formStart, formEnd);
+  const keyStart = app.lastIndexOf("let cashTransferRequestKey = null", formStart);\n  assert.ok(keyStart >= 0, "transfer request state must be declared");\n  const handler = app.slice(keyStart, formEnd);
 
   assert.match(handler, /let cashTransferRequestKey = null/);
   assert.match(handler, /cashTransferRequestSignature/);
