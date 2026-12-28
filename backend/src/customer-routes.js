@@ -2,6 +2,7 @@ import { validateProductReviewInput } from "./product-reviews.js";
 import { validateContestOptions } from "./club-contests.js";
 import { summarizePollVoteGroups, validatePollOptions } from "./club-polls.js";
 import { getDailyClubQuiz } from "./club-quiz.js";
+import { isClubMissionRule, buildClubMissionEntryData } from "./club-missions.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { Router } from "express";
 import { summarizeClubPointGroups, canRequestClubReward } from "./club-points.js";
@@ -1091,6 +1092,115 @@ router.get("/club/points", requireCustomerAuth, async (req, res, next) => {
       requestsPagination: buildClubAdminPagination(requestsPagination, requestCount)
     });
   } catch (error) { next(error); }
+});
+
+// ماموریت‌های سفارشی باشگاه؛ فقط با تأیید مدیریت امتیاز قطعی می‌شود.
+router.get("/club/missions", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const customerId = req.customer.id;
+    const dayStart = new Date();
+    dayStart.setUTCHours(0, 0, 0, 0);
+    const rules = await prisma.clubPointRule.findMany({
+      where: {
+        key: { startsWith: "MISSION_" },
+        enabled: true,
+        requiresApproval: true,
+        points: { gt: 0 },
+        OR: [
+          { dailyLimit: { gt: 0 } },
+          { maxPerCustomer: { gt: 0 } }
+        ]
+      },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: {
+        id: true, key: true, title: true, description: true, points: true,
+        dailyLimit: true, maxPerCustomer: true
+      }
+    });
+    const ids = rules.map(rule => rule.id);
+    const [groups, todayGroups] = ids.length ? await Promise.all([
+      prisma.clubPointEntry.groupBy({
+        by: ["sourceId", "status"],
+        where: {
+          customerId, sourceType: "CLUB_MISSION",
+          sourceId: { in: ids }, status: { in: ["PENDING", "POSTED"] }
+        },
+        _count: { _all: true }
+      }),
+      prisma.clubPointEntry.groupBy({
+        by: ["sourceId", "status"],
+        where: {
+          customerId, sourceType: "CLUB_MISSION",
+          sourceId: { in: ids }, status: { in: ["PENDING", "POSTED"] },
+          createdAt: { gte: dayStart }
+        },
+        _count: { _all: true }
+      })
+    ]) : [[], []];
+    const counts = new Map();
+    const today = new Map();
+    for (const row of groups) counts.set(row.sourceId, (counts.get(row.sourceId) || 0) + (row._count?._all || 0));
+    for (const row of todayGroups) today.set(row.sourceId, (today.get(row.sourceId) || 0) + (row._count?._all || 0));
+    res.json({
+      items: rules.filter(isClubMissionRule).map(rule => {
+        const submitted = counts.get(rule.id) || 0;
+        const submittedToday = today.get(rule.id) || 0;
+        return {
+          ...rule,
+          submitted,
+          submittedToday,
+          canSubmit:
+            (rule.maxPerCustomer == null || submitted < rule.maxPerCustomer) &&
+            (rule.dailyLimit == null || submittedToday < rule.dailyLimit)
+        };
+      })
+    });
+  } catch (error) { next(error); }
+});
+
+router.post("/club/missions/:id/complete", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const evidence = z.string().trim().min(10).max(1000).parse(req.body?.evidence);
+    const requestKey = z.string().regex(/^[A-Za-z0-9_-]{12,100}$/).parse(req.body?.requestKey);
+    const customerId = req.customer.id;
+    const result = await prisma.$transaction(async tx => {
+      const rule = await tx.clubPointRule.findUnique({ where: { id: req.params.id } });
+      if (!rule || !isClubMissionRule(rule)) {
+        throw Object.assign(new Error("ماموریت فعال پیدا نشد."), { status: 404 });
+      }
+      const entryData = buildClubMissionEntryData({ customerId, rule, evidence, requestKey });
+      const existing = await tx.clubPointEntry.findUnique({
+        where: { idempotencyKey: entryData.idempotencyKey }
+      });
+      if (existing) return existing;
+      const where = {
+        customerId, sourceType: "CLUB_MISSION", sourceId: rule.id,
+        status: { in: ["PENDING", "POSTED"] }
+      };
+      const dayStart = new Date();
+      dayStart.setUTCHours(0, 0, 0, 0);
+      const [submitted, submittedToday] = await Promise.all([
+        tx.clubPointEntry.count({ where }),
+        tx.clubPointEntry.count({ where: { ...where, createdAt: { gte: dayStart } } })
+      ]);
+      if (rule.maxPerCustomer != null && submitted >= rule.maxPerCustomer) {
+        throw Object.assign(new Error("سقف انجام این ماموریت برای حساب شما تکمیل شده است."), { status: 409 });
+      }
+      if (rule.dailyLimit != null && submittedToday >= rule.dailyLimit) {
+        throw Object.assign(new Error("سهمیه روزانه این ماموریت تکمیل شده است."), { status: 409 });
+      }
+      return tx.clubPointEntry.create({ data: entryData });
+    }, { isolationLevel: "Serializable" });
+    res.status(201).json({
+      message: "درخواست انجام ماموریت ثبت شد؛ پس از بررسی مدیریت، امتیاز به حساب شما اضافه می‌شود.",
+      entry: { id: result.id, status: result.status, amount: result.amount }
+    });
+  } catch (error) {
+    if (error.code === "P2002") {
+      return res.status(409).json({ message: "این درخواست ماموریت قبلاً ثبت شده است." });
+    }
+    next(error);
+  }
 });
 
 // درخواست هدیه؛ امتیاز رزرو و موجودی در یک تراکنش کنترل می‌شود.
