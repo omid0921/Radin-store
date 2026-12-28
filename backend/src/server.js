@@ -5761,11 +5761,12 @@ app.patch("/admin/orders/:id/status", requireAuth, allowRoles("OWNER", "ORDER_MA
       throw Object.assign(new Error("تغییر وضعیت انتخاب‌شده مجاز نیست."), { status: 409 });
     }
 
+    const deliveredAt = body.status === "DELIVERED" ? new Date() : null;
     const changed = await tx.order.updateMany({
       where: { id: order.id, status: order.status },
       data: {
         status: body.status,
-        ...(body.status === "DELIVERED" ? { deliveredAt: new Date() } : {})
+        ...(deliveredAt ? { deliveredAt } : {})
       }
     });
 
@@ -6026,7 +6027,7 @@ app.patch("/admin/orders/:id/status", requireAuth, allowRoles("OWNER", "ORDER_MA
       await createJournalEntry(tx, {
         sourceType: "ORDER_SALE",
         sourceId: order.id,
-        occurredAt: new Date(),
+        occurredAt: deliveredAt,
         description: `ثبت فروش سفارش ${order.orderNumber}`,
         recordedById: req.staff.id,
         lines
