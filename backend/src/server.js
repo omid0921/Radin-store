@@ -6081,7 +6081,7 @@ app.get("/admin/wholesale-applications", requireAuth, allowRoles("OWNER"), async
   const paginationRequested = req.query.page !== undefined || req.query.pageSize !== undefined;
   const parsePositiveInteger = (value, fallback) => {
     if (value === undefined) return fallback;
-    if (typeof value !== "string" || !/^\\d+$/.test(value)) {
+    if (typeof value !== "string" || !/^\d+$/.test(value)) {
       throw Object.assign(new Error("شماره صفحه یا اندازه صفحه معتبر نیست."), { status: 400 });
     }
     const parsed = Number(value);
