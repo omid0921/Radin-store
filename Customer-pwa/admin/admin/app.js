@@ -5578,7 +5578,9 @@ async function cashAccountsPage() {
                 ? item.transferGroupId
                   ? `<button class="btn alt cash-transfer-void" data-group-id="${safe(item.transferGroupId)}">ابطال انتقال</button>`
                   : "شناسه انتقال ناقص"
-                : `<button class="btn alt cash-void" data-id="${safe(item.id)}">ابطال سند</button>`
+                : (!item.sourceType || ["MANUAL_CASH_LEDGER","DIRECT_CASH_TRANSACTION","CASH_ACCOUNT_OPENING"].includes(item.sourceType))
+                  ? `<button class="btn alt cash-void" data-id="${safe(item.id)}">ابطال سند</button>`
+                  : `<small class="muted">اصلاح از عملیات اصلی</small>`
               : "—"}</td>
           </tr>`).join("")}</tbody>
       </table>` : '<p class="radin-cash-empty">سندی برای این حساب ثبت نشده است.</p>';
