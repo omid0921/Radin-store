@@ -186,7 +186,7 @@ function renderRadinFxMarket(items,updatedAt,stale=false,notice=""){
   const changeClass=change>0?"up":change<0?"down":"flat",itemStale=stale||item?.stale===true;
   return '<article class="radin-fx-rate '+(itemStale?"is-stale":"")+'"><div class="radin-fx-rate-top"><strong>'+currency.name+'</strong><span>'+currency.code+'</span></div><b>'+(valid?radinFxNumber(item.price):"—")+'</b><small>تومان</small><span class="radin-fx-change '+changeClass+'">'+(valid?changeText:"نرخ در دسترس نیست")+'</span>'+(itemStale?'<em>قدیمی؛ برای معامله بررسی شود</em>':"")+'</article>';
  }).join("");
- const time=updatedAt?new Date(/[zZ]|[+-]\\d{2}:?\\d{2}$/.test(String(updatedAt))?updatedAt:String(updatedAt)+"Z"):null;
+ const time=updatedAt?new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(String(updatedAt))?updatedAt:String(updatedAt)+"Z"):null;
  const timeText=time&&!Number.isNaN(time.getTime())?time.toLocaleString("fa-IR",{dateStyle:"short",timeStyle:"short",timeZone:"Asia/Tehran"}):"زمان نامشخص";
  status.innerHTML='<span class="'+(stale?"is-warning":"is-live")+'">'+(stale?"آخرین داده ذخیره‌شده":"آخرین دریافت از بازار آزاد تهران")+'</span><span>به‌روزرسانی داده: '+esc(timeText)+'</span>'+(notice?'<span class="radin-fx-notice">'+esc(notice)+'</span>':"");
  const rateInput=document.getElementById("radinImportRate"),currencySelect=document.getElementById("radinImportCurrency");
