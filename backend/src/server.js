@@ -17,7 +17,7 @@ import { resolveFinanceCategoryAccountCode } from "./finance-category-account.js
 import { calculateStoreCreditApplication, releaseReservedStoreCredit, lockCustomerStoreCredit} from "./store-credit.js";
 import { calculateReferralCreditBalance, calculateReferralCreditReservation, calculateReferralCreditRefund, releaseReservedReferralCredit, spendReservedReferralCredit } from "./club-referral-credit.js";
 import { ensureChartOfAccounts } from "./chart-of-accounts.js";
-import { ensureCashAccountChartAccount } from "./cash-account-ledger.js";
+import { ensureCashAccountChartAccount, linkedCashChartId } from "./cash-account-ledger.js";
 import { reverseCashJournal, syncCashAccountChartName } from "./cash-account-ledger.js";
 import { calculateServiceFinancials, validateServicePaymentAmount } from "./service-payments.js";
 import { calculateInventoryMovementReconciliation } from "./inventory-movement-reconciliation.js";
