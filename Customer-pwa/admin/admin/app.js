@@ -11298,6 +11298,7 @@ async function clubNewsPage() {
   const summary = document.getElementById("clubNewsSummary");
   const sourcesBox = document.getElementById("clubNewsSources");
   const itemsBox = document.getElementById("clubNewsItems");
+  let pendingTranslationCount = 0;
 
   async function load() {
     summary.innerHTML = "در حال دریافت اطلاعات...";
@@ -11315,6 +11316,8 @@ async function clubNewsPage() {
     const counts = Object.fromEntries(
       (data.counts || []).map(x => [x.status, x._count?._all || 0])
     );
+    pendingTranslationCount = Number(counts.NEEDS_TRANSLATION || 0);
+    document.getElementById("clubNewsTranslateBatch").disabled = pendingTranslationCount === 0;
 
     summary.innerHTML = `
       <div class="panel"><b>${counts.NEEDS_TRANSLATION || 0}</b><p>نیازمند ترجمه</p></div>
@@ -11392,7 +11395,7 @@ async function clubNewsPage() {
     } catch (error) {
       alert(error.message);
     } finally {
-      button.disabled = false;
+      button.disabled = pendingTranslationCount === 0;
       button.textContent = "ترجمه خودکار ۵ خبر بعدی";
     }
   };
