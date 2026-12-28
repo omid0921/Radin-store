@@ -10636,18 +10636,18 @@ async function clubPointsPage() {
   }
 
   el("cpRefresh").onclick = () => load().catch(e => msg(e.message));
-  el("cpRequests").onclick = event => {
+  el("cpRequests").addEventListener("click", event => {
     const button = event.target.closest("[data-requests-page]");
     if (!button || button.disabled) return;
     requestsPage = Math.max(1, requestsPage + (button.dataset.requestsPage === "next" ? 1 : -1));
     load().catch(e => msg(e.message));
-  };
-  el("cpEntries").onclick = event => {
+  });
+  el("cpEntries").addEventListener("click", event => {
     const button = event.target.closest("[data-entries-page]");
     if (!button || button.disabled) return;
     entriesPage = Math.max(1, entriesPage + (button.dataset.entriesPage === "next" ? 1 : -1));
     load().catch(e => msg(e.message));
-  };
+  });
 
   el("cpRuleForm").onsubmit = async ev => {
     ev.preventDefault();
