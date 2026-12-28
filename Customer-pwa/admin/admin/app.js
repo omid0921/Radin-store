@@ -6128,13 +6128,6 @@ async function financePageBase() {
 
 
   const financeSettlementRequestKeys = new Map();
-  const financeSettlementKey = kind => {
-    const key = kind + ":" + (kind === "expense" ? window.__radinExpenseId : window.__radinIncomeId);
-    if (!financeSettlementRequestKeys.has(key)) {
-      financeSettlementRequestKeys.set(key, crypto.randomUUID().replace(/-/g, ""));
-    }
-    return financeSettlementRequestKeys.get(key);
-  };
 
   async function loadIncomes() {
     const box = $("incomeRecordsList");
