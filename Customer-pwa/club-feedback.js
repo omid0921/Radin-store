@@ -49,6 +49,8 @@
     modal.addEventListener("click",event=>{if(event.target===modal||event.target.closest("[data-close]"))modal.remove();});
     document.body.appendChild(modal);
     const el=id=>modal.querySelector("#"+id);
+    let minePage=1;
+    const minePageSize=20;
     if(options.category) el("rfCategory").value=options.category;
     const voiceButton=el("rfVoiceToggle");
     const voiceStatus=el("rfVoiceStatus");
@@ -122,13 +124,23 @@
         el("rfForm").reset();
       }catch(error){el("rfMessage").textContent=error.message;}
     });
-    el("rfMineLoad").addEventListener("click",async()=>{
+    const loadMine = async () => {
       if(!token()){el("rfMine").textContent="برای پیگیری پیام‌ها وارد حساب کاربری شو.";return;}
       try{
-        const data=await api("/customer/club/feedback/mine");
+        const data=await api("/customer/club/feedback/mine?feedbackPage="+minePage+"&feedbackPageSize="+minePageSize);
         const labels={NEW:"جدید",IN_REVIEW:"در حال بررسی",ANSWERED:"پاسخ داده‌شده",CLOSED:"بسته‌شده"};
-        el("rfMine").innerHTML=data.items?.length?data.items.map(item=>`<article style="padding:10px 0;border-bottom:1px solid #eee"><strong>${esc(item.title)}</strong><p>وضعیت: ${labels[item.status]||esc(item.status)}</p><p style="white-space:pre-wrap">${esc(item.body)}</p>${item.adminReply?`<p><b>پاسخ رادین:</b> ${esc(item.adminReply)}</p>`:""}</article>`).join(""):"هنوز پیامی ارسال نکرده‌ای.";
+        const items=data.items||[];
+        const meta=data.pagination||{};
+        el("rfMine").innerHTML=(items.length?items.map(item=>`<article style="padding:10px 0;border-bottom:1px solid #eee"><strong>${esc(item.title)}</strong><p>وضعیت: ${labels[item.status]||esc(item.status)}</p><p style="white-space:pre-wrap">${esc(item.body)}</p>${item.adminReply?`<p><b>پاسخ رادین:</b> ${esc(item.adminReply)}</p>`:""}</article>`).join(""):"هنوز پیامی ارسال نکرده‌ای.")+
+          (Number(meta.totalPages)>1?`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px"><small>صفحه ${meta.page} از ${meta.totalPages} · ${meta.total} پیام</small><span><button type="button" data-feedback-page="prev" ${!meta.hasPrevious?"disabled":""}>قبلی</button> <button type="button" data-feedback-page="next" ${!meta.hasNext?"disabled":""}>بعدی</button></span></div>`:"");
       }catch(error){el("rfMine").textContent=error.message;}
+    };
+    el("rfMineLoad").addEventListener("click",()=>{minePage=1;loadMine();});
+    el("rfMine").addEventListener("click",event=>{
+      const button=event.target.closest("[data-feedback-page]");
+      if(!button||button.disabled)return;
+      minePage=Math.max(1,minePage+(button.dataset.feedbackPage==="next"?1:-1));
+      loadMine();
     });
     if(options.mine) el("rfMineLoad").click();
   }
