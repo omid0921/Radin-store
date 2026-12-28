@@ -12,7 +12,7 @@ import { optimizeProductImage, uploadProductImageObject, deleteProductImageObjec
 import { randomUUID } from "node:crypto";
 import { createSecureQrToken } from "./radin-identity.js";
 import { recordCashLedgerOnce } from "./cash-ledger.js";
-import { createJournalEntry } from "./journal-ledger.js";
+import { createJournalEntry, requirePostedJournalEntry } from "./journal-ledger.js";
 import { resolveFinanceCategoryAccountCode } from "./finance-category-account.js";
 import { calculateStoreCreditApplication, releaseReservedStoreCredit, lockCustomerStoreCredit} from "./store-credit.js";
 import { calculateReferralCreditBalance, calculateReferralCreditReservation, calculateReferralCreditRefund, releaseReservedReferralCredit, spendReservedReferralCredit } from "./club-referral-credit.js";
@@ -7116,6 +7116,7 @@ app.post("/admin/finance/expenses/:id/void", requireAuth, allowRoles("OWNER"), a
           where: { sourceType: "OPERATING_EXPENSE", sourceId: expense.id },
           include: { lines: { include: { account: { select: { code: true } } } } }
         });
+        requirePostedJournalEntry(original, "هزینه");
         if (original) {
           await createJournalEntry(tx, {
             sourceType: "OPERATING_EXPENSE_VOID",
@@ -7393,6 +7394,7 @@ app.post("/admin/finance/incomes/:id/void", requireAuth, allowRoles("OWNER"), as
           where: { sourceType: "OTHER_INCOME_ACCRUAL", sourceId: income.id },
           include: { lines: { include: { account: { select: { code: true } } } } }
         });
+        requirePostedJournalEntry(original, "درآمد");
         if (original) {
           await createJournalEntry(tx, {
             sourceType: "OTHER_INCOME_VOID",
