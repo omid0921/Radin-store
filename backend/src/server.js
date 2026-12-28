@@ -6623,8 +6623,6 @@ app.patch("/admin/cash-ledger/:id/void",
       if (entry.transferGroupId || entry.entryType === "TRANSFER") {
         throw Object.assign(new Error("ابطال انتقال باید دوطرفه انجام شود."), { status: 409 });
       }
-      requireCashLedgerSource(entry);
-
       await reverseCashJournal(tx, buildCashLedgerReversalInput(entry, {
         recordedById: req.staff.id,
         reason
