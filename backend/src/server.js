@@ -12768,6 +12768,10 @@ const clubContentSchema = z.object({
   expiresAt: z.string().optional().nullable()
 });
 
+const clubContentUpdateSchema = clubContentSchema.partial().extend({
+  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "AUTO_NEWS", "AUTO_GADGET", "AUTO_TIP"]).optional()
+});
+
 const clubContentData = input => {
   const data = { ...input };
   for (const key of ["scheduledAt", "expiresAt"]) {
@@ -13584,7 +13588,7 @@ app.post("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(asy
 }));
 
 app.patch("/admin/club/content/:id", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const input = clubContentSchema.partial().parse(req.body);
+  const input = clubContentUpdateSchema.parse(req.body);
   const current = await prisma.clubContent.findUnique({ where: { id: req.params.id } });
   if (!current) throw Object.assign(new Error("محتوا پیدا نشد."), { status: 404 });
   const merged = { ...current, ...input };
