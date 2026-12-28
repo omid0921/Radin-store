@@ -7449,9 +7449,9 @@ const supplierStatementPageSize = 50;
 statementPanel.addEventListener("click", event => {
   const pageButton = event.target.closest("[data-supplier-statement-page]");
   if (!pageButton || pageButton.disabled || !activeSupplierStatementId) return;
-  const supplierButton = supplierList.querySelector(
-    `[data-supplier-statement="${CSS.escape(activeSupplierStatementId)}"]`
-  );
+  const supplierButton = Array.from(
+    supplierList.querySelectorAll("[data-supplier-statement]")
+  ).find(item => item.dataset.supplierStatement === activeSupplierStatementId);
   if (!supplierButton) return;
   supplierButton.dataset.statementPage = pageButton.dataset.supplierStatementPage;
   supplierButton.click();
