@@ -4610,31 +4610,32 @@ app.post("/admin/cheques/:id/follow-ups",
 app.get("/admin/customers", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAGER"), async (req, res) => {
   try {
     const q = String(req.query.q || "").trim().slice(0, 100);
-
-    const where = q ? {
-      OR: [
-        { name: { contains: q } },
-        { mobile: { contains: q } }
-      ]
-    } : {};
-
-    const customers = await prisma.customer.findMany({
-      where,
-      select: {
-        id: true,
-        fullName: true,
-        mobile: true,
-        createdAt: true
-      },
-      orderBy: { createdAt: "desc" },
-      take: 100
-    });
-
+    const paginationRequested = req.query.page !== undefined || req.query.pageSize !== undefined;
+    const page = Math.max(1, parsePositiveInteger(req.query.page, 1));
+    const pageSize = Math.min(100, parsePositiveInteger(req.query.pageSize, 50));
+    const where = q ? { OR: [
+      { fullName: { contains: q, mode: "insensitive" } },
+      { mobile: { contains: q } }
+    ] } : {};
+    const [customers, total] = await Promise.all([
+      prisma.customer.findMany({
+        where,
+        select: { id: true, fullName: true, mobile: true, createdAt: true },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        ...(paginationRequested ? { skip: (page - 1) * pageSize, take: pageSize } : { take: 100 })
+      }),
+      paginationRequested ? prisma.customer.count({ where }) : Promise.resolve(null)
+    ]);
+    const items = customers.map(customer => ({ ...customer, name: customer.fullName }));
     return res.json({
-      customers,
-      count: customers.length,
-      limit: 100,
-      search: q || null
+      customers: items,
+      count: paginationRequested ? total : items.length,
+      limit: paginationRequested ? pageSize : 100,
+      search: q || null,
+      ...(paginationRequested ? { pagination: {
+        page, pageSize, total, totalPages: Math.ceil(total / pageSize),
+        hasPreviousPage: page > 1, hasNextPage: page * pageSize < total
+      } } : {})
     });
   } catch (error) {
     console.error("admin customer directory error:", error);
@@ -4822,7 +4823,7 @@ app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELL
         ...item,
         amount: item.amount.toString()
       })),
-      customer,
+      customer: { ...customer, name: customer.fullName },
       totals: {
         paymentRecords: payments.length,
         chequeRecords: cheques.length,

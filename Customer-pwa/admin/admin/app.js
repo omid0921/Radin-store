@@ -5085,31 +5085,31 @@ async function customersPage() {
     URL.revokeObjectURL(url);
   });
 
-  async function loadCustomers() {
+  let customerPage = 1;
+  let customerPagination = { page: 1, pageSize: 50, total: 0, totalPages: 0 };
+  async function loadCustomers(page = customerPage) {
+    customerPage = Math.max(1, Number(page) || 1);
     message.textContent = "در حال دریافت فهرست مشتریان...";
     list.innerHTML = "";
-
     try {
       const q = search.value.trim();
-      const data = await api("/admin/customers?q=" + encodeURIComponent(q));
+      const data = await api("/admin/customers?page=" + customerPage + "&pageSize=50&q=" + encodeURIComponent(q));
       const customers = data.customers || [];
-
-      message.textContent = customers.length
-        ? `${customers.length.toLocaleString("fa-IR")} مشتری نمایش داده شده؛ سقف هر درخواست ۱۰۰ نفر است.`
-        : "مشتری‌ای با این مشخصات پیدا نشد.";
-
+      customerPagination = data.pagination || customerPagination;
+      message.textContent = customerPagination.total
+        ? `${customerPagination.total.toLocaleString("fa-IR")} مشتری · صفحه ${customerPagination.page.toLocaleString("fa-IR")} از ${customerPagination.totalPages.toLocaleString("fa-IR")}`
+        : "مشتری‌ای با این مشخصات پیدا نشد."; 
       list.innerHTML = customers.map(c => `
         <article class="radin-customer-row">
-          <div>
-            <strong>${esc(c.name || "بدون نام")}</strong>
-            <small>${esc(c.mobile || "بدون شماره موبایل")}</small>
-          </div>
-          <button class="btn alt" data-customer-id="${esc(c.id)}">
-            پرونده مالی
-          </button>
-        </article>
-      `).join("");
-
+          <div><strong>${esc(c.name || c.fullName || "بدون نام")}</strong>
+          <small>${esc(c.mobile || "بدون شماره موبایل")}</small></div>
+          <button class="btn alt" data-customer-id="${esc(c.id)}">پرونده مالی</button>
+        </article>`).join("") + `
+        <div class="radin-customer-pagination">
+          <button class="btn alt" data-customer-page="${customerPage - 1}" ${customerPagination.hasPreviousPage ? "" : "disabled"}>قبلی</button>
+          <span>${customerPagination.total.toLocaleString("fa-IR")} مشتری</span>
+          <button class="btn alt" data-customer-page="${customerPage + 1}" ${customerPagination.hasNextPage ? "" : "disabled"}>بعدی</button>
+        </div>`;
     } catch (error) {
       message.textContent = error.message || "دریافت مشتریان ناموفق بود.";
     }
@@ -5339,15 +5339,17 @@ return `
   }
 
   document.getElementById("radinCustomerSearchBtn")
-    .addEventListener("click", loadCustomers);
+    .addEventListener("click", () => loadCustomers(1));
 
   search.addEventListener("keydown", event => {
-    if (event.key === "Enter") loadCustomers();
+    if (event.key === "Enter") loadCustomers(1);
   });
 
   list.addEventListener("click", event => {
-    const button = event.target.closest("[data-customer-id]");
-    if (button) loadStatement(button.dataset.customerId);
+    const pageButton = event.target.closest("[data-customer-page]");
+    const customerButton = event.target.closest("[data-customer-id]");
+    if (pageButton && !pageButton.disabled) loadCustomers(Number(pageButton.dataset.customerPage));
+    else if (customerButton) loadStatement(customerButton.dataset.customerId);
   });
 
   await loadCustomers();
