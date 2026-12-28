@@ -4646,6 +4646,8 @@ app.get("/admin/customers", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MA
 app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAGER"), async (req, res) => {
   try {
     const customerId = String(req.params.id || "").trim();
+    const ordersPage = Math.max(1, parsePositiveInteger(req.query.ordersPage, 1));
+    const ordersPageSize = Math.min(100, parsePositiveInteger(req.query.ordersPageSize, 25));
     if (!customerId) {
       return res.status(400).json({ error: "شناسه مشتری معتبر نیست." });
     }
@@ -4659,7 +4661,7 @@ app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELL
       return res.status(404).json({ error: "مشتری پیدا نشد." });
     }
 
-    const [payments, cheques, orders] = await Promise.all([
+    const [payments, cheques, orders, allOrders, orderCount] = await Promise.all([
       prisma.paymentRecord.findMany({
         where: { customerId },
         include: {
@@ -4711,9 +4713,15 @@ app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELL
             totalAmount: true,
             createdAt: true
           },
-          orderBy: { createdAt: "desc" },
-          take: 100
-        })
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          skip: (ordersPage - 1) * ordersPageSize,
+          take: ordersPageSize
+        }),
+        prisma.order.findMany({
+          where: { customerId },
+          select: { id: true, status: true, totalAmount: true }
+        }),
+        prisma.order.count({ where: { customerId } })
 ]);
 
     const paymentEvents = payments.map(item => ({
@@ -4802,7 +4810,7 @@ app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELL
       await import("./customer-order-balance.js");
 
     const accountBalance = calculateCustomerOrderBalance({
-      orders,
+      orders: allOrders,
       payments,
       returns: completedReturns,
       creditEntries
@@ -4824,6 +4832,14 @@ app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELL
         amount: item.amount.toString()
       })),
       customer: { ...customer, name: customer.fullName },
+      orderPagination: {
+        page: ordersPage,
+        pageSize: ordersPageSize,
+        total: orderCount,
+        totalPages: Math.ceil(orderCount / ordersPageSize),
+        hasPreviousPage: ordersPage > 1,
+        hasNextPage: ordersPage * ordersPageSize < orderCount
+      },
       totals: {
         paymentRecords: payments.length,
         chequeRecords: cheques.length,
