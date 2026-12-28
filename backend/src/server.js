@@ -10102,26 +10102,64 @@ const supplierReturnItemInput = z.object({
 app.get("/admin/supplier-returns", requireAuth,
 allowRoles("OWNER", "WAREHOUSE", "ORDER_MANAGER"),
 asyncRoute(async (req, res) => {
+  if (String(req.query.summaryOnly || "") === "true") {
+    const returnedItems = await prisma.supplierReturnItem.findMany({
+      where: { supplierReturn: { status: "POSTED" } },
+      select: { supplierInvoiceItemId: true, quantity: true }
+    });
+    const totals = new Map();
+    for (const item of returnedItems) {
+      totals.set(
+        item.supplierInvoiceItemId,
+        (totals.get(item.supplierInvoiceItemId) || 0) + item.quantity
+      );
+    }
+    return res.json({
+      returnedQuantities: Array.from(totals, ([supplierInvoiceItemId, quantity]) => ({
+        supplierInvoiceItemId,
+        quantity
+      }))
+    });
+  }
+
   const where = req.query.status
     ? { status: String(req.query.status) } : {};
+  const paginationRequested = req.query.page !== undefined || req.query.pageSize !== undefined;
+  const page = Math.max(1, Math.trunc(Number(req.query.page) || 1));
+  const pageSize = Math.min(100, Math.max(1, Math.trunc(Number(req.query.pageSize) || 50)));
 
-  const rows = await prisma.supplierReturn.findMany({
-    where,
-    include: {
-      supplier: { select: { id: true, name: true } },
-      invoice: { select: { id: true, invoiceNumber: true } },
-      items: {
-        include: {
-          variant: true,
-          inventoryUnits: supplierReturnUnitInclude
+  const [rows, total] = await Promise.all([
+    prisma.supplierReturn.findMany({
+      where,
+      include: {
+        supplier: { select: { id: true, name: true } },
+        invoice: { select: { id: true, invoiceNumber: true } },
+        items: {
+          include: {
+            variant: true,
+            inventoryUnits: supplierReturnUnitInclude
+          }
         }
-      }
-    },
-    orderBy: { createdAt: "desc" },
-    take: 300
-  });
+      },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      ...(paginationRequested
+        ? { skip: (page - 1) * pageSize, take: pageSize }
+        : { take: 300 })
+    }),
+    paginationRequested ? prisma.supplierReturn.count({ where }) : Promise.resolve(null)
+  ]);
 
-  res.json(rows.map(serializeSupplierReturn));
+  const items = rows.map(serializeSupplierReturn);
+  if (!paginationRequested) return res.json(items);
+  res.json({
+    items,
+    pagination: {
+      page,
+      pageSize,
+      total,
+      totalPages: Math.ceil(total / pageSize)
+    }
+  });
 }));
 
 app.get("/admin/supplier-returns/:id", requireAuth,
