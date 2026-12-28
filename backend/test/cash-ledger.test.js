@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCashLedgerReversalInput, recordCashLedgerOnce, requireCashLedgerSource } from "../src/cash-ledger.js";
+import { buildCashLedgerReversalInput, recordCashLedgerOnce, requireCashLedgerSource, resolveCashLedgerReversalSource } from "../src/cash-ledger.js";
 
 function fakeTx() {
   const rows = [];
@@ -142,6 +142,35 @@ test("ابطال گردش‌های متصل به عملیات دیگر از مس
     () => buildCashLedgerReversalInput({
       sourceType: "CUSTOMER_PAYMENT", sourceId: "payment-1"
     }, { recordedById: "staff-1", reason: "اصلاح" }),
+    error => error.status === 409
+  );
+});
+
+
+test("گردش مستقیم قدیمی با سند دفتر کل متناظر قابل شناسایی و ابطال است", async () => {
+  const calls = [];
+  const tx = {
+    journalEntry: {
+      async findFirst(input) {
+        calls.push(input);
+        return { id: "journal-1" };
+      }
+    }
+  };
+  const entry = { id: "legacy-entry-1", sourceType: null, sourceId: null };
+  const resolved = await resolveCashLedgerReversalSource(tx, entry);
+  assert.equal(resolved.sourceType, "DIRECT_CASH_TRANSACTION");
+  assert.equal(resolved.sourceId, "legacy-entry-1");
+  assert.deepEqual(calls, [{
+    where: { sourceType: "DIRECT_CASH_TRANSACTION", sourceId: "legacy-entry-1" },
+    select: { id: true }
+  }]);
+});
+
+test("گردش بدون منبع و بدون سند متناظر همچنان غیرقابل ابطال می‌ماند", async () => {
+  const tx = { journalEntry: { async findFirst() { return null; } } };
+  await assert.rejects(
+    resolveCashLedgerReversalSource(tx, { id: "orphan-entry", sourceType: null, sourceId: null }),
     error => error.status === 409
   );
 });
