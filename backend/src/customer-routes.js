@@ -841,14 +841,8 @@ router.get("/club/loyalty", requireCustomerAuth, async (req, res, next) => {
 router.get("/club/content", async (req, res, next) => {
   try {
     const now = new Date();
-    await prisma.clubContent.updateMany({
-      where: { status: "SCHEDULED", scheduledAt: { lte: now } },
-      data: { status: "PUBLISHED", publishedAt: now }
-    });
-    await prisma.clubContent.updateMany({
-      where: { status: "PUBLISHED", expiresAt: { lte: now } },
-      data: { status: "ARCHIVED" }
-    });
+    // Public GET requests must remain read-only. Scheduled publishing and expiry
+    // transitions are handled by the Club automation worker.
     const items = await prisma.clubContent.findMany({
       where: {
         status: "PUBLISHED",
@@ -1485,28 +1479,33 @@ router.get("/club/contests", async (req, res, next) => {
 
 router.post("/club/contests/:id/answer", requireCustomerAuth, async (req, res, next) => {
   try {
-    const contest = await prisma.clubContest.findUnique({ where: { id: req.params.id } });
-    if (!contest || contest.status !== "PUBLISHED") {
-      return res.status(404).json({ message: "این مسابقه در دسترس نیست." });
-    }
-    const now = new Date();
-    if (contest.startsAt && contest.startsAt > now) {
-      return res.status(409).json({ message: "زمان شروع مسابقه هنوز نرسیده است." });
-    }
-    if (contest.endsAt && contest.endsAt <= now) {
-      return res.status(409).json({ message: "مهلت شرکت در مسابقه به پایان رسیده است." });
-    }
-    const options = validateContestOptions(contest.options);
-    const answerIndex = Number(req.body?.answerIndex);
-    if (!Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex >= options.length) {
-      return res.status(400).json({ message: "گزینه انتخاب‌شده معتبر نیست." });
-    }
+    const customerId = req.customer.id;
     const result = await prisma.$transaction(async tx => {
+      const now = new Date();
+      const contest = await tx.clubContest.findFirst({
+        where: {
+          id: req.params.id,
+          status: "PUBLISHED",
+          AND: [
+            { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
+            { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }
+          ]
+        }
+      });
+      if (!contest) {
+        throw Object.assign(new Error("این مسابقه فعال نیست یا مهلت شرکت در آن به پایان رسیده است."), { status: 409 });
+      }
+      const options = validateContestOptions(contest.options);
+      const answerIndex = Number(req.body?.answerIndex);
+      if (!Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex >= options.length) {
+        throw Object.assign(new Error("گزینه انتخاب‌شده معتبر نیست."), { status: 400 });
+      }
+
       const isCorrect = answerIndex === contest.correctOptionIndex;
       const submission = await tx.clubContestSubmission.create({
         data: {
           contestId: contest.id,
-          customerId: req.customer.id,
+          customerId,
           answerIndex,
           isCorrect
         }
@@ -1519,7 +1518,7 @@ router.post("/club/contests/:id/answer", requireCustomerAuth, async (req, res, n
         if (rule?.enabled && rule.points > 0) {
           pointReason = "LIMIT";
           const where = {
-            customerId: req.customer.id,
+            customerId,
             sourceType: "CLUB_CONTEST",
             status: { in: ["POSTED", "PENDING"] }
           };
@@ -1533,13 +1532,13 @@ router.post("/club/contests/:id/answer", requireCustomerAuth, async (req, res, n
           if (allowed) {
             const entry = await tx.clubPointEntry.create({
               data: {
-                customerId: req.customer.id,
+                customerId,
                 type: "CREDIT",
                 status: rule.requiresApproval ? "PENDING" : "POSTED",
                 amount: rule.points,
                 sourceType: "CLUB_CONTEST",
                 sourceId: contest.id,
-                idempotencyKey: "club-contest:" + contest.id + ":" + req.customer.id,
+                idempotencyKey: "club-contest:" + contest.id + ":" + customerId,
                 description: "پاسخ درست مسابقه: " + contest.title
               }
             });
@@ -1550,6 +1549,7 @@ router.post("/club/contests/:id/answer", requireCustomerAuth, async (req, res, n
       }
       return { submission, pointsAwarded, pointStatus, pointReason };
     }, { isolationLevel: "Serializable" });
+
     const message = !result.submission.isCorrect
       ? "پاسخ ثبت شد؛ این بار درست نبود."
       : result.pointsAwarded > 0
@@ -1561,21 +1561,17 @@ router.post("/club/contests/:id/answer", requireCustomerAuth, async (req, res, n
           : "آفرین! پاسخ درست است؛ سهمیه امتیاز این بازه تکمیل شده است.";
     res.status(201).json({
       message,
-      isCorrect: result.submission.isCorrect,
+      submission: result.submission,
       pointsAwarded: result.pointsAwarded,
       pointStatus: result.pointStatus
     });
   } catch (error) {
     if (error.code === "P2002") {
-      return res.status(409).json({ message: "شما قبلاً در این مسابقه شرکت کرده‌اید." });
+      return res.status(409).json({ message: "قبلاً در این مسابقه شرکت کرده‌اید." });
     }
     next(error);
   }
 });
-
-
-// Paid external AI chat and server-side voice transcription were intentionally removed.
-// The club uses the local Persian guide and browser-native speech input instead.
 
 router.post("/club/feedback", requireCustomerAuth, async (req, res, next) => {
   try {
