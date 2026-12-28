@@ -83,11 +83,13 @@ export async function syncClubLoyaltyReward(tx, {
   const amount = delta > 0n ? delta : -delta;
   const entryType = delta > 0n ? "CREDIT" : "DEBIT";
   const isInitial = eventType === "ORDER";
-  const description = delta > 0n
+  const ratePercent = loyalty.rateBps / 100;
+  const profitNote = `سود واجد شرایط: ${calculated.profit.toString()} تومان · نرخ ${ratePercent}٪`;
+  const description = (delta > 0n
     ? isInitial
       ? `اعتبار وفاداری فاکتور ${order.orderNumber}`
       : `افزایش اعتبار وفاداری فاکتور ${order.orderNumber} بابت مرجوعی`
-    : `اصلاح کاهشی اعتبار وفاداری فاکتور ${order.orderNumber} بابت مرجوعی`;
+    : `اصلاح کاهشی اعتبار وفاداری فاکتور ${order.orderNumber} بابت مرجوعی`) + " | " + profitNote;
 
   await tx.customerCreditEntry.create({
     data: {
