@@ -7346,8 +7346,17 @@ app.post("/admin/finance/expenses/:id/payments", requireAuth, allowRoles("OWNER"
   const accountId = String(req.body.accountId || "").trim();
   const amount = cashAmount(req.body.amount);
   const paidAt = cashDate(req.body.paidAt);
+  const idempotencyKey = String(req.body.idempotencyKey || "").trim();
+  if (!/^[a-zA-Z0-9_-]{16,100}$/.test(idempotencyKey))
+    return res.status(400).json({ error: "شناسه یکتای درخواست پرداخت معتبر نیست." });
 
   const result = await prisma.$transaction(async tx => {
+    const existing = await tx.expensePayment.findUnique({ where: { idempotencyKey } });
+    if (existing) {
+      if (existing.expenseId !== req.params.id || existing.accountId !== accountId || BigInt(existing.amount) !== BigInt(amount))
+        throw Object.assign(new Error("این شناسه درخواست قبلاً برای پرداخت دیگری استفاده شده است."), { status: 409 });
+      return existing;
+    }
     const expense = await tx.expenseRecord.findUnique({
       where: { id: req.params.id }, include: { payments: true }
     });
@@ -7371,6 +7380,7 @@ app.post("/admin/finance/expenses/:id/payments", requireAuth, allowRoles("OWNER"
       throw Object.assign(new Error("حساب نقدی یا بانکی فعال پیدا نشد."), { status: 400 });
 
     const payment = await tx.expensePayment.create({ data: {
+      idempotencyKey,
       expenseId: expense.id, accountId, amount, paidAt,
       note: req.body.note ? String(req.body.note).trim().slice(0, 500) : null,
       recordedById: req.staff.id
@@ -7671,7 +7681,19 @@ app.post("/admin/finance/incomes/:id/receipts", requireAuth, allowRoles("OWNER",
   const accountId = String(req.body.accountId || "").trim();
   const amount = cashAmount(req.body.amount);
   const receivedAt = cashDate(req.body.receivedAt);
+  const idempotencyKey = String(req.body.idempotencyKey || "").trim();
+  if (!/^[a-zA-Z0-9_-]{16,100}$/.test(idempotencyKey))
+    return res.status(400).json({ error: "شناسه یکتای درخواست دریافت معتبر نیست." });
   const result = await prisma.$transaction(async tx => {
+    const existing = await tx.incomeReceipt.findUnique({ where: { idempotencyKey } });
+    if (existing) {
+      if (existing.incomeId !== req.params.id || existing.accountId !== accountId || BigInt(existing.amount) !== BigInt(amount))
+        throw Object.assign(new Error("این شناسه درخواست قبلاً برای دریافت دیگری استفاده شده است."), { status: 409 });
+      const currentIncome = await tx.incomeRecord.findUnique({ where: { id: req.params.id }, include: { receipts: true } });
+      if (!currentIncome) throw Object.assign(new Error("سند درآمد پیدا نشد."), { status: 404 });
+      const { calculateIncomeBalance } = await import("./income-balance.js");
+      return { receipt: existing, remaining: calculateIncomeBalance(currentIncome).remaining.toString() };
+    }
     const income = await tx.incomeRecord.findUnique({ where: { id: req.params.id }, include: { receipts: true } });
     if (!income || income.status !== "POSTED")
       throw Object.assign(new Error("سند درآمد تأییدشده پیدا نشد."), { status: 404 });
@@ -7687,6 +7709,7 @@ app.post("/admin/finance/incomes/:id/receipts", requireAuth, allowRoles("OWNER",
     const account = await tx.cashAccount.findUnique({ where: { id: accountId } });
     if (!account || !account.isActive) throw Object.assign(new Error("حساب نقدی یا بانکی فعال پیدا نشد."), { status: 400 });
     const receipt = await tx.incomeReceipt.create({ data: {
+      idempotencyKey,
       incomeId: income.id, accountId, amount, receivedAt,
       note: req.body.note ? String(req.body.note).trim().slice(0, 500) : null,
       recordedById: req.staff.id

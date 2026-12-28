@@ -1216,6 +1216,7 @@ model ExpenseRecord {
 
 model ExpensePayment {
   id             String   @id @default(cuid())
+  idempotencyKey String?  @unique
   expenseId      String
   expense        ExpenseRecord @relation(fields: [expenseId], references: [id], onDelete: Restrict)
   accountId      String
@@ -1625,6 +1626,7 @@ model IncomeRecord {
 
 model IncomeReceipt {
   id           String      @id @default(cuid())
+  idempotencyKey String?   @unique
   incomeId     String
   income       IncomeRecord @relation(fields: [incomeId], references: [id], onDelete: Restrict)
   accountId    String
