@@ -116,6 +116,12 @@ const quantity=n=>new Intl.NumberFormat("fa-IR").format(Number(n||0));
 
 function adminIcon(name){
  const paths={
+  home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  categories:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',
+  returns:'<path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/>',
+  pos:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2m4 0h2M8 15h2m4 0h2M8 19h8"/>',
+  baskets:'<path d="M3 9h18l-2 12H5L3 9z"/><path d="m8 9 4-6 4 6M8 13v4m4-4v4m4-4v4"/>',
+  pricing:'<path d="M19 5 5 19"/><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/>',
   products:'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M3 11h18M8 7V4h8v3"/>',
   variants:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   stock:'<path d="M3 21V8l9-5 9 5v13z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
@@ -137,7 +143,7 @@ async function dashboard(){
   <section class="radin-admin-nav-group radin-nav-sales">
    <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">▣</span><div><strong>فروشگاه و سفارش‌ها</strong><small>مدیریت کالا، فروش و درخواست‌های مشتریان</small></div></div>
    <div class="radin-admin-nav-items">
-    <button class="btn active" id="homeTab">نمای کلی</button><button class="btn alt" id="productsTab">محصولات</button><button class="btn alt" id="categoriesTab">دسته‌بندی‌ها</button><button class="btn alt" id="ordersTab">سفارش‌ها</button><button class="btn alt" id="customerReturnsTab">مرجوعی مشتریان</button><button class="btn alt" id="posTab">صندوق فروش</button><button class="btn alt" id="comboBasketsTab">سبدهای آماده</button><button class="btn alt" id="pricingTab">تنظیمات قیمت</button>
+    <button class="btn active" id="homeTab"><span class="radin-nav-item-icon">${adminIcon('home')}</span><span class="radin-nav-item-label">نمای کلی</span></button><button class="btn alt" id="productsTab"><span class="radin-nav-item-icon">${adminIcon('products')}</span><span class="radin-nav-item-label">محصولات</span></button><button class="btn alt" id="categoriesTab"><span class="radin-nav-item-icon">${adminIcon('categories')}</span><span class="radin-nav-item-label">دسته‌بندی‌ها</span></button><button class="btn alt" id="ordersTab"><span class="radin-nav-item-icon">${adminIcon('orders')}</span><span class="radin-nav-item-label">سفارش‌ها</span></button><button class="btn alt" id="customerReturnsTab"><span class="radin-nav-item-icon">${adminIcon('returns')}</span><span class="radin-nav-item-label">مرجوعی مشتریان</span></button><button class="btn alt" id="posTab"><span class="radin-nav-item-icon">${adminIcon('pos')}</span><span class="radin-nav-item-label">صندوق فروش</span></button><button class="btn alt" id="comboBasketsTab"><span class="radin-nav-item-icon">${adminIcon('baskets')}</span><span class="radin-nav-item-label">سبدهای آماده</span></button><button class="btn alt" id="pricingTab"><span class="radin-nav-item-icon">${adminIcon('pricing')}</span><span class="radin-nav-item-label">تنظیمات قیمت</span></button>
    </div>
   </section>
   <section class="radin-admin-nav-group radin-nav-inventory">

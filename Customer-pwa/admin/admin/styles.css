@@ -3991,3 +3991,62 @@ body:has(#main .products-intro)::after,body:has(#main .radin-orders-intro)::afte
 @media(prefers-reduced-motion:reduce){
   .radin-admin-nav-group.radin-nav-sales .radin-admin-nav-items>.btn{transition:none}
 }
+
+
+/* RADIN NAV 8: readable typography and real purpose-built SVG icons */
+.radin-admin-nav-group.radin-nav-sales .radin-admin-nav-items>.btn,
+.radin-admin-nav-group.radin-nav-sales .radin-admin-nav-items>.btn.alt{
+  color:#302116 !important;
+  -webkit-text-fill-color:#302116 !important;
+  font-family:inherit !important;
+  font-size:14px !important;
+  font-weight:900 !important;
+  line-height:1.65 !important;
+  text-shadow:none !important;
+  opacity:1 !important;
+  filter:none !important;
+  background:linear-gradient(180deg,#fff 0%,#fbf2e7 100%) !important;
+  border:1px solid #d8b991 !important;
+  box-shadow:0 5px 13px rgba(72,45,22,.09),inset 0 1px 0 #fff !important;
+}
+.radin-admin-nav-group.radin-nav-sales .radin-admin-nav-items>.btn:before{content:none !important;display:none !important}
+.radin-admin-nav-group.radin-nav-sales .radin-nav-item-label{
+  display:block;color:inherit !important;-webkit-text-fill-color:inherit !important;
+  opacity:1 !important;font-size:inherit !important;font-weight:900 !important;
+}
+.radin-admin-nav-group.radin-nav-sales .radin-nav-item-icon{
+  display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;
+  border-radius:13px;border:1px solid #e4c49f;
+  color:#8b4b20;background:linear-gradient(145deg,#fff4e4,#f0d4b3);
+  box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(86,53,25,.08);
+}
+.radin-admin-nav-group.radin-nav-sales .radin-nav-item-icon .admin-icon{
+  display:block;width:23px;height:23px;stroke:currentColor;stroke-width:1.8;
+}
+.radin-admin-nav-group.radin-nav-sales #homeTab .radin-nav-item-icon{color:#fff;background:linear-gradient(145deg,#7a4b2b,#b9783f);border-color:#9c6337}
+.radin-admin-nav-group.radin-nav-sales #productsTab .radin-nav-item-icon{color:#176b68;background:linear-gradient(145deg,#e3f5ef,#bfe2d7);border-color:#a6d4c6}
+.radin-admin-nav-group.radin-nav-sales #categoriesTab .radin-nav-item-icon{color:#365f91;background:linear-gradient(145deg,#eaf2ff,#cfdef5);border-color:#c0d2ec}
+.radin-admin-nav-group.radin-nav-sales #ordersTab .radin-nav-item-icon{color:#80521b;background:linear-gradient(145deg,#fff4d9,#f1d99f);border-color:#e8d092}
+.radin-admin-nav-group.radin-nav-sales #customerReturnsTab .radin-nav-item-icon{color:#9a493b;background:linear-gradient(145deg,#fff0eb,#f3d0c6);border-color:#e8bdb0}
+.radin-admin-nav-group.radin-nav-sales #posTab .radin-nav-item-icon{color:#356b45;background:linear-gradient(145deg,#eaf6e8,#cfe6c9);border-color:#c0dbb8}
+.radin-admin-nav-group.radin-nav-sales #comboBasketsTab .radin-nav-item-icon{color:#7650a0;background:linear-gradient(145deg,#f3edff,#ded1f3);border-color:#d3c3eb}
+.radin-admin-nav-group.radin-nav-sales #pricingTab .radin-nav-item-icon{color:#9a5c1e;background:linear-gradient(145deg,#fff2df,#f3d7b4);border-color:#e8c89f}
+.radin-admin-nav-group.radin-nav-sales .radin-admin-nav-items>.btn:hover{
+  color:#25170e !important;-webkit-text-fill-color:#25170e !important;
+  background:linear-gradient(180deg,#fffaf1,#f5e2ca) !important;
+  border-color:#bd824e !important;transform:translateY(-2px);
+}
+.radin-admin-nav-group.radin-nav-sales .radin-admin-nav-items>.btn.active{
+  color:#fff !important;-webkit-text-fill-color:#fff !important;
+  background:linear-gradient(145deg,#3b2a1d,#684326 68%,#89552e) !important;
+  border-color:#a66a38 !important;
+}
+.radin-admin-nav-group.radin-nav-sales .radin-admin-nav-items>.btn.active .radin-nav-item-label{color:#fff !important;-webkit-text-fill-color:#fff !important}
+.radin-admin-nav-group.radin-nav-sales .radin-admin-nav-items>.btn.active .radin-nav-item-icon{
+  color:#fff !important;background:linear-gradient(145deg,#bd824b,#e0ad70) !important;border-color:#e4bd91 !important;
+}
+@media(max-width:560px){
+ .radin-admin-nav-group.radin-nav-sales .radin-admin-nav-items>.btn{min-height:88px !important;font-size:13px !important;padding:10px 6px !important}
+ .radin-admin-nav-group.radin-nav-sales .radin-nav-item-icon{width:39px;height:39px;flex-basis:39px}
+ .radin-admin-nav-group.radin-nav-sales .radin-nav-item-icon .admin-icon{width:22px;height:22px}
+}
