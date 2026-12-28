@@ -9073,17 +9073,43 @@ async function inventoryValuePage() {
           <div><small>تعداد کالاهای دارای موجودی</small><strong>${qtyValue(summary.productCount)}</strong></div>
           <div><small>تعداد موجودی با بهای نامشخص</small><strong>${qtyValue(summary.unknownQuantity)}</strong></div>
           <div><small>مغایرت تعداد محموله و انبار</small><strong>${qtyValue(summary.mismatchCount)}</strong></div>
+          <div><small>موجودی بدون سابقه گردش</small><strong>${qtyValue(summary.movementUnreconciledQuantity)}</strong></div>
+          <div><small>گردش مازاد بر موجودی</small><strong>${qtyValue(summary.movementExcessQuantity)}</strong></div>
+          <div><small>تنوع‌های دارای مغایرت گردش</small><strong>${qtyValue(summary.movementMismatchVariantCount)}</strong></div>
         </div>
         <p class="muted">ارزش تخمینی از قیمت خام محموله یا قیمت خرید ثبت‌شده کالا به دست آمده و ارزش قطعی محسوب نمی‌شود.</p>
         ${summary.mismatchCount ? '<p style="color:#b45309">هشدار: تعداد باقی‌مانده محموله‌ها با موجودی بعضی کالاها تطابق ندارد. ارزش آن موارد نیازمند بررسی است.</p>' : ''}
+        ${Number(summary.movementUnreconciledQuantity || 0) || Number(summary.movementExcessQuantity || 0) ? '<p style="color:#b45309">هشدار: گردش ثبت‌شده با موجودی فعلی انبار تطبیق ندارد. پیش از اتکا به ارزش موجودی یا ثبت مانده افتتاحیه، انبارگردانی و تطبیق گردش‌ها لازم است.</p>' : ''}
       </section>
+
+      ${(result.movementDiscrepancies || []).length ? `
+        <section class="panel">
+          <h3>تنوع‌های دارای مغایرت گردش</h3>
+          <p class="muted">این فهرست همه تنوع‌ها را نشان می‌دهد؛ حتی کالاهایی که موجودی فعلی آن‌ها صفر است اما سابقه گردش ثبت‌شده با موجودی تطبیق ندارد.</p>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>کالا</th><th>موجودی فعلی</th><th>گردش خالص ثبت‌شده</th><th>اختلاف</th></tr></thead>
+              <tbody>
+                ${result.movementDiscrepancies.map(item => `
+                  <tr>
+                    <td><strong>${esc(item.productName)}</strong><small>${esc(item.variantTitle)}</small><small>${esc(item.sku || item.barcode || "")}</small></td>
+                    <td>${qtyValue(item.stockQuantity)}</td>
+                    <td>${qtyValue(item.movementNetQuantity)}</td>
+                    <td>${item.unreconciledQuantity > 0 ? "بدون گردش: " + qtyValue(item.unreconciledQuantity) : "گردش اضافه: " + qtyValue(Math.abs(item.unreconciledQuantity))}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ` : ""}
 
       <section class="panel">
         <h3>جزئیات کالاهای موجود</h3>
         <div style="overflow-x:auto">
           <table>
             <thead><tr>
-              <th>کالا</th><th>موجودی</th><th>ارزش واقعی</th><th>ارزش تخمینی</th><th>بهای نامشخص</th><th>وضعیت</th>
+              <th>کالا</th><th>موجودی</th><th>ارزش واقعی</th><th>ارزش تخمینی</th><th>بهای نامشخص</th><th>اختلاف گردش</th><th>وضعیت</th>
             </tr></thead>
             <tbody>
               ${rows.map(row => `
@@ -9093,34 +9119,38 @@ async function inventoryValuePage() {
                   <td>${moneyValue(row.exactValue)}</td>
                   <td>${moneyValue(row.estimatedValue)}</td>
                   <td>${qtyValue(row.unknownQuantity)} عدد</td>
+                  <td>${row.unreconciledQuantity > 0 ? "بدون گردش: " + qtyValue(row.unreconciledQuantity) : row.unreconciledQuantity < 0 ? "گردش اضافه: " + qtyValue(Math.abs(row.unreconciledQuantity)) : "تطبیق"}</td>
                   <td>${row.mismatch ? '<strong style="color:#b45309">مغایرت محموله</strong>' : row.unknownQuantity ? '<span class="muted">بهای ناقص</span>' : "قابل محاسبه"}</td>
                 </tr>
                 ${row.lots.length ? `
-                  <tr><td colspan="6">
+                  <tr><td colspan="7">
                     <details>
                       <summary>جزئیات محموله‌ها</summary>
                       ${row.lots.map(lot => `<p>${esc(lot.invoiceNumber)} · ${qtyValue(lot.quantity)} عدد · ${moneyValue(lot.cost)} تومان · ${lot.kind === "EXACT" ? "بهای واقعی" : "تخمینی"}</p>`).join("")}
                     </details>
                   </td></tr>` : ""}
-              `).join("") || '<tr><td colspan="6">موجودی فعالی برای گزارش وجود ندارد.</td></tr>'}
+              `).join("") || '<tr><td colspan="7">موجودی فعالی برای گزارش وجود ندارد.</td></tr>'}
             </tbody>
           </table>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn alt" id="inventoryValueRefresh">به‌روزرسانی گزارش</button>
+          ${Number(summary.movementUnreconciledQuantity || 0) || Number(summary.movementExcessQuantity || 0) ? '<button class="btn alt" id="inventoryValueCount">رفتن به انبارگردانی و تطبیق موجودی</button>' : ''}
           <button class="btn" id="inventoryValueExport">خروجی CSV اکسل</button>
         </div>
       </section>
     `;
 
     document.getElementById("inventoryValueRefresh").onclick = inventoryValuePage;
+    const countButton = document.getElementById("inventoryValueCount");
+    if (countButton) countButton.onclick = inventoryCountsPage;
 
     document.getElementById("inventoryValueExport").onclick = () => {
       const headers = [
         "نام کالا", "برند", "مدل", "کد کالا", "بارکد",
         "موجودی فعلی", "تعداد محموله ردیابی‌شده",
         "ارزش واقعی (تومان)", "ارزش تخمینی (تومان)",
-        "تعداد با بهای نامشخص", "وضعیت",
+        "تعداد با بهای نامشخص", "اختلاف گردش انبار", "وضعیت",
         "شماره فاکتور", "تعداد محموله", "بهای محموله (تومان)",
         "نوع بها", "تاریخ فاکتور"
       ];
@@ -9146,7 +9176,7 @@ async function inventoryValuePage() {
               row.productName, row.brand, row.variantTitle,
               row.sku, row.barcode, row.stockQuantity,
               row.trackedLotQuantity, row.exactValue,
-              row.estimatedValue, row.unknownQuantity, status,
+              row.estimatedValue, row.unknownQuantity, row.unreconciledQuantity, status,
               lot.invoiceNumber, lot.quantity, lot.cost,
               lot.kind === "EXACT" ? "واقعی" : "تخمینی",
               lot.invoiceDate ? new Date(lot.invoiceDate).toLocaleDateString("fa-IR") : ""
@@ -9157,7 +9187,7 @@ async function inventoryValuePage() {
             row.productName, row.brand, row.variantTitle,
             row.sku, row.barcode, row.stockQuantity,
             row.trackedLotQuantity, row.exactValue,
-            row.estimatedValue, row.unknownQuantity, status,
+            row.estimatedValue, row.unknownQuantity, row.unreconciledQuantity, status,
             "", "", "", "", ""
           ].map(safe).join(","));
         }

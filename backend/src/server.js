@@ -1532,7 +1532,7 @@ app.get("/admin/inventory-movement", requireAuth, allowRoles("OWNER"), asyncRout
 }));
 
 app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const [variants, movementGroups] = await Promise.all([
+  const [variants, allVariants, movementGroups] = await Promise.all([
     prisma.productVariant.findMany({
     where: { stockQuantity: { gt: 0 } },
     include: {
@@ -1558,6 +1558,12 @@ app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(a
     },
     orderBy: { updatedAt: "desc" }
     }),
+    prisma.productVariant.findMany({
+      select: {
+        id: true, stockQuantity: true, title: true, sku: true, barcode: true,
+        product: { select: { name: true, brand: true } }
+      }
+    }),
     prisma.stockMovement.findMany({
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       select: {
@@ -1571,12 +1577,29 @@ app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(a
   ]);
 
   const movementReconciliation = calculateInventoryMovementReconciliation(
-    variants.map(variant => ({ variantId: variant.id, stockQuantity: variant.stockQuantity })),
+    allVariants.map(variant => ({ variantId: variant.id, stockQuantity: variant.stockQuantity })),
     movementGroups
   );
   const movementByVariant = new Map(
     movementReconciliation.rows.map(row => [row.variantId, row])
   );
+  const allVariantsById = new Map(allVariants.map(variant => [variant.id, variant]));
+  const movementDiscrepancies = movementReconciliation.rows
+    .filter(row => row.unreconciledQuantity !== 0)
+    .map(row => {
+      const variant = allVariantsById.get(row.variantId);
+      return {
+        variantId: row.variantId,
+        productName: variant?.product?.name || "کالای بدون نام",
+        brand: variant?.product?.brand || "",
+        variantTitle: variant?.title || "",
+        sku: variant?.sku || "",
+        barcode: variant?.barcode || "",
+        stockQuantity: Number(variant?.stockQuantity || 0),
+        movementNetQuantity: row.movementNetQuantity,
+        unreconciledQuantity: row.unreconciledQuantity
+      };
+    });
 
   let exactValue = 0n;
   let estimatedValue = 0n;
@@ -1699,8 +1722,10 @@ app.get("/admin/inventory-value", requireAuth, allowRoles("OWNER"), asyncRoute(a
       mismatchCount,
       movementUnreconciledQuantity: movementReconciliation.summary.unreconciledQuantity,
       movementExcessQuantity: movementReconciliation.summary.excessQuantity,
+      movementMismatchVariantCount: movementReconciliation.rows.filter(row => row.unreconciledQuantity !== 0).length,
       productCount: rows.length
     },
+    movementDiscrepancies,
     rows
   });
 }));
@@ -1738,7 +1763,13 @@ app.post("/admin/inventory-counts", requireAuth, allowRoles("OWNER", "WAREHOUSE"
     if (active) throw Object.assign(new Error("یک دوره انبارگردانی باز وجود دارد؛ ابتدا آن را تکمیل یا لغو کنید."), { status: 409 });
 
     const variants = await tx.productVariant.findMany({
-      where: { isActive: true, product: { isActive: true } },
+      where: {
+        OR: [
+          { isActive: true, product: { isActive: true } },
+          { stockQuantity: { gt: 0 } },
+          { movements: { some: {} } }
+        ]
+      },
       select: { id: true, stockQuantity: true }
     });
     if (!variants.length) throw Object.assign(new Error("کالای فعالی برای انبارگردانی وجود ندارد."), { status: 400 });
