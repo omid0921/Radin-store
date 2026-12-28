@@ -4,7 +4,6 @@ import { summarizePollVoteGroups, validatePollOptions } from "./club-polls.js";
 import { getDailyClubQuiz } from "./club-quiz.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { Router } from "express";
-import { loyaltyBenefits } from "./loyalty.js";
 import { summarizeClubPointGroups, canRequestClubReward } from "./club-points.js";
 import { parseClubAdminPagination, buildClubAdminPagination } from "./club-admin-pagination.js";
 import { isClubRewardAvailable } from "./club-reward-availability.js";
@@ -793,37 +792,46 @@ router.get("/products", requireCustomerAuth, async (req, res, next) => {
 
 router.get("/club/loyalty", requireCustomerAuth, async (req, res, next) => {
   try {
-    const orders = await prisma.order.findMany({
-      where: {
-        customerId: req.customer.id,
-        status: "DELIVERED",
-        customerReturns: { none: { status: "COMPLETED" } }
-      },
-      select: {
-        orderNumber: true, isWholesaleOrder: true, deliveredAt: true,
-        totalAmount: true, loyaltyDiscountBps: true,
-        loyaltyDiscountAmount: true
-      },
-      orderBy: { deliveredAt: "desc" }
-    });
-    const retailCount = orders.filter(x => !x.isWholesaleOrder).length;
-    const wholesaleCount = orders.filter(x => x.isWholesaleOrder).length;
-    const totalSavings = orders.reduce(
-      (sum, x) => sum + BigInt(x.loyaltyDiscountAmount || 0n), 0n
-    );
-    return res.json({
-      retail: loyaltyBenefits(retailCount, false),
-      wholesale: loyaltyBenefits(wholesaleCount, true),
-      eligibleOrders: orders.length,
-      totalSavings: totalSavings.toString(),
-      recentOrders: orders.slice(0, 8).map(x => ({
-        orderNumber: x.orderNumber,
-        deliveredAt: x.deliveredAt,
-        isWholesaleOrder: x.isWholesaleOrder,
-        totalAmount: x.totalAmount.toString(),
-        loyaltyDiscountBps: x.loyaltyDiscountBps,
-        loyaltyDiscountAmount: String(x.loyaltyDiscountAmount || 0n)
-      }))
+    const customerId = req.customer.id;
+    const pagination = parseClubAdminPagination(req.query, "loyalty");
+    const loyaltyWhere = {
+      customerId,
+      sourceType: { in: ["CLUB_LOYALTY_EARNED", "CLUB_LOYALTY_ADJUSTMENT"] }
+    };
+    const [loyaltyGroups, storeCreditGroups, recentEntries, total] = await Promise.all([
+      prisma.customerCreditEntry.groupBy({
+        by: ["entryType"],
+        where: loyaltyWhere,
+        _sum: { amount: true }
+      }),
+      prisma.customerCreditEntry.groupBy({
+        by: ["entryType"],
+        where: { customerId },
+        _sum: { amount: true }
+      }),
+      prisma.customerCreditEntry.findMany({
+        where: loyaltyWhere,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: pagination.skip,
+        take: pagination.pageSize,
+        select: { id: true, entryType: true, amount: true, description: true, sourceType: true, createdAt: true }
+      }),
+      prisma.customerCreditEntry.count({ where: loyaltyWhere })
+    ]);
+    const sumType = (groups, type) => BigInt(groups.find(row => row.entryType === type)?._sum.amount ?? 0n);
+    const earned = sumType(loyaltyGroups, "CREDIT");
+    const reversed = sumType(loyaltyGroups, "DEBIT");
+    const storeCreditNet = sumType(storeCreditGroups, "CREDIT") - sumType(storeCreditGroups, "DEBIT");
+    res.json({
+      retailRateBps: 2000,
+      wholesaleRateBps: 1000,
+      earned: earned.toString(),
+      reversed: reversed.toString(),
+      netIssued: (earned - reversed).toString(),
+      availableStoreCredit: (storeCreditNet > 0n ? storeCreditNet : 0n).toString(),
+      storeCreditDeficit: (storeCreditNet < 0n ? -storeCreditNet : 0n).toString(),
+      recentEntries: recentEntries.map(entry => ({ ...entry, amount: entry.amount.toString() })),
+      pagination: buildClubAdminPagination(pagination, total)
     });
   } catch (error) { next(error); }
 });
