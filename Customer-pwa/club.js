@@ -86,6 +86,7 @@
     const history = points.history || [];
     const rewardDate = value => value ? window.RadinLocale.formatDateTime(value) : null;
     const referrals = referral.referrals || [];
+    const pointTypeNames = { CREDIT:"دریافت", DEBIT:"مصرف", RESERVE:"رزرو", RELEASE:"آزادسازی" };
     const statusNames = {
       REQUESTED:"در انتظار بررسی", APPROVED:"تأییدشده",
       PREPARING:"در حال آماده‌سازی", SHIPPED:"ارسال‌شده",
@@ -134,7 +135,7 @@
       ${history.length ? history.map(h => `
         <div class="club-history-row">
           <span>${esc(h.description)}</span>
-          <small>${esc(h.type)} · ${esc(h.amount)} امتیاز</small>
+          <small>${pointTypeNames[h.type] || esc(h.type)} · ${esc(h.amount)} امتیاز</small>
         </div>`).join("") : "<p>هنوز فعالیت امتیازی ثبت نشده است.</p>"}
       ${clubPager(points.historyPagination, "pointsHistory")}
       <hr>
