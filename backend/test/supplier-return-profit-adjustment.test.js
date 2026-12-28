@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateSupplierReturnCostAdjustment } from "../src/supplier-return-profit-adjustment.js";
+import { calculateSupplierReturnCostAdjustment, calculateSupplierReturnCostAdjustmentDetails } from "../src/supplier-return-profit-adjustment.js";
 
 test("اختلاف بهای محموله برگشتی و مبلغ بستانکاری را به هزینه اضافه می‌کند", () => {
   const result = calculateSupplierReturnCostAdjustment([
@@ -45,4 +45,27 @@ test("مبلغ منفی یا نامعتبر را رد می‌کند", () => {
   assert.throws(() => calculateSupplierReturnCostAdjustment([
     { items: [{ lineTotal: "bad", returnedLandedCost: 0n }] }
   ]));
+});
+
+
+test("بهای تخمینی برگشت خرید را از بهای قطعی جدا می‌کند", () => {
+  const result = calculateSupplierReturnCostAdjustmentDetails([
+    { items: [
+      { lineTotal: 1000n, returnedLandedCost: 1150n, returnedCostEstimated: true },
+      { lineTotal: 500n, returnedLandedCost: 550n, returnedCostEstimated: false },
+      { lineTotal: 200n, returnedLandedCost: null, returnedCostEstimated: false }
+    ] }
+  ]);
+  assert.equal(result.adjustment, 200n);
+  assert.equal(result.estimatedAdjustment, 150n);
+  assert.equal(result.estimatedItemCount, 2);
+});
+
+test("برگشت با بهای واقعی، پوشش تخمینی ایجاد نمی‌کند", () => {
+  const result = calculateSupplierReturnCostAdjustmentDetails([
+    { items: [{ lineTotal: 700n, returnedLandedCost: 700n, returnedCostEstimated: false }] }
+  ]);
+  assert.equal(result.adjustment, 0n);
+  assert.equal(result.estimatedAdjustment, 0n);
+  assert.equal(result.estimatedItemCount, 0);
 });
