@@ -66,6 +66,13 @@ export async function ensureCashAccountChartAccount(tx, cashAccountId) {
   });
 }
 
+export async function linkedCashChartId(tx, cashAccountId) {
+  const cash = await ensureCashAccountChartAccount(tx, cashAccountId);
+  if (!cash.chartAccountId) {
+    throw new Error("حساب صندوق یا بانک به حساب معین دفترکل متصل نیست.");
+  }
+  return cash.chartAccountId;
+}
 
 import { createJournalEntry } from "./journal-ledger.js";
 
@@ -103,7 +110,6 @@ export async function reverseCashJournal(tx, input) {
     }))
   });
 }
-
 
 export async function syncCashAccountChartName(tx, account) {
   if (!account?.chartAccountId) return account;
