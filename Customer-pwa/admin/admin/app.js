@@ -10555,7 +10555,7 @@ async function clubPointsPage() {
     <section class="panel">
       <h3>ثبت امتیاز برای عضو</h3>
       <form id="cpGrantForm">
-        <label>شناسه مشتری</label><input id="cpCustomer" required>
+        <label>جست‌وجوی عضو با نام یا شماره موبایل</label><input id="cpCustomerSearch" autocomplete="off" placeholder="نام یا شماره موبایل را وارد کن"><input id="cpCustomer" type="hidden" required><div id="cpCustomerSearchResults"></div><p id="cpSelectedCustomer" class="muted">هنوز عضوی انتخاب نشده است.</p>
         <label>قانون فعالیت</label><select id="cpGrantRule" required></select>
         <label>توضیح</label><input id="cpGrantDesc" maxlength="300">
         <button class="btn" type="submit">ثبت امتیاز</button>
@@ -10585,6 +10585,8 @@ async function clubPointsPage() {
   let data;
   let requestsPage = 1;
   let entriesPage = 1;
+  let grantRequestKey = null;
+  let customerSearchTimer = null;
   const pageSize = 50;
 
   async function load() {
@@ -10609,7 +10611,7 @@ async function clubPointsPage() {
         </div>`).join("") || "<p>هدیه‌ای ثبت نشده است.</p>";
 
     el("cpGrantRule").innerHTML = '<option value="">انتخاب قانون</option>' +
-      (data.rules || []).filter(r => r.enabled).map(r =>
+      (data.rules || []).filter(r => r.enabled && !["DAILY_QUIZ_CORRECT","CLUB_POLL_VOTE","CLUB_CONTEST_CORRECT"].includes(r.key)).map(r =>
         `<option value="${esc(r.id)}">${esc(r.title)} (${num(r.points)})</option>`
       ).join("");
 
@@ -10707,16 +10709,47 @@ async function clubPointsPage() {
     } catch(e) { msg(e.message); }
   };
 
+  el("cpCustomerSearch").addEventListener("input", () => {
+    el("cpCustomer").value = "";
+    el("cpSelectedCustomer").textContent = "عضوی انتخاب نشده است.";
+    clearTimeout(customerSearchTimer);
+    const query = el("cpCustomerSearch").value.trim();
+    if (query.length < 2) { el("cpCustomerSearchResults").innerHTML = ""; return; }
+    customerSearchTimer = setTimeout(async () => {
+      try {
+        const result = await api("/admin/customers?search=" + encodeURIComponent(query) + "&page=1&pageSize=10");
+        const items = Array.isArray(result) ? result : (result.items || []);
+        el("cpCustomerSearchResults").innerHTML = items.map(customer => `
+          <button type="button" class="btn alt" data-cp-customer="${esc(customer.id)}" data-cp-name="${esc(customer.fullName || customer.name || "")}" data-cp-mobile="${esc(customer.mobile || "")}" style="display:block;width:100%;text-align:right;margin:4px 0">
+            ${esc(customer.fullName || customer.name || "مشتری")} · ${esc(customer.mobile || "")}
+          </button>`).join("") || "<small>مشتری پیدا نشد.</small>";
+      } catch(error) { el("cpCustomerSearchResults").textContent = error.message; }
+    }, 300);
+  });
+  el("cpCustomerSearchResults").addEventListener("click", event => {
+    const button = event.target.closest("[data-cp-customer]");
+    if (!button) return;
+    el("cpCustomer").value = button.dataset.cpCustomer;
+    el("cpCustomerSearch").value = button.dataset.cpName + " · " + button.dataset.cpMobile;
+    el("cpSelectedCustomer").textContent = "عضو انتخاب‌شده: " + el("cpCustomerSearch").value;
+    el("cpCustomerSearchResults").innerHTML = "";
+  });
   el("cpGrantForm").onsubmit = async ev => {
     ev.preventDefault();
+    const submit = ev.submitter || el("cpGrantForm").querySelector('[type="submit"]');
+    if (submit) submit.disabled = true;
     try {
+      if (!grantRequestKey) grantRequestKey = "activity:" + (window.crypto?.randomUUID?.() || (Date.now() + "-" + Math.random().toString(16).slice(2)));
       await api("/admin/club/points/grant", {method:"POST", body:JSON.stringify({
         customerId:el("cpCustomer").value.trim(),
         ruleId:el("cpGrantRule").value,
-        description:el("cpGrantDesc").value.trim() || null
+        description:el("cpGrantDesc").value.trim() || null,
+        idempotencyKey:grantRequestKey
       })});
+      grantRequestKey = null;
       el("cpGrantDesc").value = ""; await load();
     } catch(e) { msg(e.message); }
+    finally { if (submit) submit.disabled = false; }
   };
 
   el("cpRules").onclick = async ev => {
