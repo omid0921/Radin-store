@@ -10360,9 +10360,25 @@ async function financialStatementsPage() {
 }
 
 
+function clubAdminPaginationMarkup(meta) {
+  const page = meta || {};
+  const current = Math.max(1, Number(page.page) || 1);
+  const pages = Math.max(0, Number(page.totalPages) || 0);
+  const total = Math.max(0, Number(page.total) || 0);
+  return `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0">
+    <span class="muted">صفحه ${current} از ${pages} · مجموع ${total} مورد</span>
+    <div class="row" style="gap:8px">
+      <button class="btn alt" type="button" data-club-page="prev" ${!page.hasPrevious ? "disabled" : ""}>قبلی</button>
+      <button class="btn alt" type="button" data-club-page="next" ${!page.hasNext ? "disabled" : ""}>بعدی</button>
+    </div>
+  </div>`;
+}
+
 async function clubContentPage() {
   const main = document.getElementById("main");
   let editingId = null;
+  let page = 1;
+  const pageSize = 25;
   const types = {
     NEWS:"خبر فناوری", ARTICLE:"مقاله", GUIDE:"راهنمای خرید",
     TIP:"نکته کاربردی", GADGET:"معرفی گجت", OFFER:"پیشنهاد ویژه"
@@ -10424,7 +10440,7 @@ async function clubContentPage() {
   };
   const load = async () => {
     try {
-      const result = await api("/admin/club/content");
+      const result = await api("/admin/club/content?page=" + page + "&pageSize=" + pageSize);
       el("ccList").innerHTML = result.items.length ? result.items.map(item => `
         <article class="panel" style="margin:10px 0">
           <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
@@ -10437,6 +10453,7 @@ async function clubContentPage() {
             ${item.status !== "ARCHIVED" ? `<button class="btn alt" data-archive="${item.id}">انتقال به آرشیو</button>` : ""}
           </div>
         </article>`).join("") : '<p class="muted">هنوز محتوایی ثبت نشده است.</p>';
+      el("ccList").insertAdjacentHTML("beforeend", clubAdminPaginationMarkup(result.pagination));
       result.items.forEach(item => {
         const edit = el("ccList").querySelector(`[data-edit="${item.id}"]`);
         edit?.addEventListener("click", () => {
@@ -10469,6 +10486,12 @@ async function clubContentPage() {
       });
     } catch (e) { el("ccList").textContent = e.message; }
   };
+  el("ccList").addEventListener("click", event => {
+    const button = event.target.closest("[data-club-page]");
+    if (!button || button.disabled) return;
+    page = Math.max(1, page + (button.dataset.clubPage === "next" ? 1 : -1));
+    load();
+  });
   el("clubContentForm").addEventListener("submit", async event => {
     event.preventDefault();
     const message = el("ccMessage");
@@ -10795,6 +10818,8 @@ async function clubPointsPage() {
 async function clubPollsPage() {
   const main=document.getElementById("main");
   let editingId=null;
+  let page=1;
+  const pageSize=25;
   const statuses={DRAFT:"پیش‌نویس",PUBLISHED:"منتشرشده",CLOSED:"بسته‌شده",ARCHIVED:"آرشیو"};
   const dateValue=v=>v?new Date(v).toISOString().slice(0,16):"";
   main.innerHTML=`
@@ -10827,11 +10852,12 @@ async function clubPollsPage() {
   };
   const load=async()=>{
     try{
-      const data=await api("/admin/club/polls");
+      const data=await api("/admin/club/polls?page=" + page + "&pageSize=" + pageSize);
       el("pollList").innerHTML=data.items.length?data.items.map(p=>{
-        const total=p.votes.length;
+        const voteCounts=new Map((p.voteStats||[]).map(v=>[Number(v.optionIndex),Number(v.count)||0]));
+        const total=Array.from(voteCounts.values()).reduce((sum,value)=>sum+value,0);
         const counts=(Array.isArray(p.options)?p.options:[]).map((label,index)=>{
-          const n=p.votes.filter(v=>v.optionIndex===index).length;
+          const n=voteCounts.get(index)||0;
           return `<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${esc(label)}</span><strong>${n} رأی · ${total?Math.round(n*100/total):0}%</strong></div><div style="height:8px;background:var(--line,#ddd);border-radius:8px;overflow:hidden"><div style="height:100%;width:${total?n*100/total:0}%;background:var(--accent,#e87524)"></div></div></div>`;
         }).join("");
         return `<article class="panel" style="margin:12px 0">
@@ -10845,6 +10871,7 @@ async function clubPollsPage() {
             ${p.status!=="ARCHIVED"?`<button class="btn alt" data-poll-archive="${p.id}">آرشیو</button>`:""}
           </div></article>`;
       }).join(""):'<p class="muted">هنوز نظرسنجی ثبت نشده است.</p>';
+      el("pollList").insertAdjacentHTML("beforeend", clubAdminPaginationMarkup(data.pagination));
       data.items.forEach(p=>{
         el("pollList").querySelector(`[data-poll-edit="${p.id}"]`)?.addEventListener("click",()=>{
           editingId=p.id;el("pollTitle").value=p.title;el("pollDesc").value=p.description||"";
@@ -10864,6 +10891,12 @@ async function clubPollsPage() {
       });
     }catch(e){el("pollList").textContent=e.message||"دریافت نظرسنجی‌ها ناموفق بود.";}
   };
+  el("pollList").addEventListener("click", event => {
+    const button=event.target.closest("[data-club-page]");
+    if(!button||button.disabled)return;
+    page=Math.max(1,page+(button.dataset.clubPage==="next"?1:-1));
+    load();
+  });
   el("pollForm").addEventListener("submit",async e=>{
     e.preventDefault();
     try{
@@ -10889,6 +10922,9 @@ async function clubPollsPage() {
 
 async function clubContestsPage() {
   const main = document.getElementById("main");
+  let editingId = null;
+  let page = 1;
+  const pageSize = 25;
   const statuses = {DRAFT:"پیش‌نویس",PUBLISHED:"در حال برگزاری",CLOSED:"پایان‌یافته",ARCHIVED:"آرشیو"};
   main.innerHTML = `
     <section class="panel">
@@ -10905,7 +10941,8 @@ async function clubContestsPage() {
         <label>زمان پایان</label><input id="ctEnd" type="datetime-local">
         <label>وضعیت</label><select id="ctStatus"><option value="DRAFT">پیش‌نویس</option><option value="PUBLISHED">انتشار فوری</option></select>
         <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
-          <button class="btn" type="submit">ثبت مسابقه</button>
+          <button class="btn" id="ctSave" type="submit">ثبت مسابقه</button>
+          <button class="btn alt" type="button" id="ctCancel" hidden>لغو ویرایش</button>
           <button class="btn alt" type="button" id="ctReload">به‌روزرسانی</button>
         </div>
         <p id="ctMessage" class="muted"></p>
@@ -10917,7 +10954,7 @@ async function clubContestsPage() {
 
   const load = async () => {
     try {
-      const result = await api("/admin/club/contests");
+      const result = await api("/admin/club/contests?page=" + page + "&pageSize=" + pageSize);
       el("ctList").innerHTML = result.items.length ? result.items.map(item => `
         <article class="panel" style="margin:10px 0">
           <strong>${esc(item.title)}</strong>
@@ -10926,12 +10963,28 @@ async function clubContestsPage() {
           <p>شرکت‌کنندگان: ${item.stats.total} · پاسخ صحیح: ${item.stats.correct} · پاسخ نادرست: ${item.stats.incorrect} · درصد موفقیت: ${item.stats.accuracy}٪</p>
           <div>${(item.options || []).map((option,i) => `<p>${i+1}. ${esc(option)} ${i===item.correctOptionIndex ? "✓ پاسخ صحیح" : ""}</p>`).join("")}</div>
           <div class="row" style="gap:8px;flex-wrap:wrap">
+            ${item.stats.total===0 ? `<button class="btn alt" data-contest-edit="${item.id}">ویرایش</button>` : ""}
             ${item.status==="DRAFT" ? `<button class="btn alt" data-publish="${item.id}">انتشار فوری</button>` : ""}
             ${item.status!=="ARCHIVED" ? `<button class="btn alt" data-archive="${item.id}">آرشیو</button>` : ""}
           </div>
         </article>`).join("") : '<p class="muted">هنوز مسابقه‌ای ثبت نشده است.</p>';
 
+      el("ctList").insertAdjacentHTML("beforeend", clubAdminPaginationMarkup(result.pagination));
       result.items.forEach(item => {
+        el("ctList").querySelector(`[data-contest-edit="${item.id}"]`)?.addEventListener("click", () => {
+          editingId = item.id;
+          el("ctTitle").value = item.title;
+          el("ctDescription").value = item.description || "";
+          el("ctQuestion").value = item.question;
+          el("ctOptions").value = (item.options || []).join("\n");
+          el("ctCorrect").value = Number(item.correctOptionIndex) + 1;
+          el("ctStart").value = item.startsAt ? new Date(item.startsAt).toISOString().slice(0,16) : "";
+          el("ctEnd").value = item.endsAt ? new Date(item.endsAt).toISOString().slice(0,16) : "";
+          el("ctStatus").value = item.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
+          el("ctSave").textContent = "ذخیره ویرایش";
+          el("ctCancel").hidden = false;
+          main.scrollIntoView({behavior:"smooth"});
+        });
         el("ctList").querySelector(`[data-publish="${item.id}"]`)?.addEventListener("click", async () => {
           try { await api(`/admin/club/contests/${item.id}`, {method:"PATCH",body:JSON.stringify({status:"PUBLISHED"})}); await load(); }
           catch(e) { alert(e.message); }
@@ -10944,6 +10997,19 @@ async function clubContestsPage() {
     } catch(e) { el("ctList").textContent = e.message; }
   };
 
+  el("ctList").addEventListener("click", event => {
+    const button=event.target.closest("[data-club-page]");
+    if(!button||button.disabled)return;
+    page=Math.max(1,page+(button.dataset.clubPage==="next"?1:-1));
+    load();
+  });
+  const resetContestForm = () => {
+    editingId = null;
+    el("contestForm").reset();
+    el("ctSave").textContent = "ثبت مسابقه";
+    el("ctCancel").hidden = true;
+  };
+  el("ctCancel").onclick = resetContestForm;
   el("contestForm").addEventListener("submit", async event => {
     event.preventDefault();
     const options = el("ctOptions").value.split("\n").map(x=>x.trim()).filter(Boolean);
@@ -10958,9 +11024,9 @@ async function clubContestsPage() {
       endsAt:el("ctEnd").value ? new Date(el("ctEnd").value).toISOString() : null
     };
     try {
-      const result = await api("/admin/club/contests",{method:"POST",body:JSON.stringify(payload)});
+      const result = await api(editingId ? "/admin/club/contests/" + encodeURIComponent(editingId) : "/admin/club/contests",{method:editingId ? "PATCH" : "POST",body:JSON.stringify(payload)});
       el("ctMessage").textContent = result.message || "مسابقه ثبت شد.";
-      el("contestForm").reset();
+      resetContestForm();
       await load();
     } catch(e) { el("ctMessage").textContent = e.message; }
   });
@@ -10973,11 +11039,13 @@ async function clubFeedbackPage() {
   const main=document.getElementById("main");
   const labels={SUGGESTION:"پیشنهاد",COMPLAINT:"شکایت",IDEA:"ایده",QUESTION:"سؤال",OTHER:"سایر"};
   const statuses={NEW:"جدید",IN_REVIEW:"در حال بررسی",ANSWERED:"پاسخ داده‌شده",CLOSED:"بسته‌شده"};
+  let page=1;
+  const pageSize=25;
   main.innerHTML=`<section class="panel"><h2>رادین گوش می‌دهد</h2><p class="muted">پیام‌های کاربران، پاسخ مدیریت و اجازه انتشار عمومی</p><button class="btn alt" id="cfReload">به‌روزرسانی پیام‌ها</button><div id="cfList">در حال دریافت...</div></section>`;
   const el=id=>document.getElementById(id);
   async function load(){
     try{
-      const result=await api("/admin/club/feedback");
+      const result=await api("/admin/club/feedback?page=" + page + "&pageSize=" + pageSize);
       el("cfList").innerHTML=result.items.length?result.items.map(x=>`
         <article class="panel" style="margin:12px 0">
           <strong>${esc(x.title)}</strong>
@@ -10992,6 +11060,7 @@ async function clubFeedbackPage() {
           <label><input type="checkbox" id="cfp-${x.id}" ${x.publicApproved?"checked":""} ${!x.wantsPublic?"disabled":""}> اجازه انتشار عمومی (فقط با درخواست کاربر)</label>
           <button class="btn" data-save="${x.id}">ذخیره پاسخ و وضعیت</button>
         </article>`).join(""):"<p>پیامی ثبت نشده است.</p>";
+      el("cfList").insertAdjacentHTML("beforeend", clubAdminPaginationMarkup(result.pagination));
       result.items.forEach(x=>{
         el("cfList").querySelector(`[data-save="${x.id}"]`)?.addEventListener("click",async()=>{
           try{
@@ -11006,6 +11075,12 @@ async function clubFeedbackPage() {
       });
     }catch(e){el("cfList").textContent=e.message;}
   }
+  el("cfList").addEventListener("click", event => {
+    const button=event.target.closest("[data-club-page]");
+    if(!button||button.disabled)return;
+    page=Math.max(1,page+(button.dataset.clubPage==="next"?1:-1));
+    load();
+  });
   el("cfReload").onclick=load;
   await load();
 }
@@ -11077,6 +11152,8 @@ async function productReviewsPage() {
 
 async function clubAutomationPage() {
   const main = document.getElementById("main");
+  let runsPage = 1;
+  const pageSize = 25;
   main.innerHTML = `<section class="panel">
     <h2>مدیریت هوشمند باشگاه</h2>
     <p>زمان‌بندی انتشار محتوای ثبت‌شده، نظرسنجی‌ها و مسابقه‌ها</p>
@@ -11086,7 +11163,7 @@ async function clubAutomationPage() {
   </section>`;
 
   const load = async () => {
-    const data = await api("/admin/club/automation");
+    const data = await api("/admin/club/automation?runsPage=" + runsPage + "&runsPageSize=" + pageSize);
     const x = data.settings;
     el("clubAutomationForm").innerHTML = `
       <form id="clubAutomationSettingsForm">
@@ -11124,13 +11201,22 @@ async function clubAutomationPage() {
         ${r.error ? `<p>${esc(r.error)}</p>` : ""}
         ${r.result ? `<pre>${esc(JSON.stringify(r.result, null, 2))}</pre>` : ""}
       </article>`).join("") : "هنوز گزارشی ثبت نشده است.";
+    el("clubAutomationRuns").insertAdjacentHTML("beforeend", clubAdminPaginationMarkup(data.pagination));
   };
+  el("clubAutomationRuns").addEventListener("click", event => {
+    const button=event.target.closest("[data-club-page]");
+    if(!button||button.disabled)return;
+    runsPage=Math.max(1,runsPage+(button.dataset.clubPage==="next"?1:-1));
+    load().catch(error=>alert(error.message));
+  });
   try { await load(); } catch (error) { main.innerHTML = `<p>${esc(error.message)}</p>`; }
 }
 
 
 async function clubNewsPage() {
   const root = document.getElementById("main");
+  let page = 1;
+  const pageSize = 25;
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[ch]);
@@ -11170,7 +11256,7 @@ async function clubNewsPage() {
   async function load() {
     summary.innerHTML = "در حال دریافت اطلاعات...";
     const [data, automation] = await Promise.all([
-      api("/admin/club/news"),
+      api("/admin/club/news?page=" + page + "&pageSize=" + pageSize),
       api("/admin/club/automation")
     ]);
 
@@ -11227,6 +11313,7 @@ async function clubNewsPage() {
             <button class="btn" data-news-publish="${esc(item.id)}">تأیید و انتشار عمومی</button>` : ""}
         </div>
       </article>`).join("") || "<p>هنوز خبری دریافت نشده است.</p>";
+    itemsBox.insertAdjacentHTML("beforeend", clubAdminPaginationMarkup(data.pagination));
   }
 
   document.getElementById("clubNewsAutomationToggle").onclick = async () => {
@@ -11244,6 +11331,12 @@ async function clubNewsPage() {
     }
   };
 
+  itemsBox.addEventListener("click", event => {
+    const button=event.target.closest("[data-club-page]");
+    if(!button||button.disabled)return;
+    page=Math.max(1,page+(button.dataset.clubPage==="next"?1:-1));
+    load().catch(e=>alert(e.message));
+  });
   document.getElementById("clubNewsRefresh").onclick = () => load().catch(e => alert(e.message));
 
   sourcesBox.onclick = async event => {

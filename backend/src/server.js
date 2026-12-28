@@ -25,7 +25,7 @@ import { parseIsoDateBoundary, parseIsoDateRange } from "./finance-date-range.js
 import { buildOrderCostSnapshot } from "./order-cost-snapshot.js";
 import { requireActiveOrderChequeForDelivery } from "./order-cheque-guard.js";
 import { addCalendarMonthsClamped } from "./service-warranty-dates.js";
-import { parseClubAdminPagination } from "./club-admin-pagination.js";
+import { parseClubAdminPagination, buildClubAdminPagination } from "./club-admin-pagination.js";
 import {
   assertServiceCaseCanClose,
   assertWarrantyDecisionCanChange,
@@ -13079,17 +13079,40 @@ app.patch("/admin/club/reward-requests/:id", requireAuth, allowRoles("OWNER"), a
 // مدیریت نظرسنجی‌های عمومی باشگاه
 
 app.get("/admin/club/contests", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const items = await prisma.clubContest.findMany({
-    orderBy: { createdAt: "desc" },
-    take: 100,
-    include: { submissions: { select: { isCorrect: true, answerIndex: true, createdAt: true } } }
+  const pagination = parseClubAdminPagination(req.query, "contests");
+  const [items, total] = await Promise.all([
+    prisma.clubContest.findMany({
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: pagination.skip,
+      take: pagination.pageSize
+    }),
+    prisma.clubContest.count()
+  ]);
+  const ids = items.map(item => item.id);
+  const grouped = ids.length ? await prisma.clubContestSubmission.groupBy({
+    by: ["contestId", "isCorrect"],
+    where: { contestId: { in: ids } },
+    _count: { _all: true }
+  }) : [];
+  const statsById = new Map();
+  for (const row of grouped) {
+    const stats = statsById.get(row.contestId) || { total: 0, correct: 0, incorrect: 0 };
+    const count = row._count?._all || 0;
+    stats.total += count;
+    if (row.isCorrect) stats.correct += count;
+    else stats.incorrect += count;
+    statsById.set(row.contestId, stats);
+  }
+  res.json({
+    items: items.map(item => {
+      const stats = statsById.get(item.id) || { total: 0, correct: 0, incorrect: 0 };
+      return { ...item, stats: {
+        ...stats,
+        accuracy: stats.total ? Math.round(stats.correct * 100 / stats.total) : 0
+      }};
+    }),
+    pagination: buildClubAdminPagination(pagination, total)
   });
-  res.json({ items: items.map(item => ({
-    ...item,
-    correctOptionIndex: item.correctOptionIndex,
-    stats: summarizeContest(item.submissions),
-    submissions: undefined
-  })) });
 }));
 
 app.post("/admin/club/contests", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
@@ -13164,11 +13187,17 @@ app.patch("/admin/product-reviews/:id", requireAuth, allowRoles("OWNER"), asyncR
 }));
 
 app.get("/admin/club/feedback", requireAuth, allowRoles("OWNER"), asyncRoute(async(req,res)=>{
-  const items = await prisma.clubFeedback.findMany({
-    orderBy:{createdAt:"desc"},take:200,
-    include:{customer:{select:{fullName:true,mobile:true}}}
-  });
-  res.json({items});
+  const pagination = parseClubAdminPagination(req.query, "feedback");
+  const [items, total] = await Promise.all([
+    prisma.clubFeedback.findMany({
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: pagination.skip,
+      take: pagination.pageSize,
+      include: { customer: { select: { fullName: true, mobile: true } } }
+    }),
+    prisma.clubFeedback.count()
+  ]);
+  res.json({ items, pagination: buildClubAdminPagination(pagination, total) });
 }));
 
 app.patch("/admin/club/feedback/:id", requireAuth, allowRoles("OWNER"), asyncRoute(async(req,res)=>{
@@ -13199,16 +13228,35 @@ app.patch("/admin/club/feedback/:id", requireAuth, allowRoles("OWNER"), asyncRou
 
 app.get("/admin/club/polls", requireAuth, allowRoles("OWNER"), asyncRoute(async (req,res) => {
   const now = new Date();
+  const pagination = parseClubAdminPagination(req.query, "polls");
   await prisma.clubPoll.updateMany({
-    where:{status:"PUBLISHED",endsAt:{lte:now}},
-    data:{status:"CLOSED"}
+    where: { status: "PUBLISHED", endsAt: { lte: now } },
+    data: { status: "CLOSED" }
   });
-  const items = await prisma.clubPoll.findMany({
-    orderBy:{updatedAt:"desc"},
-    take:100,
-    include:{votes:{select:{optionIndex:true}}}
+  const [items, total] = await Promise.all([
+    prisma.clubPoll.findMany({
+      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+      skip: pagination.skip,
+      take: pagination.pageSize
+    }),
+    prisma.clubPoll.count()
+  ]);
+  const ids = items.map(item => item.id);
+  const grouped = ids.length ? await prisma.clubPollVote.groupBy({
+    by: ["pollId", "optionIndex"],
+    where: { pollId: { in: ids } },
+    _count: { _all: true }
+  }) : [];
+  const votesById = new Map();
+  for (const row of grouped) {
+    const votes = votesById.get(row.pollId) || [];
+    votes.push({ optionIndex: row.optionIndex, count: row._count?._all || 0 });
+    votesById.set(row.pollId, votes);
+  }
+  res.json({
+    items: items.map(item => ({ ...item, voteStats: votesById.get(item.id) || [] })),
+    pagination: buildClubAdminPagination(pagination, total)
   });
-  res.json({items});
 }));
 
 app.post("/admin/club/polls", requireAuth, allowRoles("OWNER"), asyncRoute(async (req,res) => {
@@ -13257,41 +13305,28 @@ app.patch("/admin/club/polls/:id", requireAuth, allowRoles("OWNER"), asyncRoute(
 
 
 
-app.get("/admin/club/news", requireAuth, allowRoles("OWNER"), asyncRoute(async (_req, res) => {
+app.get("/admin/club/news", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const pagination = parseClubAdminPagination(req.query, "news");
   const { CLUB_NEWS_SOURCES } = await import("./club-news-sources.js");
-
   for (const source of CLUB_NEWS_SOURCES) {
     await prisma.clubNewsSource.upsert({
       where: { key: source.key },
-      create: {
-        key: source.key,
-        name: source.name,
-        url: source.url,
-        host: source.host,
-        enabled: source.enabled
-      },
-      update: {
-        name: source.name,
-        url: source.url,
-        host: source.host
-      }
+      create: { key: source.key, name: source.name, url: source.url, host: source.host, enabled: source.enabled },
+      update: { name: source.name, url: source.url, host: source.host }
     });
   }
-
-  const [sources, items, counts] = await Promise.all([
+  const [sources, items, total, counts] = await Promise.all([
     prisma.clubNewsSource.findMany({ orderBy: { name: "asc" } }),
     prisma.clubNewsItem.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 100,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: pagination.skip,
+      take: pagination.pageSize,
       include: { source: { select: { name: true } } }
     }),
-    prisma.clubNewsItem.groupBy({
-      by: ["status"],
-      _count: { _all: true }
-    })
+    prisma.clubNewsItem.count(),
+    prisma.clubNewsItem.groupBy({ by: ["status"], _count: { _all: true } })
   ]);
-
-  res.json({ sources, items, counts });
+  res.json({ sources, items, counts, pagination: buildClubAdminPagination(pagination, total) });
 }));
 
 app.patch("/admin/club/news/sources/:id", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
@@ -13424,16 +13459,22 @@ app.patch("/admin/club/referral-settings", requireAuth, allowRoles("OWNER"), asy
   res.json({ message: "تنظیمات اعتبار معرفی ذخیره شد.", settings });
 }));
 
-app.get("/admin/club/automation", requireAuth, allowRoles("OWNER"), asyncRoute(async (_req, res) => {
-  const settings = await prisma.clubAutomationSettings.upsert({
-    where: { id: "global" },
-    create: { id: "global" },
-    update: {}
-  });
-  const runs = await prisma.clubAutomationRun.findMany({
-    orderBy: { startedAt: "desc" }, take: 30
-  });
-  res.json({ settings, runs });
+app.get("/admin/club/automation", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const pagination = parseClubAdminPagination(req.query, "runs");
+  const [settings, runs, total] = await Promise.all([
+    prisma.clubAutomationSettings.upsert({
+      where: { id: "global" },
+      create: { id: "global" },
+      update: {}
+    }),
+    prisma.clubAutomationRun.findMany({
+      orderBy: [{ startedAt: "desc" }, { id: "desc" }],
+      skip: pagination.skip,
+      take: pagination.pageSize
+    }),
+    prisma.clubAutomationRun.count()
+  ]);
+  res.json({ settings, runs, pagination: buildClubAdminPagination(pagination, total) });
 }));
 
 app.patch("/admin/club/automation", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
@@ -13456,6 +13497,7 @@ app.patch("/admin/club/automation", requireAuth, allowRoles("OWNER"), asyncRoute
 
 app.get("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
   const now = new Date();
+  const pagination = parseClubAdminPagination(req.query, "content");
   await prisma.clubContent.updateMany({
     where: { status: "SCHEDULED", scheduledAt: { lte: now } },
     data: { status: "PUBLISHED", publishedAt: now }
@@ -13464,12 +13506,16 @@ app.get("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(asyn
     where: { status: "PUBLISHED", expiresAt: { lte: now } },
     data: { status: "ARCHIVED" }
   });
-  const items = await prisma.clubContent.findMany({
-    orderBy: { updatedAt: "desc" },
-    take: 100,
-    include: { createdBy: { select: { fullName: true } } }
-  });
-  res.json({ items });
+  const [items, total] = await Promise.all([
+    prisma.clubContent.findMany({
+      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+      skip: pagination.skip,
+      take: pagination.pageSize,
+      include: { createdBy: { select: { fullName: true } } }
+    }),
+    prisma.clubContent.count()
+  ]);
+  res.json({ items, pagination: buildClubAdminPagination(pagination, total) });
 }));
 
 app.post("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {

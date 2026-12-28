@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseClubAdminPagination } from "../src/club-admin-pagination.js";
+import { parseClubAdminPagination, buildClubAdminPagination } from "../src/club-admin-pagination.js";
 
 test("club admin pagination defaults to the first 50 records", () => {
   assert.deepEqual(parseClubAdminPagination({}, "requests"), {
@@ -19,4 +19,16 @@ test("club admin pagination rejects malformed, zero, and unsafe page values", ()
     assert.throws(() => parseClubAdminPagination({ requestsPage: value }, "requests"), { status: 400 });
   }
   assert.throws(() => parseClubAdminPagination({ requestsPageSize: "0" }, "requests"), { status: 400 });
+});
+
+test("club admin pagination metadata preserves totals and navigation state", () => {
+  const page = parseClubAdminPagination({ newsPage: "2", newsPageSize: "25" }, "news");
+  assert.deepEqual(buildClubAdminPagination(page, 61), {
+    page: 2, pageSize: 25, total: 61, totalPages: 3,
+    hasPrevious: true, hasNext: true
+  });
+  assert.deepEqual(buildClubAdminPagination(page, 40), {
+    page: 2, pageSize: 25, total: 40, totalPages: 2,
+    hasPrevious: true, hasNext: false
+  });
 });
