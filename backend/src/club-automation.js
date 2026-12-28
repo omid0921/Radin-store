@@ -124,7 +124,8 @@ export async function runClubAutomation(prisma, now = new Date()) {
       const existingPoll = await prisma.clubPoll.findFirst({
         where: { createdAt: range }
       });
-      if (!existingPoll && day % 3 === 0) {
+      const pollCount = await prisma.clubPoll.count();
+      if (!existingPoll && (pollCount === 0 || day % 3 === 0)) {
         const recent = await prisma.clubPoll.findMany({
           where: { createdAt: { gte: new Date(now.getTime() - 30 * 86400000) } },
           select: { title: true }
@@ -164,7 +165,8 @@ export async function runClubAutomation(prisma, now = new Date()) {
       const existingContest = await prisma.clubContest.findFirst({
         where: { createdAt: range }
       });
-      if (!existingContest && day % 3 === 1) {
+      const contestCount = await prisma.clubContest.count();
+      if (!existingContest && (contestCount === 0 || day % 3 === 1)) {
         const recent = await prisma.clubContest.findMany({
           where: { createdAt: { gte: new Date(now.getTime() - 30 * 86400000) } },
           select: { title: true }
@@ -237,6 +239,19 @@ export async function claimClubAutomationRun(prisma, startedAt = new Date()) {
     const settings = await tx.clubAutomationSettings.findUnique({
       where: { id: "global" }
     });
+    const config = settings || {
+      enabled: true, contentEnabled: true, pollsEnabled: true, contestsEnabled: true
+    };
+    const [contentCount, pollCount, contestCount] = await Promise.all([
+      tx.clubContent?.count ? tx.clubContent.count() : 1,
+      tx.clubPoll?.count ? tx.clubPoll.count() : 1,
+      tx.clubContest?.count ? tx.clubContest.count() : 1
+    ]);
+    const needsBootstrap = config.enabled !== false && (
+      (config.contentEnabled !== false && contentCount === 0) ||
+      (config.pollsEnabled !== false && pollCount === 0) ||
+      (config.contestsEnabled !== false && contestCount === 0)
+    );
     const configuredInterval = Number(settings?.intervalMinutes) || 60;
     const intervalMinutes = Math.max(60, configuredInterval);
     if (settings && configuredInterval < 60 && tx.clubAutomationSettings.update) {
@@ -245,7 +260,7 @@ export async function claimClubAutomationRun(prisma, startedAt = new Date()) {
         data: { intervalMinutes: 60 }
       });
     }
-    if (settings?.lastRunAt) {
+    if (settings?.lastRunAt && !needsBootstrap) {
       const wait = intervalMinutes * 60_000;
       if (startedAt.getTime() - new Date(settings.lastRunAt).getTime() < wait) return null;
     }
