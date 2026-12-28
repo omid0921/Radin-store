@@ -27,6 +27,7 @@ import { requireActiveOrderChequeForDelivery } from "./order-cheque-guard.js";
 import { addCalendarMonthsClamped } from "./service-warranty-dates.js";
 import { parseClubAdminPagination, buildClubAdminPagination } from "./club-admin-pagination.js";
 import { ensureDefaultClubActivityRules, isAutoClubActivityRule } from "./club-activity-rules.js";
+import { translateClubNewsBatch } from "./club-news-translation.js";
 import { syncClubLoyaltyReward } from "./club-loyalty-rewards.js";
 import {
   assertServiceCaseCanClose,
@@ -13364,6 +13365,17 @@ app.get("/admin/club/news", requireAuth, allowRoles("OWNER"), asyncRoute(async (
     prisma.clubNewsItem.groupBy({ by: ["status"], _count: { _all: true } })
   ]);
   res.json({ sources, items, counts, pagination: buildClubAdminPagination(pagination, total) });
+}));
+
+app.post("/admin/club/news/translate-batch", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const input = z.object({
+    limit: z.coerce.number().int().min(1).max(5).optional()
+  }).strict().parse(req.body ?? {});
+  const result = await translateClubNewsBatch(prisma, { limit: input.limit || 5 });
+  const message = result.requested === 0
+    ? "همه خبرهای صف ترجمه پردازش شده‌اند."
+    : `${result.translated} خبر از ${result.requested} خبر به فارسی بازنویسی و برای تأیید مدیریت آماده شد؛ ${result.remaining} خبر در صف ترجمه باقی مانده است.`;
+  res.json({ message, ...result });
 }));
 
 app.patch("/admin/club/news/sources/:id", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
