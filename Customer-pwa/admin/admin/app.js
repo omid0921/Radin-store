@@ -5463,6 +5463,7 @@ async function cashAccountsPage() {
 
     <section class="radin-cash-panel">
       <h3>حساب‌های ثبت‌شده</h3>
+      <p class="radin-cash-hint">برای هر نوع حساب (صندوق و بانک) یک پیش‌فرض انتخاب می‌شود؛ پرداخت‌های خودکار از همان حساب استفاده می‌کنند.</p>
       <div id="cashAccountsList">در حال دریافت...</div>
     </section>
 
