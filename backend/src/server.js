@@ -7545,7 +7545,7 @@ app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MA
         status: "POSTED",
         ...(from || to ? { postedAt: range } : {})
       },
-      select: { items: { select: { lineTotal: true, returnedLandedCost: true } } }
+      select: { items: { select: { quantity: true, lineTotal: true, returnedLandedCost: true, returnedCostEstimated: true } } }
     }),
     prisma.cashLedgerEntry.findMany({
       where: {
@@ -7583,15 +7583,18 @@ app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MA
   const { calculateFinancePeriodTotals } = await import("./finance-period-totals.js");
   const legacyTotals = calculateFinancePeriodTotals(legacyEntries);
   const accrualExpenses = calculatePostedExpenseTotal(expenseRecords);
-  const { calculateSupplierReturnCostAdjustment } = await import("./supplier-return-profit-adjustment.js");
-  const supplierReturnAdjustment = calculateSupplierReturnCostAdjustment(supplierReturns);
+  const { calculateSupplierReturnCostAdjustmentDetails } = await import("./supplier-return-profit-adjustment.js");
+  const supplierReturnCost = calculateSupplierReturnCostAdjustmentDetails(supplierReturns);
+  const supplierReturnAdjustment = supplierReturnCost.adjustment;
   const operatingExpenses = legacyTotals.operatingExpenses + accrualExpenses + supplierReturnAdjustment;
   const { calculatePostedIncomeTotal } = await import("./income-balance.js");
   const accruedIncome = calculatePostedIncomeTotal(incomeRecords);
   const otherIncome = legacyTotals.otherIncome + accruedIncome;
 
   const grossProfit = sales.grossProfit;
-  const netProfit = grossProfit === null
+  const costCoverage = sales.costCoverage === "COMPLETE" && supplierReturnCost.estimatedItemCount === 0
+    ? "COMPLETE" : "INCOMPLETE";
+  const netProfit = costCoverage !== "COMPLETE" || grossProfit === null
     ? null
     : grossProfit - operatingExpenses + otherIncome;
 
@@ -7613,11 +7616,13 @@ app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MA
     },
     operatingExpenses: asText(operatingExpenses),
     supplierReturnAdjustment: asText(supplierReturnAdjustment),
+    supplierReturnEstimatedAdjustment: asText(supplierReturnCost.estimatedAdjustment),
+    supplierReturnEstimatedItemCount: supplierReturnCost.estimatedItemCount,
     otherIncome: asText(otherIncome),
     accruedIncome: asText(accruedIncome),
     grossProfit: asText(grossProfit),
     netProfit: asText(netProfit),
-    costCoverage: sales.costCoverage
+    costCoverage
   });
 }));
 
