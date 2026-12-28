@@ -69,3 +69,31 @@ export function requireCashLedgerSource(entry) {
   }
   return entry;
 }
+
+
+const CASH_LEDGER_REVERSAL_TYPES = Object.freeze({
+  MANUAL_CASH_LEDGER: "MANUAL_CASH_LEDGER_VOID",
+  DIRECT_CASH_TRANSACTION: "DIRECT_CASH_TRANSACTION_VOID"
+});
+
+export function buildCashLedgerReversalInput(entry, { recordedById, reason } = {}) {
+  requireCashLedgerSource(entry);
+  const reverseSourceType = CASH_LEDGER_REVERSAL_TYPES[entry.sourceType];
+  if (!reverseSourceType) {
+    throw Object.assign(
+      new Error("این گردش به عملیات دیگری متصل است؛ از بخش اصلی همان عملیات اصلاح شود."),
+      { status: 409 }
+    );
+  }
+  if (!recordedById || !String(reason || "").trim()) {
+    throw new Error("ثبت‌کننده و علت ابطال سند الزامی است.");
+  }
+  return {
+    sourceType: entry.sourceType,
+    sourceId: entry.sourceId,
+    reverseSourceType,
+    reverseSourceId: entry.sourceId,
+    recordedById,
+    reason: String(reason).trim()
+  };
+}
