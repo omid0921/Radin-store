@@ -4517,3 +4517,39 @@ body:has(.radin-admin-navigation) #app{width:min(100%,1600px)!important;max-widt
  .radin-recent-amount{grid-column:1/-1;text-align:left}
  .radin-command-recent .radin-command-section-head{flex-wrap:wrap}
 }
+
+
+/* RADIN ADMIN — product workspace overview, sourced from existing product data */
+#main .radin-product-overview{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;
+  margin:14px 0 18px;
+}
+#main .radin-product-metric{
+  display:flex;align-items:center;gap:11px;min-width:0;padding:14px 12px;
+  border:1px solid #e4ebe5;border-radius:16px;background:linear-gradient(145deg,#fff,#f8fbf8);
+  box-shadow:0 5px 16px rgba(43,61,49,.045);
+}
+#main .radin-product-metric-icon{
+  display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;
+  color:#9b673f;background:#f7eee3;font-size:19px;font-weight:900;
+}
+#main .radin-product-metric>div{display:flex;flex-direction:column;min-width:0;gap:3px}
+#main .radin-product-metric small{color:#77847b;font-size:10px;font-weight:750}
+#main .radin-product-metric strong{color:#304238;font-size:22px;font-weight:950;line-height:1.2;font-variant-numeric:tabular-nums}
+#main .radin-product-metric>div>span{color:#929b94;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#main .radin-product-metric.violet .radin-product-metric-icon{color:#7867a1;background:#f0edf8}
+#main .radin-product-metric.mint .radin-product-metric-icon{color:#4d8766;background:#eaf4ed}
+#main .radin-product-metric.rose .radin-product-metric-icon{color:#ad6861;background:#f8ecea}
+#main .radin-product-metric.blue .radin-product-metric-icon{color:#5d83a4;background:#eaf1f7}
+#main .products-toolbar{align-items:end}
+#main .products-toolbar>.field{margin:8px 0}
+#main .products-toolbar input,#main .products-toolbar select{min-height:48px}
+@media(max-width:1100px){#main .radin-product-overview{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){
+ #main .radin-product-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+ #main .radin-product-metric{padding:11px 9px;gap:8px}
+ #main .radin-product-metric-icon{flex-basis:32px;width:32px;height:32px;border-radius:10px}
+ #main .radin-product-metric strong{font-size:19px}
+ #main .radin-product-metric small{font-size:9px}
+ #main .radin-product-metric>div>span{font-size:8px}
+}

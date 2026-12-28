@@ -334,6 +334,7 @@ async function productPage(){
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" id="openImageStudio" type="button">استودیوی تصویر رادین</button><button class="btn" id="openProductForm" type="button">افزودن محصول جدید</button></div>
       </div>
       <div id="productHeroVisual" class="products-hero-visual" aria-label="تصاویر واقعی محصولات رادین"></div>
+      <section class="radin-product-overview" id="productOverviewStats" aria-label="خلاصه وضعیت محصولات"><div class="radin-product-overview-loading">در حال آماده‌سازی نمای کلی محصولات...</div></section>
       <div class="products-toolbar">
         <label class="field">جست‌وجوی محصول
           <input id="productSearch" type="search" placeholder="نام یا برند محصول را بنویسید...">
@@ -776,6 +777,22 @@ async function loadProducts(){
  try{
   const d=await api("/admin/products");
   const a=Array.isArray(d)?d:(d.products||[]);
+  const overview=document.getElementById("productOverviewStats");
+  if(overview){
+    const activeProducts=a.filter(p=>p.isActive!==false);
+    const activeVariants=activeProducts.flatMap(p=>(p.variants||[]).filter(v=>v.isActive!==false));
+    const availableUnits=activeVariants.reduce((sum,v)=>sum+Math.max(0,Number(v.stockQuantity||0)-Number(v.reservedQuantity||0)),0);
+    const lowStock=activeVariants.filter(v=>Math.max(0,Number(v.stockQuantity||0)-Number(v.reservedQuantity||0))<=Number(v.minimumStock??3)).length;
+    const missingImages=activeProducts.filter(p=>!p.imageUrl).length;
+    const metric=(label,value,detail,icon,tone)=>'<article class="radin-product-metric '+tone+'"><span class="radin-product-metric-icon" aria-hidden="true">'+icon+'</span><div><small>'+label+'</small><strong>'+quantity(value)+'</strong><span>'+detail+'</span></div></article>';
+    overview.innerHTML=[
+      metric("محصولات فعال",activeProducts.length,"کالاهای فعال در ویترین","▦","sand"),
+      metric("تنوع‌های فعال",activeVariants.length,"رنگ‌ها و مدل‌های قابل فروش","◇","violet"),
+      metric("موجودی قابل فروش",availableUnits,"پس از کسر رزروها","▤","mint"),
+      metric("نیازمند بررسی موجودی",lowStock,"تنوع در حد هشدار یا کمتر","!","rose"),
+      metric("بدون تصویر اصلی",missingImages,"نیازمند تکمیل تصویر کالا","▧","blue")
+    ].join("");
+  }
   const studioProductSelect=document.getElementById("studioProductId");
   if(studioProductSelect){const selected=studioProductSelect.value;studioProductSelect.innerHTML='<option value="">انتخاب محصول</option>'+a.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");if(a.some(p=>p.id===selected))studioProductSelect.value=selected;}
   const hero=document.getElementById("productHeroVisual");
