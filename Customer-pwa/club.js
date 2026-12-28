@@ -60,12 +60,11 @@
     if (!pointsResponse.ok) throw new Error("دریافت امتیازهای باشگاه انجام نشد.");
     if (!referralResponse.ok) throw new Error("دریافت اطلاعات معرفی دوستان انجام نشد.");
     if (!creditResponse.ok) throw new Error("دریافت اعتبار معرفی دوستان انجام نشد.");
-    if (!missionsResponse.ok) throw new Error("دریافت ماموریت‌های باشگاه انجام نشد.");
 
     const points = await pointsResponse.json();
     const referral = await referralResponse.json();
     const referralCredits = await creditResponse.json();
-    const missions = await missionsResponse.json();
+    const missions = missionsResponse.ok ? await missionsResponse.json() : {items:[]};
     const money = value => {
       try { return window.RadinLocale.formatNumber(value || 0); }
       catch { return "۰"; }
