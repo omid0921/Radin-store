@@ -164,9 +164,10 @@ async function dashboard(){
  app.innerHTML=`
  <header class="header">
   <div><h1>پنل مدیریت رادین</h1><div class="muted">انتخاب هوشمندانه، خرید مطمئن</div></div>
-  <button class="btn alt" id="logout">خروج از حساب</button>
+  <div class="radin-header-actions"><button class="btn alt radin-mobile-nav-toggle" id="adminNavToggle" type="button" aria-expanded="false" aria-controls="adminNavigation">☰ بخش‌ها</button><button class="btn alt" id="logout">خروج از حساب</button></div>
  </header>
- <nav class="radin-admin-navigation" aria-label="بخش‌های مدیریت رادین">
+ <div class="radin-admin-shell"><aside class="radin-admin-sidebar"><div class="radin-sidebar-brand"><span class="radin-sidebar-mark">ر</span><div><strong>رادین</strong><small>مرکز مدیریت</small></div></div>
+ <nav id="adminNavigation" class="radin-admin-navigation" aria-label="بخش‌های مدیریت رادین" aria-label="بخش‌های مدیریت رادین">
   <section class="radin-admin-nav-group radin-nav-sales">
    <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('store')}</span><div><strong>فروشگاه و سفارش‌ها</strong><small>مدیریت کالا، فروش و درخواست‌های مشتریان</small></div></div>
    <div class="radin-admin-nav-items">
@@ -203,11 +204,13 @@ async function dashboard(){
     <button class="btn alt" id="warrantyCenterTab"><span class="radin-nav-item-icon">${adminIcon('warranty')}</span><span class="radin-nav-item-label">مرکز ضمانت</span></button><button class="btn alt" id="serviceCasesTab"><span class="radin-nav-item-icon">${adminIcon('service')}</span><span class="radin-nav-item-label">خدمات پس از فروش</span></button>
    </div>
   </section>
- </nav>
- <main id="main">
+ </nav></aside><section class="radin-admin-content"><main id="main">
   <section class="panel"><h2>خوش آمدید</h2><p class="muted">در حال آماده‌سازی گزارش مدیریت فروشگاه...</p></section>
- </main>`;
+ </main></section></div>`;
  document.getElementById("logout").onclick=()=>{token="";loginPage()};
+ const navToggle=document.getElementById("adminNavToggle");
+ navToggle.onclick=()=>{const opened=app.classList.toggle("radin-nav-open");navToggle.setAttribute("aria-expanded",String(opened));};
+ document.getElementById("adminNavigation").addEventListener("click",event=>{const item=event.target.closest("button");if(!item)return;document.querySelectorAll("#adminNavigation button").forEach(button=>button.classList.toggle("active",button===item));app.classList.remove("radin-nav-open");navToggle.setAttribute("aria-expanded","false");});
  document.getElementById("homeTab").onclick=dashboard;
  document.getElementById("productsTab").onclick=productPage;
  document.getElementById("categoriesTab").onclick=categoriesPage;
