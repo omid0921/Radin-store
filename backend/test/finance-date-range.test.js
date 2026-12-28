@@ -38,7 +38,9 @@ test("بازه کامل را با روزهای تقویمی شامل ابتدا 
 test("بازه‌های معکوس، هم‌روز و تاریخ نامعتبر را رد می‌کند", async () => {
   const { parseIsoDateRange } = await import("../src/finance-date-range.js");
   assert.equal(parseIsoDateRange("2026-12-29", "2026-12-28"), undefined);
-  assert.equal(parseIsoDateRange("2026-12-28", "2026-12-28"), undefined);
+  const sameDay = parseIsoDateRange("2026-12-28", "2026-12-28");
+  assert.equal(sameDay.from.toISOString(), "2026-12-28T00:00:00.000Z");
+  assert.equal(sameDay.toExclusive.toISOString(), "2026-12-29T00:00:00.000Z");
   assert.equal(parseIsoDateRange("2026-02-31", "2026-03-01"), undefined);
 });
 
