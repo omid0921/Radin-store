@@ -5,9 +5,6 @@ import { chooseClubPoll, buildClubPoll } from "./club-poll-bank.js";
 import { chooseClubProduct, buildClubProductContent } from "./club-product-content.js";
 import { dailyClubContent, clubContentDayRange } from "./club-content-bank.js";
 export async function runClubAutomation(prisma, now = new Date()) {
-  if (prisma.clubPointRule?.findMany && prisma.staff?.findFirst) {
-    await ensureDefaultClubActivityRules(prisma);
-  }
   const settings = await prisma.clubAutomationSettings?.findUnique?.({
     where: { id: "global" }
   });
@@ -220,6 +217,9 @@ export async function runClubAutomation(prisma, now = new Date()) {
 const CLUB_AUTOMATION_STALE_RUN_MS = 30 * 60 * 1000;
 
 export async function claimClubAutomationRun(prisma, startedAt = new Date()) {
+  if (prisma.clubPointRule?.findMany && prisma.staff?.findFirst) {
+    await ensureDefaultClubActivityRules(prisma);
+  }
   return prisma.$transaction(async tx => {
     // The transaction-scoped lock serializes claims across every API instance.
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('radin-club-automation'), hashtext('global')) IS NULL AS lock_result_is_null`;
