@@ -21,3 +21,16 @@ export function parseClubAdminPagination(query = {}, prefix) {
   }
   return { page, pageSize, skip };
 }
+
+export function buildClubAdminPagination(pagination, total) {
+  const safeTotal = Math.max(0, Number(total) || 0);
+  const totalPages = Math.ceil(safeTotal / pagination.pageSize);
+  return {
+    page: pagination.page,
+    pageSize: pagination.pageSize,
+    total: safeTotal,
+    totalPages,
+    hasPrevious: pagination.page > 1,
+    hasNext: pagination.page * pagination.pageSize < safeTotal
+  };
+}
