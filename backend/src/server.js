@@ -7537,7 +7537,7 @@ app.get("/admin/finance/profit-loss", requireAuth, allowRoles("OWNER", "ORDER_MA
     prisma.supplierReturn.findMany({
       where: {
         status: "POSTED",
-        ...(from || toExclusive ? { postedAt: range } : {})
+        ...(from || toExclusive ? { returnDate: range } : {})
       },
       select: { items: { select: { quantity: true, lineTotal: true, returnedLandedCost: true, returnedCostEstimated: true } } }
     }),
