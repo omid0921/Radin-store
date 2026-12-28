@@ -24,6 +24,7 @@ import { calculateInventoryMovementReconciliation } from "./inventory-movement-r
 import { calculateReturnedCostSnapshot } from "./profit-calculation.js";
 import { parseIsoDateBoundary, parseIsoDateRange } from "./finance-date-range.js";
 import { buildOrderCostSnapshot } from "./order-cost-snapshot.js";
+import { requireActiveOrderChequeForDelivery } from "./order-cheque-guard.js";
 import { addCalendarMonthsClamped } from "./service-warranty-dates.js";
 import {
   assertServiceCaseCanClose,
@@ -5964,6 +5965,17 @@ app.patch("/admin/orders/:id/status", requireAuth, allowRoles("OWNER", "ORDER_MA
       const chequePart = order.paymentMethod === "CHEQUE" &&
         order.creditStatus === "APPROVED"
           ? BigInt(order.chequeAmount || 0n) : 0n;
+
+      if (chequePart > 0n) {
+        const orderCheques = await tx.chequeRecord.findMany({
+          where: { orderId: order.id },
+          select: { id: true, amount: true, status: true }
+        });
+        requireActiveOrderChequeForDelivery({
+          expectedAmount: chequePart,
+          cheques: orderCheques
+        });
+      }
 
       if (chequePart > remaining) {
         throw Object.assign(new Error("مبلغ چک از مانده سفارش بیشتر است."), { status: 409 });
