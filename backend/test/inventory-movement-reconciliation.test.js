@@ -83,3 +83,13 @@ test("گردش‌ها بر اساس زمان مرتب می‌شوند، حتی �
   assert.equal(result.rows[0].movementNetQuantity, 7);
   assert.equal(result.rows[0].unreconciledQuantity, 5);
 });
+
+
+test("گردش‌های تنوع بدون موجودی فعلی را هم برای مغایرت بررسی می‌کند", () => {
+  const result = calculateInventoryMovementReconciliation(
+    [{ variantId: "sold-out", stockQuantity: 0 }],
+    [{ variantId: "sold-out", type: "IN", quantity: 3 }]
+  );
+  assert.equal(result.rows[0].unreconciledQuantity, -3);
+  assert.equal(result.summary.excessQuantity, 3);
+});
