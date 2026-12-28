@@ -3476,6 +3476,20 @@ app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAG
   if (paginationRequested && !Number.isSafeInteger(pagination.skip)) {
     throw Object.assign(new Error("شماره صفحه بیش از حد مجاز است."), { status: 400 });
   }
+  const picker = req.query.picker === "return";
+  const search = typeof req.query.search === "string"
+    ? req.query.search.trim().slice(0, 100)
+    : "";
+  const where = {
+    ...(picker ? { status: "DELIVERED" } : {}),
+    ...(search ? {
+      OR: [
+        { orderNumber: { contains: search, mode: "insensitive" } },
+        { customerName: { contains: search, mode: "insensitive" } },
+        { mobile: { contains: search } }
+      ]
+    } : {})
+  };
   const include = {
     items: {
       include: {
@@ -3494,17 +3508,20 @@ app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAG
   const [orders, total, statusGroups] = paginationRequested
     ? await Promise.all([
         prisma.order.findMany({
+          where,
           include,
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           ...pagination
         }),
-        prisma.order.count(),
+        prisma.order.count({ where }),
         prisma.order.groupBy({
           by: ["status"],
+          where,
           _count: { _all: true }
         })
       ])
     : [await prisma.order.findMany({
+        where,
         include,
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         ...pagination
