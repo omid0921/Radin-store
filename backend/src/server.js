@@ -8438,11 +8438,12 @@ app.post("/admin/supplier-invoices/:id/post", requireAuth, allowRoles("OWNER", "
       });
     }
 
+    const postedAt = new Date();
     const posted = await tx.supplierInvoice.updateMany({
       where: { id: invoice.id, status: "DRAFT" },
       data: {
         status: "POSTED",
-        postedAt: new Date()
+        postedAt
       }
     });
 
@@ -8461,6 +8462,7 @@ app.post("/admin/supplier-invoices/:id/post", requireAuth, allowRoles("OWNER", "
     await createJournalEntry(tx, {
       sourceType: "SUPPLIER_INVOICE",
       sourceId: invoice.id,
+      occurredAt: postedAt,
       recordedById: req.staff.id,
       description: "ثبت فاکتور خرید تأمین‌کننده " + (invoice.invoiceNumber || invoice.id),
       lines: [
@@ -8750,6 +8752,7 @@ if (payment.invoice.status !== "POSTED") {
     await createJournalEntry(tx, {
       sourceType: "SUPPLIER_CHEQUE_CLEARANCE",
       sourceId: payment.id,
+      occurredAt: new Date(),
       recordedById: req.staff.id,
       description: "وصول چک پرداختی تأمین‌کننده",
       lines: [
@@ -9393,6 +9396,7 @@ app.patch("/admin/supplier-payments/:paymentId/cheque-status", requireAuth, allo
           ? "SUPPLIER_CHEQUE_BOUNCED"
           : "SUPPLIER_CHEQUE_CANCELLED",
         sourceId: chequeHistory.id,
+        occurredAt: now,
         recordedById: req.staff.id,
         description: nextStatus === "BOUNCED"
           ? "برگشت چک و بازگشت بدهی تأمین‌کننده"
@@ -9406,6 +9410,7 @@ app.patch("/admin/supplier-payments/:paymentId/cheque-status", requireAuth, allo
       await createJournalEntry(tx, {
         sourceType: "SUPPLIER_CHEQUE_REISSUED",
         sourceId: chequeHistory.id,
+        occurredAt: now,
         recordedById: req.staff.id,
         description: "ارائه مجدد چک برگشتی تأمین‌کننده",
         lines: [
@@ -9431,6 +9436,7 @@ app.patch("/admin/supplier-payments/:paymentId/cheque-status", requireAuth, allo
       await createJournalEntry(tx, {
         sourceType: "SUPPLIER_CHEQUE_CLEARANCE",
         sourceId: chequeHistory.id,
+        occurredAt: now,
         recordedById: req.staff.id,
         description: "وصول چک پرداختی تأمین‌کننده",
         lines: [
@@ -10129,6 +10135,7 @@ asyncRoute(async (req, res) => {
     await createJournalEntry(tx, {
       sourceType: "SUPPLIER_RETURN",
       sourceId: current.id,
+      occurredAt: current.returnDate,
       recordedById: req.staff.id,
       description: "ثبت برگشت کالا به تأمین‌کننده",
       lines: returnLines
