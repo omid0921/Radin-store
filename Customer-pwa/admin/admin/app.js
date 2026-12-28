@@ -7710,6 +7710,9 @@ const returnFilter = root.querySelector("#supplierReturnStatusFilter");
 const returnCancelEdit = root.querySelector("#supplierReturnCancelEdit");
 let returnCurrentInvoice = null;
 let returnEditingId = null;
+let returnListPage = 1;
+const returnListPageSize = 50;
+let returnListTotal = 0;
 
 const returnStatusText = {
   DRAFT: "پیش‌نویس",
@@ -7734,13 +7737,18 @@ async function loadReturnInvoices() {
     ).join("");
 }
 
-async function loadSupplierReturns() {
+async function loadSupplierReturns(page = returnListPage) {
   const status = returnFilter.value;
-  const data = await request("/admin/supplier-returns" +
-    (status ? "?status=" + encodeURIComponent(status) : ""));
-  const rows = Array.isArray(data) ? data : (data.returns || data.items || []);
+  const params = new URLSearchParams({ page: String(page), pageSize: String(returnListPageSize) });
+  if (status) params.set("status", status);
+  const data = await request("/admin/supplier-returns?" + params.toString());
+  const rows = Array.isArray(data) ? data : (data.items || data.returns || []);
+  const pagination = data.pagination || {};
+  returnListPage = Number(pagination.page || page);
+  returnListTotal = Number(pagination.total || 0);
+  const totalPages = Math.max(1, Number(pagination.totalPages || 1));
 
-  returnListBox.innerHTML = rows.length ? `
+  returnListBox.innerHTML = (rows.length ? `
     <div class="radin-supplier-table-wrap"><table>
       <thead><tr><th>شماره</th><th>تأمین‌کننده</th><th>فاکتور</th><th>مبلغ</th><th>وضعیت</th><th>عملیات</th></tr></thead>
       <tbody>${rows.map(x => `
@@ -7759,7 +7767,14 @@ async function loadSupplierReturns() {
             ` : ""}
           </td>
         </tr>`).join("")}</tbody>
-    </table></div>` : "<p>سندی برای نمایش وجود ندارد.</p>";
+    </table></div>` : "<p>سندی برای نمایش وجود ندارد.</p>") + `
+    <div class="radin-supplier-pagination" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <span>صفحه ${returnListPage} از ${totalPages} · مجموع ${returnListTotal} سند</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn alt" type="button" data-return-page="${returnListPage - 1}" ${returnListPage <= 1 ? "disabled" : ""}>قبلی</button>
+        <button class="btn alt" type="button" data-return-page="${returnListPage + 1}" ${returnListPage >= totalPages ? "disabled" : ""}>بعدی</button>
+      </div>
+    </div>`;
 }
 
 async function renderReturnInvoice(invoiceId, existingItems = []) {
@@ -7774,15 +7789,12 @@ async function renderReturnInvoice(invoiceId, existingItems = []) {
   if (invoice.status !== "POSTED") throw new Error("فقط فاکتور قطعی قابل برگشت است.");
   returnCurrentInvoice = invoice;
 
-  const data = await request("/admin/supplier-returns");
-  const docs = Array.isArray(data) ? data : (data.returns || data.items || []);
-  const returned = new Map();
-
-  docs.filter(x => x.status === "POSTED").forEach(doc =>
-    (doc.items || []).forEach(item =>
-      returned.set(item.supplierInvoiceItemId,
-        (returned.get(item.supplierInvoiceItemId) || 0) + Number(item.quantity || 0))
-    )
+  const summary = await request("/admin/supplier-returns?summaryOnly=true");
+  const returned = new Map(
+    (summary.returnedQuantities || []).map(item => [
+      item.supplierInvoiceItemId,
+      Number(item.quantity || 0)
+    ])
   );
 
   const editing = new Map(existingItems.map(x => [x.supplierInvoiceItemId, Number(x.quantity || 0)]));
@@ -7937,6 +7949,15 @@ function showReturnDetail(doc) {
 }
 
 returnListBox.addEventListener("click", async e => {
+  const pageButton = e.target.closest("[data-return-page]");
+  if (pageButton && !pageButton.disabled) {
+    try {
+      await loadSupplierReturns(Number(pageButton.dataset.returnPage));
+    } catch (error) {
+      alert(error.message || "دریافت صفحه ناموفق بود.");
+    }
+    return;
+  }
   const view = e.target.closest("[data-return-view]");
   const edit = e.target.closest("[data-return-edit]");
   const post = e.target.closest("[data-return-post]");
@@ -7988,9 +8009,10 @@ returnDetailBox.addEventListener("click", e => {
   w.print();
 });
 
-returnFilter.addEventListener("change", () =>
-  loadSupplierReturns().catch(e => returnListBox.textContent = e.message)
-);
+returnFilter.addEventListener("change", () => {
+  returnListPage = 1;
+  loadSupplierReturns(1).catch(e => returnListBox.textContent = e.message);
+});
 
 root.querySelector("#supplierReturnsRefresh").addEventListener("click", async () => {
   try {
