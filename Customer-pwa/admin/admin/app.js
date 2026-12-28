@@ -160,6 +160,90 @@ function adminIcon(name){
 }
 
 
+
+const RADIN_FX_CURRENCIES=[
+ {id:"usd",code:"USD",name:"دلار آمریکا"},
+ {id:"cny",code:"CNY",name:"یوان چین"},
+ {id:"aed",code:"AED",name:"درهم امارات"},
+ {id:"eur",code:"EUR",name:"یورو"},
+ {id:"try",code:"TRY",name:"لیر ترکیه"},
+ {id:"jpy",code:"JPY",name:"ین ژاپن"}
+];
+let radinFxRateMap={};
+let radinFxRefreshTimer=null;
+const radinFxNumber=value=>new Intl.NumberFormat("fa-IR",{maximumFractionDigits:2}).format(Number(value||0));
+function renderRadinFxMarket(items,updatedAt,stale=false,notice=""){
+ const host=document.getElementById("radinFxRates"),status=document.getElementById("radinFxStatus");
+ if(!host||!status)return;
+ const byId=new Map((items||[]).map(item=>[item.id,item]));
+ radinFxRateMap={};
+ host.innerHTML=RADIN_FX_CURRENCIES.map(currency=>{
+  const item=byId.get(currency.id);
+  const valid=item&&item.unit==="IRT"&&Number.isFinite(Number(item.price))&&Number(item.price)>0;
+  if(valid)radinFxRateMap[currency.id]=Number(item.price);
+  const change=valid&&item.change_pct!==null&&Number.isFinite(Number(item.change_pct))?Number(item.change_pct):null;
+  const changeText=change===null?"تغییر روزانه نامشخص":change>0?"▲ "+radinFxNumber(change)+"٪":change<0?"▼ "+radinFxNumber(Math.abs(change))+"٪":"بدون تغییر";
+  const changeClass=change>0?"up":change<0?"down":"flat",itemStale=stale||item?.stale===true;
+  return '<article class="radin-fx-rate '+(itemStale?"is-stale":"")+'"><div class="radin-fx-rate-top"><strong>'+currency.name+'</strong><span>'+currency.code+'</span></div><b>'+(valid?radinFxNumber(item.price):"—")+'</b><small>تومان</small><span class="radin-fx-change '+changeClass+'">'+(valid?changeText:"نرخ در دسترس نیست")+'</span>'+(itemStale?'<em>قدیمی؛ برای معامله بررسی شود</em>':"")+'</article>';
+ }).join("");
+ const time=updatedAt?new Date(updatedAt):null;
+ const timeText=time&&!Number.isNaN(time.getTime())?time.toLocaleString("fa-IR",{dateStyle:"short",timeStyle:"short",timeZone:"Asia/Tehran"}):"زمان نامشخص";
+ status.innerHTML='<span class="'+(stale?"is-warning":"is-live")+'">'+(stale?"آخرین داده ذخیره‌شده":"آخرین دریافت از بازار آزاد تهران")+'</span><span>به‌روزرسانی داده: '+esc(timeText)+'</span>'+(notice?'<span class="radin-fx-notice">'+esc(notice)+'</span>':"");
+ const rateInput=document.getElementById("radinImportRate"),currencySelect=document.getElementById("radinImportCurrency");
+ if(rateInput&&currencySelect&&radinFxRateMap[currencySelect.value]&&!rateInput.dataset.userEdited){rateInput.value=String(radinFxRateMap[currencySelect.value]);updateRadinImportEstimate();}
+}
+async function loadRadinFxRates(silent=false){
+ const status=document.getElementById("radinFxStatus"),button=document.getElementById("radinFxRefresh");
+ if(!status)return;
+ if(button)button.disabled=true;
+ if(!silent)status.textContent="در حال دریافت نرخ‌های بازار...";
+ try{
+  const response=await fetch("https://nerkhara.com/api/v1/latest.json",{cache:"no-store",headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("پاسخ منبع نرخ ارز دریافت نشد.");
+  const data=await response.json();
+  if(!Array.isArray(data.items))throw new Error("ساختار اطلاعات نرخ ارز معتبر نیست.");
+  const items=data.items.filter(item=>RADIN_FX_CURRENCIES.some(currency=>currency.id===item.id));
+  if(!items.length)throw new Error("نرخ ارزهای موردنیاز در پاسخ منبع پیدا نشد.");
+  const updatedAt=data.generated_utc||items.find(item=>item.updated_utc)?.updated_utc||null;
+  try{localStorage.setItem("radin-admin-fx-cache-v1",JSON.stringify({items,updatedAt,savedAt:new Date().toISOString()}));}catch{}
+  renderRadinFxMarket(items,updatedAt,false);
+ }catch(error){
+  let cached=null;try{cached=JSON.parse(localStorage.getItem("radin-admin-fx-cache-v1")||"null");}catch{}
+  if(cached?.items?.length)renderRadinFxMarket(cached.items,cached.updatedAt,true,"اتصال زنده برقرار نشد؛ نرخ ذخیره‌شده فقط برای برآورد است.");
+  else{
+   const host=document.getElementById("radinFxRates");
+   if(host)host.innerHTML='<div class="radin-fx-empty">دریافت نرخ زنده ممکن نشد. پس از بررسی اینترنت، دوباره تلاش کن.</div>';
+   status.innerHTML='<span class="is-warning">منبع نرخ در دسترس نیست؛ هیچ قیمت ساختگی نمایش داده نمی‌شود.</span>';
+  }
+ }finally{if(button)button.disabled=false;}
+}
+function updateRadinImportEstimate(){
+ const read=id=>Number(document.getElementById(id)?.value||0);
+ const amount=read("radinImportAmount"),rate=read("radinImportRate"),count=read("radinImportCount");
+ const shipping=read("radinImportShipping"),customs=read("radinImportCustoms"),other=read("radinImportOther");
+ const valid=[amount,rate,count,shipping,customs,other].every(value=>Number.isFinite(value)&&value>=0);
+ const base=amount*rate,extras=shipping+customs+other,total=base+extras,perUnit=count>0?total/count:0;
+ const result=document.getElementById("radinImportResult");
+ if(!result)return;
+ if(!valid){result.innerHTML='<p class="is-warning">مقادیر باید عددی و صفر یا بیشتر باشند.</p>';return;}
+ const format=value=>new Intl.NumberFormat("fa-IR",{maximumFractionDigits:0}).format(Math.round(value))+" تومان";
+ result.innerHTML='<div class="radin-import-result-line"><span>ارزش خرید ارزی به تومان</span><strong>'+format(base)+'</strong></div><div class="radin-import-result-line"><span>هزینه‌های جانبی</span><strong>'+format(extras)+'</strong></div><div class="radin-import-result-total"><span>بهای کل برآوردی</span><strong>'+format(total)+'</strong></div><div class="radin-import-unit-cost"><span>بهای تمام‌شده هر واحد</span><b>'+(count>0?format(perUnit):"تعداد کالا را وارد کن")+'</b></div>';
+}
+function initRadinFxMarket(){
+ const refresh=document.getElementById("radinFxRefresh");
+ if(refresh)refresh.onclick=()=>loadRadinFxRates();
+ const currency=document.getElementById("radinImportCurrency"),rate=document.getElementById("radinImportRate");
+ if(currency&&rate){
+  currency.onchange=()=>{rate.dataset.userEdited="";if(radinFxRateMap[currency.value])rate.value=String(radinFxRateMap[currency.value]);updateRadinImportEstimate();};
+  rate.oninput=()=>{rate.dataset.userEdited="true";updateRadinImportEstimate();};
+ }
+ ["radinImportAmount","radinImportCount","radinImportShipping","radinImportCustoms","radinImportOther"].forEach(id=>document.getElementById(id)?.addEventListener("input",updateRadinImportEstimate));
+ updateRadinImportEstimate();
+ if(radinFxRefreshTimer)clearInterval(radinFxRefreshTimer);
+ loadRadinFxRates();
+ radinFxRefreshTimer=setInterval(()=>{if(document.visibilityState==="visible"&&document.getElementById("radinFxRates"))loadRadinFxRates(true);},10*60*1000);
+}
+
 async function dashboard(){
  const main=document.getElementById("main");
  if(!main)return;
@@ -175,6 +259,26 @@ async function dashboard(){
     <button class="btn alt" id="refreshDashboard" type="button">↻ به‌روزرسانی اطلاعات</button>
    </div>
    <div class="radin-command-mark" aria-hidden="true"><span>ر</span><i></i><b></b></div>
+  </section>
+  <section class="radin-fx-market" aria-label="نرخ ارزهای بازار آزاد">
+   <div class="radin-fx-heading"><div><span class="radin-command-eyebrow">CURRENCY WATCH</span><h3>تابلوی ارزهای پرکاربرد</h3><p>نرخ بازار آزاد تهران؛ مناسب برآورد اولیه خرید، نه قیمت قطعی معامله</p></div><button class="btn alt" id="radinFxRefresh" type="button">↻ تازه‌سازی نرخ‌ها</button></div>
+   <div class="radin-fx-rates" id="radinFxRates"><div class="radin-fx-empty">در حال دریافت نرخ ارزها...</div></div>
+   <div class="radin-fx-status" id="radinFxStatus"><span>در حال اتصال به منبع نرخ...</span></div>
+   <details class="radin-import-calculator">
+    <summary><span><strong>محاسبه‌گر خرید و واردات</strong><small>تبدیل مبلغ ارزی و محاسبه بهای تمام‌شده هر واحد با هزینه‌های جانبی</small></span><b>باز کردن محاسبه‌گر ←</b></summary>
+    <div class="radin-import-form">
+     <label>ارز خرید<select id="radinImportCurrency"><option value="usd">دلار آمریکا (USD)</option><option value="cny">یوان چین (CNY)</option><option value="aed">درهم امارات (AED)</option><option value="eur">یورو (EUR)</option><option value="try">لیر ترکیه (TRY)</option><option value="jpy">ین ژاپن (JPY)</option></select></label>
+     <label>مبلغ خرید به ارز انتخابی<input id="radinImportAmount" type="number" min="0" step="any" value="0" inputmode="decimal"></label>
+     <label>نرخ هر واحد ارز به تومان<input id="radinImportRate" type="number" min="0" step="any" value="0" inputmode="decimal"></label>
+     <label>تعداد کالا<input id="radinImportCount" type="number" min="0" step="1" value="1" inputmode="numeric"></label>
+     <label>حمل و نقل (تومان)<input id="radinImportShipping" type="number" min="0" step="any" value="0" inputmode="decimal"></label>
+     <label>گمرک و عوارض (تومان)<input id="radinImportCustoms" type="number" min="0" step="any" value="0" inputmode="decimal"></label>
+     <label>سایر هزینه‌ها (تومان)<input id="radinImportOther" type="number" min="0" step="any" value="0" inputmode="decimal"></label>
+    </div>
+    <div class="radin-import-result" id="radinImportResult"></div>
+    <p class="radin-import-disclaimer">این محاسبه‌گر صرفاً ابزار برآورد است. نرخ ارز را می‌توان دستی اصلاح کرد؛ کارمزد انتقال پول، اختلاف نرخ حواله و هزینه‌های اعلام‌نشده را جداگانه وارد کن. هیچ عددی در حسابداری یا موجودی رادین ثبت نمی‌شود.</p>
+   </details>
+   <div class="radin-fx-attribution">منبع نرخ بازار آزاد تهران: <a href="https://nerkhara.com/api/" target="_blank" rel="noopener noreferrer">نرخ‌آرا</a> · به‌روزرسانی منبع هر ۱۰ دقیقه · نرخ رسمی یا تضمین‌شده معامله نیست.</div>
   </section>
   <section class="radin-command-section">
    <div class="radin-command-section-head"><div><span class="radin-command-eyebrow">LIVE OVERVIEW</span><h3>وضعیت لحظه‌ای فروشگاه</h3></div><span class="radin-live-indicator">اطلاعات دریافتی از سامانه</span></div>
@@ -203,6 +307,7 @@ async function dashboard(){
  const recentHost=document.getElementById("dashboardRecentOrders");
  const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn;};
  bind("refreshDashboard",dashboard);
+ initRadinFxMarket();
  bind("quickProducts",productPage);
  bind("quickCategories",categoriesPage);
  bind("quickOrders",ordersPage);
