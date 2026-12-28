@@ -6245,8 +6245,8 @@ async function financePage() {
         ? "نامشخص"
         : money(value);
       const coverage = result.costCoverage === "COMPLETE"
-        ? "بهای تمام‌شده کامل است"
-        : "بهای تمام‌شده بعضی کالاها مشخص نیست؛ سود قطعی قابل اعلام نیست";
+        ? "بهای تمام‌شده فروش و برگشت خرید کامل و قطعی است"
+        : "بهای تمام‌شده بعضی فروش‌ها یا برگشت‌های خرید تخمینی/نامشخص است؛ سود قطعی قابل اعلام نیست";
 
       summary.innerHTML = `
         <div><span>فروش پس از تخفیف‌ها (قبل از مرجوعی)</span><strong>${profit(result.sales.grossSales)}</strong></div>
@@ -6261,7 +6261,9 @@ async function financePage() {
         <div><span>سود خالص</span><strong>${profit(result.netProfit)}</strong></div>
         <div style="grid-column:1/-1;font-size:13px">${safe(coverage)}
           <br>تعداد کالاهای فروش با بهای نامشخص: ${Number(result.sales.unknownCostQuantity).toLocaleString("fa-IR")}
-          <br>تعداد کالاهای برگشتی با بهای نامشخص: ${Number(result.sales.unknownReturnedCostQuantity).toLocaleString("fa-IR")}
+          <br>تعداد کالاهای برگشتی مشتری با بهای نامشخص: ${Number(result.sales.unknownReturnedCostQuantity).toLocaleString("fa-IR")}
+          <br>تعداد ردیف‌های برگشت خرید با بهای تخمینی: ${Number(result.supplierReturnEstimatedItemCount || 0).toLocaleString("fa-IR")}
+          <br>اثر تخمینی برگشت خرید بر سود: ${profit(result.supplierReturnEstimatedAdjustment)}
         </div>
       `;
     } catch (error) {
