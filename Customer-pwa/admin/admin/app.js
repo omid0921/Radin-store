@@ -5011,6 +5011,11 @@ async function customersPage() {
 
 
   statement.addEventListener("click", event => {
+    const orderPageButton = event.target.closest("[data-statement-order-page]");
+    if (orderPageButton && activeStatementCustomerId && !orderPageButton.disabled) {
+      loadStatement(activeStatementCustomerId, Number(orderPageButton.dataset.statementOrderPage));
+      return;
+    }
     const exportButton = event.target.closest("[data-customer-export]");
     const printButton = event.target.closest("[data-customer-print]");
 
