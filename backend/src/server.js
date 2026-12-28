@@ -7865,81 +7865,138 @@ app.get("/admin/finance/report", requireAuth, allowRoles("OWNER", "ORDER_MANAGER
     return res.status(400).json({ error: "تاریخ شروع نباید بعد از تاریخ پایان باشد." });
   }
 
-  const where = { status: "POSTED" };
-  if (from || toExclusive) {
-    where.occurredAt = {};
-    if (from) where.occurredAt.gte = from;
-    if (toExclusive) where.occurredAt.lt = toExclusive;
-  }
+  const page = Math.max(1, Math.min(1000000, Number.parseInt(req.query.page, 10) || 1));
+  const pageSize = Math.max(1, Math.min(100, Number.parseInt(req.query.pageSize, 10) || 50));
+  const direction = ["IN", "OUT"].includes(String(req.query.direction || ""))
+    ? String(req.query.direction) : null;
+  const categoryId = String(req.query.categoryId || "").slice(0, 128) || null;
+  const hasCategoryFilter = Boolean(categoryId);
+  const categoryFilter = categoryId === "uncategorized" ? null : categoryId;
 
-  const rows = await prisma.cashLedgerEntry.findMany({
-    where,
-    include: { category: true, account: true },
-    orderBy: { occurredAt: "desc" }
-  });
+  const baseWhere = { status: "POSTED" };
+  if (from || toExclusive) {
+    baseWhere.occurredAt = {};
+    if (from) baseWhere.occurredAt.gte = from;
+    if (toExclusive) baseWhere.occurredAt.lt = toExclusive;
+  }
+  const filteredWhere = {
+    ...baseWhere,
+    ...(direction ? { direction } : {}),
+    ...(hasCategoryFilter ? { categoryId: categoryFilter } : {})
+  };
+
+  const nonOperatingTypes = new Set([
+    "OPENING_BALANCE", "TRANSFER", "CHEQUE_CLEARANCE", "CHEQUE_EXPENSE_RECOVERY"
+  ]);
+
+  const [pageRows, totalCount, groupedRows] = await Promise.all([
+    prisma.cashLedgerEntry.findMany({
+      where: filteredWhere,
+      include: { category: true, account: true },
+      orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize
+    }),
+    prisma.cashLedgerEntry.count({ where: filteredWhere }),
+    prisma.cashLedgerEntry.groupBy({
+      by: ["direction", "entryType", "categoryId"],
+      where: baseWhere,
+      _sum: { amount: true },
+      _count: { _all: true }
+    })
+  ]);
+
+  const categoryIds = [...new Set(groupedRows.map(row => row.categoryId).filter(Boolean))];
+  const hasUncategorized = groupedRows.some(row => row.categoryId === null);
+  const categoryRows = categoryIds.length
+    ? await prisma.financeCategory.findMany({
+        where: { id: { in: categoryIds } },
+        select: { id: true, name: true }
+      })
+    : [];
+  const categoryNames = new Map(categoryRows.map(row => [row.id, row.name]));
 
   let income = 0n;
   let expense = 0n;
   let refunds = 0n;
   let operationalCount = 0;
-
-  const categories = new Map();
   const nonOperating = new Map();
+  const categories = new Map();
 
-  // این اسناد جابه‌جایی وجه یا تسویه موجودی هستند، نه درآمد یا هزینه عملیاتی.
-  const nonOperatingTypes = new Set([
-    "OPENING_BALANCE",
-    "TRANSFER",
-    "CHEQUE_CLEARANCE",
-    "CHEQUE_EXPENSE_RECOVERY"
-  ]);
-
-  for (const row of rows) {
-    const amount = BigInt(row.amount);
-    const direction = row.direction;
+  for (const row of groupedRows) {
+    if (direction && row.direction !== direction) continue;
+    if (hasCategoryFilter && row.categoryId !== categoryFilter) continue;
+    const amount = row._sum.amount || 0n;
+    const count = row._count._all || 0;
 
     if (nonOperatingTypes.has(row.entryType)) {
-      const key = row.entryType + ":" + direction;
+      const key = row.entryType + ":" + row.direction;
       const current = nonOperating.get(key) || {
-        entryType: row.entryType,
-        direction,
-        total: 0n,
-        count: 0
+        entryType: row.entryType, direction: row.direction, total: 0n, count: 0
       };
-
       current.total += amount;
-      current.count += 1;
+      current.count += count;
       nonOperating.set(key, current);
       continue;
     }
 
-    operationalCount += 1;
-
-    if (direction === "IN") income += amount;
-    if (direction === "OUT") {
+    operationalCount += count;
+    if (row.direction === "IN") income += amount;
+    if (row.direction === "OUT") {
       expense += amount;
       if (row.entryType === "REFUND") refunds += amount;
     }
 
-    const key = (row.categoryId || "uncategorized") + ":" + direction;
+    if (row.direction !== "OUT" || row.entryType === "REFUND") continue;
+    const key = (row.categoryId || "uncategorized") + ":" + row.direction;
     const current = categories.get(key) || {
       categoryId: row.categoryId || null,
-      categoryName: row.category?.name || "بدون دسته",
-      direction,
+      categoryName: categoryNames.get(row.categoryId) || "بدون دسته",
+      direction: row.direction,
       total: 0n,
       count: 0
     };
-
     current.total += amount;
-    current.count += 1;
+    current.count += count;
     categories.set(key, current);
   }
+
+  const monthParams = [];
+  let monthWhere = '"status" = \'POSTED\'';
+  if (from) {
+    monthParams.push(from);
+    monthWhere += ' AND "occurredAt" >= $' + monthParams.length;
+  }
+  if (toExclusive) {
+    monthParams.push(toExclusive);
+    monthWhere += ' AND "occurredAt" < $' + monthParams.length;
+  }
+  monthWhere += ' AND "entryType" NOT IN (\'OPENING_BALANCE\', \'TRANSFER\', \'CHEQUE_CLEARANCE\', \'CHEQUE_EXPENSE_RECOVERY\')';
+  if (direction) {
+    monthParams.push(direction);
+    monthWhere += ' AND "direction" = $' + monthParams.length;
+  }
+  if (hasCategoryFilter) {
+    if (categoryFilter === null) {
+      monthWhere += ' AND "categoryId" IS NULL';
+    } else {
+      monthParams.push(categoryFilter);
+      monthWhere += ' AND "categoryId" = $' + monthParams.length;
+    }
+  }
+
+  const monthlyRows = await prisma.$queryRawUnsafe(
+    'SELECT date_trunc(\'month\', "occurredAt") AS "month", "direction", SUM("amount")::text AS "total" FROM "CashLedgerEntry" WHERE ' +
+    monthWhere + ' GROUP BY 1, 2 ORDER BY 1 ASC',
+    ...monthParams
+  );
 
   const serialize = value => value.toString();
   res.json({
     from: req.query.from || null,
     to: req.query.to || null,
-    count: rows.length,
+    count: totalCount,
+    totalCount,
     operationalCount,
     income: serialize(income),
     expense: serialize(expense),
@@ -7948,10 +8005,9 @@ app.get("/admin/finance/report", requireAuth, allowRoles("OWNER", "ORDER_MANAGER
     net: serialize(income - expense),
     netLabel: "خالص جریان عملیاتی نقدی",
     nonOperatingMovements: Array.from(nonOperating.values()).map(item => ({
-      ...item,
-      total: serialize(item.total)
+      ...item, total: serialize(item.total)
     })),
-    entries: rows.map(row => ({
+    entries: pageRows.map(row => ({
       id: row.id,
       direction: row.direction,
       entryType: row.entryType,
@@ -7965,12 +8021,21 @@ app.get("/admin/finance/report", requireAuth, allowRoles("OWNER", "ORDER_MANAGER
       accountName: row.account?.name || "—"
     })),
     categories: Array.from(categories.values()).map(item => ({
-      ...item,
-      total: serialize(item.total)
-    }))
+      ...item, total: serialize(item.total)
+    })),
+    categoryOptions: categoryRows.map(row => ({ id: row.id, name: row.name })),
+    hasUncategorized,
+    monthly: monthlyRows.map(row => ({
+      month: row.month, direction: row.direction, total: String(row.total || "0")
+    })),
+    pagination: {
+      page, pageSize, totalCount,
+      totalPages: Math.ceil(totalCount / pageSize),
+      hasPrevious: page > 1,
+      hasNext: page * pageSize < totalCount
+    }
   });
 }));
-
 
 // ===== RADIN SUPPLIER AND PURCHASE DRAFT API =====
 

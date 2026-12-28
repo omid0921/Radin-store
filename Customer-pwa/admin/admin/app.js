@@ -6398,6 +6398,11 @@ async function financePage() {
         </tbody>
       </table>
     </div>
+    <div id="financeReportPagination" class="finance-report-pagination" style="display:flex;align-items:center;justify-content:center;gap:12px;padding:14px;flex-wrap:wrap">
+      <button type="button" id="financeReportPrev" disabled>قبلی</button>
+      <span id="financeReportPageInfo">صفحه ۱</span>
+      <button type="button" id="financeReportNext" disabled>بعدی</button>
+    </div>
   `;
   main.appendChild(panel);
 
@@ -6483,184 +6488,150 @@ async function financePage() {
   };
 
   panel.querySelector("#financeProfitLossRefresh").addEventListener("click", loadProfitLoss);
-  const render = () => {
-    if (!reportData) return;
+  let reportPage = 1;
+  const reportPageSize = 50;
+  const reportQueryParams = (page, pageSize) => {
+    const params = new URLSearchParams();
+    const from = panel.querySelector("#financeFrom").value;
+    const to = panel.querySelector("#financeTo").value;
     const direction = panel.querySelector("#financeDirection").value;
     const category = panel.querySelector("#financeCategory").value;
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
+    if (direction) params.set("direction", direction);
+    if (category) params.set("categoryId", category);
+    params.set("page", String(page));
+    params.set("pageSize", String(pageSize));
+    return params;
+  };
 
-    visibleEntries = reportData.entries.filter(row =>
-      (!direction || row.direction === direction) &&
-      (!category || (row.categoryId || "uncategorized") === category)
-    );
-
-    const nonOperatingTypes = new Set([
-      "OPENING_BALANCE",
-      "TRANSFER",
-      "CHEQUE_CLEARANCE",
-      "CHEQUE_EXPENSE_RECOVERY"
-    ]);
-
-    const operationalEntries = visibleEntries.filter(
-      x => !nonOperatingTypes.has(x.entryType)
-    );
-
-    const nonOperatingEntries = visibleEntries.filter(
-      x => nonOperatingTypes.has(x.entryType)
-    );
-
-    const income = operationalEntries
-      .filter(x => x.direction === "IN")
-      .reduce((n, x) => n + BigInt(x.amount), 0n);
-
-    const expense = operationalEntries
-      .filter(x => x.direction === "OUT")
-      .reduce((n, x) => n + BigInt(x.amount), 0n);
-
-    const refunds = operationalEntries
-      .filter(x => x.direction === "OUT" && x.entryType === "REFUND")
-      .reduce((n, x) => n + BigInt(x.amount), 0n);
-
+  const render = () => {
+    if (!reportData) return;
+    visibleEntries = reportData.entries || [];
+    const nonOperating = reportData.nonOperatingMovements || [];
+    const movementIn = nonOperating.filter(x => x.direction === "IN").reduce((n,x)=>n+BigInt(x.total||0),0n);
+    const movementOut = nonOperating.filter(x => x.direction === "OUT").reduce((n,x)=>n+BigInt(x.total||0),0n);
+    const refunds = BigInt(reportData.refunds || 0);
+    const income = BigInt(reportData.income || 0);
+    const expense = BigInt(reportData.expense || 0);
     const operatingExpense = expense - refunds;
-
-    const movementIn = nonOperatingEntries
-      .filter(x => x.direction === "IN")
-      .reduce((n, x) => n + BigInt(x.amount), 0n);
-
-    const movementOut = nonOperatingEntries
-      .filter(x => x.direction === "OUT")
-      .reduce((n, x) => n + BigInt(x.amount), 0n);
 
     panel.querySelector("#financeReportSummary").innerHTML = `
       <div><span>دریافت عملیاتی</span><strong>${money(income)}</strong></div>
       <div><span>هزینه عملیاتی بدون برگشت وجه</span><strong>${money(operatingExpense)}</strong></div>
       <div><span>برگشت وجه مشتریان</span><strong>${money(refunds)}</strong></div>
       <div><span>کل خروجی عملیاتی</span><strong>${money(expense)}</strong></div>
-      <div><span>خالص جریان عملیاتی نقدی با احتساب برگشت وجه</span><strong>${money(income - expense)}</strong></div>
-      <div><span>تعداد اسناد عملیاتی</span><strong>${operationalEntries.length.toLocaleString("fa-IR")}</strong></div>
+      <div><span>خالص جریان عملیاتی نقدی با احتساب برگشت وجه</span><strong>${money(income-expense)}</strong></div>
+      <div><span>تعداد اسناد عملیاتی</span><strong>${Number(reportData.operationalCount||0).toLocaleString("fa-IR")}</strong></div>
       <div><span>گردش غیرعملیاتی ورودی</span><strong>${money(movementIn)}</strong></div>
       <div><span>گردش غیرعملیاتی خروجی</span><strong>${money(movementOut)}</strong></div>
-      <div><span>تعداد گردش غیرعملیاتی</span><strong>${nonOperatingEntries.length.toLocaleString("fa-IR")}</strong></div>
+      <div><span>تعداد گردش غیرعملیاتی</span><strong>${nonOperating.reduce((n,x)=>n+Number(x.count||0),0).toLocaleString("fa-IR")}</strong></div>
     `;
 
-
     const monthMap = new Map();
-    for (const row of operationalEntries) {
-      const date = new Date(row.occurredAt);
+    for (const row of reportData.monthly || []) {
+      const date = new Date(row.month);
       if (Number.isNaN(date.getTime())) continue;
-      const key = date.getFullYear() + "-" + String(date.getMonth()+1).padStart(2,"0");
+      const key = date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0");
       if (!monthMap.has(key)) monthMap.set(key,{income:0n,expense:0n});
-      const bucket = monthMap.get(key);
-      if (row.direction === "IN") bucket.income += BigInt(row.amount || 0);
-      else bucket.expense += BigInt(row.amount || 0);
+      const bucket=monthMap.get(key);
+      if(row.direction==="IN") bucket.income+=BigInt(row.total||0);
+      else bucket.expense+=BigInt(row.total||0);
     }
-    const months = Array.from(monthMap.entries()).sort((a,b)=>a[0].localeCompare(b[0])).slice(-6);
-    const maxMonth = months.reduce((m,x)=>x[1].income>m?x[1].income:x[1].expense>m?x[1].expense:m,0n);
-    const pct = (value,max) => max>0n ? Math.max(1,Number(value*1000n/max)/10) : 0;
-    const monthlyBox = panel.querySelector("#financeMonthlyChart");
-    monthlyBox.innerHTML = months.length ? months.map(([key,v]) => {
+    const months=Array.from(monthMap.entries()).sort((a,b)=>a[0].localeCompare(b[0])).slice(-6);
+    const maxMonth=months.reduce((m,x)=>x[1].income>m?x[1].income:x[1].expense>m?x[1].expense:m,0n);
+    const pct=(value,max)=>max>0n?Math.max(1,Number(value*1000n/max)/10):0;
+    panel.querySelector("#financeMonthlyChart").innerHTML=months.length?months.map(([key,v])=>{
       const [year,month]=key.split("-").map(Number);
       const label=new Date(year,month-1,1).toLocaleDateString("fa-IR",{month:"short",year:"2-digit"});
       return '<div class="radin-finance-month-row"><span class="radin-finance-month-label">'+safe(label)+'</span><div class="radin-finance-month-bars"><div class="radin-finance-bar-line"><i class="income" style="width:'+pct(v.income,maxMonth)+'%"></i></div><div class="radin-finance-bar-line"><i class="expense" style="width:'+pct(v.expense,maxMonth)+'%"></i></div></div><span class="radin-finance-month-values"><b>'+money(v.income)+'</b><b>'+money(v.expense)+'</b></span></div>';
-    }).join("") : '<p class="muted">برای این بازه دادهٔ ماهانه‌ای وجود ندارد.</p>';
-    const categoryMap = new Map();
-    for (const row of operationalEntries) {
-      if (row.direction !== "OUT" || row.entryType === "REFUND") continue;
-      const name = row.categoryName || "بدون دسته";
-      categoryMap.set(name,(categoryMap.get(name)||0n)+BigInt(row.amount||0));
-    }
-    const topCategories = Array.from(categoryMap.entries()).sort((a,b)=>a[1]===b[1]?0:a[1]>b[1]?-1:1).slice(0,6);
-    const maxCategory = topCategories.reduce((m,x)=>x[1]>m?x[1]:m,0n);
-    panel.querySelector("#financeCategoryChart").innerHTML = topCategories.length ? topCategories.map(([name,value]) =>
-      '<div class="radin-finance-category-row"><div><span>'+safe(name)+'</span><strong>'+money(value)+' تومان</strong></div><div class="radin-finance-category-track"><i style="width:'+pct(value,maxCategory)+'%"></i></div></div>'
-    ).join("") : '<p class="muted">هزینهٔ دسته‌بندی‌شده‌ای در این بازه ثبت نشده است.</p>';
+    }).join(""):'<p class="muted">برای این بازه دادهٔ ماهانه‌ای وجود ندارد.</p>';
 
-    const body = panel.querySelector("#financeReportRows");
-    if (!visibleEntries.length) {
-      body.innerHTML = '<tr><td colspan="7">تراکنشی در این بازه پیدا نشد.</td></tr>';
-      return;
-    }
+    const topCategories=(reportData.categories||[]).filter(x=>x.direction==="OUT")
+      .sort((a,b)=>BigInt(a.total)===BigInt(b.total)?0:BigInt(a.total)>BigInt(b.total)?-1:1).slice(0,6);
+    const maxCategory=topCategories.reduce((m,x)=>BigInt(x.total)>m?BigInt(x.total):m,0n);
+    panel.querySelector("#financeCategoryChart").innerHTML=topCategories.length?topCategories.map(item=>
+      '<div class="radin-finance-category-row"><div><span>'+safe(item.categoryName)+'</span><strong>'+money(item.total)+' تومان</strong></div><div class="radin-finance-category-track"><i style="width:'+pct(BigInt(item.total),maxCategory)+'%"></i></div></div>'
+    ).join(""):'<p class="muted">هزینهٔ دسته‌بندی‌شده‌ای در این بازه ثبت نشده است.</p>';
 
-    body.innerHTML = visibleEntries.map(row => `
+    const body=panel.querySelector("#financeReportRows");
+    body.innerHTML=visibleEntries.length?visibleEntries.map(row=>`
       <tr>
-        <td>${safe(new Date(row.occurredAt).toLocaleDateString("fa-IR", { timeZone: "Asia/Tehran" }))}</td>
-        <td>${safe(row.description || "—")}</td>
-        <td>${safe(row.categoryName || "بدون دسته")}</td>
-        <td>${safe(row.accountName || "—")}</td>
-        <td>${row.direction === "IN" ? "ورودی" : "خروجی"}</td>
-        <td>${safe(entryTypeLabels[row.entryType] || row.entryType || "نامشخص")}</td>
+        <td>${safe(new Date(row.occurredAt).toLocaleDateString("fa-IR",{timeZone:"Asia/Tehran"}))}</td>
+        <td>${safe(row.description||"—")}</td>
+        <td>${safe(row.categoryName||"بدون دسته")}</td>
+        <td>${safe(row.accountName||"—")}</td>
+        <td>${row.direction==="IN"?"ورودی":"خروجی"}</td>
+        <td>${safe(entryTypeLabels[row.entryType]||row.entryType||"نامشخص")}</td>
         <td>${money(row.amount)}</td>
       </tr>
-    `).join("");
+    `).join(""):'<tr><td colspan="7">تراکنشی در این صفحه پیدا نشد.</td></tr>';
+
+    const p=reportData.pagination||{};
+    panel.querySelector("#financeReportPageInfo").textContent=
+      "صفحه "+Number(p.page||1).toLocaleString("fa-IR")+" از "+
+      Number(p.totalPages||0).toLocaleString("fa-IR")+" — "+
+      Number(p.totalCount||0).toLocaleString("fa-IR")+" سند";
+    panel.querySelector("#financeReportPrev").disabled=!p.hasPrevious;
+    panel.querySelector("#financeReportNext").disabled=!p.hasNext;
   };
 
-  const loadReport = async () => {
-    const from = panel.querySelector("#financeFrom").value;
-    const to = panel.querySelector("#financeTo").value;
-    if (from && to && from > to) {
-      alert("تاریخ شروع نباید بعد از تاریخ پایان باشد.");
-      return;
-    }
-
-    const params = new URLSearchParams();
-    if (from) params.set("from", from);
-    if (to) params.set("to", to);
-
-    const summary = panel.querySelector("#financeReportSummary");
-    summary.textContent = "در حال دریافت گزارش...";
-    try {
-      const result = await api("/admin/finance/report" +
-        (params.toString() ? "?" + params.toString() : ""));
-      reportData = result;
-      const select = panel.querySelector("#financeCategory");
-      const previous = select.value;
-      const categories = new Map();
-      for (const row of result.entries || []) {
-        const key = row.categoryId || "uncategorized";
-        categories.set(key, row.categoryName || "بدون دسته");
-      }
-      select.innerHTML = '<option value="">همه دسته‌ها</option>' +
-        Array.from(categories.entries()).map(([id, name]) =>
-          `<option value="${safe(id)}">${safe(name)}</option>`
-        ).join("");
-      if (categories.has(previous)) select.value = previous;
+  const loadReport = async ({resetPage=false}={}) => {
+    const from=panel.querySelector("#financeFrom").value;
+    const to=panel.querySelector("#financeTo").value;
+    if(from&&to&&from>to){alert("تاریخ شروع نباید بعد از تاریخ پایان باشد.");return;}
+    if(resetPage) reportPage=1;
+    const summary=panel.querySelector("#financeReportSummary");
+    summary.textContent="در حال دریافت گزارش...";
+    try{
+      const result=await api("/admin/finance/report?"+reportQueryParams(reportPage,reportPageSize).toString());
+      reportData=result;
+      const select=panel.querySelector("#financeCategory");
+      const previous=select.value;
+      const categories=new Map((result.categoryOptions||[]).map(item=>[item.id,item.name]));
+      if(result.hasUncategorized) categories.set("uncategorized","بدون دسته");
+      select.innerHTML='<option value="">همه دسته‌ها</option>'+
+        Array.from(categories.entries()).map(([id,name])=>`<option value="${safe(id)}">${safe(name)}</option>`).join("");
+      if(categories.has(previous)) select.value=previous;
       render();
-    } catch (error) {
-      summary.textContent = "دریافت گزارش ناموفق بود. اتصال سرور را بررسی کن.";
-      console.error("Finance report:", error);
+    }catch(error){
+      summary.textContent="دریافت گزارش ناموفق بود. اتصال سرور را بررسی کن.";
+      console.error("Finance report:",error);
     }
   };
 
-  panel.querySelector("#financeReportRefresh").addEventListener("click", loadReport);
-  panel.querySelector("#financeDirection").addEventListener("change", render);
-  panel.querySelector("#financeCategory").addEventListener("change", render);
+  panel.querySelector("#financeReportRefresh").addEventListener("click",()=>loadReport({resetPage:true}));
+  panel.querySelector("#financeDirection").addEventListener("change",()=>loadReport({resetPage:true}));
+  panel.querySelector("#financeCategory").addEventListener("change",()=>loadReport({resetPage:true}));
+  panel.querySelector("#financeReportPrev").addEventListener("click",()=>{if(reportPage>1){reportPage-=1;loadReport();}});
+  panel.querySelector("#financeReportNext").addEventListener("click",()=>{if(reportData?.pagination?.hasNext){reportPage+=1;loadReport();}});
 
-  panel.querySelector("#financeCsvBtn").addEventListener("click", () => {
-    if (!visibleEntries.length) {
-      alert("تراکنشی برای خروجی گرفتن وجود ندارد.");
-      return;
-    }
-    const cells = [
-      ["تاریخ","شرح","دسته","صندوق یا بانک","جهت","نوع سند","مبلغ تومان"],
-      ...visibleEntries.map(row => [
-        new Date(row.occurredAt).toISOString(),
-        row.description || "",
-        row.categoryName || "بدون دسته",
-        row.accountName || "",
-        row.direction === "IN" ? "ورودی" : "خروجی",
-        entryTypeLabels[row.entryType] || row.entryType || "نامشخص",
-        row.amount
-      ])
-    ];
-    const csv = "\uFEFF" + cells.map(line =>
-      line.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(",")
-    ).join("\r\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "radin-finance-report.csv";
-    link.click();
-    URL.revokeObjectURL(url);
+  panel.querySelector("#financeCsvBtn").addEventListener("click",async event=>{
+    const button=event.currentTarget;
+    const originalText=button.textContent;
+    button.disabled=true;button.textContent="در حال آماده‌سازی...";
+    try{
+      const allEntries=[];let page=1;let hasNext=true;
+      while(hasNext){
+        const result=await api("/admin/finance/report?"+reportQueryParams(page,100).toString());
+        allEntries.push(...(result.entries||[]));
+        hasNext=Boolean(result.pagination?.hasNext);page+=1;
+      }
+      if(!allEntries.length){alert("تراکنشی برای خروجی گرفتن وجود ندارد.");return;}
+      const cells=[
+        ["تاریخ","شرح","دسته","صندوق یا بانک","جهت","نوع سند","مبلغ تومان"],
+        ...allEntries.map(row=>[
+          new Date(row.occurredAt).toISOString(),row.description||"",row.categoryName||"بدون دسته",
+          row.accountName||"",row.direction==="IN"?"ورودی":"خروجی",
+          entryTypeLabels[row.entryType]||row.entryType||"نامشخص",row.amount
+        ])
+      ];
+      const csv="\uFEFF"+cells.map(line=>line.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+      const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+      const url=URL.createObjectURL(blob);const link=document.createElement("a");
+      link.href=url;link.download="radin-finance-report.csv";link.click();URL.revokeObjectURL(url);
+    }catch(error){alert("تهیه خروجی CSV ناموفق بود.");console.error("Finance report CSV:",error);}
+    finally{button.disabled=false;button.textContent=originalText;}
   });
 
   await loadReport();
