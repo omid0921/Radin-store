@@ -10440,7 +10440,7 @@ async function clubContentPage() {
   };
   const load = async () => {
     try {
-      const result = await api("/admin/club/content?page=" + page + "&pageSize=" + pageSize);
+      const result = await api("/admin/club/content?contentPage=" + page + "&contentPageSize=" + pageSize);
       el("ccList").innerHTML = result.items.length ? result.items.map(item => `
         <article class="panel" style="margin:10px 0">
           <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
@@ -10888,7 +10888,7 @@ async function clubPollsPage() {
   };
   const load=async()=>{
     try{
-      const data=await api("/admin/club/polls?page=" + page + "&pageSize=" + pageSize);
+      const data=await api("/admin/club/polls?pollsPage=" + page + "&pageSize=" + pageSize);
       el("pollList").innerHTML=data.items.length?data.items.map(p=>{
         const voteCounts=new Map((p.voteStats||[]).map(v=>[Number(v.optionIndex),Number(v.count)||0]));
         const total=Array.from(voteCounts.values()).reduce((sum,value)=>sum+value,0);
@@ -10991,7 +10991,7 @@ async function clubContestsPage() {
 
   const load = async () => {
     try {
-      const result = await api("/admin/club/contests?page=" + page + "&pageSize=" + pageSize);
+      const result = await api("/admin/club/contests?contestsPage=" + page + "&pageSize=" + pageSize);
       el("ctList").innerHTML = result.items.length ? result.items.map(item => `
         <article class="panel" style="margin:10px 0">
           <strong>${esc(item.title)}</strong>
@@ -11087,7 +11087,7 @@ async function clubFeedbackPage() {
   const el=id=>document.getElementById(id);
   async function load(){
     try{
-      const result=await api("/admin/club/feedback?page=" + page + "&pageSize=" + pageSize);
+      const result=await api("/admin/club/feedback?feedbackPage=" + page + "&pageSize=" + pageSize);
       el("cfList").innerHTML=result.items.length?result.items.map(x=>`
         <article class="panel" style="margin:12px 0">
           <strong>${esc(x.title)}</strong>
@@ -11320,7 +11320,7 @@ async function clubNewsPage() {
 
   async function load() {
     summary.innerHTML = "در حال دریافت اطلاعات...";
-    const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+    const params = new URLSearchParams({ newsPage: String(page), newsPageSize: String(pageSize) });
     const statusFilter = document.getElementById("clubNewsStatusFilter").value;
     const searchTerm = document.getElementById("clubNewsSearch").value.trim();
     if (statusFilter) params.set("status", statusFilter);
