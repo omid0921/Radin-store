@@ -6052,17 +6052,29 @@ async function financePageBase() {
     }
   };
 
+  let financeEntryRequestKey = null;
+  let financeEntryRequestSignature = null;
   $("financeEntryForm").onsubmit = async ev => {
     ev.preventDefault();
     const f = new FormData(ev.currentTarget);
     const data = Object.fromEntries(f.entries());
     data.amount = String(data.amount || "").replace(/[٬,\s]/g,"");
     if (!data.occurredAt) delete data.occurredAt;
+    const signature = JSON.stringify(data);
+    if (!financeEntryRequestKey || financeEntryRequestSignature !== signature) {
+      financeEntryRequestKey = crypto.randomUUID
+        ? crypto.randomUUID()
+        : "radin-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      financeEntryRequestSignature = signature;
+    }
+    data.idempotencyKey = financeEntryRequestKey;
 
     try {
       await api("/admin/finance/transactions", {
         method:"POST", body:JSON.stringify(data)
       });
+      financeEntryRequestKey = null;
+      financeEntryRequestSignature = null;
       ev.currentTarget.reset();
       showMessage("financeEntryMessage","تراکنش با موفقیت ثبت شد.");
       renderCategoryOptions();
