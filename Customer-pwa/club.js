@@ -4,7 +4,7 @@
   const api = (window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/$/, "");
   const area = document.getElementById("clubMemberArea");
   const money = value => window.RadinLocale.formatMoney(value);
-  const clubHistoryPages = { pointsHistory: 1, rewardRequests: 1, referrals: 1, referralCredits: 1 };
+  const clubHistoryPages = { loyaltyHistory: 1, pointsHistory: 1, rewardRequests: 1, referrals: 1, referralCredits: 1 };
   const clubHistoryPageSize = 20;
   const clubPager = (meta, key) => {
     const page = meta || {};
@@ -42,24 +42,12 @@
     document.getElementById("accountOpen")?.click();
   });
   document.getElementById("clubRefresh").addEventListener("click", load);
-
-  function progressCard(title, data, kind) {
-    const count = Number(data.completedPurchases || 0);
-    const target = count < 5 ? 5 : count < 50 ? 50 : 50;
-    const percent = count >= 50 ? 100 : Math.min(100, count / target * 100);
-    const current = Number(data.discountPercent || 0);
-    const next = count < 5 ? "۵٪ تخفیف" : count < 50
-      ? (kind === "retail" ? "۱۰٪ تخفیف" : "۵٪ تخفیف") : "بالاترین سطح تخفیف فعال است";
-    const remain = Number(data.purchasesToNextMilestone || 0);
-    return `<article class="club-member-card">
-      <div class="club-card-top"><span>${title}</span><b>✦ RADIN CLUB</b></div>
-      <div class="club-rate">${esc(current)}٪ <small>تخفیف فعلی</small></div>
-      <p>تعداد خریدهای تکمیل‌شده: <strong>${window.RadinLocale.formatNumber(count)}</strong></p>
-      <div class="club-progress"><i style="width:${percent}%"></i></div>
-      <div class="club-progress-caption">${count >= 50 ? "سطح ویژه شما فعال است" : `${window.RadinLocale.formatNumber(remain)} خرید تا ${next}`}</div>
-    </article>`;
-  }
-
+  area.addEventListener("click", event => {
+    const button = event.target.closest("[data-club-pager=\"loyaltyHistory\"]");
+    if (!button || button.disabled) return;
+    clubHistoryPages.loyaltyHistory = Math.max(1, clubHistoryPages.loyaltyHistory + (button.dataset.direction === "next" ? 1 : -1));
+    load();
+  });
 
   async function loadClubExtras(token) {
     const headers = {Authorization:"Bearer " + token};
@@ -274,30 +262,58 @@
   async function load() {
     const token = window.RadinCustomerAuth?.getToken();
     if (!token) {
-      area.innerHTML = `<div class="club-login-card"><div>♡</div><h3>عضویت شما منتظر شروع است</h3><p>وارد حساب کاربری شوید تا تعداد خریدهای تکمیل‌شده، تخفیف وفاداری و سوابق مزایایتان را ببینید.</p><button id="clubLoginInline" type="button">ورود یا ساخت حساب</button></div>`;
+      area.innerHTML = `<div class="club-login-card"><div>♡</div><h3>عضویت شما منتظر شروع است</h3><p>وارد حساب کاربری شوید تا اعتبار وفاداری بر مبنای سود واقعی فاکتور، امتیازها و هدیه‌هایتان را ببینید.</p><button id="clubLoginInline" type="button">ورود یا ساخت حساب</button></div>`;
       document.getElementById("clubLoginInline")?.addEventListener("click", () => document.getElementById("accountOpen")?.click());
       return;
     }
     area.innerHTML = '<div class="club-loading">در حال دریافت اطلاعات عضویت شما…</div>';
     try {
-      const response = await fetch(api + "/customer/club/loyalty", {
+      const response = await fetch(api + "/customer/club/loyalty?loyaltyPage=" + clubHistoryPages.loyaltyHistory + "&loyaltyPageSize=" + clubHistoryPageSize, {
         headers: {Authorization:"Bearer " + token}
       });
       if (response.status === 401) throw new Error("نشست شما پایان یافته است؛ دوباره وارد حساب شوید.");
       if (!response.ok) throw new Error("دریافت اطلاعات باشگاه با خطا روبه‌رو شد.");
       const data = await response.json();
-      const orders = Array.isArray(data.recentOrders) ? data.recentOrders : [];
+      const entries = Array.isArray(data.recentEntries) ? data.recentEntries : [];
+      const entryTypes = { CREDIT: "افزایش اعتبار", DEBIT: "اصلاح کاهشی اعتبار" };
       area.innerHTML = `
-        <div class="club-welcome"><span>کارت عضویت دیجیتال شما</span><strong>عضو ارزشمند خانواده رادین 🧡</strong><small>خریدهای تکمیل‌شده شما مبنای فعال شدن تخفیف‌ها هستند.</small></div>
-        <div class="club-member-grid">
-          ${progressCard("عضویت خرده‌فروشی",data.retail,"retail")}
-          ${progressCard("عضویت عمده‌فروشی",data.wholesale,"wholesale")}
+        <div class="club-welcome">
+          <span>کارت عضویت دیجیتال شما</span>
+          <strong>عضو ارزشمند خانواده رادین 🧡</strong>
+          <small>اعتبار وفاداری برای هر فاکتور جداگانه و پس از تحویل، بر مبنای سود واقعی همان فاکتور محاسبه می‌شود؛ بدون تخفیف پلکانی روی قیمت خرید.</small>
         </div>
-        <div class="club-savings"><span>مجموع تخفیف وفاداری ثبت‌شده</span><strong>${money(data.totalSavings)}</strong><small>این مبلغ از تخفیف‌های وفاداری سفارش‌های تکمیل‌شده محاسبه شده است.</small></div>
-        <div class="club-history"><h3>آخرین خریدهای واجد شرایط</h3>
-          ${orders.length ? orders.map(o => `<div class="club-history-row"><div><strong>فاکتور ${esc(o.orderNumber)}</strong><small>${o.isWholesaleOrder ? "عمده‌فروشی" : "خرده‌فروشی"} · ${o.deliveredAt ? window.RadinLocale.formatDate(o.deliveredAt) : "—"}</small></div><div><b>${money(o.totalAmount)}</b><small>${Number(o.loyaltyDiscountBps || 0)/100}٪ تخفیف · ${money(o.loyaltyDiscountAmount)}</small></div></div>`).join("") : '<p>هنوز خرید تکمیل‌شده‌ای برای نمایش ثبت نشده است.</p>'}
+        <div class="club-member-grid">
+          <article class="club-member-card">
+            <div class="club-card-top"><span>خرید خرده‌فروشی</span><b>RADIN CLUB</b></div>
+            <div class="club-rate">۲۰٪ <small>از سود واقعی فاکتور</small></div>
+            <p>پس از تحویل سفارش و قطعی‌شدن بهای تمام‌شده</p>
+          </article>
+          <article class="club-member-card">
+            <div class="club-card-top"><span>خرید عمده‌فروشی</span><b>RADIN CLUB</b></div>
+            <div class="club-rate">۱۰٪ <small>از سود واقعی فاکتور</small></div>
+            <p>محاسبه مستقل برای هر فاکتور عمده</p>
+          </article>
+        </div>
+        <div class="club-savings">
+          <span>خالص اعتبار وفاداری ثبت‌شده</span>
+          <strong>${money(data.netIssued)}</strong>
+          <small>اعتبار کسب‌شده پس از اصلاح‌های احتمالی مرجوعی‌ها؛ به اعتبار خرید حساب شما افزوده می‌شود.</small>
+        </div>
+        <div class="club-savings">
+          <span>اعتبار خرید قابل استفاده در سفارش</span>
+          <strong>${money(data.availableStoreCredit)}</strong>
+          <small>این موجودی شامل اعتبارهای خرید و وفاداری حساب شماست و هنگام ثبت سفارش قابل استفاده است.</small>
+        </div>
+        <div class="club-history">
+          <h3>گردش اعتبار وفاداری</h3>
+          ${entries.length ? entries.map(entry => `
+            <div class="club-history-row">
+              <div><strong>${entryTypes[entry.entryType] || esc(entry.entryType)}</strong><small>${esc(entry.description)}</small></div>
+              <b>${money(entry.amount)} تومان</b>
+            </div>`).join("") : '<p>هنوز اعتبار وفاداری برای شما ثبت نشده است. پس از تحویل نخستین فاکتور واجد شرایط، اعتبار در این بخش نمایش داده می‌شود.</p>'}
+          ${clubPager(data.pagination, "loyaltyHistory")}
         </div>`;
-        await loadClubExtras(token);
+      await loadClubExtras(token);
   } catch (error) {
       area.innerHTML = `<div class="club-error">${esc(error.message)}<p>پس از اتصال اینترنت یا ورود دوباره، اطلاعات را به‌روزرسانی کنید.</p></div>`;
     }
