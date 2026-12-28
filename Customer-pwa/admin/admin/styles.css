@@ -4052,6 +4052,7 @@ body:has(#main .products-intro)::after,body:has(#main .radin-orders-intro)::afte
 }
 
 /* RADIN ADMIN 194 — unified professional design system, presentation-only */
+.radin-admin-nav-symbol .admin-icon{width:24px;height:24px;display:block;stroke:currentColor;stroke-width:1.8}
 :root{--radin-ink:#2f241b;--radin-muted:#76695d;--radin-line:#e7d9c8;--radin-paper:#fffdf9;--radin-soft:#f8f2e9;--radin-accent:#b96f37;--radin-accent-deep:#754323;--radin-shadow:0 12px 30px rgba(62,43,26,.075)}
 body:has(.radin-admin-navigation){background:radial-gradient(ellipse at 92% 0%,rgba(226,181,125,.18),transparent 34%),radial-gradient(ellipse at 5% 22%,rgba(208,190,164,.16),transparent 30%),#f3eee6!important;color:var(--radin-ink)!important}
 body:has(.radin-admin-navigation) #app{max-width:1440px!important;margin:48px auto 0!important}
