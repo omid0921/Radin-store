@@ -11291,6 +11291,24 @@ async function clubNewsPage() {
           <button class="btn alt" id="clubNewsRefresh">به‌روزرسانی</button>
         </div>
       </div>
+      <form id="clubNewsFilters" class="row" style="gap:8px;flex-wrap:wrap;align-items:end">
+        <label>وضعیت خبر
+          <select id="clubNewsStatusFilter">
+            <option value="">همه وضعیت‌ها</option>
+            <option value="NEEDS_TRANSLATION">نیازمند ترجمه</option>
+            <option value="TRANSLATED">ترجمه‌شده</option>
+            <option value="PENDING_APPROVAL">آماده تأیید</option>
+            <option value="PUBLISHED">منتشرشده</option>
+            <option value="REJECTED">ردشده</option>
+            <option value="ARCHIVED">بایگانی‌شده</option>
+          </select>
+        </label>
+        <label style="flex:1;min-width:180px">جست‌وجو در عنوان، خلاصه یا لینک
+          <input id="clubNewsSearch" type="search" maxlength="200" placeholder="نام موضوع یا کلمه کلیدی">
+        </label>
+        <button class="btn" type="submit">اعمال فیلتر</button>
+        <button class="btn alt" id="clubNewsClearFilters" type="button">پاک‌کردن فیلتر</button>
+      </form>
       <p class="muted">هر بار حداکثر ۵۰ خبر در دسته‌های ۵تایی ترجمه می‌شود. هزینه مصرف مدل از اعتبار پیش‌پرداختی AI Gateway کسر می‌شود؛ خبرها فقط برای تأیید آماده می‌شوند و بدون تأیید مدیریت منتشر نخواهند شد.</p>
       <div id="clubNewsItems"></div>
     </section>`;
@@ -11302,8 +11320,13 @@ async function clubNewsPage() {
 
   async function load() {
     summary.innerHTML = "در حال دریافت اطلاعات...";
+    const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+    const statusFilter = document.getElementById("clubNewsStatusFilter").value;
+    const searchTerm = document.getElementById("clubNewsSearch").value.trim();
+    if (statusFilter) params.set("status", statusFilter);
+    if (searchTerm) params.set("q", searchTerm);
     const [data, automation] = await Promise.all([
-      api("/admin/club/news?page=" + page + "&pageSize=" + pageSize),
+      api("/admin/club/news?" + params.toString()),
       api("/admin/club/automation")
     ]);
 
@@ -11421,6 +11444,17 @@ async function clubNewsPage() {
     page=Math.max(1,page+(button.dataset.clubPage==="next"?1:-1));
     load().catch(e=>alert(e.message));
   });
+  document.getElementById("clubNewsFilters").addEventListener("submit", event => {
+    event.preventDefault();
+    page = 1;
+    load().catch(error => alert(error.message));
+  });
+  document.getElementById("clubNewsClearFilters").onclick = () => {
+    document.getElementById("clubNewsStatusFilter").value = "";
+    document.getElementById("clubNewsSearch").value = "";
+    page = 1;
+    load().catch(error => alert(error.message));
+  };
   document.getElementById("clubNewsRefresh").onclick = () => load().catch(e => alert(e.message));
 
   sourcesBox.onclick = async event => {
