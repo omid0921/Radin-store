@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractWeeklyGiftDescription, validateWeeklyAppreciation } from "../src/club-weekly-appreciation.js";
+import { extractWeeklyGiftDescription, validateWeeklyAppreciation, validateWeeklySpotlightTypeChange } from "../src/club-weekly-appreciation.js";
 
 test("requires explicit consent for weekly spotlight publication", () => {
   assert.throws(
@@ -66,4 +66,13 @@ test("extracts a gift description from the public weekly spotlight format", () =
 
 test("returns no gift description when the weekly spotlight has no gift marker", () => {
   assert.equal(extractWeeklyGiftDescription("یک متن تشکر ساده"), "");
+});
+
+test("prevents converting a weekly spotlight into another public content type", () => {
+  assert.throws(
+    () => validateWeeklySpotlightTypeChange("WEEKLY_SPOTLIGHT", "ARTICLE"),
+    error => error.status === 400
+  );
+  assert.equal(validateWeeklySpotlightTypeChange("WEEKLY_SPOTLIGHT", "WEEKLY_SPOTLIGHT"), true);
+  assert.equal(validateWeeklySpotlightTypeChange("ARTICLE", "WEEKLY_SPOTLIGHT"), true);
 });
