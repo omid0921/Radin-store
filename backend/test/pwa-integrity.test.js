@@ -573,5 +573,5 @@ test("Club fallback contests clearly disclose that practice questions award no p
   const source = readFileSync(resolve(pwaRoot, "club-contests.js"), "utf8");
   assert.match(source, /localOnly:true/);
   assert.match(source, /امتیاز یا جایزه‌ای ثبت نمی‌کنند/);
-  assert.match(source, /host\.innerHTML = practiceNotice \+ result\.items\.map/);
+  assert.match(source, /host\.innerHTML = practiceNotice \+ [\'"]<div class="radin-contest-grid">[\'"] \+ result\.items\.map/);
 });

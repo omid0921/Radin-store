@@ -18,6 +18,7 @@ const sections = [
   ["💡","نکته‌های کاربردی","club-tips","ترفندهای استفاده و نگهداری از گوشی و لوازم جانبی را یاد بگیر و عمر وسایلت را بیشتر کن.","https://images.pexels.com/photos/4195332/pexels-photo-4195332.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🎧","گجت‌های جذاب","club-gadgets","با گجت‌های کاربردی آشنا شو، امکاناتشان را ببین و در صورت موجود بودن، مشخصات و صفحه خریدشان را بررسی کن.","https://images.pexels.com/photos/8004015/pexels-photo-8004015.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🎯","مسابقه و سؤال","club-games","در پرسش‌ها و مسابقه‌های رادین شرکت کن، پاسخ‌هایت را ثبت کن و نتیجه را ببین.","https://images.pexels.com/photos/10019142/pexels-photo-10019142.jpeg?auto=compress&cs=tinysrgb&w=700"],
+  ["🏆","قهرمانان هفته","club-weekly","بهترین مشارکت‌ها و پیشنهادهای منتخب هفته را ببین؛ انتشار نام فقط با رضایت عضو انجام می‌شود.","https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🎁","پیشنهادهای ویژه","club-offers","پیشنهادهای مخصوص اعضا، تخفیف‌ها و شرایط استفاده از آن‌ها را دنبال کن.","https://images.pexels.com/photos/17794870/pexels-photo-17794870.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🤝","معرفی دوستان","club-referrals","دوستت را به رادین معرفی کن. پس از خرید واجد شرایط او، پاداش معرفی طبق قوانین باشگاه برایت ثبت می‌شود.","https://images.pexels.com/photos/4526419/pexels-photo-4526419.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["📊","نظرسنجی‌ها","club-polls","در نظرسنجی‌ها شرکت کن و به رادین کمک کن محصولات و خدمات بهتری ارائه دهد.","https://images.pexels.com/photos/7856670/pexels-photo-7856670.jpeg?auto=compress&cs=tinysrgb&w=700"],
@@ -166,6 +167,7 @@ async function openContentSection(item) {
   const base = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/+$/, "");
   const keywords = {
     "club-news": /خبر|news|rss|رویداد/i,
+    "club-weekly": /WEEKLY_SPOTLIGHT|قهرمان|منتخب هفته/i,
     "club-guides": /راهنما|guide|آموزش/i,
     "club-tips": /نکته|ترفند|tip|کاربردی/i,
     "club-gadgets": /گجت|gadget|معرفی محصول/i
@@ -182,11 +184,15 @@ async function openContentSection(item) {
     const all = Array.isArray(data.items) ? data.items : Array.isArray(data.content) ? data.content : [];
     const pattern = keywords[item[2]];
     const selected = all.filter(entry => pattern && pattern.test([entry.type,entry.title,entry.summary].join(" ")));
-    const articles = selected.length ? selected : (localArticles[item[2]] || []);
+    const articles = item[2] === "club-weekly"
+      ? selected
+      : (selected.length ? selected : (localArticles[item[2]] || []));
     const host = document.querySelector("#radinClubDetail section > div");
     if (!host) return;
     if (!articles.length) {
-      host.textContent = "هنوز مطلبی در این بخش ثبت نشده است.";
+      host.textContent = item[2] === "club-weekly"
+        ? "هنوز منتخب هفته‌ای پس از بررسی و تأیید مدیریت منتشر نشده است. به‌محض ثبت برگزیده‌های واقعی، همین‌جا نمایش داده می‌شوند. نام نمایشی اعضا فقط با رضایت آن‌ها منتشر خواهد شد."
+        : "هنوز مطلبی در این بخش ثبت نشده است.";
       return;
     }
     host.innerHTML = articles.map(entry => {
@@ -224,6 +230,7 @@ function renderContent(items) {
     card.dataset.radinDynamicContent = "1";
     const image = safeUrl(item.imageUrl);
     const titleText = String(item.title || "");
+    const typeLabel = item.type === "WEEKLY_SPOTLIGHT" ? "🏆 منتخب هفته" : (item.type || "مطلب باشگاه");
     const normalizedTitle = titleText.replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLowerCase();
     const fallbackImage = /پشتیبان|بک.?آپ|backup/.test(normalizedTitle)
       ? "https://images.pexels.com/photos/4032362/pexels-photo-4032362.jpeg?auto=compress&cs=tinysrgb&w=1000"
@@ -234,7 +241,7 @@ function renderContent(items) {
           : "https://images.pexels.com/photos/4195332/pexels-photo-4195332.jpeg?auto=compress&cs=tinysrgb&w=1000";
     const source = safeUrl(item.sourceUrl);
     card.innerHTML = `
-      <div class="club-content-visual"><img src="${escapeHtml(image || fallbackImage)}" data-fallback-src="${escapeHtml(fallbackImage)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async"><span>${escapeHtml(item.type || "مطلب باشگاه")}</span><h3>${escapeHtml(item.title)}</h3></div>
+      <div class="club-content-visual"><img src="${escapeHtml(image || fallbackImage)}" data-fallback-src="${escapeHtml(fallbackImage)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async"><span>${escapeHtml(typeLabel)}</span><h3>${escapeHtml(item.title)}</h3></div>
       <p>${escapeHtml(item.summary || "")}</p>
       <button type="button" data-open-radin-content>مطالعه توضیحات</button>`;
     const articleImage=card.querySelector(".club-content-visual img");

@@ -19,6 +19,7 @@ const CORE = [
   './live-monitor-refinement.css',
   './radin-catalog-showcase.css',
   './club-image-fallbacks.css',
+  './radin-club-experience.css',
   './radin-partnership-category-showcase.css',
   './assets/radin-live-monitor-art.svg',
   './storefront-redesign.css',
