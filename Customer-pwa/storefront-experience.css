@@ -359,6 +359,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 }
 
 
+/* Radin product sentiment controls */
+.product-reactions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 14px;padding-top:10px;border-top:1px solid rgba(128,91,54,.12)}
+.product-reaction{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:7px 11px;border:1px solid rgba(128,91,54,.18);border-radius:999px;background:linear-gradient(180deg,#fffefa,#fff7ed);color:#5d5145;font:inherit;font-size:12px;cursor:pointer;transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.product-reaction b{font-variant-numeric:tabular-nums;color:#8a6a4b}
+.product-reaction:hover{transform:translateY(-2px);border-color:#e6a45e;box-shadow:0 7px 18px rgba(151,101,47,.12)}
+.product-reaction.is-selected{border-color:#e28b36;background:linear-gradient(135deg,#fff0d9,#fffaf1);color:#8b4b12;box-shadow:inset 0 0 0 1px rgba(226,139,54,.12)}
+.product-reaction:disabled{opacity:.6;cursor:wait;transform:none}
+@media(prefers-reduced-motion:reduce){.product-reaction{transition:none}.product-reaction:hover{transform:none}}
+
+
 /* RADIN STOREFRONT — lively interaction layer */
 .radin-site-header{border-bottom-color:#eadbc9;box-shadow:0 9px 28px rgba(67,45,24,.075)}
 .radin-site-header .brand-mark{filter:drop-shadow(0 5px 10px rgba(123,75,37,.16));transition:transform .28s}
