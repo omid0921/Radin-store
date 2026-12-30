@@ -99,3 +99,35 @@ The next design pass should not add more decorative CSS. It should audit the act
 ## 8. Release and change log
 
 - 2026-12-31: Created this preservation register on the isolated design branch. Documentation only; no application code, production environment, database, accounting behavior or secrets changed.
+
+
+## 9. Detailed visual-architecture audit — 2026-12-31
+
+The first source-level audit confirms that the current visual gap is structural, not just a matter of colour preference:
+
+- `Customer-pwa/index.html` loads 17 separate stylesheets, including multiple overlapping storefront, header, catalog, club and visual-redesign layers.
+- `Customer-pwa/admin/admin/styles.css` is 8,958 lines on the design branch. It contains multiple successive redesign generations and repeated responsive overrides. The file is not a single coherent design system.
+- The admin stylesheet still contains many legacy visual treatments and later overrides, including dark navigation, gradient panels, decorative hero ornaments and duplicated club-content rules.
+- `storefront-experience.css` uses radial/linear decorative backgrounds and large rounded surfaces. The custom basket section adds more decorative circles, sparkles and layered gradient panels.
+- `radin-club-experience.css` introduces animated sparkles, floating symbols, gradient hero art and decorative glow. This conflicts with the intended premium, commercially credible direction.
+- PR #281 preview deployment itself succeeded at Cloudflare, but its verification step failed because the shared preview workflow incorrectly required invoice-specific `data-order-invoice` and QR assets from every PR. PR #287 fixes this safely: shared admin shell is always checked; QR assets are checked only for invoice-enabled builds. PR #287 was squash-merged to main as `e96e77a621785c5abbe504833481ba2a3a9ea10c`. It changes only the isolated preview workflow and retains the 503 API stub.
+
+## 10. Ten-stage execution plan and status
+
+1. **Preserve the product baseline** — completed in this register; retain all business rules, workflows and earlier feature decisions.
+2. **Audit CSS/HTML architecture and identify conflicts** — completed at source level; runtime visual review remains pending.
+3. **Repair isolated preview verification** — completed by merged PR #287; rerun PR #281 preview and verify its static assets.
+4. **Create a coherent design-token and typography foundation** — next implementation stage; do not add another decorative override layer.
+5. **Rebuild the storefront first impression** — header, hero, search, category hierarchy, product cards, trust/service information and responsive behavior; preserve all purchase flows.
+6. **Rebuild product discovery and product detail experience** — real product imagery, variants, stock/price clarity, filters, basket and checkout states.
+7. **Rebuild admin workspace shell and dashboard** — navigation, hierarchy, density, typography and operational priorities; preserve all eight store-management destinations and existing actions.
+8. **Refine each admin workspace** — products, categories, orders, returns, POS, baskets, pricing, suppliers, inventory, finance and club tools; presentation-only changes.
+9. **Refine customer club experience** — member journey, missions, rewards, contests, weekly spotlight, polls, referrals and feedback; preserve consent and real-prize rules.
+10. **Regression QA and release gate** — mobile and desktop, accessibility, empty/loading/error/success states, functional flows, performance, preview isolation and CI. No production merge/deploy or live migration without explicit approval.
+
+### Current implementation constraints
+
+- PR #281 currently has 24 commits and is 5 commits behind main. Do not merge it directly; first reconcile the branch with main in an isolated way and inspect conflicts.
+- PR #282 remains a draft based on PR #281 and is not merge-ready. Rebuild analytics/reactions on a clean main-based branch before review.
+- PR #283 remains open and separate. Its backend API is not deployed; the Pages preview disables API access; invoice signing remains inactive until a strong secret is configured securely.
+- The preview deployment is for visual/static inspection only. Never log in or attempt operational actions in it while the API stub is active.
