@@ -1,0 +1,133 @@
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+
+const VERSION = 1;
+
+export function buildInvoiceSnapshot(order) {
+  return {
+    version: VERSION,
+    orderNumber: String(order.orderNumber),
+    issuedAt: new Date(order.createdAt).toISOString(),
+    status: String(order.status),
+    paymentStatus: String(order.paymentStatus),
+    totalAmount: String(order.totalAmount),
+    items: [...(order.items || [])]
+      .sort((a, b) => String(a.id).localeCompare(String(b.id)))
+      .map((item) => ({
+        productTitle: String(item.productTitle),
+        variantTitle: String(item.variantTitle),
+        quantity: Number(item.quantity),
+        unitPrice: String(item.unitPrice),
+        lineTotal: String(item.lineTotal)
+      }))
+  };
+}
+
+export function hashInvoiceToken(token) {
+  return createHash("sha256").update(String(token)).digest("hex");
+}
+
+export function hashInvoiceSnapshot(snapshot) {
+  return createHash("sha256").update(JSON.stringify(snapshot)).digest("hex");
+}
+
+export function signInvoiceHash(contentHash, secret, orderId) {
+  if (!secret || String(secret).length < 32) {
+    throw new Error("RADIN_INVOICE_SIGNING_SECRET must contain at least 32 characters.");
+  }
+  return createHmac("sha256", secret)
+    .update(`radin-invoice:v${VERSION}:${orderId}:${contentHash}`)
+    .digest("hex");
+}
+
+export function verifyInvoiceSignature(contentHash, signature, secret, orderId) {
+  if (!/^[a-f0-9]{64}$/i.test(String(signature || ""))) return false;
+  try {
+    const expected = signInvoiceHash(contentHash, secret, orderId);
+    return timingSafeEqual(Buffer.from(expected, "hex"), Buffer.from(signature, "hex"));
+  } catch {
+    return false;
+  }
+}
+
+export function createInvoiceToken() {
+  return randomBytes(32).toString("base64url");
+}
+
+export function registerInvoiceVerificationRoutes(app, { prisma, requireAuth, allowRoles, asyncRoute }) {
+  app.post("/admin/orders/:id/invoice/sign", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
+    const secret = process.env.RADIN_INVOICE_SIGNING_SECRET?.trim();
+    if (!secret || secret.length < 32) {
+      return res.status(503).json({ message: "کلید امن امضای فاکتور هنوز در تنظیمات سرور ثبت نشده است." });
+    }
+
+    const order = await prisma.order.findUnique({
+      where: { id: req.params.id },
+      include: { items: true }
+    });
+    if (!order) return res.status(404).json({ message: "سفارش پیدا نشد." });
+    if (order.invoiceSignature) {
+      return res.status(409).json({ message: "این فاکتور قبلاً امضا شده است؛ برای حفظ سابقه، امضای مجدد خودکار مجاز نیست." });
+    }
+
+    const token = createInvoiceToken();
+    const snapshot = buildInvoiceSnapshot(order);
+    const contentHash = hashInvoiceSnapshot(snapshot);
+    const signature = signInvoiceHash(contentHash, secret, order.id);
+    const signedAt = new Date();
+
+    await prisma.order.update({
+      where: { id: order.id },
+      data: {
+        invoiceVerificationTokenHash: hashInvoiceToken(token),
+        invoiceContentHash: contentHash,
+        invoiceSignature: signature,
+        invoiceSignatureVersion: VERSION,
+        invoiceSignedAt: signedAt,
+        invoiceSignedById: req.staff.id
+      }
+    });
+
+    res.status(201).json({
+      orderNumber: order.orderNumber,
+      verificationPath: `/public/invoices/${token}`,
+      signedAt: signedAt.toISOString(),
+      signatureVersion: VERSION
+    });
+  }));
+
+  app.get("/public/invoices/:token", asyncRoute(async (req, res) => {
+    const token = String(req.params.token || "");
+    if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
+      return res.status(404).json({ message: "فاکتور معتبر پیدا نشد." });
+    }
+
+    const order = await prisma.order.findUnique({
+      where: { invoiceVerificationTokenHash: hashInvoiceToken(token) },
+      include: { items: true }
+    });
+    if (!order || !order.invoiceSignature || !order.invoiceContentHash || !order.invoiceSignedAt) {
+      return res.status(404).json({ message: "فاکتور معتبر پیدا نشد." });
+    }
+
+    const secret = process.env.RADIN_INVOICE_SIGNING_SECRET?.trim();
+    const snapshot = buildInvoiceSnapshot(order);
+    const currentHash = hashInvoiceSnapshot(snapshot);
+    const contentUnchanged = currentHash === order.invoiceContentHash;
+    const signatureValid = Boolean(secret) && verifyInvoiceSignature(
+      order.invoiceContentHash, order.invoiceSignature, secret, order.id
+    );
+
+    res.json({
+      valid: contentUnchanged && signatureValid,
+      orderNumber: order.orderNumber,
+      issuedAt: snapshot.issuedAt,
+      signedAt: order.invoiceSignedAt.toISOString(),
+      signatureVersion: order.invoiceSignatureVersion,
+      totalAmount: snapshot.totalAmount,
+      items: snapshot.items,
+      message: contentUnchanged && signatureValid
+        ? "امضای دیجیتال فاکتور معتبر است."
+        : "اعتبار امضای فاکتور تأیید نشد؛ اطلاعات ممکن است تغییر کرده باشد."
+    });
+  }));
+}
