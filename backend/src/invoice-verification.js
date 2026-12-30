@@ -58,8 +58,16 @@ export function hashInvoiceToken(token) {
   return createHash("sha256").update(String(token)).digest("hex");
 }
 
+function canonicalJson(value) {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
 export function hashInvoiceSnapshot(snapshot) {
-  return createHash("sha256").update(JSON.stringify(snapshot)).digest("hex");
+  return createHash("sha256").update(canonicalJson(snapshot)).digest("hex");
 }
 
 export function signInvoiceHash(contentHash, secret, orderId) {
