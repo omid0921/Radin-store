@@ -5,7 +5,7 @@ import { calculateComboAvailability, calculateComboLineAllocations, calculateCom
 import { applyLoyaltyDiscount } from "./loyalty.js";
 import "dotenv/config";
 import { getClientIp } from "./client-ip.js";
-import { validateWeeklyAppreciation } from "./club-weekly-appreciation.js";
+import { extractWeeklyGiftDescription, validateWeeklyAppreciation } from "./club-weekly-appreciation.js";
 import { isTrustedPagesProxyRequest } from "./pages-proxy-auth.js";
 import multer from "multer";
 import { inspectProductImage } from "./product-image-validation.js";
@@ -13623,7 +13623,7 @@ app.get("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(asyn
 app.post("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
   const input = clubContentSchema.parse(req.body);
   const bodyForGiftCheck = String(input.body || "");
-  const listedGift = bodyForGiftCheck.match(/🎁\s*قدردانی رادین:\s*([^\r\n]+)/u)?.[1]?.trim() || "";
+  const listedGift = extractWeeklyGiftDescription(bodyForGiftCheck);
   validateWeeklyAppreciation({ ...input, giftDescription: input.giftDescription ?? listedGift, requireConsent: true });
   const { consentConfirmed, giftDescription, giftConfirmed, ...contentInput } = input;
   const data = clubContentData(contentInput);
@@ -13638,7 +13638,7 @@ app.patch("/admin/club/content/:id", requireAuth, allowRoles("OWNER"), asyncRout
   const current = await prisma.clubContent.findUnique({ where: { id: req.params.id } });
   if (!current) throw Object.assign(new Error("محتوا پیدا نشد."), { status: 404 });
   const bodyForGiftCheck = String(input.body ?? current.body ?? "");
-  const listedGift = bodyForGiftCheck.match(/🎁\s*قدردانی رادین:\s*([^\r\n]+)/u)?.[1]?.trim() || "";
+  const listedGift = extractWeeklyGiftDescription(bodyForGiftCheck);
   validateWeeklyAppreciation({
     ...current, ...input,
     giftDescription: input.giftDescription ?? listedGift,
