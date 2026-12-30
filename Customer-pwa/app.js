@@ -134,6 +134,7 @@ async function loadData(){
   }
 
   showCatalog(categories,products,comboBaskets,comboBasketFolders);
+  loadProductReactionData();
   $('#apiStatus').textContent='اتصال به فروشگاه برقرار است';
   $('#apiStatus').className='status ok';
   setMessage(products.length?'':'هنوز محصول فعالی در فروشگاه ثبت نشده است.',!products.length);
@@ -538,6 +539,71 @@ function productGalleryImages(product){
  const candidates=isAkoModel?[primary]:[primary,...(Array.isArray(product?.images)?product.images:[])];
  return [...new Set(candidates.filter(url=>typeof url==='string').map(url=>url.trim()).filter(Boolean))].slice(0,5);
 }
+function analyticsBrowserIds(){
+ const makeId=()=>window.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return (ch==='x'?r:(r&3|8)).toString(16);});
+ let visitorId='',sessionId='';
+ try{
+  visitorId=localStorage.getItem('radin-analytics-visitor-v1')||'';
+  if(!/^[a-f0-9-]{32,40}$/i.test(visitorId)){visitorId=makeId();localStorage.setItem('radin-analytics-visitor-v1',visitorId);}
+  sessionId=sessionStorage.getItem('radin-analytics-session-v1')||'';
+  if(!/^[a-f0-9-]{32,40}$/i.test(sessionId)){sessionId=makeId();sessionStorage.setItem('radin-analytics-session-v1',sessionId);}
+ }catch{return null;}
+ return {visitorId,sessionId};
+}
+function sendRadinAnalytics(eventType='PAGE_VIEW',productId=null){
+ if(!apiBase)return;
+ const ids=analyticsBrowserIds();if(!ids)return;
+ fetch(apiBase+'/public/analytics/event',{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({...ids,eventType,productId,path:productId?'/product/'+encodeURIComponent(productId):location.pathname}),
+  keepalive:true,credentials:'omit'
+ }).catch(()=>{});
+}
+async function loadProductReactionData(){
+ if(!apiBase)return;
+ try{
+  const token=window.RadinCustomerAuth?.getToken();
+  const [countsResponse,mineResponse]=await Promise.all([
+   fetchApiGet(apiBase+'/public/product-reactions'),
+   token?fetchApiGet(apiBase+'/customer/product-reactions/mine',{headers:{Authorization:'Bearer '+token}}).catch(()=>null):Promise.resolve(null)
+  ]);
+  if(countsResponse?.ok){const data=await countsResponse.json();state.productReactionCounts=data&&typeof data==='object'?data:{};}
+  if(mineResponse?.ok){const rows=await mineResponse.json();state.productMyVotes=Object.fromEntries((Array.isArray(rows)?rows:[]).map(x=>[x.productId,x.value]));}
+  renderProducts();
+ }catch(error){console.warn('دریافت آمار واکنش محصولات انجام نشد:',error);}
+}
+document.addEventListener('click',async event=>{
+ const reactionButton=event.target.closest('[data-product-reaction][data-product-id]');
+ if(reactionButton){
+  const productId=reactionButton.dataset.productId;
+  const value=reactionButton.dataset.productReaction;
+  const token=window.RadinCustomerAuth?.getToken();
+  if(!token){setMessage('برای ثبت پسندیدم یا نپسندیدم، ابتدا وارد حساب کاربری شو.');return;}
+  reactionButton.disabled=true;
+  try{
+   const response=await fetch(apiBase+'/customer/products/'+encodeURIComponent(productId)+'/reactions',{
+    method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+    body:JSON.stringify({value})
+   });
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(result.message||'ثبت رأی انجام نشد.');
+   state.productReactionCounts[productId]={likes:Number(result.likes||0),dislikes:Number(result.dislikes||0)};
+   state.productMyVotes[productId]=result.myVote||value;
+   renderProducts();
+   setMessage('رأی تو برای این محصول ثبت شد ❤️');
+   setTimeout(()=>setMessage('',false),2600);
+  }catch(error){setMessage(error.message||'ثبت رأی انجام نشد.');}
+  finally{reactionButton.disabled=false;}
+  return;
+ }
+ const productTrigger=event.target.closest('[data-detail-product],[data-gallery-product]');
+ if(productTrigger){
+  const productId=productTrigger.dataset.detailProduct||productTrigger.dataset.galleryProduct;
+  if(productId)sendRadinAnalytics('PRODUCT_VIEW',productId);
+ }
+});
+sendRadinAnalytics('PAGE_VIEW');
+
 function renderProducts(){
  const q=normalizeSearchText($('#search').value);
  const cat=state.categoryViewId;
