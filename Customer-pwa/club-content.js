@@ -226,6 +226,7 @@ function renderContent(items) {
     card.dataset.radinDynamicContent = "1";
     const image = safeUrl(item.imageUrl);
     const titleText = String(item.title || "");
+    const typeLabel = item.type === "WEEKLY_SPOTLIGHT" ? "🏆 منتخب هفته" : (item.type || "مطلب باشگاه");
     const normalizedTitle = titleText.replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLowerCase();
     const fallbackImage = /پشتیبان|بک.?آپ|backup/.test(normalizedTitle)
       ? "https://images.pexels.com/photos/4032362/pexels-photo-4032362.jpeg?auto=compress&cs=tinysrgb&w=1000"
@@ -236,7 +237,7 @@ function renderContent(items) {
           : "https://images.pexels.com/photos/4195332/pexels-photo-4195332.jpeg?auto=compress&cs=tinysrgb&w=1000";
     const source = safeUrl(item.sourceUrl);
     card.innerHTML = `
-      <div class="club-content-visual"><img src="${escapeHtml(image || fallbackImage)}" data-fallback-src="${escapeHtml(fallbackImage)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async"><span>${escapeHtml(item.type || "مطلب باشگاه")}</span><h3>${escapeHtml(item.title)}</h3></div>
+      <div class="club-content-visual"><img src="${escapeHtml(image || fallbackImage)}" data-fallback-src="${escapeHtml(fallbackImage)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async"><span>${escapeHtml(typeLabel)}</span><h3>${escapeHtml(item.title)}</h3></div>
       <p>${escapeHtml(item.summary || "")}</p>
       <button type="button" data-open-radin-content>مطالعه توضیحات</button>`;
     const articleImage=card.querySelector(".club-content-visual img");
