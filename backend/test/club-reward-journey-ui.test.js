@@ -27,3 +27,14 @@ test("member journey has responsive milestone styling and refreshed PWA cache ke
   assert.match(worker, /club\.js\?v=20261231-club-journey-missions-05/);
   assert.match(worker, /radin-customer-v155-club-mission-progress/);
 });
+
+
+test("member journey celebrates only a newly crossed real reward milestone", () => {
+  assert.match(club, /crossedNewMilestone/);
+  assert.match(club, /earnedTotal > Number\(previous\.earnedTotal\)/);
+  assert.match(club, /reachedThreshold > Number\(previous\.reachedThreshold\)/);
+  assert.match(club, /club-journey-celebration/);
+  assert.match(club, /aria-live", "polite"/);
+  assert.match(css, /@keyframes club-journey-celebration-in/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+});
