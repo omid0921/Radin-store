@@ -59,7 +59,7 @@ test("allows archiving a spotlight without reconfirming a previously listed gift
 
 test("extracts a gift description from the public weekly spotlight format", () => {
   assert.equal(
-    extractWeeklyGiftDescription("متن معرفی\\n\\n🎁 قدردانی رادین: کارت هدیه واقعی\\n\\nپایان"),
+    extractWeeklyGiftDescription("متن معرفی\n\n🎁 قدردانی رادین: کارت هدیه واقعی\n\nپایان"),
     "کارت هدیه واقعی"
   );
 });
