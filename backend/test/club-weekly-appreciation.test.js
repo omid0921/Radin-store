@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractWeeklyGiftDescription, validateWeeklyAppreciation, validateWeeklySpotlightTypeChange } from "../src/club-weekly-appreciation.js";
+import { buildWeeklyModerationAuditData, extractWeeklyGiftDescription, validateWeeklyAppreciation, validateWeeklySpotlightTypeChange } from "../src/club-weekly-appreciation.js";
 
 test("requires explicit consent for weekly spotlight publication", () => {
   assert.throws(
@@ -75,4 +75,44 @@ test("prevents converting a weekly spotlight into another public content type", 
   );
   assert.equal(validateWeeklySpotlightTypeChange("WEEKLY_SPOTLIGHT", "WEEKLY_SPOTLIGHT"), true);
   assert.equal(validateWeeklySpotlightTypeChange("ARTICLE", "WEEKLY_SPOTLIGHT"), true);
+});
+
+
+test("weekly moderation audit records the manager's explicit confirmations", () => {
+  const audit = buildWeeklyModerationAuditData({
+    contentId: "spotlight-1",
+    staffId: "staff-1",
+    action: "PUBLISHED",
+    consentConfirmed: true,
+    giftConfirmed: true,
+    giftDescription: "  کارت هدیه  "
+  });
+  assert.deepEqual(audit, {
+    contentId: "spotlight-1",
+    staffId: "staff-1",
+    action: "PUBLISHED",
+    consentConfirmed: true,
+    giftConfirmed: true,
+    giftDescription: "کارت هدیه"
+  });
+});
+
+test("weekly moderation audit rejects missing actors, content, and unknown actions", () => {
+  assert.throws(() => buildWeeklyModerationAuditData({ staffId: "staff-1", action: "CREATED" }), {status:400});
+  assert.throws(() => buildWeeklyModerationAuditData({ contentId: "spotlight-1", action: "CREATED" }), {status:400});
+  assert.throws(() => buildWeeklyModerationAuditData({ contentId: "spotlight-1", staffId: "staff-1", action: "DELETE" }), {status:400});
+});
+
+test("weekly moderation audit normalizes confirmations and empty gift descriptions", () => {
+  const audit = buildWeeklyModerationAuditData({
+    contentId: "spotlight-2",
+    staffId: "staff-2",
+    action: "UPDATED",
+    consentConfirmed: "yes",
+    giftConfirmed: 1,
+    giftDescription: "   "
+  });
+  assert.equal(audit.consentConfirmed, false);
+  assert.equal(audit.giftConfirmed, false);
+  assert.equal(audit.giftDescription, null);
 });
