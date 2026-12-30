@@ -10936,3 +10936,190 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
     padding: 9px;
   }
 }
+
+
+/* RADIN FLUENT — DASHBOARD, CLUB ADMIN & FINANCIAL REPORTS */
+#main .radin-command-hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid #e5ece2;border-radius:22px;
+  background:linear-gradient(118deg,#fff 0%,#f7faf4 62%,#eef5eb 100%);
+  box-shadow:0 12px 34px rgba(45,68,45,.055)
+}
+#main .radin-command-eyebrow{letter-spacing:.02em;color:#71806f;font-weight:800}
+#main .radin-command-stats{gap:12px}
+#main .radin-metric-card{
+  min-width:0;border:1px solid #e7ede4;border-radius:16px;
+  background:linear-gradient(160deg,#fff,#fbfdf9);
+  box-shadow:0 5px 18px rgba(45,68,45,.035)
+}
+#main .radin-metric-top{gap:8px;align-items:center}
+#main .radin-metric-card strong,
+#main .radin-recent-amount{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#main .radin-command-workspace,
+#main .radin-command-priorities,
+#main .radin-command-shortcuts,
+#main .radin-command-recent{
+  min-width:0;border:1px solid #e7ede4;border-radius:18px;
+  background:#fff;box-shadow:0 7px 24px rgba(45,68,45,.035)
+}
+#main .radin-priority-list{gap:9px}
+#main .radin-priority-item{
+  min-width:0;border:1px solid #edf1e9;border-radius:12px;background:#fbfcfa
+}
+#main .radin-shortcut-grid{gap:10px}
+#main .radin-shortcut{
+  min-width:0;min-height:84px;border:1px solid #e8eee5;border-radius:14px;
+  background:linear-gradient(145deg,#fff,#f8faf6);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease
+}
+#main .radin-shortcut:hover{transform:translateY(-2px);border-color:#cbdcc7;box-shadow:0 8px 18px rgba(45,68,45,.07)}
+#main .radin-recent-order{
+  min-width:0;border-bottom:1px solid #edf1eb;gap:12px;padding:12px 4px
+}
+#main .radin-command-error,
+#main .radin-command-empty{border-radius:12px;overflow-wrap:anywhere}
+#main .finance-report-panel{
+  min-width:0;padding:clamp(16px,2.2vw,26px);border:1px solid #e4ebe1;
+  border-radius:20px;background:linear-gradient(155deg,#fff,#fbfdf9);
+  box-shadow:0 9px 28px rgba(45,68,45,.045)
+}
+#main .finance-report-head{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding-bottom:16px;border-bottom:1px solid #edf1ea
+}
+#main .finance-report-head h2{margin:0;color:#263b2b;letter-spacing:-.02em}
+#main .finance-report-head p{margin:6px 0 0;color:#718071;line-height:1.9}
+#main .finance-report-filters{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;
+  align-items:end;gap:12px;margin:17px 0
+}
+#main .finance-report-filters label{display:grid;gap:7px;min-width:0;color:#586b5a;font-size:12px;font-weight:750}
+#main .finance-report-filters input{width:100%;min-height:44px;border:1px solid #dfe8dc;border-radius:11px;padding:9px 11px;background:#fff}
+#main .finance-report-filters button{min-height:44px;white-space:nowrap}
+#main #statementsMessage{padding:11px 13px;border-radius:11px;background:#f6f9f4;line-height:1.9}
+#main .radin-statement-analytics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+#main .radin-statement-chart{
+  min-width:0;padding:16px;border:1px solid #e7ede4;border-radius:16px;background:#fff;
+  box-shadow:0 5px 18px rgba(45,68,45,.03)
+}
+#main .radin-statement-chart h3{margin:0 0 5px;color:#334b37}
+#main .radin-statement-chart>p{margin:0 0 13px;color:#788477;font-size:12px;line-height:1.8}
+#main .radin-statement-bars{display:grid;gap:10px}
+#main .radin-statement-bar-row{display:grid;grid-template-columns:minmax(74px,.7fr) minmax(0,2fr);align-items:center;gap:10px}
+#main .radin-statement-bar-track{height:11px;overflow:hidden;border-radius:99px;background:#edf2ea}
+#main .radin-statement-bar-track>span{display:block;height:100%;border-radius:inherit}
+#main .finance-report-summary{min-width:0;border:1px solid #e8eee5;border-radius:15px;background:#fff}
+#main .radin-statement-balance-check{padding:12px 14px;border-radius:12px;line-height:1.9}
+#main:has(#clubContentForm) .panel,
+#main:has(#cpRuleForm) .panel,
+#main:has(#pollForm) .panel,
+#main:has(#contestForm) .panel,
+#main:has(#clubAutomationForm) .panel,
+#main:has(#referralSettingsForm) .panel,
+#main:has(#clubReferralFilters) .panel,
+#main:has(#cfList) .panel{
+  min-width:0;border:1px solid #e5ece2;border-radius:18px;
+  background:linear-gradient(155deg,#fff,#fcfdfb);
+  box-shadow:0 7px 22px rgba(45,68,45,.035)
+}
+#main:has(#clubContentForm) h2,
+#main:has(#cpRuleForm) h2,
+#main:has(#pollForm) h2,
+#main:has(#contestForm) h2,
+#main:has(#clubAutomationForm) h2,
+#main:has(#referralSettingsForm) h2{color:#2d4432;letter-spacing:-.015em}
+#main:has(#clubContentForm) form,
+#main:has(#cpRuleForm) form,
+#main:has(#pollForm) form,
+#main:has(#contestForm) form,
+#main:has(#referralSettingsForm) form{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;
+  align-items:end;min-width:0
+}
+#main:has(#clubContentForm) form>label,
+#main:has(#cpRuleForm) form>label,
+#main:has(#pollForm) form>label,
+#main:has(#contestForm) form>label,
+#main:has(#referralSettingsForm) form>label{
+  display:grid;gap:6px;min-width:0;color:#586b5a;font-size:12px;font-weight:760;line-height:1.8
+}
+#main:has(#clubContentForm) form>input,
+#main:has(#clubContentForm) form>select,
+#main:has(#clubContentForm) form>textarea,
+#main:has(#cpRuleForm) form>input,
+#main:has(#cpRuleForm) form>select,
+#main:has(#cpRuleForm) form>textarea,
+#main:has(#pollForm) form>input,
+#main:has(#pollForm) form>select,
+#main:has(#pollForm) form>textarea,
+#main:has(#contestForm) form>input,
+#main:has(#contestForm) form>select,
+#main:has(#contestForm) form>textarea,
+#main:has(#referralSettingsForm) form>input,
+#main:has(#referralSettingsForm) form>select{
+  width:100%;min-width:0;min-height:43px;border:1px solid #dfe8dc;
+  border-radius:11px;padding:10px 12px;background:#fff
+}
+#main:has(#clubContentForm) form>textarea,
+#main:has(#cpRuleForm) form>textarea,
+#main:has(#pollForm) form>textarea,
+#main:has(#contestForm) form>textarea{min-height:94px;resize:vertical}
+#main:has(#clubContentForm) form>button,
+#main:has(#cpRuleForm) form>button,
+#main:has(#pollForm) form>button,
+#main:has(#contestForm) form>button,
+#main:has(#referralSettingsForm) form>button{min-height:44px;align-self:end}
+#main:has(#clubContentForm) #ccBody,
+#main:has(#clubContentForm) #ccSummary,
+#main:has(#clubContentForm) #ccImagePreview,
+#main:has(#clubContentForm) #ccMessage,
+#main:has(#clubContentForm) #ccList,
+#main:has(#cpRuleForm) #cpRules,
+#main:has(#cpRuleForm) #cpRewards,
+#main:has(#cpRuleForm) #cpRequests,
+#main:has(#cpRuleForm) #cpEntries,
+#main:has(#pollForm) #pollList,
+#main:has(#contestForm) #ctList,
+#main:has(#clubAutomationForm) #clubAutomationRuns,
+#main:has(#clubReferralFilters) #clubReferralList,
+#main:has(#cfList) #cfList{min-width:0;overflow-wrap:anywhere}
+#main .radin-content-image-preview{max-width:100%;padding:12px;border:1px solid #e5ece2;border-radius:13px;background:#f8faf6}
+#main .radin-content-image-preview img{display:block;max-width:100%;max-height:240px;object-fit:contain;border-radius:9px}
+#main:has(#clubAutomationForm) #clubAutomationForm{
+  padding:14px;border:1px solid #e8eee5;border-radius:14px;background:#f9fbf7
+}
+#main:has(#clubAutomationForm) #clubAutomationSettingsForm{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px
+}
+#main:has(#clubAutomationForm) #clubAutomationSettingsForm label{
+  display:flex;align-items:center;gap:9px;min-width:0;padding:11px 12px;
+  border:1px solid #e5ece2;border-radius:11px;background:#fff;line-height:1.8
+}
+#main:has(#clubAutomationForm) #clubAutomationSettingsForm input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;accent-color:#527c55}
+#main:has(#clubReferralFilters) #clubReferralCounts{padding:11px 13px;border-radius:11px;background:#f5f9f3;line-height:1.9}
+#main:has(#clubReferralFilters) #clubReferralFilters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end;gap:12px}
+#main:has(#clubReferralFilters) #clubReferralFilters label{display:grid;gap:6px;min-width:0}
+#main:has(#clubReferralFilters) #clubReferralFilters input,
+#main:has(#clubReferralFilters) #clubReferralFilters select{min-height:43px;min-width:0;width:100%}
+#main:has(#cfList) #cfList article.panel{padding:16px;border-radius:14px;background:#fff}
+@media(max-width:760px){
+  #main .radin-statement-analytics{grid-template-columns:minmax(0,1fr)}
+  #main .finance-report-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #main .finance-report-filters button{grid-column:1/-1;width:100%}
+  #main:has(#clubReferralFilters) #clubReferralFilters{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  #main:has(#clubContentForm) form,
+  #main:has(#cpRuleForm) form,
+  #main:has(#pollForm) form,
+  #main:has(#contestForm) form,
+  #main:has(#referralSettingsForm) form,
+  #main:has(#clubAutomationForm) #clubAutomationSettingsForm{grid-template-columns:minmax(0,1fr)}
+  #main .finance-report-filters{grid-template-columns:minmax(0,1fr)}
+  #main .finance-report-filters button{grid-column:auto}
+  #main .finance-report-panel{padding:14px;border-radius:15px}
+  #main .radin-statement-chart{padding:13px}
+  #main .radin-statement-bar-row{grid-template-columns:minmax(0,1fr);gap:5px}
+}
+@media(prefers-reduced-motion:reduce){
+  #main .radin-shortcut{transition:none}
+}
