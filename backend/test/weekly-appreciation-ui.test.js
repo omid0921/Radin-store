@@ -10,6 +10,10 @@ const start = source.indexOf("async function weeklyAppreciationPage()");
 const end = source.indexOf("async function clubContentPage()", start);
 assert.ok(start >= 0 && end > start, "weekly appreciation admin page must exist");
 const page = source.slice(start, end);
+const contentStart = source.indexOf("async function clubContentPage()");
+const contentEnd = source.indexOf("async function clubPointsPage()", contentStart);
+assert.ok(contentStart >= 0 && contentEnd > contentStart, "club content editor must exist");
+const contentPage = source.slice(contentStart, contentEnd);
 
 test("weekly appreciation candidate list uses server pagination", () => {
   assert.match(page, /feedbackPage=\$\{candidatePage\}&feedbackPageSize=\$\{candidatePageSize\}/);
@@ -25,8 +29,9 @@ test("weekly appreciation candidate selection is handled once by delegation", ()
 });
 
 test("generic club content editor requires explicit consent for weekly spotlights", () => {
-  assert.match(page, /id="ccWeeklyConsentWrap"/);
-  assert.match(page, /id="ccWeeklyConsent" type="checkbox"/);
-  assert.match(page, /consentConfirmed: el\("ccWeeklyConsent"\)\.checked/);
-  assert.match(page, /syncWeeklyConsent\(\)/);
+  assert.match(contentPage, /id="ccWeeklyConsentWrap"/);
+  assert.match(contentPage, /id="ccWeeklyConsent" type="checkbox"/);
+  assert.match(contentPage, /consentConfirmed: el\("ccWeeklyConsent"\)\.checked/);
+  assert.match(contentPage, /syncWeeklyConsent\(\)/);
+  assert.match(contentPage, /giftConfirmed: el\("ccWeeklyGiftConfirmed"\)\.checked/);
 });
