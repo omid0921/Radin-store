@@ -1,5 +1,5 @@
-const CACHE = 'radin-customer-v151-premium-design';
-const RUNTIME = 'radin-customer-runtime-v33';
+const CACHE = 'radin-customer-v152-premium-detail';
+const RUNTIME = 'radin-customer-runtime-v34';
 
 const CORE = [
   './',
@@ -8,7 +8,7 @@ const CORE = [
   './radin-photo-banners.css',
   './radin-visual-redesign.css',
   './radin-2026-photo-editorial.css',
-  './radin-2026-photo-editorial.css?v=143',
+  './radin-2026-photo-editorial.css?v=144',
   './radin-search-refinement.css',
   './radin-search-refinement.css?v=137',
   './assets/radin-homepage-atmosphere.svg',

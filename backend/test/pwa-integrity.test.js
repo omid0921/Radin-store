@@ -48,18 +48,18 @@ test("service-worker core files all exist", () => {
 test("service-worker precaches the exact versioned stylesheet URLs used by the storefront", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const source = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=143'));
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=144'));
   assert.ok(html.includes('radin-search-refinement.css?v=137'));
-  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=143'"));
+  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=144'"));
   assert.ok(source.includes("'./radin-search-refinement.css?v=137'"));
 });
 
 test("versioned storefront styles are included in the offline shell cache", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const source = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=143'));
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=144'));
   assert.ok(html.includes('radin-search-refinement.css?v=137'));
-  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=143'"));
+  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=144'"));
   assert.ok(source.includes("'./radin-search-refinement.css?v=137'"));
 });
 
@@ -347,7 +347,7 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(app.includes("navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})"));
   assert.ok(app.includes('.then(registration=>registration.update())'));
   assert.ok(app.includes("navigator.serviceWorker.addEventListener('controllerchange'"));
-  assert.ok(worker.includes("const RUNTIME = 'radin-customer-runtime-v33';"));
+  assert.ok(worker.includes("const RUNTIME = 'radin-customer-runtime-v34';"));
   assert.ok(worker.includes("fetchWithTimeout(request, { cache: 'reload' })"));
   assert.ok(worker.includes('...options, signal: controller.signal'));
   assert.ok(app.includes("const productsShowcase=productsHost?.closest('.radin-products-showcase')"));
@@ -362,7 +362,7 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(editorial.includes("min-height: 118px !important") && editorial.includes("max-height: 118px !important"));
   assert.ok(editorial.includes("object-fit: cover !important"));
   assert.ok(editorial.includes("height: 118px !important") && editorial.includes("max-height: 118px !important"));
-  assert.ok(worker.includes("radin-customer-v151-premium-design"));
+  assert.ok(worker.includes("radin-customer-v152-premium-detail"));
 });
 
 
@@ -467,7 +467,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v151-premium-design"));
+  assert.ok(worker.includes("radin-customer-v152-premium-detail"));
 });
 
 
@@ -481,7 +481,7 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v151-premium-design"));
+  assert.ok(worker.includes("radin-customer-v152-premium-detail"));
 });
 
 
@@ -490,13 +490,13 @@ test("mobile action grid children must be auto-placed and cable photos fill thei
   const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   assert.ok(html.includes("RADIN MOBILE HEADER GRID RECOVERY v132"));
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=143'));
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=144'));
   assert.ok(html.includes('grid-area:auto!important'));
   assert.ok(html.includes('>.topbar-actions>button#accountOpen span'));
   assert.ok(editorial.includes("RADIN STOREFRONT — consolidated editorial system"));
   assert.ok(editorial.includes("object-fit: cover !important") && editorial.includes("object-position: center 42% !important"));
-  assert.ok(worker.includes("radin-customer-v151-premium-design"));
-  assert.ok(worker.includes("radin-customer-runtime-v33"));
+  assert.ok(worker.includes("radin-customer-v152-premium-detail"));
+  assert.ok(worker.includes("radin-customer-runtime-v34"));
 });
 
 
@@ -541,10 +541,10 @@ test("production deploy verification matches the current PWA cache and editorial
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   const workflow = readFileSync(resolve(pwaRoot, "../.github/workflows/radin-cloudflare-pages-deploy.yml"), "utf8");
-  assert.ok(worker.includes("radin-customer-v151-premium-design"));
-  assert.ok(html.includes("radin-2026-photo-editorial.css?v=143"));
-  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v151-premium-design"));
-  assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=143"));
+  assert.ok(worker.includes("radin-customer-v152-premium-detail"));
+  assert.ok(html.includes("radin-2026-photo-editorial.css?v=144"));
+  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v152-premium-detail"));
+  assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=144"));
   assert.ok(workflow.includes("x-content-type-options: *nosniff"));
   assert.ok(workflow.includes("referrer-policy: *strict-origin-when-cross-origin"));
   assert.ok(workflow.includes("permissions-policy:.*microphone="));
@@ -564,8 +564,8 @@ test("v143 mobile bottom navigation uses refined icon tiles and preserves touch 
   assert.ok(styles.includes(".radin-bottom-item.is-active .radin-bottom-icon"));
   assert.ok(styles.includes("min-height:58px"));
   assert.ok(styles.includes("prefers-reduced-motion:reduce"));
-  assert.ok(worker.includes("radin-customer-v151-premium-design"));
-  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v151-premium-design"));
+  assert.ok(worker.includes("radin-customer-v152-premium-detail"));
+  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v152-premium-detail"));
 });
 
 
@@ -574,4 +574,18 @@ test("Club fallback contests clearly disclose that practice questions award no p
   assert.match(source, /localOnly:true/);
   assert.match(source, /امتیاز یا جایزه‌ای ثبت نمی‌کنند/);
   assert.match(source, /host\.innerHTML = practiceNotice \+ [\'"]<div class="radin-contest-grid">[\'"] \+ result\.items\.map/);
+});
+
+test("product detail and image gallery use a clear premium purchase layout", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const detail = readFileSync(resolve(pwaRoot, "detail.js"), "utf8");
+  const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
+  assert.ok(html.includes('id="productDetail"'));
+  assert.ok(detail.includes('class="detail-layout"'));
+  assert.ok(detail.includes('class="detail-main-image"'));
+  assert.ok(detail.includes('class="detail-variant'));
+  assert.ok(editorial.includes("#productDetail .detail-layout"));
+  assert.ok(editorial.includes("#productDetail .detail-add"));
+  assert.ok(editorial.includes("#productGallery.product-gallery:not(.hidden)"));
+  assert.ok(editorial.includes("grid-template-columns: minmax(0, 1fr)"));
 });
