@@ -8900,3 +8900,28 @@ body:has(.login-screen) #app {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* RADIN CLUB ADMIN — expressive workspace, not a legacy form stack */
+#main:has(#contestForm),#main:has(#cpRuleForm),#main:has(#cfList){display:grid;gap:18px}
+#main:has(#contestForm)>.panel:first-child,#main:has(#cpRuleForm)>.panel:first-child,#main:has(#cfList)>.panel:first-child{position:relative;overflow:hidden;padding:clamp(18px,2.4vw,30px)!important;border:1px solid #eadbc9!important;border-radius:25px!important;background:radial-gradient(circle at 95% 0%,#ffe8cc 0,transparent 30%),linear-gradient(135deg,#fffdf9,#fff6e9)!important;box-shadow:0 18px 48px #56381912!important}
+#main:has(#contestForm)>.panel:first-child:before,#main:has(#cpRuleForm)>.panel:first-child:before,#main:has(#cfList)>.panel:first-child:before{content:"✦";position:absolute;inset-inline-end:25px;top:15px;color:#edb36f;font-size:58px;opacity:.5;pointer-events:none}
+#main:has(#contestForm)>.panel:first-child h2,#main:has(#cpRuleForm)>.panel:first-child h2,#main:has(#cfList)>.panel:first-child h2{position:relative;font-size:clamp(23px,3vw,31px);font-weight:950;color:#34291f;letter-spacing:-.03em}
+#main:has(#contestForm)>.panel:first-child>p,#main:has(#cpRuleForm)>.panel:first-child>p,#main:has(#cfList)>.panel:first-child>p{max-width:780px;color:#786b5d;line-height:1.9}
+#main:has(#contestForm) #contestForm,#main:has(#cpRuleForm) #cpRuleForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 15px;margin-top:20px;padding:18px;border:1px solid #efe2d3;border-radius:20px;background:#ffffffc9}
+#main:has(#contestForm) #contestForm>label,#main:has(#cpRuleForm) #cpRuleForm>label{align-self:end;color:#5a4837;font-size:12px;font-weight:850}
+#main:has(#contestForm) #contestForm>input,#main:has(#contestForm) #contestForm>textarea,#main:has(#contestForm) #contestForm>select,#main:has(#cpRuleForm) #cpRuleForm>input,#main:has(#cpRuleForm) #cpRuleForm>textarea,#main:has(#cpRuleForm) #cpRuleForm>select{width:100%;min-height:44px;border:1px solid #e8d9c8!important;border-radius:13px!important;background:#fff!important;padding:10px 12px!important;color:#382f27!important;box-shadow:inset 0 1px 2px #4b321009;transition:border-color .2s,box-shadow .2s}
+#main:has(#contestForm) #contestForm>input:focus,#main:has(#contestForm) #contestForm>textarea:focus,#main:has(#contestForm) #contestForm>select:focus,#main:has(#cpRuleForm) #cpRuleForm>input:focus,#main:has(#cpRuleForm) #cpRuleForm>textarea:focus,#main:has(#cpRuleForm) #cpRuleForm>select:focus{outline:none;border-color:#e89b5c!important;box-shadow:0 0 0 4px #f4b77a30}
+#main:has(#contestForm) #contestForm>.row,#main:has(#cpRuleForm) #cpRuleForm>.row{grid-column:1/-1}
+#main:has(#contestForm) #ctList,#main:has(#cpRuleForm) #cpRequests,#main:has(#cpRuleForm) #cpEntries,#main:has(#cfList) #cfList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:13px}
+#main:has(#contestForm) #ctList>.panel,#main:has(#cpRuleForm) #cpRequests>.panel,#main:has(#cpRuleForm) #cpEntries>.panel,#main:has(#cfList) #cfList>.panel{margin:0!important;padding:18px!important;border:1px solid #eadfD2!important;border-radius:19px!important;background:linear-gradient(145deg,#fff,#fffaf4)!important;box-shadow:0 10px 28px #4b32100b!important;transition:transform .2s,box-shadow .2s}
+#main:has(#contestForm) #ctList>.panel:hover,#main:has(#cpRuleForm) #cpRequests>.panel:hover,#main:has(#cpRuleForm) #cpEntries>.panel:hover,#main:has(#cfList) #cfList>.panel:hover{transform:translateY(-3px);box-shadow:0 17px 34px #4b321018!important}
+#main:has(#contestForm) #ctList>.panel>strong,#main:has(#cfList) #cfList>.panel>strong{display:block;margin:4px 0 10px;color:#3b2b1f;font-size:18px;font-weight:950}
+#main:has(#contestForm) #ctList>.panel>p,#main:has(#cfList) #cfList>.panel>p{line-height:1.85;color:#65584c}
+#main:has(#contestForm) #ctList>.panel .row,#main:has(#cfList) #cfList>.panel .row{display:flex;flex-wrap:wrap;gap:8px}
+#main:has(#contestForm) #ctList .btn,#main:has(#cpRuleForm) .btn,#main:has(#cfList) .btn{min-height:39px;border-radius:12px!important;font-weight:850}
+#main:has(#cfList) #cfList>.panel textarea,#main:has(#cfList) #cfList>.panel select{width:100%;margin:7px 0 12px;border:1px solid #e8d9c8;border-radius:12px;padding:10px;background:#fff}
+#main:has(#cfList) #cfList>.panel label{display:block;margin-top:10px;font-weight:850;color:#584735}
+#main:has(#cfList) #cfList>.panel [type=checkbox]{accent-color:#e87935;width:18px;height:18px;vertical-align:middle}
+@media(max-width:680px){#main:has(#contestForm) #contestForm,#main:has(#cpRuleForm) #cpRuleForm{grid-template-columns:1fr;padding:13px}#main:has(#contestForm) #contestForm>.row,#main:has(#cpRuleForm) #cpRuleForm>.row{grid-column:auto}#main:has(#contestForm)>.panel:first-child,#main:has(#cpRuleForm)>.panel:first-child,#main:has(#cfList)>.panel:first-child{padding:16px!important;border-radius:19px!important}}
+@media(prefers-reduced-motion:reduce){#main:has(#contestForm) *,#main:has(#cpRuleForm) *,#main:has(#cfList) *{transition:none!important;animation:none!important}}
