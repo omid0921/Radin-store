@@ -2871,7 +2871,8 @@ async function ordersPage(page=1){
        const verificationUrl=window.location.origin+"/api"+signed.verificationPath;
        const printData={...order,...(signed.snapshot||{}),createdAt:signed.snapshot?.issuedAt||order.createdAt};
        printOrderInvoice(printData,verificationUrl,printWindow);
-       invoiceBtn.textContent="فاکتور امضاشده و QR";
+       invoiceBtn.disabled=false;
+       invoiceBtn.textContent="چاپ فاکتور با QR معتبرسنجی";
      }catch(error){
        printWindow.close();
        alert("امضای دیجیتال فاکتور انجام نشد: "+error.message);
