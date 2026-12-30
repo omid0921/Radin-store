@@ -13622,7 +13622,7 @@ app.get("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(asyn
 
 app.post("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
   const input = clubContentSchema.parse(req.body);
-  validateWeeklyAppreciation(input);
+  validateWeeklyAppreciation({ ...input, requireConsent: true });
   const { consentConfirmed, giftDescription, giftConfirmed, ...contentInput } = input;
   const data = clubContentData(contentInput);
   const item = await prisma.clubContent.create({
