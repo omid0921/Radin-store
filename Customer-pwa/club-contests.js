@@ -40,7 +40,7 @@
           {id:"practice-2",title:"راز باتری سالم",description:"مراقبت بهتر از باتری در استفاده روزمره",question:"کدام کار به سلامت باتری کمک می‌کند؟",options:["قرار دادن گوشی زیر آفتاب","استفاده از شارژر و کابل سالم و سازگار","استفاده هنگام داغی شدید"],correct:1,explanation:"گرمای زیاد به باتری فشار می‌آورد؛ شارژر سالم و دوری از گرمای شدید انتخاب بهتری است.",localOnly:true,emoji:"🔋"},
           {id:"practice-3",title:"انتخاب هندزفری",description:"یک انتخاب هوشمندانه برای استفاده روزانه",question:"برای تماس‌های روزانه کدام ویژگی اهمیت ویژه دارد؟",options:["کیفیت میکروفون و راحتی","فقط رنگ بدنه","بلندی صدای تبلیغاتی"],correct:0,explanation:"کیفیت میکروفون و راحتی استفاده، تجربه تماس روزانه را بهتر می‌کند.",localOnly:true,emoji:"🎧"}
         ];
-        practiceNotice = '<p class="club-contest-local-note">این چالش‌های تمرینی برای سرگرمی و یادگیری‌اند؛ تا زمان ثبت مسابقه رسمی، امتیاز یا جایزه‌ای به آن‌ها تعلق نمی‌گیرد.</p>';
+        practiceNotice = '<p class="club-contest-local-note">این پرسش‌های تمرینی فقط برای یادگیری‌اند و امتیاز یا جایزه‌ای ثبت نمی‌کنند.</p>';
       }
       host.innerHTML = practiceNotice + '<div class="radin-contest-grid">' + result.items.map((item,index) => `
         <article class="radin-contest-card">
