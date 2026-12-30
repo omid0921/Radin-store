@@ -8479,6 +8479,19 @@ body:has(.radin-admin-navigation) #app {
   background: #faf8f4;
   color: var(--radin-admin-ink);
 }
+.radin-admin-navigation .radin-admin-nav-items .btn:focus-visible,
+.radin-header-actions .btn:focus-visible,
+.radin-command-actions .btn:focus-visible,
+.radin-shortcut:focus-visible {
+  outline: 3px solid rgba(190, 103, 48, .38);
+  outline-offset: 2px;
+  border-color: #c8753f;
+  box-shadow: 0 0 0 1px #fff;
+}
+.radin-admin-navigation .radin-admin-nav-items .btn:focus-visible {
+  background: #fff7f0;
+  color: var(--radin-admin-orange-dark);
+}
 .radin-admin-navigation .radin-admin-nav-items .btn.active {
   border-color: #f0d7c3;
   background: #fff3e9;
