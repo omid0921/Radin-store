@@ -10478,9 +10478,37 @@ async function weeklyAppreciationPage() {
           <strong>${escWeekly(item.title)}</strong>
           <p class="muted">${item.status === "PUBLISHED" ? "منتشرشده" : item.status === "ARCHIVED" ? "آرشیو" : "پیش‌نویس"} · ${item.publishedAt ? new Date(item.publishedAt).toLocaleDateString("fa-IR") : "هنوز منتشر نشده"}</p>
           <p>${escWeekly(item.summary || "")}</p>
+          <button class="btn alt" type="button" data-wa-audit="${escWeekly(item.id)}">مشاهده سوابق تأیید</button>
+          <div class="muted" data-wa-audit-host="${escWeekly(item.id)}" hidden></div>
         </article>`).join("") : "<p class='muted'>هنوز معرفی هفتگی ثبت نشده است.</p>";
     } catch (error) { el("waPublished").textContent = error.message || "دریافت سوابق انجام نشد."; }
   };
+  el("waPublished").addEventListener("click", async event => {
+    const button = event.target.closest("[data-wa-audit]");
+    if (!button) return;
+    const contentId = button.dataset.waAudit;
+    const host = el("waPublished").querySelector(`[data-wa-audit-host="${contentId}"]`);
+    if (!host) return;
+    host.hidden = false;
+    host.textContent = "در حال دریافت سوابق تأیید...";
+    button.disabled = true;
+    try {
+      const result = await api(`/admin/club/content/${encodeURIComponent(contentId)}/audit`);
+      const actionLabels = { CREATED: "ایجاد معرفی", UPDATED: "ویرایش معرفی", PUBLISHED: "انتشار عمومی", ARCHIVED: "آرشیو معرفی" };
+      const items = result.items || [];
+      host.innerHTML = items.length ? items.map(entry => `
+        <div class="notice" style="margin-top:8px;padding:10px">
+          <strong>${escWeekly(actionLabels[entry.action] || entry.action)}</strong>
+          <p class="muted">${escWeekly(entry.staff?.fullName || "مدیر")} · ${entry.createdAt ? new Date(entry.createdAt).toLocaleString("fa-IR") : "زمان نامشخص"}</p>
+          <p class="muted">رضایت انتشار: ${entry.consentConfirmed ? "تأیید شد" : "تأیید نشده"} · تأیید هدیه: ${entry.giftConfirmed ? "تأیید شد" : "تأیید نشده"}</p>
+          ${entry.giftDescription ? `<p>هدیه ثبت‌شده: ${escWeekly(entry.giftDescription)}</p>` : ""}
+        </div>`).join("") : "<p class='muted'>هنوز سابقه تأییدی ثبت نشده است.</p>";
+    } catch (error) {
+      host.textContent = error.message || "دریافت سوابق تأیید انجام نشد.";
+    } finally {
+      button.disabled = false;
+    }
+  });
   el("waCandidates").addEventListener("click", event => {
     const pageButton = event.target.closest("[data-wa-page]");
     if (pageButton && !pageButton.disabled) {
