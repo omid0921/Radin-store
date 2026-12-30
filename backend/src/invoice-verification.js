@@ -7,6 +7,11 @@ export function buildInvoiceSnapshot(order) {
     version: VERSION,
     orderNumber: String(order.orderNumber),
     issuedAt: new Date(order.createdAt).toISOString(),
+    customerName: String(order.customerName || ""),
+    mobile: String(order.mobile || ""),
+    status: String(order.status || ""),
+    paymentStatus: String(order.paymentStatus || ""),
+    notes: String(order.notes || ""),
     totalAmount: String(order.totalAmount),
     items: [...(order.items || [])]
       .sort((a, b) => String(a.id).localeCompare(String(b.id)))
@@ -15,8 +20,27 @@ export function buildInvoiceSnapshot(order) {
         variantTitle: String(item.variantTitle),
         quantity: Number(item.quantity),
         unitPrice: String(item.unitPrice),
-        lineTotal: String(item.lineTotal)
+        lineTotal: String(item.lineTotal),
+        warrantyEnabled: Boolean(item.warrantyEnabled),
+        warrantyMonths: item.warrantyMonths == null ? null : Number(item.warrantyMonths),
+        warrantyStartAt: item.warrantyStartAt ? new Date(item.warrantyStartAt).toISOString() : null,
+        warrantyEndAt: item.warrantyEndAt ? new Date(item.warrantyEndAt).toISOString() : null,
+        warrantyTerms: String(item.warrantyTerms || "")
       }))
+  };
+}
+
+export function buildPublicInvoiceView(snapshot) {
+  return {
+    orderNumber: snapshot.orderNumber,
+    issuedAt: snapshot.issuedAt,
+    totalAmount: snapshot.totalAmount,
+    items: (snapshot.items || []).map((item) => ({
+      productTitle: item.productTitle,
+      variantTitle: item.variantTitle,
+      quantity: item.quantity,
+      lineTotal: item.lineTotal
+    }))
   };
 }
 
@@ -89,6 +113,7 @@ export function registerInvoiceVerificationRoutes(app, { prisma, requireAuth, al
       data: {
         invoiceVerificationTokenHash: hashInvoiceToken(token),
         invoiceContentHash: contentHash,
+        invoiceSnapshot: snapshot,
         invoiceSignature: signature,
         invoiceSignatureVersion: VERSION,
         invoiceSignedAt: signedAt,
@@ -100,7 +125,8 @@ export function registerInvoiceVerificationRoutes(app, { prisma, requireAuth, al
       orderNumber: order.orderNumber,
       verificationPath: `/public/invoices/${token}`,
       signedAt: signedAt.toISOString(),
-      signatureVersion: VERSION
+      signatureVersion: VERSION,
+      snapshot
     });
   }));
 
@@ -117,7 +143,7 @@ export function registerInvoiceVerificationRoutes(app, { prisma, requireAuth, al
     if (hashInvoiceToken(token) !== order.invoiceVerificationTokenHash) {
       return res.status(409).json({ message: "کلید امضای فاکتور تغییر کرده است؛ پیوند قبلی قابل بازیابی نیست." });
     }
-    res.json({ orderNumber: order.orderNumber, verificationPath: `/public/invoices/${token}`, signedAt: order.invoiceSignedAt?.toISOString() || null });
+    res.json({ orderNumber: order.orderNumber, verificationPath: `/public/invoices/${token}`, signedAt: order.invoiceSignedAt?.toISOString() || null, snapshot: order.invoiceSnapshot || null });
   }));
 
   app.get("/public/invoices/:token", asyncRoute(async (req, res) => {
@@ -130,12 +156,12 @@ export function registerInvoiceVerificationRoutes(app, { prisma, requireAuth, al
       where: { invoiceVerificationTokenHash: hashInvoiceToken(token) },
       include: { items: true }
     });
-    if (!order || !order.invoiceSignature || !order.invoiceContentHash || !order.invoiceSignedAt) {
+    if (!order || !order.invoiceSignature || !order.invoiceContentHash || !order.invoiceSnapshot || !order.invoiceSignedAt) {
       return res.status(404).json({ message: "فاکتور معتبر پیدا نشد." });
     }
 
     const secret = process.env.RADIN_INVOICE_SIGNING_SECRET?.trim();
-    const snapshot = buildInvoiceSnapshot(order);
+    const snapshot = order.invoiceSnapshot;
     const currentHash = hashInvoiceSnapshot(snapshot);
     const contentUnchanged = currentHash === order.invoiceContentHash;
     const signatureValid = Boolean(secret) && verifyInvoiceSignature(
@@ -143,7 +169,8 @@ export function registerInvoiceVerificationRoutes(app, { prisma, requireAuth, al
     );
 
     const valid = contentUnchanged && signatureValid;
-    const rows = snapshot.items.map((item, index) => `<tr><td>${index + 1}</td><td>${escapeInvoiceHtml(item.productTitle)} - ${escapeInvoiceHtml(item.variantTitle)}</td><td>${item.quantity}</td><td>${escapeInvoiceHtml(item.lineTotal)}</td></tr>`).join("");
+    const publicView = buildPublicInvoiceView(snapshot);
+    const rows = publicView.items.map((item, index) => `<tr><td>${index + 1}</td><td>${escapeInvoiceHtml(item.productTitle)} - ${escapeInvoiceHtml(item.variantTitle)}</td><td>${item.quantity}</td><td>${escapeInvoiceHtml(item.lineTotal)}</td></tr>`).join("");
     const status = valid ? "امضای دیجیتال معتبر است" : "اعتبار امضای فاکتور تأیید نشد";
     res.status(200).type("html").send(`<!doctype html>
 <html lang="fa" dir="rtl">
@@ -152,15 +179,15 @@ export function registerInvoiceVerificationRoutes(app, { prisma, requireAuth, al
 <main>
 <h1>فروشگاه رادین</h1>
 <h2>${status}</h2>
-<p>شماره فاکتور: ${escapeInvoiceHtml(order.orderNumber)}</p>
-<p>تاریخ صدور: ${escapeInvoiceHtml(snapshot.issuedAt)}</p>
+<p>شماره فاکتور: ${escapeInvoiceHtml(publicView.orderNumber)}</p>
+<p>تاریخ صدور: ${escapeInvoiceHtml(publicView.issuedAt)}</p>
 <p>تاریخ امضا: ${escapeInvoiceHtml(order.invoiceSignedAt.toISOString())}</p>
 <p>نسخه امضا: ${Number(order.invoiceSignatureVersion || VERSION)}</p>
 <table border="1" cellpadding="8" cellspacing="0">
 <thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th><th>جمع</th></tr></thead>
 <tbody>${rows}</tbody>
 </table>
-<p><strong>مبلغ کل: ${escapeInvoiceHtml(snapshot.totalAmount)} تومان</strong></p>
+<p><strong>مبلغ کل: ${escapeInvoiceHtml(publicView.totalAmount)} تومان</strong></p>
 <p>${valid ? "محتوای فاکتور با امضای ثبت‌شده مطابقت دارد." : "محتوای فاکتور با امضای ثبت‌شده مطابقت ندارد؛ به این نسخه اعتماد نکنید."}</p>
 <p>انتخاب هوشمندانه، خرید مطمئن</p>
 </main>
