@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isClubMissionRule, buildClubMissionEntryData, getIranWeekStart, getClubMissionLimitState } from "../src/club-missions.js";
+import { isClubMissionRule, buildClubMissionEntryData, getIranWeekStart, getIranDayStart, getClubMissionLimitState } from "../src/club-missions.js";
 
 const rule = {
   id: "rule-1", key: "MISSION_FEEDBACK", title: "پیشنهاد سازنده",
@@ -69,4 +69,11 @@ test("daily cap still applies to weekly missions", () => {
     {submitted:2, submittedThisWeek:2, submittedToday:1}
   );
   assert.equal(state.canSubmit, false);
+});
+
+test("daily mission quota resets at midnight in Iran time", () => {
+  const beforeMidnight = getIranDayStart(new Date("2026-12-26T20:29:00.000Z"));
+  const afterMidnight = getIranDayStart(new Date("2026-12-26T20:30:00.000Z"));
+  assert.equal(beforeMidnight.toISOString(), "2026-12-25T20:30:00.000Z");
+  assert.equal(afterMidnight.toISOString(), "2026-12-26T20:30:00.000Z");
 });
