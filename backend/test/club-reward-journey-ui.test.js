@@ -21,11 +21,12 @@ test("member journey has responsive milestone styling and refreshed PWA cache ke
   assert.match(css, /\.club-reward-journey/);
   assert.match(css, /\.club-journey-step\.is-current/);
   assert.match(css, /@media \(max-width: 760px\)/);
-  assert.match(html, /radin-club-experience\.css\?v=20261231-club-journey-missions-06/);
-  assert.match(worker, /radin-club-experience\.css\?v=20261231-club-journey-missions-06/);
-  assert.match(html, /club\.js\?v=20261231-club-journey-missions-06/);
-  assert.match(worker, /club\.js\?v=20261231-club-journey-missions-06/);
-  assert.match(worker, /radin-customer-v156-club-milestone-celebration/);
+  const clubAssetVersion = html.match(/radin-club-experience\\.css\\?v=([^"']+)/)?.[1];
+  assert.ok(clubAssetVersion, "club stylesheet must have an explicit cache-busting version");
+  assert.ok(html.includes(`club.js?v=${clubAssetVersion}`));
+  assert.ok(worker.includes(`radin-club-experience.css?v=${clubAssetVersion}`));
+  assert.ok(worker.includes(`club.js?v=${clubAssetVersion}`));
+  assert.match(worker, /const CACHE = 'radin-customer-v\\d+-[a-z0-9-]+';/);
 });
 
 
