@@ -998,3 +998,56 @@ main{width:min(100%,1440px);margin-inline:auto;padding-inline:clamp(14px,3vw,42p
 @media(prefers-reduced-motion:reduce){
   #home *,#products *,#radinLiveMonitor *,#categoryTiles *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* RADIN MOBILE WAYFINDING — align header and bottom navigation with the unified sage storefront */
+.radin-site-header .brand{color:#304a37!important}
+.radin-site-header .brand small{color:#8a9788!important}
+.radin-site-header .partnership-top-link{
+  border-color:#e1e9de!important;border-radius:12px!important;
+  background:linear-gradient(135deg,#f5f9f2,#fffefa)!important;color:#49644d!important
+}
+.radin-site-header .partnership-top-link strong{color:#405b45!important}
+.radin-site-header .partnership-top-link small{color:#879386!important}
+.radin-site-header #installBtn,.radin-site-header #accountOpen,.radin-site-header #cartOpen{
+  border-color:#e5ebe2!important;background:#fffefa!important;color:#506b54!important
+}
+.radin-site-header #installBtn:hover,.radin-site-header #accountOpen:hover,.radin-site-header #cartOpen:hover{
+  border-color:#cbdcc8!important;background:#f5f9f2!important
+}
+.radin-site-header #installBtn svg,.radin-site-header #accountOpen svg,.radin-site-header #cartOpen svg{
+  background:#edf4e9!important;color:#628066!important
+}
+.radin-site-header #cartOpen b{background:#d77b3e!important}
+@media(max-width:700px){
+  .radin-site-header{
+    box-shadow:0 5px 20px rgba(39,57,42,.055)!important
+  }
+  .radin-site-header .partnership-top-link{
+    min-height:43px!important;padding:8px 11px!important
+  }
+  .radin-bottom-nav{
+    border-color:rgba(211,225,207,.96)!important;
+    background:linear-gradient(155deg,rgba(255,255,252,.99),rgba(244,249,241,.98))!important;
+    box-shadow:0 12px 34px rgba(42,61,45,.13),0 2px 7px rgba(42,61,45,.045),inset 0 1px 0 #fff!important
+  }
+  .radin-bottom-item{color:#748477!important}
+  .radin-bottom-item.is-active{
+    color:#49694d!important;border-color:rgba(151,183,147,.34)!important;
+    background:linear-gradient(145deg,#edf5e9,#f8fbf5)!important
+  }
+  .radin-bottom-item.is-active .radin-bottom-icon{
+    color:#fff!important;background:linear-gradient(145deg,#789b78,#557b5a)!important;
+    box-shadow:0 4px 10px rgba(75,116,79,.2),inset 0 1px 0 rgba(255,255,255,.3)!important
+  }
+  .radin-bottom-item.is-active:before{background:#d77b3e!important}
+  #bottomCartCount{background:#d77b3e!important}
+  .radin-bottom-item:focus-visible{outline-color:#7f9e7c!important}
+}
+@media(max-width:390px){
+  .radin-site-header{gap:7px 6px!important}
+  .radin-site-header #installBtn,.radin-site-header #accountOpen,.radin-site-header #cartOpen{
+    min-height:58px!important;border-radius:11px!important
+  }
+  .radin-site-header .brand small{font-size:10px!important}
+}
