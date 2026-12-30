@@ -10435,30 +10435,35 @@ async function weeklyAppreciationPage() {
     const gift = el("waGift").value.trim();
     return `🌟 ${categoryLabel(el("waCategory").value)}\n\nاز همراهی ${name} عزیز سپاسگزاریم.\n\n${contribution}${gift ? `\n\n🎁 قدردانی رادین: ${gift}` : ""}\n\n«انتخاب هوشمندانه، خرید مطمئن»`;
   };
+  let candidatePage = 1;
+  const candidatePageSize = 50;
+  let currentCandidates = [];
   const loadCandidates = async () => {
     el("waCandidates").textContent = "در حال دریافت...";
     try {
-      const result = await api("/admin/club/feedback?feedbackPage=1&feedbackPageSize=100");
+      const result = await api(`/admin/club/feedback?feedbackPage=${candidatePage}&feedbackPageSize=${candidatePageSize}`);
       const items = (result.items || []).filter(item =>
         item.wantsPublic === true && item.publicApproved === true &&
         item.status === "ANSWERED" && ["SUGGESTION","IDEA"].includes(item.category)
       );
-      el("waCount").textContent = `${items.length} پیام دارای رضایت و تأیید انتشار`;
-      el("waCandidates").innerHTML = items.length ? items.map(item => `
+      currentCandidates = items;
+      const pagination = result.pagination || {};
+      const pageNav = Number(pagination.totalPages) > 1 ? `
+        <div class="toolbar" style="justify-content:space-between;align-items:center">
+          <span class="muted">صفحه ${pagination.page || candidatePage} از ${pagination.totalPages}</span>
+          <span>
+            <button class="btn alt" type="button" data-wa-page="prev" ${!pagination.hasPrevious ? "disabled" : ""}>قبلی</button>
+            <button class="btn alt" type="button" data-wa-page="next" ${!pagination.hasNext ? "disabled" : ""}>بعدی</button>
+          </span>
+        </div>` : "";
+      el("waCount").textContent = `در این صفحه ${items.length} پیام دارای رضایت و تأیید انتشار`;
+      el("waCandidates").innerHTML = (items.length ? items.map(item => `
         <article class="card" style="margin:10px 0;padding:14px">
           <strong>${escWeekly(item.title)}</strong>
           <p class="muted">${item.category === "SUGGESTION" ? "پیشنهاد" : "ایده"} · پاسخ‌داده‌شده و مجاز برای انتشار</p>
           <p>${escWeekly(String(item.body || "").slice(0,360))}</p>
           <button class="btn alt" type="button" data-wa-select="${escWeekly(item.id)}">استفاده به‌عنوان نامزد</button>
-        </article>`).join("") : "<p class='muted'>فعلاً پیام واجد شرایطی وجود ندارد. پیام‌های بدون درخواست انتشار یا بدون تأیید مدیریت عمداً نمایش داده نمی‌شوند.</p>";
-      el("waCandidates").querySelectorAll("[data-wa-select]").forEach(button => {
-        button.addEventListener("click", () => {
-          const item = items.find(candidate => candidate.id === button.dataset.waSelect);
-          if (!item) return;
-          el("waContribution").value = "";
-          el("waMessage").textContent = "نامزد انتخاب شد. متن خام پیام کپی نمی‌شود؛ خلاصه‌ای عمومی و بدون اطلاعات خصوصی بنویس و نام نمایشی را فقط با رضایت عضو وارد کن.";
-        });
-      });
+        </article>`).join("") : "<p class='muted'>در این صفحه پیام واجد شرایطی نیست. برای بررسی صفحه‌های دیگر از دکمه‌های صفحه‌بندی استفاده کن.</p>") + pageNav;
     } catch (error) {
       el("waCandidates").textContent = error.message || "دریافت نامزدها انجام نشد.";
       el("waCount").textContent = "خطا در دریافت";
@@ -10477,9 +10482,19 @@ async function weeklyAppreciationPage() {
     } catch (error) { el("waPublished").textContent = error.message || "دریافت سوابق انجام نشد."; }
   };
   el("waCandidates").addEventListener("click", event => {
-    if (event.target.closest("[data-wa-select]")) {
-      el("waBody").value = makeBody();
+    const pageButton = event.target.closest("[data-wa-page]");
+    if (pageButton && !pageButton.disabled) {
+      candidatePage = Math.max(1, candidatePage + (pageButton.dataset.waPage === "next" ? 1 : -1));
+      loadCandidates();
+      return;
     }
+    const selectButton = event.target.closest("[data-wa-select]");
+    if (!selectButton) return;
+    const item = currentCandidates.find(candidate => candidate.id === selectButton.dataset.waSelect);
+    if (!item) return;
+    el("waContribution").value = "";
+    el("waMessage").textContent = "نامزد انتخاب شد. متن خام پیام کپی نمی‌شود؛ خلاصه‌ای عمومی و بدون اطلاعات خصوصی بنویس و نام نمایشی را فقط با رضایت عضو وارد کن.";
+    if (el("waDisplayName").value.trim()) el("waBody").value = makeBody();
   });
   ["waDisplayName","waContribution","waGift","waCategory"].forEach(id => {
     el(id).addEventListener("input", () => { if (el("waDisplayName").value.trim() && el("waContribution").value.trim()) el("waBody").value = makeBody(); });
