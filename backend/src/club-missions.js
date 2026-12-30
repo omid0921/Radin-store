@@ -35,13 +35,18 @@ export function buildClubMissionEntryData({ customerId, rule, evidence, requestK
   };
 }
 
-export function getUtcWeekStart(value = new Date()) {
+export function getIranWeekStart(value = new Date()) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) throw new TypeError("Invalid mission date");
-  const start = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
-  const mondayOffset = (start.getUTCDay() + 6) % 7;
-  start.setUTCDate(start.getUTCDate() - mondayOffset);
-  return start;
+  const iranOffsetMs = 210 * 60 * 1000;
+  const iranLocalDate = new Date(date.getTime() + iranOffsetMs);
+  const localMidnight = Date.UTC(
+    iranLocalDate.getUTCFullYear(),
+    iranLocalDate.getUTCMonth(),
+    iranLocalDate.getUTCDate()
+  );
+  const saturdayOffset = (new Date(localMidnight).getUTCDay() + 1) % 7;
+  return new Date(localMidnight - saturdayOffset * 24 * 60 * 60 * 1000 - iranOffsetMs);
 }
 
 export function getClubMissionLimitState(rule, counts = {}) {
