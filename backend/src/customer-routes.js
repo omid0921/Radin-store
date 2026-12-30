@@ -2,7 +2,7 @@ import { validateProductReviewInput } from "./product-reviews.js";
 import { validateContestOptions } from "./club-contests.js";
 import { summarizePollVoteGroups, validatePollOptions } from "./club-polls.js";
 import { getDailyClubQuiz } from "./club-quiz.js";
-import { isClubMissionRule, buildClubMissionEntryData, getUtcWeekStart, getClubMissionLimitState } from "./club-missions.js";
+import { isClubMissionRule, buildClubMissionEntryData, getIranWeekStart, getClubMissionLimitState } from "./club-missions.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { Router } from "express";
 import { summarizeClubPointGroups, canRequestClubReward } from "./club-points.js";
@@ -1094,7 +1094,7 @@ router.get("/club/missions", requireCustomerAuth, async (req, res, next) => {
     const customerId = req.customer.id;
     const now = new Date();
     const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-    const weekStart = getUtcWeekStart(now);
+    const weekStart = getIranWeekStart(now);
     const rules = await prisma.clubPointRule.findMany({
       where: {
         key: { startsWith: "MISSION_" },
@@ -1197,7 +1197,7 @@ router.post("/club/missions/:id/complete", requireCustomerAuth, async (req, res,
       };
       const now = new Date();
       const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-      const weekStart = getUtcWeekStart(now);
+      const weekStart = getIranWeekStart(now);
       const [submitted, submittedToday, submittedThisWeek] = await Promise.all([
         tx.clubPointEntry.count({ where }),
         tx.clubPointEntry.count({ where: { ...where, createdAt: { gte: dayStart } } }),
