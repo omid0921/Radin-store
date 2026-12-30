@@ -273,7 +273,7 @@ async function dashboard(){
   <section class="radin-admin-nav-group radin-nav-people">
    <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('customers')}</span><div><strong>مشتریان و باشگاه رادین</strong><small>ارتباط با مشتریان و مدیریت باشگاه</small></div></div>
    <div class="radin-admin-nav-items">
-    <button class="btn alt" id="customersTab" onclick="customersPage()"><span class="radin-nav-item-icon">${adminIcon('customers')}</span><span class="radin-nav-item-label">مدیریت مشتریان</span></button><button class="btn alt" id="wholesaleTab"><span class="radin-nav-item-icon">${adminIcon('wholesale')}</span><span class="radin-nav-item-label">همکاری‌ها</span></button><button class="btn alt" id="clubContentTab"><span class="radin-nav-item-icon">${adminIcon('club')}</span><span class="radin-nav-item-label">مدیریت باشگاه</span></button><button class="btn alt" id="clubAutomationTab"><span class="radin-nav-item-icon">${adminIcon('automation')}</span><span class="radin-nav-item-label">مدیریت هوشمند باشگاه</span></button><button class="btn alt" id="clubNewsTab"><span class="radin-nav-item-icon">${adminIcon('news')}</span><span class="radin-nav-item-label">خبرهای فناوری</span></button><button class="btn alt" id="clubReferralSettingsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">اعتبار معرفی دوستان</span></button><button class="btn alt" id="clubReferralsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">پیگیری دعوت‌ها</span></button><button class="btn alt" id="clubPollsTab"><span class="radin-nav-item-icon">${adminIcon('polls')}</span><span class="radin-nav-item-label">نظرسنجی‌ها</span></button><button class="btn alt" id="clubContestsTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">مسابقات باشگاه</span></button><button class="btn alt" id="clubFeedbackTab"><span class="radin-nav-item-icon">${adminIcon('feedback')}</span><span class="radin-nav-item-label">پیام‌های کاربران</span></button><button class="btn alt" id="productReviewsTab"><span class="radin-nav-item-icon">${adminIcon('reviews')}</span><span class="radin-nav-item-label">نظرات محصولات</span></button><button class="btn alt" id="clubPointsTab"><span class="radin-nav-item-icon">${adminIcon('gift')}</span><span class="radin-nav-item-label">امتیازها و هدایا</span></button>
+    <button class="btn alt" id="customersTab" onclick="customersPage()"><span class="radin-nav-item-icon">${adminIcon('customers')}</span><span class="radin-nav-item-label">مدیریت مشتریان</span></button><button class="btn alt" id="wholesaleTab"><span class="radin-nav-item-icon">${adminIcon('wholesale')}</span><span class="radin-nav-item-label">همکاری‌ها</span></button><button class="btn alt" id="clubContentTab"><span class="radin-nav-item-icon">${adminIcon('club')}</span><span class="radin-nav-item-label">مدیریت باشگاه</span></button><button class="btn alt" id="weeklyAppreciationTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">قدردانی هفتگی</span></button><button class="btn alt" id="clubAutomationTab"><span class="radin-nav-item-icon">${adminIcon('automation')}</span><span class="radin-nav-item-label">مدیریت هوشمند باشگاه</span></button><button class="btn alt" id="clubNewsTab"><span class="radin-nav-item-icon">${adminIcon('news')}</span><span class="radin-nav-item-label">خبرهای فناوری</span></button><button class="btn alt" id="clubReferralSettingsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">اعتبار معرفی دوستان</span></button><button class="btn alt" id="clubReferralsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">پیگیری دعوت‌ها</span></button><button class="btn alt" id="clubPollsTab"><span class="radin-nav-item-icon">${adminIcon('polls')}</span><span class="radin-nav-item-label">نظرسنجی‌ها</span></button><button class="btn alt" id="clubContestsTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">مسابقات باشگاه</span></button><button class="btn alt" id="clubFeedbackTab"><span class="radin-nav-item-icon">${adminIcon('feedback')}</span><span class="radin-nav-item-label">پیام‌های کاربران</span></button><button class="btn alt" id="productReviewsTab"><span class="radin-nav-item-icon">${adminIcon('reviews')}</span><span class="radin-nav-item-label">نظرات محصولات</span></button><button class="btn alt" id="clubPointsTab"><span class="radin-nav-item-icon">${adminIcon('gift')}</span><span class="radin-nav-item-label">امتیازها و هدایا</span></button>
    </div>
   </section>
   <section class="radin-admin-nav-group radin-nav-tools">
@@ -311,6 +311,7 @@ document.getElementById("financeTab").onclick=financePage;
 document.getElementById("chartOfAccountsTab").onclick=chartOfAccountsPage;
  document.getElementById("financialStatementsTab").onclick=financialStatementsPage;
 document.getElementById("clubContentTab").onclick=clubContentPage;
+document.getElementById("weeklyAppreciationTab").onclick=weeklyAppreciationPage;
 document.getElementById("clubAutomationTab").onclick=clubAutomationPage;
 document.getElementById("clubNewsTab").onclick=clubNewsPage;
 document.getElementById("clubReferralSettingsTab").onclick=clubReferralSettingsPage;
@@ -10374,6 +10375,165 @@ function clubAdminPaginationMarkup(meta) {
     </div>
   </div>`;
 }
+
+async function weeklyAppreciationPage() {
+  const main = document.getElementById("main");
+  let selectedFeedback = null;
+  const escWeekly = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[char]));
+  main.innerHTML = `
+    <section class="panel">
+      <h2>قدردانی هفتگی همراهان رادین</h2>
+      <p class="muted">این بخش برای معرفی مشارکت‌های ارزشمند است. فقط پیام‌هایی نمایش داده می‌شوند که صاحب پیام درخواست انتشار عمومی داده و مدیریت نیز آن را تأیید کرده باشد. نام کامل یا شماره تماس مشتری در این صفحه نمایش داده نمی‌شود.</p>
+      <div class="toolbar">
+        <button class="btn alt" id="waReload">به‌روزرسانی نامزدهای مجاز</button>
+        <span class="muted" id="waCount">در حال دریافت...</span>
+      </div>
+      <div id="waCandidates">در حال دریافت پیام‌های واجد شرایط...</div>
+    </section>
+    <section class="panel">
+      <h3>ساخت معرفی هفته</h3>
+      <p class="muted">نام نمایشی را فقط با رضایت روشن همان عضو وارد کن. هدیه را فقط پس از بررسی موجودی واقعی و بودجه ثبت کن. انتشار عمومی پیش‌فرض خاموش است.</p>
+      <form id="waForm">
+        <label>دسته قدردانی</label>
+        <select id="waCategory">
+          <option value="BEST_SUGGESTION">پیشنهاد برتر هفته</option>
+          <option value="HELPFUL_PARTICIPATION">مشارکت مفید هفته</option>
+        </select>
+        <label>نام نمایشی مورد تأیید عضو</label>
+        <input id="waDisplayName" maxlength="60" required placeholder="نام یا شناسه‌ای که خود عضو تأیید کرده">
+        <label>شرح کوتاه مشارکت</label>
+        <textarea id="waContribution" rows="3" maxlength="700" required placeholder="بدون اطلاعات خصوصی یا شماره تماس"></textarea>
+        <label>هدیه یا قدردانی واقعی (اختیاری)</label>
+        <input id="waGift" maxlength="160" placeholder="فقط هدیه‌ای که موجودی و بودجه‌اش تأیید شده">
+        <label>متن معرفی نهایی</label>
+        <textarea id="waBody" rows="5" minlength="10" maxlength="12000" required></textarea>
+        <div class="toolbar">
+          <label><input id="waConsent" type="checkbox" required> رضایت انتشار همین نام نمایشی و مشارکت را از عضو گرفته‌ام.</label>
+          <label><input id="waGiftConfirmed" type="checkbox"> موجودی و بودجه هدیه را بررسی و تأیید کرده‌ام (در صورت ثبت هدیه).</label>
+          <label><input id="waFeatured" type="checkbox"> نمایش به‌عنوان مطلب ویژه</label>
+        </div>
+        <label>وضعیت انتشار</label>
+        <select id="waStatus"><option value="DRAFT">پیش‌نویس (پیشنهادی)</option><option value="PUBLISHED">انتشار عمومی</option></select>
+        <div class="toolbar">
+          <button class="btn" type="submit">ذخیره معرفی هفته</button>
+          <button class="btn alt" type="button" id="waReset">پاک‌کردن فرم</button>
+        </div>
+        <p id="waMessage" class="muted" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="panel">
+      <h3>معرفی‌های هفتگی قبلی</h3>
+      <div id="waPublished">در حال دریافت...</div>
+    </section>`;
+  const el = id => document.getElementById(id);
+  const categoryLabel = value => value === "BEST_SUGGESTION" ? "پیشنهاد برتر هفته" : "مشارکت مفید هفته";
+  const makeBody = () => {
+    const name = el("waDisplayName").value.trim();
+    const contribution = el("waContribution").value.trim();
+    const gift = el("waGift").value.trim();
+    return `🌟 ${categoryLabel(el("waCategory").value)}\n\nاز همراهی ${name} عزیز سپاسگزاریم.\n\n${contribution}${gift ? `\n\n🎁 قدردانی رادین: ${gift}` : ""}\n\n«انتخاب هوشمندانه، خرید مطمئن»`;
+  };
+  const loadCandidates = async () => {
+    el("waCandidates").textContent = "در حال دریافت...";
+    try {
+      const result = await api("/admin/club/feedback?feedbackPage=1&feedbackPageSize=100");
+      const items = (result.items || []).filter(item =>
+        item.wantsPublic === true && item.publicApproved === true &&
+        item.status === "ANSWERED" && ["SUGGESTION","IDEA"].includes(item.category)
+      );
+      el("waCount").textContent = `${items.length} پیام دارای رضایت و تأیید انتشار`;
+      el("waCandidates").innerHTML = items.length ? items.map(item => `
+        <article class="card" style="margin:10px 0;padding:14px">
+          <strong>${escWeekly(item.title)}</strong>
+          <p class="muted">${item.category === "SUGGESTION" ? "پیشنهاد" : "ایده"} · پاسخ‌داده‌شده و مجاز برای انتشار</p>
+          <p>${escWeekly(String(item.body || "").slice(0,360))}</p>
+          <button class="btn alt" type="button" data-wa-select="${escWeekly(item.id)}">استفاده به‌عنوان نامزد</button>
+        </article>`).join("") : "<p class='muted'>فعلاً پیام واجد شرایطی وجود ندارد. پیام‌های بدون درخواست انتشار یا بدون تأیید مدیریت عمداً نمایش داده نمی‌شوند.</p>";
+      el("waCandidates").querySelectorAll("[data-wa-select]").forEach(button => {
+        button.addEventListener("click", () => {
+          const item = items.find(candidate => candidate.id === button.dataset.waSelect);
+          if (!item) return;
+          selectedFeedback = item.id;
+          el("waContribution").value = `${item.title}: ${String(item.body || "").slice(0,520)}`;
+          el("waMessage").textContent = "نامزد انتخاب شد. نام نمایشی را جداگانه و فقط با رضایت عضو وارد کن.";
+          el("waContribution").dispatchEvent(new Event("input"));
+        });
+      });
+    } catch (error) {
+      el("waCandidates").textContent = error.message || "دریافت نامزدها انجام نشد.";
+      el("waCount").textContent = "خطا در دریافت";
+    }
+  };
+  const loadPrevious = async () => {
+    try {
+      const result = await api("/admin/club/content?contentPage=1&contentPageSize=50");
+      const items = (result.items || []).filter(item => item.type === "WEEKLY_SPOTLIGHT");
+      el("waPublished").innerHTML = items.length ? items.map(item => `
+        <article class="card" style="margin:8px 0;padding:12px">
+          <strong>${escWeekly(item.title)}</strong>
+          <p class="muted">${item.status === "PUBLISHED" ? "منتشرشده" : item.status === "ARCHIVED" ? "آرشیو" : "پیش‌نویس"} · ${item.publishedAt ? new Date(item.publishedAt).toLocaleDateString("fa-IR") : "هنوز منتشر نشده"}</p>
+          <p>${escWeekly(item.summary || "")}</p>
+        </article>`).join("") : "<p class='muted'>هنوز معرفی هفتگی ثبت نشده است.</p>";
+    } catch (error) { el("waPublished").textContent = error.message || "دریافت سوابق انجام نشد."; }
+  };
+  el("waCandidates").addEventListener("click", event => {
+    if (event.target.closest("[data-wa-select]")) {
+      el("waBody").value = makeBody();
+    }
+  });
+  ["waDisplayName","waContribution","waGift","waCategory"].forEach(id => {
+    el(id).addEventListener("input", () => { if (el("waDisplayName").value.trim() && el("waContribution").value.trim()) el("waBody").value = makeBody(); });
+    el(id).addEventListener("change", () => { if (el("waDisplayName").value.trim() && el("waContribution").value.trim()) el("waBody").value = makeBody(); });
+  });
+  el("waForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const message = el("waMessage");
+    const gift = el("waGift").value.trim();
+    if (gift && !el("waGiftConfirmed").checked) {
+      message.textContent = "برای ثبت هدیه، ابتدا موجودی واقعی و بودجه آن را تأیید کن.";
+      return;
+    }
+    if (!el("waConsent").checked) {
+      message.textContent = "بدون تأیید رضایت عضو، امکان ثبت معرفی وجود ندارد.";
+      return;
+    }
+    try {
+      const name = el("waDisplayName").value.trim();
+      const contribution = el("waContribution").value.trim();
+      const body = el("waBody").value.trim() || makeBody();
+      const category = el("waCategory").value;
+      const result = await api("/admin/club/content", {
+        method: "POST",
+        body: JSON.stringify({
+          title: `${categoryLabel(category)} — ${name}`,
+          summary: contribution.slice(0,500),
+          body,
+          type: "WEEKLY_SPOTLIGHT",
+          status: el("waStatus").value,
+          audience: "ALL",
+          featured: el("waFeatured").checked,
+          sourceName: "باشگاه مشتریان رادین",
+          sourceUrl: null,
+          imageUrl: null,
+          scheduledAt: null,
+          expiresAt: null
+        })
+      });
+      message.textContent = result.message || "معرفی هفته ذخیره شد.";
+      el("waForm").reset();
+      selectedFeedback = null;
+      await loadPrevious();
+    } catch (error) {
+      message.textContent = error.message || "ذخیره معرفی هفته انجام نشد.";
+    }
+  });
+  el("waReset").onclick = () => { selectedFeedback = null; el("waForm").reset(); el("waMessage").textContent = ""; };
+  el("waReload").onclick = loadCandidates;
+  await Promise.all([loadCandidates(), loadPrevious()]);
+}
+
 
 async function clubContentPage() {
   const main = document.getElementById("main");
