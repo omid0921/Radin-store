@@ -10649,3 +10649,290 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
     overflow: hidden;
   }
 }
+
+
+/* RADIN FLUENT — ORDERS, RETURNS & AFTER-SALES */
+#main .radin-orders-intro,
+#main .radin-return-create,
+#main .radin-return-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#main .radin-orders-intro > .header {
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#main .radin-orders-intro > .header button {
+  min-height: 43px;
+}
+#main .radin-orders-hero {
+  min-width: 0;
+  overflow: hidden;
+}
+#main #ordersList {
+  min-width: 0;
+  display: grid;
+  gap: 13px;
+}
+#main #ordersList .item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#main #ordersList .item table,
+#main #ordersList .item .table-wrap {
+  max-width: 100%;
+}
+#main #ordersList input,
+#main #ordersList select,
+#main #ordersList textarea {
+  max-width: 100%;
+  min-width: 0;
+}
+#main #ordersList .radin-order-credit {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #e6ece3;
+  border-radius: 14px;
+  background: #f8faf7;
+}
+#main #ordersList .radin-order-credit label {
+  display: grid;
+  gap: 6px;
+  margin: 9px 0;
+}
+#main #ordersList .radin-order-credit input,
+#main #ordersList .radin-order-credit textarea {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #dfe8dc;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: white;
+}
+#main .radin-return-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#main .radin-return-stats {
+  min-width: 0;
+}
+#main .radin-return-card {
+  display: grid;
+  gap: 12px;
+  padding: 17px;
+  border: 1px solid #e4ebe2;
+  border-radius: 17px;
+  background: linear-gradient(150deg,#fff 0%,#fbfdf9 100%);
+  box-shadow: 0 5px 18px rgba(42,65,45,.035);
+}
+#main .radin-return-top,
+#main .radin-return-meta,
+#main .radin-return-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 9px;
+  min-width: 0;
+}
+#main .radin-return-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #edf5eb;
+  color: #385b3d;
+  font-size: 12px;
+  font-weight: 800;
+}
+#main .radin-return-meta,
+#main .radin-return-payment,
+#main .radin-return-finance {
+  color: #657267;
+  font-size: 12px;
+  line-height: 1.9;
+}
+#main .radin-return-lines,
+#main .radin-return-items {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+#main .radin-return-line,
+#main .radin-return-item {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e8eee6;
+  border-radius: 12px;
+  background: #f8faf7;
+  overflow-wrap: anywhere;
+}
+#main .radin-return-line {
+  display: grid;
+  gap: 5px;
+}
+#main .radin-return-unit-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+#main .radin-return-unit {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid #e2e9df;
+  border-radius: 10px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+#main .radin-return-unit input {
+  flex: 0 0 auto;
+  margin-top: 4px;
+}
+#main .radin-return-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: #56675a;
+  font-size: 12px;
+  font-weight: 750;
+}
+#main .radin-return-field input,
+#main .radin-return-field select,
+#main .radin-return-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid #dfe8dc;
+  border-radius: 10px;
+  background: #fff;
+}
+#main .radin-return-create form,
+#main .radin-return-details form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+#main .radin-return-order-picker {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: end;
+  gap: 10px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #e6ece4;
+  border-radius: 13px;
+  background: #f8faf7;
+}
+#main .radin-return-toolbar {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#main .radin-return-details {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e3ebe1;
+  border-radius: 13px;
+  background: #fbfdf9;
+}
+#main .radin-return-details summary {
+  cursor: pointer;
+  color: #385b3d;
+  font-weight: 850;
+  padding: 5px;
+}
+#main .radin-return-warning {
+  padding: 11px 13px;
+  border: 1px solid #f0dfbd;
+  border-radius: 11px;
+  background: #fff9ed;
+  color: #8a5b20;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+#main:has(#warrantySearch) #warrantyAlerts,
+#main:has(#warrantySearch) #warrantyList,
+#main:has(#warrantySearch) #warrantyHistory,
+#main:has(#svcSearch) #svcList,
+#main:has(#svcSearch) #svcCreate,
+#main:has(#svcSearch) #svcDetail {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#main:has(#warrantySearch) #warrantyAlerts {
+  margin: 12px 0;
+}
+#main:has(#warrantySearch) #warrantyList > p {
+  color: #657267;
+  font-size: 12px;
+}
+#main:has(#warrantySearch) #warrantyList button,
+#main:has(#svcSearch) #svcList button {
+  min-height: 40px;
+}
+#main:has(#svcSearch) #svcSearch,
+#main:has(#svcSearch) #svcStatus {
+  min-width: 0;
+  min-height: 44px;
+}
+@media (max-width: 680px) {
+  #main .radin-return-card {
+    padding: 13px;
+    border-radius: 14px;
+  }
+  #main .radin-return-order-picker {
+    grid-template-columns: minmax(0,1fr);
+  }
+  #main .radin-return-toolbar {
+    grid-column: auto;
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+  }
+  #main .radin-return-toolbar > * {
+    width: 100%;
+    text-align: center;
+  }
+  #main .radin-return-actions {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+  }
+  #main .radin-return-actions > button,
+  #main .radin-return-actions > .btn {
+    width: 100%;
+  }
+  #main .radin-orders-intro > .header {
+    align-items: stretch;
+  }
+  #main .radin-orders-intro > .header button {
+    width: 100%;
+  }
+}
+@media (max-width: 420px) {
+  #main .radin-return-heading {
+    align-items: stretch;
+  }
+  #main .radin-return-heading > button {
+    width: 100%;
+  }
+  #main .radin-return-top {
+    align-items: flex-start;
+  }
+  #main .radin-return-meta {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+  }
+  #main .radin-return-card .radin-return-details {
+    padding: 9px;
+  }
+}
