@@ -4,7 +4,7 @@ import { validateWeeklyAppreciation } from "../src/club-weekly-appreciation.js";
 
 test("requires explicit consent for weekly spotlight publication", () => {
   assert.throws(
-    () => validateWeeklyAppreciation({ type: "WEEKLY_SPOTLIGHT", consentConfirmed: false }),
+    () => validateWeeklyAppreciation({ type: "WEEKLY_SPOTLIGHT", status: "DRAFT", requireConsent: true, consentConfirmed: false }),
     error => error.status === 403
   );
 });
@@ -13,6 +13,7 @@ test("requires stock and budget confirmation when a gift is listed", () => {
   assert.throws(
     () => validateWeeklyAppreciation({
       type: "WEEKLY_SPOTLIGHT",
+      status: "DRAFT", requireConsent: true,
       consentConfirmed: true,
       giftDescription: "هدیه واقعی",
       giftConfirmed: false
@@ -24,6 +25,7 @@ test("requires stock and budget confirmation when a gift is listed", () => {
 test("allows a consented spotlight without a gift", () => {
   assert.equal(validateWeeklyAppreciation({
     type: "WEEKLY_SPOTLIGHT",
+    status: "DRAFT", requireConsent: true,
     consentConfirmed: true
   }), true);
 });
