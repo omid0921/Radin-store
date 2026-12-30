@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v153-editorial-cascade';
+const CACHE = 'radin-customer-v154-club-journey-missions';
 const RUNTIME = 'radin-customer-runtime-v34';
 
 const CORE = [
@@ -34,7 +34,7 @@ const CORE = [
   './partnership.js',
   './detail.js',
   './gallery.js',
-  './carousel.js', './live-monitor.js', './club.js',
+  './carousel.js', './live-monitor.js', './club.js?v=20261231-club-journey-missions-04',
   './club-feedback.js', './club-reviews.js',
   './club-contests.js',
   './assets/banners/radin-storefront.svg',
