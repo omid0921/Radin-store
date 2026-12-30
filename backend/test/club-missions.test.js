@@ -41,7 +41,7 @@ test("weekly mission week starts on Monday at UTC midnight", () => {
 test("weekly mission cap resets by week while regular mission cap remains lifetime", () => {
   const weekly = getClubMissionLimitState(
     {...rule, key:"MISSION_WEEKLY_IDEA", maxPerCustomer:2},
-    {submitted:8, submittedThisWeek:1, submittedToday:1}
+    {submitted:8, submittedThisWeek:1, submittedToday:0}
   );
   assert.equal(weekly.period, "WEEKLY");
   assert.equal(weekly.canSubmit, true);
