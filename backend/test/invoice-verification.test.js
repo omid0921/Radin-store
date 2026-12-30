@@ -48,6 +48,7 @@ test("invoice snapshot is deterministic and QR public view excludes customer dat
   assert.equal(JSON.stringify(publicView).includes("Original terms"), false);
   assert.equal(JSON.stringify(publicView).includes("private"), false);
   assert.equal(hashInvoiceSnapshot(snapshot), hashInvoiceSnapshot(buildInvoiceSnapshot(sample)));
+  assert.equal(hashInvoiceSnapshot(snapshot), hashInvoiceSnapshot(Object.fromEntries(Object.entries(snapshot).reverse())));
 });
 
 test("public invoice HTML escapes untrusted content", () => {
@@ -58,7 +59,7 @@ test("invoice tokens are opaque, URL-safe and stored as one-way hashes", () => {
   const token = createInvoiceToken("s".repeat(48), "order-internal-id");
   assert.match(token, /^[A-Za-z0-9_-]{43}$/);
   assert.equal(token, createInvoiceToken("s".repeat(48), "order-internal-id"));
-  assert.notEqual(token, (await import("../src/invoice-verification.js")).createInvoiceToken("t".repeat(48), "order-internal-id"));
+  assert.notEqual(token, createInvoiceToken("t".repeat(48), "order-internal-id"));
   assert.notEqual(hashInvoiceToken(token), token);
   assert.equal(hashInvoiceToken(token).length, 64);
 });
