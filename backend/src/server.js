@@ -12759,7 +12759,7 @@ const clubContentSchema = z.object({
   title: z.string().trim().min(3).max(160),
   summary: z.string().trim().max(500).optional().nullable(),
   body: z.string().trim().min(10).max(12000),
-  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER"]),
+  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "WEEKLY_SPOTLIGHT"]),
   status: z.enum(["DRAFT", "SCHEDULED", "PUBLISHED"]),
   imageUrl: z.string().trim().max(1000).optional().nullable(),
   sourceName: z.string().trim().max(120).optional().nullable(),
@@ -12771,7 +12771,7 @@ const clubContentSchema = z.object({
 });
 
 const clubContentUpdateSchema = clubContentSchema.partial().extend({
-  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "AUTO_NEWS", "AUTO_GADGET", "AUTO_TIP"]).optional(),
+  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "WEEKLY_SPOTLIGHT", "AUTO_NEWS", "AUTO_GADGET", "AUTO_TIP"]).optional(),
   status: z.enum(["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"]).optional()
 });
 
