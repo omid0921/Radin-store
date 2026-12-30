@@ -10483,3 +10483,169 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
     transition: none !important;
   }
 }
+
+
+/* RADIN FLUENT — OPERATIONAL WORKSPACES */
+#main .radin-cash-header,
+#main .radin-finance-heading,
+#main .radin-supplier-head {
+  min-width: 0;
+  gap: 14px;
+}
+#main .radin-cash-panel,
+#main .radin-finance-card,
+#main .radin-supplier-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#main .radin-cash-form,
+#main .radin-finance-form,
+#main .radin-supplier-form {
+  align-items: start;
+}
+#main .radin-cash-form > label,
+#main .radin-finance-form > label,
+#main .radin-supplier-form > label {
+  min-width: 0;
+  line-height: 1.8;
+}
+#main .radin-cash-form input,
+#main .radin-cash-form select,
+#main .radin-cash-form textarea,
+#main .radin-finance-form input,
+#main .radin-finance-form select,
+#main .radin-finance-form textarea,
+#main .radin-supplier-form input,
+#main .radin-supplier-form select,
+#main .radin-supplier-form textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  border: 1px solid #e1e8df;
+  border-radius: 11px;
+  background: #fff;
+  padding: 10px 12px;
+}
+#main .radin-cash-form textarea,
+#main .radin-finance-form textarea,
+#main .radin-supplier-form textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+#main .radin-cash-form button,
+#main .radin-finance-form button,
+#main .radin-supplier-form button {
+  min-height: 44px;
+  align-self: end;
+}
+#main .radin-invoice-item-inputs,
+#main .radin-invoice-warranty-fields {
+  min-width: 0;
+  align-items: end;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid #e6ece4;
+  border-radius: 13px;
+  background: #f8faf7;
+}
+#main .radin-invoice-items,
+#main .radin-invoice-total,
+#main .radin-cash-message,
+#main .radin-finance-category-list {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#main .radin-invoice-total {
+  padding: 12px 14px;
+  border: 1px solid #e4eadf;
+  border-radius: 12px;
+  background: #f4f8f1;
+  color: #385440;
+  font-weight: 850;
+}
+#main .radin-summary-grid > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#main .radin-summary-grid small {
+  display: block;
+  line-height: 1.7;
+}
+#main .radin-summary-grid strong {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+#main:has(#inventoryCountCreateForm) #inventoryCountSearch {
+  width: min(100%, 520px);
+  min-height: 44px;
+  margin: 12px 0;
+}
+#main:has(#inventoryCountCreateForm) table td input {
+  min-width: 92px;
+  width: 100%;
+}
+#main:has(#inventoryCountCreateForm) table td button {
+  min-height: 40px;
+  white-space: nowrap;
+}
+#main:has(#inventoryCountCreateForm) [data-select-count] {
+  margin: 4px;
+  min-height: 42px;
+  white-space: normal;
+}
+#main:has(#supplierCreateForm) #supplierSearch,
+#main:has(#supplierCreateForm) #supplierVariantSearch,
+#main:has(#supplierCreateForm) #supplierVariantBarcode {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+#main:has(#supplierCreateForm) .radin-supplier-table-wrap,
+#main:has(#supplierCreateForm) .radin-supplier-table {
+  max-width: 100%;
+}
+#main:has(#cashAccountForm) .radin-cash-layout {
+  align-items: start;
+}
+#main:has(#financeEntryForm) .radin-finance-grid {
+  align-items: stretch;
+}
+#main:has(#financeEntryForm) .radin-finance-card {
+  height: 100%;
+}
+@media (max-width: 760px) {
+  #main .radin-cash-header,
+  #main .radin-finance-heading,
+  #main .radin-supplier-head {
+    align-items: stretch;
+  }
+  #main .radin-cash-header > button,
+  #main .radin-finance-heading > button {
+    width: 100%;
+  }
+  #main .radin-invoice-item-inputs,
+  #main .radin-invoice-warranty-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  #main .radin-cash-panel,
+  #main .radin-finance-card,
+  #main .radin-supplier-card {
+    padding: 13px;
+    border-radius: 15px;
+  }
+  #main .radin-invoice-item-inputs,
+  #main .radin-invoice-warranty-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #main .radin-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #main:has(#inventoryCountCreateForm) table {
+    min-width: 650px;
+  }
+  #main:has(#inventoryCountCreateForm) .panel {
+    overflow: hidden;
+  }
+}
