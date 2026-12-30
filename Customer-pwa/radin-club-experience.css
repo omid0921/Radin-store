@@ -661,3 +661,19 @@
 #clubPage .club-mission-progress > div:first-child b { color: var(--radin-club-ink); font-weight: 850; }
 #clubPage .club-mission-progress-track { height: 6px; overflow: hidden; border-radius: 20px; background: #ebe8e0; }
 #clubPage .club-mission-progress-track span { display: block; height: 100%; border-radius: inherit; background: var(--radin-club-orange); transition: width .3s ease; }
+
+
+/* A restrained, accessible celebration for a newly reached real reward milestone. */
+#clubPage .club-journey-celebration {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 12px 15px;
+  border: 1px solid #e8c98f; border-radius: 12px; background: #fff7e8;
+  color: #704515; font-size: 12px; font-weight: 850;
+  animation: club-journey-celebration-in .42s ease-out both;
+}
+@keyframes club-journey-celebration-in {
+  from { opacity: 0; transform: translateY(7px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #clubPage .club-journey-celebration { animation: none; }
+}
