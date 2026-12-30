@@ -8940,3 +8940,18 @@ body:has(.login-screen) #app {
 #main:has(#clubContentForm) #ccList>.panel{margin:0!important;padding:17px!important;border:1px solid #eadfD2!important;border-radius:19px!important;background:linear-gradient(145deg,#fff,#fffaf4)!important;box-shadow:0 10px 28px #4b32100b!important;transition:transform .2s,box-shadow .2s}
 #main:has(#clubContentForm) #ccList>.panel:hover{transform:translateY(-3px);box-shadow:0 17px 34px #4b321018!important}
 @media(max-width:680px){#main:has(#clubContentForm) #clubContentForm{grid-template-columns:1fr;padding:13px}#main:has(#clubContentForm) #clubContentForm>.row,#main:has(#clubContentForm) #clubContentForm>#ccMessage,#main:has(#clubContentForm) #clubContentForm>#ccImagePreview{grid-column:auto}}
+
+
+/* Admin editorial content and weekly spotlight workspace */
+#main:has(#clubContentForm){display:grid;gap:18px}
+#main:has(#clubContentForm)>.panel:first-child{position:relative;overflow:hidden;padding:clamp(18px,2.4vw,30px)!important;border:1px solid #eadbc9!important;border-radius:25px!important;background:radial-gradient(circle at 95% 0,#ffe8cc 0,transparent 30%),linear-gradient(135deg,#fffdf9,#fff6e9)!important;box-shadow:0 18px 48px #56381912!important}
+#main:has(#clubContentForm)>.panel:first-child h2{font-size:clamp(23px,3vw,31px);font-weight:950;color:#34291f}
+#main:has(#clubContentForm) #clubContentForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 15px;margin-top:18px;padding:18px;border:1px solid #efe2d3;border-radius:20px;background:#ffffffc9}
+#main:has(#clubContentForm) #clubContentForm>label{align-self:end;color:#5a4837;font-size:12px;font-weight:850}
+#main:has(#clubContentForm) #clubContentForm>input,#main:has(#clubContentForm) #clubContentForm>textarea,#main:has(#clubContentForm) #clubContentForm>select{width:100%;min-height:44px;border:1px solid #e8d9c8!important;border-radius:13px!important;background:#fff!important;padding:10px 12px!important;color:#382f27!important}
+#main:has(#clubContentForm) #clubContentForm>#ccImagePreview{grid-column:1/-1}
+#main:has(#clubContentForm) #clubContentForm>.row,#main:has(#clubContentForm) #clubContentForm>#ccMessage{grid-column:1/-1}
+#main:has(#clubContentForm) #ccList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:13px}
+#main:has(#clubContentForm) #ccList>.panel{margin:0!important;padding:17px!important;border:1px solid #eadfD2!important;border-radius:19px!important;background:linear-gradient(145deg,#fff,#fffaf4)!important;box-shadow:0 10px 28px #4b32100b!important;transition:transform .2s,box-shadow .2s}
+#main:has(#clubContentForm) #ccList>.panel:hover{transform:translateY(-3px);box-shadow:0 17px 34px #4b321018!important}
+@media(max-width:680px){#main:has(#clubContentForm) #clubContentForm{grid-template-columns:1fr;padding:13px}#main:has(#clubContentForm) #clubContentForm>.row,#main:has(#clubContentForm) #clubContentForm>#ccMessage,#main:has(#clubContentForm) #clubContentForm>#ccImagePreview{grid-column:auto}}
