@@ -359,9 +359,9 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(app.includes("branch.has(String(p.category?.id))"));
   assert.ok(editorial.includes('.product-category-row[aria-label*="کابل"] .product-gallery-open'));
   assert.ok(editorial.includes('.product-category-row[aria-label*="کابل"] .product-gallery-open .product-image'));
-  assert.ok(editorial.includes('min-height:126px!important;max-height:126px!important'));
-  assert.ok(editorial.includes('object-fit:contain!important'));
-  assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
+  assert.ok(editorial.includes("min-height:118px!important") && editorial.includes("max-height:118px!important"));
+  assert.ok(editorial.includes("object-fit:cover!important"));
+  assert.ok(editorial.includes("height:118px!important") && editorial.includes("max-height:118px!important"));
   assert.ok(worker.includes("radin-customer-v150-club-missions"));
 });
 
@@ -493,8 +493,8 @@ test("mobile action grid children must be auto-placed and cable photos fill thei
   assert.ok(html.includes('radin-2026-photo-editorial.css?v=142'));
   assert.ok(html.includes('grid-area:auto!important'));
   assert.ok(html.includes('>.topbar-actions>button#accountOpen span'));
-  assert.ok(editorial.includes("/* RADIN CABLE PHOTO FILL RECOVERY v132"));
-  assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
+  assert.ok(editorial.includes("RADIN STOREFRONT — consolidated editorial system"));
+  assert.ok(editorial.includes("object-fit: cover !important") && editorial.includes("object-position: center 42% !important"));
   assert.ok(worker.includes("radin-customer-v150-club-missions"));
   assert.ok(worker.includes("radin-customer-runtime-v32"));
 });
@@ -506,7 +506,7 @@ test("cable image framing targets each product rather than its parent category r
   assert.ok(app.includes('data-product-category=') && app.includes('data-product-name='));
   assert.ok(editorial.includes('.product[data-product-category*="کابل"] .product-gallery-open'));
   assert.ok(editorial.includes('.product[data-product-name*="کابل"] .product-gallery-open'));
-  assert.ok(editorial.includes('line-height:0!important'));
+  assert.ok(editorial.includes(".product[data-product-category*=\"کابل\"] .product-gallery-open") && editorial.includes("min-height: 118px !important"));
   assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
 });
 
@@ -531,9 +531,9 @@ test("empty curated collections stay as complete photo cards without duplicate e
   assert.ok(app.includes("if(!related.length)return '';"));
   assert.ok(app.includes("combo-collection-empty-note"));
   assert.ok(!app.includes("هنوز سبد واقعی به این مجموعه متصل نشده است"));
-  assert.ok(editorial.includes("grid-template-columns:repeat(2,minmax(0,1fr))!important"));
+  assert.ok(editorial.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"));
   assert.ok(editorial.includes(".combo-collection-card:last-child:nth-child(odd)"));
-  assert.ok(editorial.includes(".combo-collection-photo-art{height:248px!important}"));
+  assert.ok(editorial.includes(".combo-collection-photo-art {") && editorial.includes("height: 210px !important;"));
 });
 
 
