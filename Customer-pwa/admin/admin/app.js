@@ -261,7 +261,7 @@ async function analyticsPage(days=7){
   const rows=(items,render,empty="هنوز داده‌ای ثبت نشده است.")=>items?.length?'<div class="radin-analytics-list">'+items.map(render).join("")+'</div>':'<div class="radin-analytics-empty">'+empty+'</div>';
   document.getElementById("radinAnalyticsKpis").innerHTML=[
    ["بازدید صفحه‌ها",data.views,"◉"],["بازدیدکننده یکتا",data.uniqueVisitors,"♙"],["بازدید محصول",data.productViews?.reduce((n,x)=>n+x.views,0)||0,"▣"],["رأی‌های ثبت‌شده",(data.productReactions||[]).reduce((n,x)=>n+x.likes+x.dislikes,0),"♡"]
-  ].map(x=>'<article class="radin-analytics-kpi"><span>'+x[2]+'</span><small>'+x[0]+'</small><strong>'+number(x[1])+'</strong><em>در '+number(days)+' روز اخیر</em></article>').join("");
+  ].map(x=>'<article class="radin-analytics-kpi"><span>'+x[2]+'</span><small>'+x[0]+'</small><strong>'+number(x[1])+'</strong><em>'+(x[0]==='رأی‌های ثبت‌شده'?'مجموع رأی‌های فعال':'در '+number(days)+' روز اخیر')+'</em></article>').join("");
   const daily=data.daily||[],maxDaily=Math.max(1,...daily.map(x=>x.views));
   document.getElementById("radinAnalyticsDaily").innerHTML=rows(daily,(x)=>'<div class="radin-analytics-bar-row"><span>'+new Date(x.date).toLocaleDateString("fa-IR",{month:"short",day:"numeric"})+'</span><div><i style="width:'+Math.max(3,Math.round(x.views/maxDaily*100))+'%"></i></div><b>'+number(x.views)+'</b></div>');
   document.getElementById("radinAnalyticsPages").innerHTML=rows(data.pages,(x)=>'<div class="radin-analytics-row"><span dir="ltr">'+escapeHtml(x.path)+'</span><b>'+number(x.views)+'</b></div>');
