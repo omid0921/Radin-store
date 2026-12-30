@@ -10193,3 +10193,137 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
   #main:has(#labelProductsList) .radin-label-actions{display:grid;grid-template-columns:1fr}
   #main:has(#labelProductsList) .radin-label-actions button{width:100%}
 }
+
+
+/* RADIN FLUENT — SMALL-SCREEN ADMIN FINISH */
+@media (max-width: 850px) {
+  #app:has(.radin-admin-shell) {
+    width: min(100% - 20px, 760px);
+    margin-inline: auto;
+  }
+  #app > .header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px 14px;
+  }
+  .radin-header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    max-width: 100%;
+  }
+  .radin-admin-content,
+  .radin-admin-content #main,
+  #main > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .radin-admin-content #main {
+    overflow-wrap: anywhere;
+  }
+  #main table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #main input,
+  #main select,
+  #main textarea {
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+@media (max-width: 520px) {
+  #app:has(.radin-admin-shell) {
+    width: calc(100% - 16px);
+    margin-top: 8px;
+  }
+  #app > .header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+  #app > .header h1 {
+    font-size: 20px;
+    line-height: 1.45;
+  }
+  .radin-header-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .radin-header-actions .btn,
+  .radin-mobile-nav-toggle {
+    min-height: 44px;
+    width: 100%;
+  }
+  .radin-admin-sidebar {
+    max-height: min(68vh, 560px);
+    padding: 9px;
+  }
+  .radin-sidebar-brand {
+    padding-bottom: 10px;
+    margin-bottom: 8px;
+  }
+  .radin-admin-nav-group {
+    padding: 8px 2px 9px !important;
+  }
+  .radin-admin-nav-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .radin-admin-navigation .radin-admin-nav-items .btn {
+    min-height: 44px;
+    padding: 8px 7px;
+    font-size: 11px !important;
+    line-height: 1.5;
+    white-space: normal;
+  }
+  .radin-admin-content #main > .panel,
+  #main .radin-command-section,
+  #main .radin-fx-market {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #main .radin-command-mark {
+    display: none;
+  }
+  #main .radin-command-copy {
+    max-width: 100%;
+  }
+  #main .radin-command-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #main .radin-command-actions .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+  #main .radin-command-workspace,
+  #main .radin-import-form,
+  #main .radin-fx-rates {
+    min-width: 0;
+  }
+  #main button,
+  #main .btn {
+    max-width: 100%;
+    min-height: 40px;
+    white-space: normal;
+  }
+  #main .table-wrap,
+  #main .table-responsive {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+@media (max-width: 360px) {
+  .radin-admin-navigation .radin-admin-nav-items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .radin-header-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #main .radin-command-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
