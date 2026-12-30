@@ -10378,7 +10378,6 @@ function clubAdminPaginationMarkup(meta) {
 
 async function weeklyAppreciationPage() {
   const main = document.getElementById("main");
-  let selectedFeedback = null;
   const escWeekly = value => String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[char]));
@@ -10455,10 +10454,8 @@ async function weeklyAppreciationPage() {
         button.addEventListener("click", () => {
           const item = items.find(candidate => candidate.id === button.dataset.waSelect);
           if (!item) return;
-          selectedFeedback = item.id;
-          el("waContribution").value = `${item.title}: ${String(item.body || "").slice(0,520)}`;
-          el("waMessage").textContent = "نامزد انتخاب شد. نام نمایشی را جداگانه و فقط با رضایت عضو وارد کن.";
-          el("waContribution").dispatchEvent(new Event("input"));
+          el("waContribution").value = "";
+          el("waMessage").textContent = "نامزد انتخاب شد. متن خام پیام کپی نمی‌شود؛ خلاصه‌ای عمومی و بدون اطلاعات خصوصی بنویس و نام نمایشی را فقط با رضایت عضو وارد کن.";
         });
       });
     } catch (error) {
@@ -10526,13 +10523,12 @@ async function weeklyAppreciationPage() {
       });
       message.textContent = result.message || "معرفی هفته ذخیره شد.";
       el("waForm").reset();
-      selectedFeedback = null;
       await loadPrevious();
     } catch (error) {
       message.textContent = error.message || "ذخیره معرفی هفته انجام نشد.";
     }
   });
-  el("waReset").onclick = () => { selectedFeedback = null; el("waForm").reset(); el("waMessage").textContent = ""; };
+  el("waReset").onclick = () => { el("waForm").reset(); el("waMessage").textContent = ""; };
   el("waReload").onclick = loadCandidates;
   await Promise.all([loadCandidates(), loadPrevious()]);
 }
