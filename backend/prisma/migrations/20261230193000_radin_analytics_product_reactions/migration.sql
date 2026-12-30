@@ -1,3 +1,4 @@
+CREATE TYPE "AnalyticsEventType" AS ENUM ('PAGE_VIEW', 'PRODUCT_VIEW');
 CREATE TYPE "ProductReactionValue" AS ENUM ('LIKE', 'DISLIKE');
 
 CREATE TABLE "ProductReaction" (
@@ -15,6 +16,8 @@ CREATE TABLE "AnalyticsPageView" (
     "visitorHash" TEXT NOT NULL,
     "sessionHash" TEXT NOT NULL,
     "path" TEXT NOT NULL,
+    "eventKey" TEXT NOT NULL,
+    "eventType" "AnalyticsEventType" NOT NULL DEFAULT 'PAGE_VIEW',
     "productId" TEXT,
     "countryCode" TEXT,
     "city" TEXT,
@@ -27,6 +30,7 @@ CREATE UNIQUE INDEX "ProductReaction_customerId_productId_key" ON "ProductReacti
 CREATE INDEX "ProductReaction_productId_value_idx" ON "ProductReaction"("productId", "value");
 CREATE INDEX "ProductReaction_customerId_updatedAt_idx" ON "ProductReaction"("customerId", "updatedAt");
 
+CREATE UNIQUE INDEX "AnalyticsPageView_eventKey_key" ON "AnalyticsPageView"("eventKey");
 CREATE UNIQUE INDEX "AnalyticsPageView_sessionHash_path_dayBucket_key" ON "AnalyticsPageView"("sessionHash", "path", "dayBucket");
 CREATE INDEX "AnalyticsPageView_createdAt_idx" ON "AnalyticsPageView"("createdAt");
 CREATE INDEX "AnalyticsPageView_dayBucket_idx" ON "AnalyticsPageView"("dayBucket");
