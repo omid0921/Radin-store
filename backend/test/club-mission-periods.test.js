@@ -32,4 +32,6 @@ test("admin and member UI explain and display weekly mission quotas", () => {
   assert.match(admin, /سقف هفتگی/);
   assert.match(customer, /m\.period === "WEEKLY"/);
   assert.match(customer, /این هفته:/);
+  assert.match(customer, /missionProgressMarkup/);
+  assert.match(customer, /club-mission-progress-track/);
 });
