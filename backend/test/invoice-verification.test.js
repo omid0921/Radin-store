@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildInvoiceSnapshot,
+  buildPublicInvoiceView,
+  escapeInvoiceHtml,
   createInvoiceToken,
   hashInvoiceSnapshot,
   hashInvoiceToken,
@@ -13,8 +15,11 @@ const sample = {
   id: "order-internal-id",
   orderNumber: "RD-1001",
   createdAt: new Date("2026-12-30T10:00:00.000Z"),
+  customerName: "Customer Example",
+  mobile: "09120000000",
   status: "DELIVERED",
   paymentStatus: "PAID",
+  notes: "Invoice note",
   totalAmount: 1250000n,
   items: [{
     id: "item-1",
@@ -22,19 +27,31 @@ const sample = {
     variantTitle: "Black",
     quantity: 2,
     unitPrice: 500000n,
-    lineTotal: 1000000n
+    lineTotal: 1000000n,
+    warrantyEnabled: true,
+    warrantyMonths: 12,
+    warrantyStartAt: new Date("2026-12-30T10:00:00.000Z"),
+    warrantyEndAt: new Date("2027-12-30T10:00:00.000Z"),
+    warrantyTerms: "Original terms"
   }]
 };
 
-test("invoice snapshot is deterministic and excludes customer personal details", () => {
-  const snapshot = buildInvoiceSnapshot({ ...sample, mobile: "09120000000", address: "private" });
+test("invoice snapshot is deterministic and QR public view excludes customer data", () => {
+  const snapshot = buildInvoiceSnapshot({ ...sample, address: "private" });
+  const publicView = buildPublicInvoiceView(snapshot);
   assert.equal(snapshot.totalAmount, "1250000");
-  assert.equal("status" in snapshot, false);
-  assert.equal("paymentStatus" in snapshot, false);
+  assert.equal(snapshot.mobile, "09120000000");
+  assert.equal(snapshot.status, "DELIVERED");
   assert.equal(snapshot.items[0].lineTotal, "1000000");
-  assert.equal(JSON.stringify(snapshot).includes("09120000000"), false);
-  assert.equal(JSON.stringify(snapshot).includes("private"), false);
+  assert.equal(JSON.stringify(publicView).includes("09120000000"), false);
+  assert.equal(JSON.stringify(publicView).includes("Customer Example"), false);
+  assert.equal(JSON.stringify(publicView).includes("Original terms"), false);
+  assert.equal(JSON.stringify(publicView).includes("private"), false);
   assert.equal(hashInvoiceSnapshot(snapshot), hashInvoiceSnapshot(buildInvoiceSnapshot(sample)));
+});
+
+test("public invoice HTML escapes untrusted content", () => {
+  assert.equal(escapeInvoiceHtml("<script>'&\""), "&lt;script&gt;&#39;&amp;&quot;");
 });
 
 test("invoice tokens are opaque, URL-safe and stored as one-way hashes", () => {
