@@ -10393,12 +10393,13 @@ async function weeklyAppreciationPage() {
     </section>
     <section class="panel">
       <h3>ساخت معرفی هفته</h3>
-      <p class="muted">نام نمایشی را فقط با رضایت روشن همان عضو وارد کن. هدیه را فقط پس از بررسی موجودی واقعی و بودجه ثبت کن. انتشار عمومی پیش‌فرض خاموش است.</p>
+      <p class="muted">نام نمایشی را فقط با رضایت روشن همان عضو وارد کن. پاسخ‌های ارزشمند در این نسخه دستی ثبت می‌شوند، چون منبع نظرات هنوز رضایت انتشار نام را جداگانه ثبت نمی‌کند. هدیه را فقط پس از بررسی موجودی واقعی و بودجه ثبت کن. انتشار عمومی پیش‌فرض خاموش است.</p>
       <form id="waForm">
         <label>دسته قدردانی</label>
         <select id="waCategory">
           <option value="BEST_SUGGESTION">پیشنهاد برتر هفته</option>
           <option value="HELPFUL_PARTICIPATION">مشارکت مفید هفته</option>
+          <option value="BEST_ANSWER">پاسخ ارزشمند هفته</option>
         </select>
         <label>نام نمایشی مورد تأیید عضو</label>
         <input id="waDisplayName" maxlength="60" required placeholder="نام یا شناسه‌ای که خود عضو تأیید کرده">
@@ -10427,7 +10428,7 @@ async function weeklyAppreciationPage() {
       <div id="waPublished">در حال دریافت...</div>
     </section>`;
   const el = id => document.getElementById(id);
-  const categoryLabel = value => value === "BEST_SUGGESTION" ? "پیشنهاد برتر هفته" : "مشارکت مفید هفته";
+  const categoryLabel = value => ({ BEST_SUGGESTION:"پیشنهاد برتر هفته", HELPFUL_PARTICIPATION:"مشارکت مفید هفته", BEST_ANSWER:"پاسخ ارزشمند هفته" }[value] || "منتخب هفته");
   const makeBody = () => {
     const name = el("waDisplayName").value.trim();
     const contribution = el("waContribution").value.trim();
