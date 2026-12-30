@@ -87,6 +87,21 @@
       return '<li class="club-journey-step ' + stateClass + '"><span class="club-journey-node" aria-hidden="true">' + (reached ? "✓" : current ? "●" : "🔒") + '</span><div><small>ایستگاه ' + window.RadinLocale.formatNumber(index + 1) + '</small><strong>' + esc(reward.title) + '</strong><span>' + window.RadinLocale.formatNumber(threshold) + ' امتیاز</span><em>' + stateLabel + '</em></div></li>';
     }).join("");
     const journeyMarkup = journeyRewards.length ? '<section class="club-reward-journey" aria-label="مسیر پیشرفت و ایستگاه‌های هدیه"><header><div><span>مسیر گنج‌های تو</span><h3>هر قدم، نزدیک‌تر به یک هدیه 🎁</h3></div><p>ایستگاه‌ها از امتیاز واقعی هدیه‌های فعال ساخته شده‌اند؛ با خرج‌کردن امتیاز، پیشرفت کلی تو عقب نمی‌رود.</p></header><ol>' + journeySteps + '</ol>' + (journeyNextIndex < 0 ? '<p class="club-journey-complete">تمام ایستگاه‌های فعلی را پشت سر گذاشتی؛ موجودی قابل استفاده‌ات را برای دریافت هدیه بررسی کن.</p>' : "") + '</section>' : "";
+    const missionProgressMarkup = mission => {
+      const caps = [];
+      if (mission.periodLimit != null) caps.push({
+        label: mission.period === "WEEKLY" ? "پیشرفت این هفته" : "پیشرفت کل",
+        count: Number(mission.periodCount || 0), limit: Number(mission.periodLimit)
+      });
+      if (mission.dailyLimit != null) caps.push({
+        label: "سهمیه امروز",
+        count: Number(mission.submittedToday || 0), limit: Number(mission.dailyLimit)
+      });
+      return caps.filter(cap => cap.limit > 0).map(cap => {
+        const progress = Math.max(0, Math.min(100, Math.round(cap.count / cap.limit * 100)));
+        return '<div class="club-mission-progress"><div><span>' + cap.label + '</span><b>' + window.RadinLocale.formatNumber(cap.count) + ' از ' + window.RadinLocale.formatNumber(cap.limit) + '</b></div><div class="club-mission-progress-track" role="progressbar" aria-label="' + cap.label + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + progress + '"><span style="width:' + progress + '%"></span></div></div>';
+      }).join("");
+    };
     const missionCount = (missions.items || []).length;
     const requests = points.requests || [];
     const history = points.history || [];
@@ -132,6 +147,7 @@
               <strong>${esc(m.title)}</strong>
               <small>${esc(m.description || "")}</small>
               <small>${esc(m.points)} امتیاز · ${m.period === "WEEKLY" ? "این هفته: " + esc(m.submittedThisWeek) + (m.periodLimit == null ? " درخواست" : " از " + esc(m.periodLimit)) : "کل درخواست‌ها: " + esc(m.submitted)} · در انتظار تأیید: ${esc(m.pending)} · تأییدشده: ${esc(m.posted)} · امروز: ${esc(m.submittedToday)}</small>
+              ${missionProgressMarkup(m)}
               ${!m.canSubmit ? "<small>سهمیه این ماموریت فعلاً تکمیل شده است.</small>" : ""}
               <textarea data-mission-evidence="${esc(m.id)}" maxlength="1000" minlength="10" rows="2" placeholder="شرح انجام ماموریت (حداقل ۱۰ نویسه)" ${!m.canSubmit ? "disabled" : ""}></textarea>
             </div>
