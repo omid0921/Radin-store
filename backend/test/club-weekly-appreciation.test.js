@@ -33,3 +33,19 @@ test("allows a consented spotlight without a gift", () => {
 test("does not affect other club content types", () => {
   assert.equal(validateWeeklyAppreciation({ type: "ARTICLE" }), true);
 });
+
+test("requires renewed consent when editing a published weekly spotlight", () => {
+  assert.throws(
+    () => validateWeeklyAppreciation({ type: "WEEKLY_SPOTLIGHT", status: "PUBLISHED", consentConfirmed: false }),
+    error => error.status === 403
+  );
+  assert.equal(validateWeeklyAppreciation({
+    type: "WEEKLY_SPOTLIGHT", status: "PUBLISHED", consentConfirmed: true
+  }), true);
+});
+
+test("does not require public consent when a weekly spotlight remains a draft", () => {
+  assert.equal(validateWeeklyAppreciation({
+    type: "WEEKLY_SPOTLIGHT", status: "DRAFT", consentConfirmed: false
+  }), true);
+});
