@@ -11,7 +11,7 @@ test("customer mission API counts current-week entries for MISSION_WEEKLY rules"
   const start = routes.indexOf('router.get("/club/missions"');
   const end = routes.indexOf('router.post("/club/missions/:id/complete"', start);
   const route = routes.slice(start, end);
-  assert.match(route, /getUtcWeekStart\(now\)/);
+  assert.match(route, /getIranWeekStart\(now\)/);
   assert.match(route, /weekGroups/);
   assert.match(route, /submittedThisWeek/);
   assert.match(route, /getClubMissionLimitState\(rule/);
