@@ -2862,7 +2862,8 @@ async function ordersPage(page=1){
          ? await api("/admin/orders/"+encodeURIComponent(order.id)+"/invoice/verification-link")
          : await api("/admin/orders/"+encodeURIComponent(order.id)+"/invoice/sign",{method:"POST"});
        const verificationUrl=window.location.origin+"/api"+signed.verificationPath;
-       printOrderInvoice(order,verificationUrl);
+       const printData={...order,...(signed.snapshot||{}),createdAt:signed.snapshot?.issuedAt||order.createdAt};
+       printOrderInvoice(printData,verificationUrl);
        invoiceBtn.textContent="فاکتور امضاشده و QR";
      }catch(error){
        alert("امضای دیجیتال فاکتور انجام نشد: "+error.message);
