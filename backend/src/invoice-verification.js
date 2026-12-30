@@ -180,6 +180,9 @@ export function registerInvoiceVerificationRoutes(app, { prisma, requireAuth, al
     const publicView = buildPublicInvoiceView(snapshot);
     const rows = publicView.items.map((item, index) => `<tr><td>${index + 1}</td><td>${escapeInvoiceHtml(item.productTitle)} - ${escapeInvoiceHtml(item.variantTitle)}</td><td>${item.quantity}</td><td>${escapeInvoiceHtml(item.lineTotal)}</td></tr>`).join("");
     const status = valid ? "امضای دیجیتال معتبر است" : "اعتبار امضای فاکتور تأیید نشد";
+    res.set("Cache-Control", "no-store, private");
+    res.set("Referrer-Policy", "no-referrer");
+    res.set("X-Robots-Tag", "noindex, nofollow");
     res.status(200).type("html").send(`<!doctype html>
 <html lang="fa" dir="rtl">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>اعتبارسنجی فاکتور رادین</title></head>
