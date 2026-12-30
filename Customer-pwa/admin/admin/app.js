@@ -10483,7 +10483,8 @@ async function clubContentPage() {
           el("ccType").value = item.type;
           el("ccSummary").value = item.summary || "";
           el("ccBody").value = item.body;
-          el("ccImage").value = item.imageUrl || "";\n          renderClubContentImagePreview();
+          el("ccImage").value = item.imageUrl || "";
+          renderClubContentImagePreview();
           el("ccSourceName").value = item.sourceName || "";
           el("ccSourceUrl").value = item.sourceUrl || "";
           el("ccAudience").value = item.audience;
