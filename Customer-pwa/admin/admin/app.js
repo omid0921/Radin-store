@@ -10589,7 +10589,8 @@ async function clubContentPage() {
         <label><input id="ccFeatured" type="checkbox"> نمایش به‌عنوان مطلب ویژه</label>
         <div id="ccWeeklyConsentWrap" class="notice" hidden>
           <label><input id="ccWeeklyConsent" type="checkbox"> رضایت روشن عضو برای انتشار همین نام نمایشی و مشارکت را تأیید می‌کنم.</label>
-          <small>برای ثبت یا انتشار قهرمان هفته، تأیید رضایت الزامی است. اطلاعات خصوصی را در متن عمومی وارد نکن.</small>
+          <label><input id="ccWeeklyGiftConfirmed" type="checkbox"> اگر در متن هدیه‌ای ذکر شده، موجودی واقعی و بودجه آن را بررسی و تأیید کرده‌ام.</label>
+          <small>برای ثبت یا انتشار قهرمان هفته، تأیید رضایت الزامی است. درج هدیه نیز به تأیید موجودی و بودجه نیاز دارد. اطلاعات خصوصی را در متن عمومی وارد نکن.</small>
         </div>
         <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
           <button class="btn" type="submit" id="ccSave">ذخیره محتوا</button>
@@ -10624,13 +10625,18 @@ async function clubContentPage() {
     scheduledAt:el("ccSchedule").value ? new Date(el("ccSchedule").value).toISOString() : null,
     expiresAt:el("ccExpires").value ? new Date(el("ccExpires").value).toISOString() : null,
     featured:el("ccFeatured").checked,
-    ...(el("ccType").value === "WEEKLY_SPOTLIGHT" ? { consentConfirmed: el("ccWeeklyConsent").checked } : {})
+    ...(el("ccType").value === "WEEKLY_SPOTLIGHT" ? {
+      consentConfirmed: el("ccWeeklyConsent").checked,
+      giftConfirmed: el("ccWeeklyGiftConfirmed").checked
+    } : {})
   });
   const reset = () => {
     editingId = null;
     [...el("ccType").options].filter(option => option.dataset.generatedType === "true").forEach(option => option.remove());
     el("clubContentForm").reset();
     el("ccWeeklyConsentWrap").hidden = el("ccType").value !== "WEEKLY_SPOTLIGHT";
+    el("ccWeeklyConsent").checked = false;
+    el("ccWeeklyGiftConfirmed").checked = false;
     el("ccCancel").hidden = true; el("ccSave").textContent = "ذخیره محتوا";
   };
   const syncWeeklyConsent = () => {
