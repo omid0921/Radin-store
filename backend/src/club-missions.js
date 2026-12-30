@@ -66,3 +66,16 @@ export function getClubMissionLimitState(rule, counts = {}) {
       (dailyLimit == null || submittedToday < dailyLimit)
   };
 }
+
+export function getIranDayStart(value = new Date()) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) throw new TypeError("Invalid mission date");
+  const iranOffsetMs = 210 * 60 * 1000;
+  const iranLocalDate = new Date(date.getTime() + iranOffsetMs);
+  const localMidnight = Date.UTC(
+    iranLocalDate.getUTCFullYear(),
+    iranLocalDate.getUTCMonth(),
+    iranLocalDate.getUTCDate()
+  );
+  return new Date(localMidnight - iranOffsetMs);
+}
