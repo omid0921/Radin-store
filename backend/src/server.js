@@ -13636,7 +13636,7 @@ app.patch("/admin/club/content/:id", requireAuth, allowRoles("OWNER"), asyncRout
   const current = await prisma.clubContent.findUnique({ where: { id: req.params.id } });
   if (!current) throw Object.assign(new Error("محتوا پیدا نشد."), { status: 404 });
   const bodyForGiftCheck = String(input.body ?? current.body ?? "");
-  const listedGift = bodyForGiftCheck.match(/🎁\\s*قدردانی رادین:\\s*([^\\r\\n]+)/u)?.[1]?.trim() || "";
+  const listedGift = bodyForGiftCheck.match(/🎁\s*قدردانی رادین:\s*([^\r\n]+)/u)?.[1]?.trim() || "";
   validateWeeklyAppreciation({
     ...current, ...input,
     giftDescription: input.giftDescription ?? listedGift,
