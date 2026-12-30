@@ -229,6 +229,39 @@
     `;
     area.appendChild(panel);
 
+    // Celebrate only a genuine increase in earned points that crosses a configured reward threshold.
+    // The browser stores presentation state only; it never grants points or changes reward eligibility.
+    if (referral.referralCode && journeyRewards.length) {
+      const reachedThreshold = journeyRewards.reduce((highest, reward) => {
+        const threshold = Number(reward.pointsCost || 0);
+        return earnedTotal >= threshold ? Math.max(highest, threshold) : highest;
+      }, 0);
+      const progressKey = "radin-club-journey-progress:" + String(referral.referralCode);
+      try {
+        const previousRaw = window.localStorage.getItem(progressKey);
+        const previous = previousRaw ? JSON.parse(previousRaw) : null;
+        const crossedNewMilestone = previous &&
+          Number.isFinite(Number(previous.earnedTotal)) &&
+          Number.isFinite(Number(previous.reachedThreshold)) &&
+          earnedTotal > Number(previous.earnedTotal) &&
+          reachedThreshold > Number(previous.reachedThreshold);
+        if (crossedNewMilestone) {
+          const celebration = document.createElement("div");
+          celebration.className = "club-journey-celebration";
+          celebration.setAttribute("role", "status");
+          celebration.setAttribute("aria-live", "polite");
+          celebration.textContent = "🎉 آفرین! با امتیازهایی که واقعاً به دست آوردی، به یک ایستگاه تازه رسیدی.";
+          panel.querySelector(".club-reward-journey")?.prepend(celebration);
+        }
+        window.localStorage.setItem(progressKey, JSON.stringify({
+          earnedTotal,
+          reachedThreshold
+        }));
+      } catch {
+        // Private browsing/storage restrictions must never block the Club page.
+      }
+    }
+
     const message = panel.querySelector("#clubExtraMessage");
     panel.addEventListener("click", event => {
       const button = event.target.closest("[data-club-pager]");
