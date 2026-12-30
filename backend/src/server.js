@@ -13622,7 +13622,9 @@ app.get("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(asyn
 
 app.post("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
   const input = clubContentSchema.parse(req.body);
-  validateWeeklyAppreciation({ ...input, requireConsent: true });
+  const bodyForGiftCheck = String(input.body || "");
+  const listedGift = bodyForGiftCheck.match(/🎁\s*قدردانی رادین:\s*([^\r\n]+)/u)?.[1]?.trim() || "";
+  validateWeeklyAppreciation({ ...input, giftDescription: input.giftDescription ?? listedGift, requireConsent: true });
   const { consentConfirmed, giftDescription, giftConfirmed, ...contentInput } = input;
   const data = clubContentData(contentInput);
   const item = await prisma.clubContent.create({
