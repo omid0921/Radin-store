@@ -4665,3 +4665,36 @@ body:has(.radin-admin-navigation) #app{width:min(100%,1600px)!important;max-widt
 @media(max-width:1100px){.radin-fx-rates{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.radin-fx-market{padding:14px;border-radius:16px}.radin-fx-heading{align-items:flex-start}.radin-fx-heading h3{font-size:15px}.radin-fx-heading .btn{font-size:10px;padding:8px}.radin-fx-rates{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.radin-fx-rate{padding:10px 8px}.radin-fx-rate>b{font-size:14px}.radin-import-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.radin-import-result{grid-template-columns:1fr}}
 @media(max-width:420px){.radin-fx-rates{grid-template-columns:repeat(2,minmax(0,1fr))}.radin-fx-heading{flex-direction:column}.radin-import-calculator>summary{align-items:flex-start;flex-direction:column}.radin-import-calculator>summary>b{align-self:flex-end}.radin-import-form{grid-template-columns:1fr}.radin-import-unit-cost b{font-size:15px}}
+
+/* RADIN ANALYTICS — clean customer-insights workspace */
+.radin-analytics-page{display:grid;gap:14px;min-width:0}
+.radin-analytics-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:19px;border:1px solid var(--ra-line,#e5e5df);border-radius:14px;background:#fff;box-shadow:0 7px 22px rgba(24,24,20,.045)}
+.radin-analytics-heading h2{margin:5px 0;color:#282824;font-size:clamp(21px,2.5vw,29px);font-weight:900}
+.radin-analytics-heading p{margin:0;color:#716f69;font-size:12px;line-height:1.8}
+.radin-analytics-period{display:flex;gap:6px;flex-wrap:wrap}
+.radin-analytics-period .btn{min-height:36px;border-radius:9px;box-shadow:none;font-size:11px}
+.radin-analytics-period .btn.active{background:#d66b2b;color:#fff;border-color:#d66b2b}
+.radin-analytics-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.radin-analytics-kpi{display:grid;gap:6px;min-width:0;padding:14px;border:1px solid #e8e7e1;border-radius:12px;background:#fff;box-shadow:none}
+.radin-analytics-kpi>span{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#f8eee5;color:#ad4f1d;font-size:17px}
+.radin-analytics-kpi small{color:#716f69;font-size:10px}
+.radin-analytics-kpi strong{color:#282824;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.radin-analytics-kpi em{color:#85827b;font-size:9px;font-style:normal}
+.radin-analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.radin-analytics-panel{min-width:0;padding:15px;border:1px solid #e6e5df;border-radius:12px;background:#fff;box-shadow:none}
+.radin-analytics-panel h3{margin:0 0 12px;color:#34332f;font-size:14px;font-weight:850}
+.radin-analytics-wide{grid-column:1/-1}
+.radin-analytics-list{display:grid;gap:7px}
+.radin-analytics-row,.radin-analytics-reaction-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid #eeece6;border-radius:9px;background:#faf9f6;color:#5d5a53;font-size:11px}
+.radin-analytics-row span{min-width:0;overflow-wrap:anywhere}
+.radin-analytics-row b,.radin-analytics-reaction-row b{white-space:nowrap;color:#8f4e25;font-variant-numeric:tabular-nums}
+.radin-analytics-bar-row{display:grid;grid-template-columns:70px minmax(0,1fr) 40px;align-items:center;gap:8px;color:#716e67;font-size:10px}
+.radin-analytics-bar-row>div{height:8px;overflow:hidden;border-radius:20px;background:#eeece6}
+.radin-analytics-bar-row i{display:block;height:100%;border-radius:inherit;background:#d66b2b}
+.radin-analytics-reaction-row{flex-wrap:wrap}
+.radin-analytics-reaction-row strong{flex:1 1 160px;color:#34332f}
+.radin-analytics-reaction-row span{white-space:nowrap}
+.radin-analytics-empty,.radin-analytics-loading{padding:14px;border:1px dashed #e2dfd7;border-radius:10px;background:#faf9f6;color:#716f69;text-align:center;font-size:11px}
+.radin-analytics-privacy{margin:0;padding:11px 13px;border-inline-start:3px solid #b99158;border-radius:8px;background:#f8f6f1;color:#69655d;font-size:10px;line-height:1.9}
+@media(max-width:900px){.radin-analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.radin-analytics-heading{padding:14px}.radin-analytics-grid{grid-template-columns:1fr}.radin-analytics-wide{grid-column:auto}.radin-analytics-panel{padding:13px}}
