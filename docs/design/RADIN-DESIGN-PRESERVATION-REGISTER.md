@@ -143,3 +143,22 @@ The first source-level audit confirms that the current visual gap is structural,
 - Preview alias: https://pr-281-preview.radin-store.pages.dev
 - Unique deployment: https://cfebe2e7.radin-store.pages.dev
 - This is not yet a full visual/browser QA approval. The user should inspect the preview on an Android phone and desktop before any merge decision.
+
+
+### 2026-12-31 implementation update — admin, club and branch reconciliation
+
+- The admin workspace shell was consolidated in commit `81065498fb03b6eda335ba8d83bfe43d95a7da6c`: quiet light surfaces, restrained orange accents, independent sidebar/workspace, clearer nav grouping, denser operational dashboard, and a login layout without the decorative hero image. Navigation IDs, page handlers, accounting logic and data workflows were retained.
+- The customer club stylesheet was replaced in commit `4927a1e32266ca73f61a374635c240dc66c59661`: dark editorial hero with photography, calmer content cards, simpler contest/poll dialogs, member stats and reward progress. Sparkle/floating ornaments and excessive gradients were removed; existing member, contest, poll and weekly spotlight markup remains.
+- Main was reconciled into the design branch with merge commit `29c27783b66d3a214724acb1000e1c726bf08da8`. The branch now includes the main preview workflow and mysql2 security package/lockfile state. It is no longer behind main.
+- The first post-refactor Linux CI run exposed stale integrity tests that asserted exact selectors from the replaced legacy CSS. Those assertions were updated to test the new 118px photo frame, cover crop, and two-column basket layout while retaining the functional checks. Test update commit: `33048d38f57412e502c1251eaff5ce54121664d8`.
+- Current PR #281 head: `33048d38f57412e502c1251eaff5ce54121664d8`. Latest Linux compatibility run `52839585748` and isolated preview run are in progress. Previous preview run `52839140631` succeeded for the earlier design commit. The current preview must pass before visual approval.
+
+### Analytics/reactions isolation — 2026-12-31
+
+- PR #288: https://github.com/omid0921/Radin-store/pull/288
+- Branch: `feature/radin-analytics-clean-20261231`, created directly from current main so analytics does not inherit the design branch.
+- Includes hashed visitor/session identifiers, Cloudflare country/city fields, owner-only analytics workspace, 1/7/30/90-day filters, customer-scoped like/dislike votes, additive migration and focused tests.
+- Added strict event-type validation and a 600-events/15-minute process-local limiter.
+- Fixed a deduplication defect: page and product views for the same path/session must not block each other. Composite uniqueness now includes `eventType`.
+- PR #288 preview run `52839519636` succeeded; its API is disabled by the safe preview workflow. Fresh-database migration job in run `52839519061` succeeded; verification job remains in progress at the time of this note.
+- PR #288 is not merged. No production migration or deployment has occurred.
