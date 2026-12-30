@@ -9516,3 +9516,134 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
   #main .radin-orders-hero{padding:14px!important}
   #main .radin-credit-actions .btn{flex:1;min-width:125px}
 }
+
+
+/* RADIN FLUENT — SUPPLIERS, INVENTORY & CUSTOMER CLUB */
+#main .radin-suppliers{display:grid;gap:18px;color:#34443a}
+#main .radin-supplier-head{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:20px 22px;border:1px solid #e3ebe3;border-radius:21px;
+  background:linear-gradient(115deg,#fff 0%,#f8fbf7 72%,#edf5ec 100%);
+  box-shadow:0 9px 26px rgba(39,57,44,.05)
+}
+#main .radin-supplier-head h2{margin:0 0 6px;color:#2d4033;font-size:24px;font-weight:850}
+#main .radin-supplier-head p{margin:0;color:#748076;font-size:13px}
+#main .radin-supplier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#main .radin-supplier-card{
+  min-width:0;padding:19px;border:1px solid #e5ece4;border-radius:19px;
+  background:#fff;box-shadow:0 7px 22px rgba(39,57,44,.045)
+}
+#main .radin-supplier-card h3{margin:0 0 14px;color:#34483a;font-size:17px;font-weight:820}
+#main .radin-supplier-card h4{margin:12px 0 8px;color:#58705d;font-size:13px;font-weight:800}
+#main .radin-supplier-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:end}
+#main .radin-supplier-form>input,
+#main .radin-supplier-form>select,
+#main .radin-supplier-form>textarea,
+#main #supplierSearch,
+#main #supplierVariantSelect,
+#main #supplierVariantSearch,
+#main #supplierVariantBarcode,
+#main .radin-invoice-item-inputs input,
+#main .radin-invoice-warranty-fields input,
+#main .radin-invoice-warranty-fields select{
+  width:100%;min-width:0;min-height:43px;padding:10px 12px;
+  border:1px solid #e0e8df!important;border-radius:11px!important;background:#fff!important;
+  color:#34443a;box-shadow:inset 0 1px 2px rgba(34,53,39,.025)
+}
+#main .radin-supplier-form>textarea{min-height:78px;resize:vertical}
+#main .radin-supplier-form>button,
+#main .radin-supplier-form>.radin-invoice-item-inputs,
+#main .radin-supplier-form>.radin-invoice-warranty-fields,
+#main .radin-supplier-form>.radin-invoice-items,
+#main .radin-supplier-form>.radin-invoice-total,
+#main .radin-supplier-form>h4,
+#main .radin-supplier-form>label{grid-column:1/-1}
+#main .radin-invoice-item-inputs{display:grid;grid-template-columns:minmax(80px,.55fr) minmax(130px,1fr) auto;gap:9px}
+#main .radin-invoice-warranty-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;border:1px solid #edf1eb;border-radius:13px;background:#f8faf7}
+#main .radin-invoice-warranty-fields label{grid-column:1/-1;color:#5c6b60;font-size:12px;font-weight:700}
+#main .radin-invoice-items{padding:12px;border:1px dashed #dce7dc;border-radius:13px;background:#fafcf9}
+#main .radin-invoice-total{padding:12px 14px;border-radius:12px;background:#f1f6ef;color:#426149;font-weight:850}
+#main .radin-supplier-hint{padding:11px 13px;border-right:3px solid #91b49a;border-radius:9px;background:#f5f9f4;color:#68776b;font-size:12px;line-height:1.9}
+#main #supplierSearch{margin:0 0 12px;max-width:460px}
+#main .radin-supplier-table{min-width:0}
+#main .radin-supplier-table table{min-width:680px}
+#main .radin-supplier-table-wrap,
+#main .radin-supplier-table{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#main .radin-suppliers .btn{min-height:40px;border-radius:11px;font-weight:750}
+#main #inventoryCountCreateForm{
+  display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:15px;
+  border:1px solid #e5ece4;border-radius:15px;background:#f8faf7
+}
+#main #inventoryCountCreateForm .field{flex:1 1 260px;margin:0}
+#main #inventoryCountSearch{max-width:480px;margin:8px 0 14px}
+#main .radin-summary-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin:14px 0
+}
+#main .radin-summary-grid>div{
+  min-width:0;padding:15px;border:1px solid #e5ece4;border-radius:15px;
+  background:linear-gradient(145deg,#fff,#f8faf7);box-shadow:0 4px 13px rgba(39,57,44,.035)
+}
+#main .radin-summary-grid small{display:block;color:#748076;font-size:11px;font-weight:700}
+#main .radin-summary-grid strong{display:block;margin-top:7px;color:#304638;font-size:20px;font-weight:850;overflow-wrap:anywhere}
+#main #movementSummary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+#main #movementSummary .card,
+#main #movementDetails .card{
+  min-width:0;padding:17px;border:1px solid #e5ece4;border-radius:16px;
+  background:#fff;box-shadow:0 6px 18px rgba(39,57,44,.04)
+}
+#main #movementSummary .card>strong{color:#426149;font-size:15px}
+#main #movementDetails h3{margin:20px 0 10px;color:#34483a}
+#main #pollForm,#main #contestForm,#main #cpRuleForm,#main #cpRewardForm,#main #cpGrantForm{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 14px;align-items:end
+}
+#main #pollForm>label,#main #contestForm>label,
+#main #cpRuleForm>label,#main #cpRewardForm>label,#main #cpGrantForm>label{margin:0;color:#5c6b60;font-size:12px;font-weight:750}
+#main #pollForm>input,#main #pollForm>textarea,#main #pollForm>select,
+#main #contestForm>input,#main #contestForm>textarea,#main #contestForm>select,
+#main #cpRuleForm>input,#main #cpRuleForm>textarea,#main #cpRuleForm>select,
+#main #cpRewardForm>input,#main #cpRewardForm>textarea,#main #cpRewardForm>select,
+#main #cpGrantForm>input,#main #cpGrantForm>textarea,#main #cpGrantForm>select{
+  width:100%;min-width:0;min-height:43px;border:1px solid #e0e8df!important;
+  border-radius:11px!important;background:#fff!important
+}
+#main #pollForm>textarea,#main #contestForm>textarea,
+#main #cpRuleForm>textarea,#main #cpRewardForm>textarea{min-height:86px}
+#main #pollForm>.row,#main #contestForm>.row,
+#main #pollForm>p,#main #contestForm>p,
+#main #cpRuleForm>button,#main #cpRewardForm>button,
+#main #cpGrantForm>button,#main #cpCustomerSearchResults,
+#main #cpSelectedCustomer{grid-column:1/-1}
+#main #cfList article,#main #ctList article,#main #pollList article,
+#main #cpRules article,#main #cpRewards article,
+#main #cpRequests article,#main #cpEntries article{
+  border:1px solid #e5ece4!important;border-radius:16px!important;
+  background:linear-gradient(150deg,#fff,#fafcf9)!important;
+  box-shadow:0 5px 16px rgba(39,57,44,.035)!important
+}
+#main #cfList textarea,#main #cfList select{width:100%;max-width:100%;border:1px solid #e0e8df!important;border-radius:10px!important;background:#fff!important}
+#main #cfList article>strong,#main #ctList article>strong,
+#main #pollList article>strong{color:#34483a;font-size:15px}
+#main #cfList article label{display:block;margin:10px 0 5px;color:#5c6b60;font-size:12px;font-weight:750}
+#main #cpCustomerSearchResults{max-height:220px;overflow:auto;border-radius:11px}
+#main #cpMessage,#main #pollMessage,#main #ctMessage{color:#607365}
+@media(max-width:760px){
+  #main .radin-supplier-grid{grid-template-columns:1fr}
+  #main .radin-supplier-card{padding:15px}
+  #main #movementSummary{grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){
+  #main .radin-supplier-head{padding:16px;border-radius:16px}
+  #main .radin-supplier-head h2{font-size:20px}
+  #main .radin-supplier-form,
+  #main .radin-invoice-item-inputs,
+  #main .radin-invoice-warranty-fields,
+  #main #pollForm,#main #contestForm,#main #cpRuleForm,
+  #main #cpRewardForm,#main #cpGrantForm{grid-template-columns:1fr}
+  #main .radin-supplier-form>*,
+  #main #pollForm>*,#main #contestForm>*,
+  #main #cpRuleForm>*,#main #cpRewardForm>*,#main #cpGrantForm>*{grid-column:1}
+  #main #movementSummary{grid-template-columns:1fr}
+  #main .radin-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #main .radin-summary-grid>div{padding:12px}
+  #main .radin-summary-grid strong{font-size:17px}
+}
