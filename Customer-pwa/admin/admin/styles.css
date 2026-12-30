@@ -9169,3 +9169,139 @@ body:has(.login-screen) #app {
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* RADIN FLUENT WORKSPACE — CONSISTENCY & RESPONSIVE FINISH */
+body:has(.radin-admin-shell){
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(226,237,226,.58),transparent 34rem),
+    linear-gradient(180deg,#f5f7f3 0%,#f2f4f0 100%)!important;
+  color:#28372f;
+}
+body:has(.radin-admin-shell)::before{
+  top:12px;right:clamp(14px,2.4vw,34px);
+  color:#31443a;font-size:16px;letter-spacing:1.8px;
+}
+body:has(.radin-admin-shell)::after{
+  top:16px;left:clamp(14px,2.4vw,34px);
+  color:#78857b;font-size:10px;
+}
+body:has(.radin-admin-shell) #app{isolation:isolate}
+.radin-admin-sidebar{
+  border-color:#dfe8df!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(247,250,246,.98))!important;
+  box-shadow:0 12px 34px rgba(37,54,44,.065)!important;
+  backdrop-filter:blur(14px);
+}
+.radin-sidebar-brand{padding:7px 7px 15px!important}
+.radin-sidebar-mark{
+  background:linear-gradient(145deg,#d9a36c,#a96b3e)!important;
+  box-shadow:0 6px 15px rgba(169,107,62,.2)!important;
+}
+.radin-admin-nav-group,.radin-nav-sales{
+  border:1px solid #e8eee8!important;
+  background:rgba(255,255,255,.88)!important;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.radin-admin-nav-group:hover,.radin-nav-sales:hover{
+  border-color:#d9e5d9!important;
+  box-shadow:0 5px 15px rgba(43,61,49,.045)!important;
+}
+.radin-admin-nav-heading{align-items:center!important}
+.radin-admin-nav-symbol{
+  color:#537763!important;
+  background:linear-gradient(145deg,#edf5ed,#e4eee5)!important;
+}
+.radin-admin-nav-items>.btn,
+.radin-admin-nav-items>.btn.alt,
+.radin-nav-sales .radin-admin-nav-items>.btn{
+  min-width:0!important;
+  color:#59675e!important;
+  border:1px solid transparent!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  transition:background .16s ease,color .16s ease,border-color .16s ease,transform .16s ease!important;
+}
+.radin-admin-nav-items>.btn:hover,
+.radin-admin-nav-items>.btn.alt:hover,
+.radin-nav-sales .radin-admin-nav-items>.btn:hover{
+  color:#304c3b!important;
+  border-color:#e4ece4!important;
+  background:#f3f8f3!important;
+  transform:translateX(-2px);
+}
+.radin-admin-nav-items>.btn.active,
+.radin-admin-nav-items>.btn.alt.active,
+.radin-nav-sales .radin-admin-nav-items>.btn.active{
+  color:#2f6045!important;
+  border-color:#dceade!important;
+  background:linear-gradient(100deg,#eaf4eb,#f5f9f4)!important;
+  box-shadow:inset -3px 0 #6c9b78!important;
+}
+.radin-nav-item-icon{
+  color:#65816c!important;
+  background:#edf4ed!important;
+}
+.radin-admin-content{min-width:0}
+#main>.panel,#main .radin-command-section{
+  border-color:#e5ebe5!important;
+  box-shadow:0 8px 24px rgba(42,57,46,.045)!important;
+}
+#main .radin-command-hero{
+  border-color:#e8e4d9!important;
+  background:linear-gradient(112deg,#fff 0%,#fffaf2 57%,#f2eee4 100%)!important;
+  box-shadow:0 12px 30px rgba(80,64,43,.055)!important;
+}
+#main .radin-command-copy h2{letter-spacing:-.35px}
+#main .radin-command-actions .btn{min-width:145px}
+#main .radin-command-section-head{align-items:center}
+#main .radin-metric-card{
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+#main .radin-metric-card:hover{
+  transform:translateY(-2px);
+  border-color:#dce7dc;
+  box-shadow:0 8px 20px rgba(43,61,49,.055);
+}
+#main .radin-shortcut{min-height:62px}
+#main .radin-shortcut:focus-visible,
+#main .radin-admin-nav-items>.btn:focus-visible{
+  outline:3px solid rgba(75,139,105,.24)!important;
+  outline-offset:2px!important;
+}
+#main .radin-fx-market,
+#main .radin-import-calculator{
+  border-color:#e6ebe4!important;
+  border-radius:19px!important;
+}
+#main .radin-fx-rate{
+  min-width:0;
+  border-radius:14px!important;
+}
+#main .radin-import-form label{min-width:0}
+#main table{width:100%;max-width:100%}
+#main th{white-space:nowrap}
+#main td{overflow-wrap:anywhere}
+@media(max-width:760px){
+  body:has(.radin-admin-shell){padding-left:10px!important;padding-right:10px!important}
+  .radin-admin-sidebar{border-radius:17px!important}
+  .radin-admin-nav-group,.radin-nav-sales{border-radius:14px!important}
+  #main .radin-command-hero{gap:16px!important}
+  #main .radin-command-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  #main .radin-command-actions .btn{min-width:0;width:100%;margin:0!important}
+  #main .radin-command-section{padding:16px!important}
+}
+@media(max-width:480px){
+  body:has(.radin-admin-shell)::after{font-size:9px;max-width:58%;text-align:left}
+  #main .radin-command-copy h2{font-size:22px!important}
+  #main .radin-command-copy p{font-size:11px!important}
+  #main .radin-command-actions{grid-template-columns:1fr}
+  #main .radin-command-section-head{align-items:flex-start!important}
+  #main .radin-metric-card>strong{font-size:21px!important}
+  #main .radin-priority-item{min-width:0}
+  #main .radin-shortcut{padding:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .radin-admin-nav-group,.radin-nav-sales,#main .radin-metric-card,
+  .radin-admin-nav-items>.btn,#main .radin-shortcut{transition:none!important}
+}
