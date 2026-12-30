@@ -659,7 +659,10 @@ const safeAnalyticsPath = value => {
 app.post("/public/analytics/event", analyticsEventLimiter, asyncRoute(async (req, res) => {
   const visitorId = String(req.body?.visitorId || "");
   const sessionId = String(req.body?.sessionId || "");
-  const eventType = req.body?.eventType === "PRODUCT_VIEW" ? "PRODUCT_VIEW" : "PAGE_VIEW";
+  const eventType = req.body?.eventType;
+  if (eventType !== "PAGE_VIEW" && eventType !== "PRODUCT_VIEW") {
+    return res.status(400).json({ message: "نوع رویداد بازدید معتبر نیست." });
+  }
   const productId = eventType === "PRODUCT_VIEW" ? String(req.body?.productId || "").slice(0, 80) : null;
   if (!/^[a-f0-9-]{32,40}$/i.test(visitorId) || !/^[a-f0-9-]{32,40}$/i.test(sessionId)) {
     return res.status(400).json({ message: "شناسه ناشناس بازدید معتبر نیست." });
