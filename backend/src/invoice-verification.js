@@ -21,7 +21,13 @@ export function buildInvoiceSnapshot(order) {
 }
 
 export function escapeInvoiceHtml(value) {
-  return String(value ?? "").replace(/[&<>"\']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '" ': "&quot;", "\\'": "&#39;" }[char]));
+  return String(value ?? "").replace(/[&<>"']/g, (char) => {
+    if (char === "&") return "&amp;";
+    if (char === "<") return "&lt;";
+    if (char === ">") return "&gt;";
+    if (char === '"') return "&quot;";
+    return "&#39;";
+  });
 }
 
 export function hashInvoiceToken(token) {
