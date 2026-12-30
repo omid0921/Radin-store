@@ -213,8 +213,8 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(html.includes('class="partnership-top-link"'));
   assert.ok(html.includes("<span>نصب برنامه</span>"));
   assert.ok(html.includes("<span>ثبت‌نام و ورود</span>"));
-  assert.ok(editorialStyles.includes(".radin-site-header .topbar-actions>button span"));
-  assert.ok(editorialStyles.includes("display:block!important"));
+  assert.ok(editorialStyles.includes(".radin-site-header .topbar-actions > button span"));
+  assert.ok(editorialStyles.includes("display: block !important;"));
   assert.ok(html.includes("photos/4195335/pexels-photo-4195335.jpeg"));
   assert.ok(html.includes("photos/11297769/pexels-photo-11297769.jpeg"));
   for (const id of ["1557597774-9d273605dfa9","1591488320449-011701bb6704","1605236453806-6ff36851218e","1527864550417-7fd91fc51a46","1592840496694-26d035b52b48","1496181133206-80ce9b88a853","1606144042614-b2417e99c4e3","1558494949-ef010cbdcc31"]) {
