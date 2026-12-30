@@ -9647,3 +9647,215 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
   #main .radin-summary-grid>div{padding:12px}
   #main .radin-summary-grid strong{font-size:17px}
 }
+
+
+/* RADIN FLUENT — POS, CUSTOMER RETURNS & PRICING SETTINGS */
+#main:has(#posSearch) .panel,
+#main:has(#posSearch) section.panel{
+  padding:20px;border:1px solid #e3ebe3;border-radius:20px;
+  background:linear-gradient(155deg,#fff 0%,#fbfcfa 100%);
+  box-shadow:0 8px 24px rgba(39,57,44,.045)
+}
+#main:has(#posSearch) .panel h2,
+#main:has(#posSearch) .panel h3{color:#304638;font-weight:850;letter-spacing:-.2px}
+#main #posSearch{
+  width:100%;max-width:620px;min-height:48px;margin:8px 0 17px;padding:12px 15px;
+  border:1px solid #dce7dc!important;border-radius:13px!important;background:#fff!important;
+  box-shadow:0 3px 12px rgba(39,57,44,.035)
+}
+#main #posProducts,#main #posComboProducts{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px
+}
+#main #posProducts>* ,#main #posComboProducts>*{
+  min-width:0;border:1px solid #e5ece4!important;border-radius:15px!important;
+  background:#fff!important;box-shadow:0 5px 15px rgba(39,57,44,.04);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease
+}
+#main #posProducts>*:hover,#main #posComboProducts>*:hover{
+  transform:translateY(-2px);border-color:#c8dac8!important;
+  box-shadow:0 10px 22px rgba(39,57,44,.075)
+}
+#main #posCart{
+  display:grid;gap:9px;min-width:0;margin:12px 0;padding:13px;
+  border:1px solid #e5ece4;border-radius:15px;background:#f8faf7
+}
+#main #posCart>*{
+  min-width:0;padding:11px;border:1px solid #e7eee6;border-radius:11px;background:#fff
+}
+#main #posMethod,#main #posChequeFields input,
+#main #posInvoiceNumber{
+  width:100%;min-height:44px;padding:10px 12px;border:1px solid #dfe8de!important;
+  border-radius:11px!important;background:#fff!important
+}
+#main #posChequeFields{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  margin:12px 0;padding:13px;border:1px solid #e7eee6;border-radius:14px;background:#f8faf7
+}
+#main #posTotal{
+  margin:14px 0;padding:15px;border-radius:13px;background:#eff6ed;
+  color:#365b3e;font-size:22px;font-weight:900
+}
+#main #posSubmit{width:100%;min-height:48px;border-radius:13px;font-weight:850}
+#main #posMessage{min-height:22px;color:#607365}
+#main #posInvoiceResult{
+  margin-top:12px;padding:13px;border:1px solid #e5ece4;border-radius:13px;background:#fafcf9;
+  overflow-wrap:anywhere
+}
+#main .radin-return-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap
+}
+#main .radin-return-heading h2,#main .radin-return-heading h3{
+  margin:0 0 5px;color:#304638;font-size:22px;font-weight:850
+}
+#main .radin-return-heading p{margin:0;color:#748076;font-size:13px;line-height:1.8}
+#main .radin-return-stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:18px 0
+}
+#main .radin-return-stats>div{
+  display:flex;flex-direction:column;gap:5px;min-width:0;padding:15px;
+  border:1px solid #e4ece3;border-radius:15px;
+  background:linear-gradient(145deg,#fff,#f5f9f3)
+}
+#main .radin-return-stats b{color:#34533b;font-size:23px;font-weight:900}
+#main .radin-return-stats span{color:#758176;font-size:12px;font-weight:700}
+#main .radin-return-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin:13px 0;padding:10px 12px;border:1px solid #e8eee7;border-radius:12px;background:#fafcf9
+}
+#main .radin-return-toolbar .muted{font-size:12px}
+#main .radin-return-create{
+  border-color:#d8e7d8!important;background:linear-gradient(155deg,#fff,#f8fbf7)!important
+}
+#main .radin-return-create form[data-return-create]{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:15px
+}
+#main .radin-return-order-picker{
+  grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;
+  padding:14px;border:1px solid #e5ece4;border-radius:14px;background:#f8faf7
+}
+#main .radin-return-order-picker .radin-return-toolbar{grid-column:1/-1}
+#main .radin-return-field{
+  display:flex;flex-direction:column;gap:7px;min-width:0;color:#596b5d;
+  font-size:12px;font-weight:750
+}
+#main .radin-return-field input,
+#main .radin-return-field select,
+#main .radin-return-field textarea{
+  width:100%;min-width:0;min-height:43px;padding:10px 12px;
+  border:1px solid #dfe8de!important;border-radius:11px!important;background:#fff!important
+}
+#main .radin-return-field textarea{min-height:82px;resize:vertical}
+#main .radin-return-items{
+  grid-column:1/-1;display:grid;gap:10px;padding:14px;
+  border:1px solid #e5ece4;border-radius:14px;background:#fafcf9
+}
+#main .radin-return-item{
+  min-width:0;padding:13px;border:1px solid #e5ece4;border-radius:12px;background:#fff
+}
+#main .radin-return-item strong{color:#34483a}
+#main .radin-return-card,#main .item.radin-return-card{
+  margin:11px 0;padding:16px;border:1px solid #e4ebe3!important;
+  border-radius:16px!important;background:#fff!important;
+  box-shadow:0 5px 17px rgba(39,57,44,.04)
+}
+#main .radin-return-top{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap
+}
+#main .radin-return-status{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 10px;
+  border:1px solid #e4ece3;border-radius:999px;background:#f5f9f3;
+  color:#49634d;font-size:11px;font-weight:800
+}
+#main .radin-return-meta{
+  display:flex;gap:8px 14px;flex-wrap:wrap;margin:10px 0;color:#758176;font-size:12px
+}
+#main .radin-return-lines{
+  display:grid;gap:8px;margin:12px 0;padding:12px;border-radius:12px;background:#f8faf7
+}
+#main .radin-return-finance{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  margin:12px 0;padding:12px;border:1px solid #e7eee6;border-radius:12px
+}
+#main .radin-return-payment{color:#48614b;font-weight:800}
+#main .radin-return-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#main .radin-return-actions .btn{min-height:39px;border-radius:10px}
+#main .radin-settings-intro{
+  padding:22px!important;border:1px solid #e2ebe1!important;border-radius:20px!important;
+  background:linear-gradient(115deg,#fff 0%,#f8fbf7 72%,#edf5ec 100%)!important;
+  box-shadow:0 8px 24px rgba(39,57,44,.045)!important
+}
+#main .radin-settings-intro .header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap
+}
+#main .radin-settings-intro h2{margin:0 0 5px;color:#304638;font-size:23px;font-weight:900}
+#main .radin-settings-mark{
+  padding:8px 12px;border:1px solid #e1eade;border-radius:10px;
+  background:#f4f8f2;color:#66806a;font-size:10px;font-weight:900;letter-spacing:1px
+}
+#main #pricingSettingsForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:15px}
+#main #pricingSettingsForm .radin-settings-card{
+  min-width:0;padding:19px;border:1px solid #e4ebe3;border-radius:17px;
+  background:#fff;box-shadow:0 6px 19px rgba(39,57,44,.04)
+}
+#main #pricingSettingsForm .radin-settings-card:first-child{grid-column:1/-1}
+#main .radin-settings-heading{display:flex;align-items:center;gap:12px;margin-bottom:15px}
+#main .radin-settings-number{
+  display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;
+  background:#edf5eb;color:#54745a;font-size:13px;font-weight:900
+}
+#main .radin-settings-heading h3{margin:0 0 4px;color:#34483a;font-size:16px;font-weight:850}
+#main .radin-settings-heading p{margin:0;color:#788379;font-size:12px;line-height:1.8}
+#main .radin-settings-card .field{
+  display:flex;flex-direction:column;gap:7px;color:#596b5d;font-size:12px;font-weight:750
+}
+#main .radin-settings-card input,
+#main .radin-settings-card select{
+  width:100%;min-height:44px;padding:10px 12px;border:1px solid #dfe8de!important;
+  border-radius:11px!important;background:#fff!important
+}
+#main .radin-settings-hint{
+  margin-top:12px;padding:11px 13px;border-right:3px solid #9ab79b;
+  border-radius:9px;background:#f5f9f4;color:#68776b;font-size:12px;line-height:1.9
+}
+#main .radin-17-price-display{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+  margin:15px 0;padding:15px;border:1px solid #e3ebe2;border-radius:16px;background:#f8faf7
+}
+#main .radin-17-price-title{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#main .radin-17-price-title strong{color:#34483a;font-size:15px}
+#main .radin-17-price-title span{color:#758176;font-size:11px}
+#main .radin-17-price-group{
+  min-width:0;padding:13px;border:1px solid #e5ece4;border-radius:13px;background:#fff
+}
+#main .radin-17-price-group h4{margin:0 0 8px;color:#527057;font-size:13px;font-weight:850}
+#main .radin-17-price-row{
+  display:flex;justify-content:space-between;gap:10px;padding:8px 0;
+  border-bottom:1px solid #eff3ed;color:#748076;font-size:12px
+}
+#main .radin-17-price-row:last-child{border-bottom:0}
+#main .radin-17-price-row strong{color:#34483a;font-size:13px;font-weight:850;white-space:nowrap}
+@media(max-width:760px){
+  #main .radin-return-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #main #pricingSettingsForm{grid-template-columns:1fr}
+  #main #pricingSettingsForm .radin-settings-card:first-child{grid-column:auto}
+}
+@media(max-width:520px){
+  #main:has(#posSearch) .panel{padding:14px;border-radius:16px}
+  #main #posProducts,#main #posComboProducts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #main #posChequeFields{grid-template-columns:1fr}
+  #main #posTotal{font-size:19px}
+  #main .radin-return-stats{gap:8px}
+  #main .radin-return-stats>div{padding:11px}
+  #main .radin-return-stats b{font-size:19px}
+  #main .radin-return-stats span{font-size:11px}
+  #main .radin-return-create form[data-return-create],
+  #main .radin-return-order-picker,
+  #main .radin-return-finance{grid-template-columns:1fr}
+  #main .radin-return-order-picker,
+  #main .radin-return-items{grid-column:1}
+  #main #pricingSettingsForm .radin-settings-card{padding:15px}
+  #main .radin-17-price-display{grid-template-columns:1fr;padding:11px}
+  #main .radin-17-price-title{grid-column:1}
+  #main .radin-17-price-row{font-size:11px}
+  #main .radin-17-price-row strong{font-size:12px}
+}
