@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildInvoiceSnapshot,
-  createInvoiceToken,
   hashInvoiceSnapshot,
   hashInvoiceToken,
   signInvoiceHash,
@@ -29,6 +28,8 @@ const sample = {
 test("invoice snapshot is deterministic and excludes customer personal details", () => {
   const snapshot = buildInvoiceSnapshot({ ...sample, mobile: "09120000000", address: "private" });
   assert.equal(snapshot.totalAmount, "1250000");
+  assert.equal("status" in snapshot, false);
+  assert.equal("paymentStatus" in snapshot, false);
   assert.equal(snapshot.items[0].lineTotal, "1000000");
   assert.equal(JSON.stringify(snapshot).includes("09120000000"), false);
   assert.equal(JSON.stringify(snapshot).includes("private"), false);
@@ -36,8 +37,10 @@ test("invoice snapshot is deterministic and excludes customer personal details",
 });
 
 test("invoice tokens are opaque, URL-safe and stored as one-way hashes", () => {
-  const token = createInvoiceToken();
+  const token = (await import("../src/invoice-verification.js")).createInvoiceToken("s".repeat(48), "order-internal-id");
   assert.match(token, /^[A-Za-z0-9_-]{43}$/);
+  assert.equal(token, (await import("../src/invoice-verification.js")).createInvoiceToken("s".repeat(48), "order-internal-id"));
+  assert.notEqual(token, (await import("../src/invoice-verification.js")).createInvoiceToken("t".repeat(48), "order-internal-id"));
   assert.notEqual(hashInvoiceToken(token), token);
   assert.equal(hashInvoiceToken(token).length, 64);
 });
