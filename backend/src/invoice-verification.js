@@ -116,8 +116,8 @@ export function registerInvoiceVerificationRoutes(app, { prisma, requireAuth, al
     const signature = signInvoiceHash(contentHash, secret, order.id);
     const signedAt = new Date();
 
-    await prisma.order.update({
-      where: { id: order.id },
+    const signed = await prisma.order.updateMany({
+      where: { id: order.id, invoiceSignature: null },
       data: {
         invoiceVerificationTokenHash: hashInvoiceToken(token),
         invoiceContentHash: contentHash,
@@ -128,6 +128,9 @@ export function registerInvoiceVerificationRoutes(app, { prisma, requireAuth, al
         invoiceSignedById: req.staff.id
       }
     });
+    if (signed.count !== 1) {
+      return res.status(409).json({ message: "این فاکتور هم‌زمان توسط کاربر دیگری امضا شده است؛ صفحه را تازه‌سازی کنید." });
+    }
 
     res.status(201).json({
       orderNumber: order.orderNumber,
@@ -185,7 +188,29 @@ export function registerInvoiceVerificationRoutes(app, { prisma, requireAuth, al
     res.set("X-Robots-Tag", "noindex, nofollow");
     res.status(200).type("html").send(`<!doctype html>
 <html lang="fa" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>اعتبارسنجی فاکتور رادین</title></head>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f1e8">
+<title>اعتبارسنجی فاکتور رادین</title>
+<style>
+:root{color-scheme:light;--ink:#25231f;--muted:#777168;--gold:#a97932;--line:#e6ddcf;--paper:#fffdfa;--wash:#f6f1e8}
+*{box-sizing:border-box}body{margin:0;padding:28px 16px;background:var(--wash);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.9}
+main{max-width:760px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,5vw,42px);box-shadow:0 18px 55px rgba(49,39,22,.08)}
+.brand{display:flex;align-items:center;gap:12px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.mark{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#28251f;color:#f4d7a2;font-size:25px;font-weight:bold}
+.brand small{display:block;color:var(--muted);font-size:12px}
+h1{font-size:23px;margin:0}h2{font-size:19px;margin:26px 0 8px}
+.status{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:${valid ? '#e8f4eb' : '#fff0e8'};color:${valid ? '#21613a' : '#9a3d24'};font-weight:bold;font-size:14px}
+.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0}
+.summary p{margin:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:13px}
+th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{background:#f4eee4;color:#5a4930}
+.total{padding:15px 17px;border-radius:14px;background:#292620;color:#fff;font-size:18px;font-weight:bold}
+.explain{color:var(--muted);font-size:13px;margin-top:18px}
+footer{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:520px){body{padding:12px 9px}main{border-radius:16px;padding:18px 14px}.summary{grid-template-columns:1fr}h1{font-size:20px}table{font-size:12px}th,td{padding:8px 5px}}
+</style></head>
 <body>
 <main>
 <h1>فروشگاه رادین</h1>
