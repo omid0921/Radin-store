@@ -5,6 +5,7 @@ import { calculateComboAvailability, calculateComboLineAllocations, calculateCom
 import { applyLoyaltyDiscount } from "./loyalty.js";
 import "dotenv/config";
 import { getClientIp } from "./client-ip.js";
+import { createRateLimitMiddleware } from "./rate-limit.js";
 import { isTrustedPagesProxyRequest } from "./pages-proxy-auth.js";
 import multer from "multer";
 import { inspectProductImage } from "./product-image-validation.js";
@@ -474,36 +475,8 @@ app.post(
 );
 
 
-// Process-local protection for development/single-instance deployments.
-// Use a shared store (for example Redis) before running multiple API instances.
-function rateLimit({ windowMs, max, message }) {
-  const buckets = new Map();
-  let nextCleanupAt = 0;
-
-  return (req, res, next) => {
-    const now = Date.now();
-    const key = getClientIp(req);
-
-    if (now >= nextCleanupAt) {
-      for (const [bucketKey, bucket] of buckets) {
-        if (bucket.resetAt <= now) buckets.delete(bucketKey);
-      }
-      nextCleanupAt = now + 60 * 1000;
-    }
-
-    let entry = buckets.get(key);
-    if (!entry || entry.resetAt <= now) {
-      entry = { count: 0, resetAt: now + windowMs };
-      buckets.set(key, entry);
-    }
-    entry.count += 1;
-    res.setHeader("RateLimit-Limit", String(max));
-    res.setHeader("RateLimit-Remaining", String(Math.max(0, max - entry.count)));
-    res.setHeader("RateLimit-Reset", String(Math.ceil(entry.resetAt / 1000)));
-    if (entry.count > max) return res.status(429).json({ message });
-    next();
-  };
-}
+// Process-local protection; use a shared store before running multiple API instances.
+const rateLimit = createRateLimitMiddleware({ getKey: getClientIp });
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: "تعداد تلاش ورود بیش از حد مجاز است. کمی بعد دوباره تلاش کنید." });
 const bootstrapLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: "تعداد درخواست راه‌اندازی بیش از حد مجاز است." });
 const orderLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 8, message: "تعداد ثبت سفارش زیاد است؛ کمی بعد دوباره تلاش کنید." });
