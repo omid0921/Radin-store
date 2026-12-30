@@ -12,6 +12,7 @@ test("customer mission API counts current-week entries for MISSION_WEEKLY rules"
   const end = routes.indexOf('router.post("/club/missions/:id/complete"', start);
   const route = routes.slice(start, end);
   assert.match(route, /getIranWeekStart\(now\)/);
+  assert.match(route, /getIranDayStart\(now\)/);
   assert.match(route, /weekGroups/);
   assert.match(route, /submittedThisWeek/);
   assert.match(route, /getClubMissionLimitState\(rule/);
@@ -22,6 +23,8 @@ test("mission submission API enforces the weekly cap inside its transaction", ()
   const end = routes.indexOf("// درخواست هدیه؛ امتیاز رزرو", start);
   const route = routes.slice(start, end);
   assert.match(route, /submittedThisWeek/);
+  assert.match(route, /getIranWeekStart\(now\)/);
+  assert.match(route, /getIranDayStart\(now\)/);
   assert.match(route, /limitState\.period === "WEEKLY"/);
   assert.match(route, /سقف هفتگی این ماموریت/);
   assert.match(route, /isolationLevel: "Serializable"/);
