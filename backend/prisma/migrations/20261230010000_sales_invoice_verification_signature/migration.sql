@@ -1,6 +1,7 @@
 ALTER TABLE "Order"
   ADD COLUMN "invoiceVerificationTokenHash" TEXT,
   ADD COLUMN "invoiceContentHash" TEXT,
+  ADD COLUMN "invoiceSnapshot" JSONB,
   ADD COLUMN "invoiceSignature" TEXT,
   ADD COLUMN "invoiceSignatureVersion" INTEGER,
   ADD COLUMN "invoiceSignedAt" TIMESTAMP(3),
