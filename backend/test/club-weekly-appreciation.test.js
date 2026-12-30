@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateWeeklyAppreciation } from "../src/club-weekly-appreciation.js";
+import { extractWeeklyGiftDescription, validateWeeklyAppreciation } from "../src/club-weekly-appreciation.js";
 
 test("requires explicit consent for weekly spotlight publication", () => {
   assert.throws(
@@ -55,4 +55,15 @@ test("allows archiving a spotlight without reconfirming a previously listed gift
     type: "WEEKLY_SPOTLIGHT", status: "ARCHIVED",
     giftDescription: "هدیه قبلی", giftConfirmed: false
   }), true);
+});
+
+test("extracts a gift description from the public weekly spotlight format", () => {
+  assert.equal(
+    extractWeeklyGiftDescription("متن معرفی\\n\\n🎁 قدردانی رادین: کارت هدیه واقعی\\n\\nپایان"),
+    "کارت هدیه واقعی"
+  );
+});
+
+test("returns no gift description when the weekly spotlight has no gift marker", () => {
+  assert.equal(extractWeeklyGiftDescription("یک متن تشکر ساده"), "");
 });
