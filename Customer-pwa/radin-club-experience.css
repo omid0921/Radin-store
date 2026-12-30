@@ -104,3 +104,14 @@
 #clubPage .club-next-reward>b{color:#a75d2b;font-size:14px}
 @media(max-width:650px){#clubPage .club-member-overview{grid-template-columns:1fr 1fr}#clubPage .club-member-stat:first-child{grid-column:1/-1}#clubPage .club-next-reward{grid-template-columns:1fr auto;gap:10px}#clubPage .club-next-reward-track{grid-column:1/-1;grid-row:2}}
 @media(max-width:380px){#clubPage .club-member-overview{grid-template-columns:1fr}#clubPage .club-member-stat:first-child{grid-column:auto}}
+
+
+/* Weekly spotlight — editorial winner cards */
+#clubPage .club-content-card:has(.club-content-visual span){background:linear-gradient(145deg,#fff,#fff9f0)}
+#clubPage .club-content-card .club-content-visual{background:linear-gradient(135deg,#ffe4bb,#f4a16e)}
+#clubPage .club-content-card .club-content-visual span{box-shadow:0 5px 15px #47270e1c}
+#clubPage .club-content-card .club-content-visual:before{content:"✦";position:absolute;z-index:1;top:42%;inset-inline-end:15px;color:#fff4d8;font-size:38px;text-shadow:0 4px 14px #4c291e55;animation:rcSparkle 4s ease-in-out infinite;pointer-events:none}
+#main #ccImagePreview{display:flex;align-items:center;justify-content:center;position:relative;min-height:120px;max-height:220px;overflow:hidden;border:1px dashed #dfc5a6;border-radius:16px;background:linear-gradient(135deg,#fff4e4,#fff)}
+#main #ccImagePreview img{width:100%;height:180px;object-fit:cover}
+#main #ccImagePreview span{position:absolute;bottom:9px;inset-inline-start:10px;padding:6px 10px;border-radius:10px;background:#fffdf0e8;color:#8a562e;font-size:11px;font-weight:850}
+@media(max-width:680px){#main #ccImagePreview{min-height:100px}}
