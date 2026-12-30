@@ -23,3 +23,10 @@ test("weekly appreciation candidate selection is handled once by delegation", ()
   assert.match(page, /el\("waCandidates"\)\.addEventListener\("click"/);
   assert.doesNotMatch(page, /querySelectorAll\("\[data-wa-select\]"\)/);
 });
+
+test("generic club content editor requires explicit consent for weekly spotlights", () => {
+  assert.match(page, /id="ccWeeklyConsentWrap"/);
+  assert.match(page, /id="ccWeeklyConsent" type="checkbox"/);
+  assert.match(page, /consentConfirmed: el\("ccWeeklyConsent"\)\.checked/);
+  assert.match(page, /syncWeeklyConsent\(\)/);
+});
