@@ -166,7 +166,8 @@ function addNavigation() {
 async function openContentSection(item) {
   const base = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/+$/, "");
   const keywords = {
-    "club-news": /خبر|news|rss|رویداد/i,\n    "club-weekly": /WEEKLY_SPOTLIGHT|قهرمان|منتخب هفته/i,
+    "club-news": /خبر|news|rss|رویداد/i,
+    "club-weekly": /WEEKLY_SPOTLIGHT|قهرمان|منتخب هفته/i,
     "club-guides": /راهنما|guide|آموزش/i,
     "club-tips": /نکته|ترفند|tip|کاربردی/i,
     "club-gadgets": /گجت|gadget|معرفی محصول/i
