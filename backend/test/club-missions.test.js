@@ -49,7 +49,7 @@ test("weekly mission cap resets by week while regular mission cap remains lifeti
 
   const weeklyFull = getClubMissionLimitState(
     {...rule, key:"MISSION_WEEKLY_IDEA", maxPerCustomer:2},
-    {submitted:8, submittedThisWeek:2, submittedToday:1}
+    {submitted:8, submittedThisWeek:2, submittedToday:0}
   );
   assert.equal(weeklyFull.canSubmit, false);
 
