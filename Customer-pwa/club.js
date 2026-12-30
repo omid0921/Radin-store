@@ -74,6 +74,19 @@
     const rewards = points.rewards || [];
     const nextReward = rewards.filter(item => Number(item.pointsCost) > available && Number(item.stockQuantity) > 0).sort((a,b) => Number(a.pointsCost)-Number(b.pointsCost))[0] || null;
     const rewardProgress = nextReward ? Math.max(0,Math.min(100,Math.round(available / Number(nextReward.pointsCost) * 100))) : 100;
+    const earnedTotal = Number(balance.earned || 0);
+    const journeyRewards = rewards.slice().sort((a,b) => Number(a.pointsCost)-Number(b.pointsCost));
+    const journeyNextIndex = journeyRewards.findIndex(item => earnedTotal < Number(item.pointsCost));
+    const journeySteps = journeyRewards.map((reward, index) => {
+      const threshold = Number(reward.pointsCost || 0);
+      const reached = earnedTotal >= threshold;
+      const current = !reached && index === journeyNextIndex;
+      const remaining = Math.max(0, threshold - earnedTotal);
+      const stateClass = reached ? "is-reached" : current ? "is-current" : "is-locked";
+      const stateLabel = reached ? "این ایستگاه را پشت سر گذاشتی" : current ? "الان اینجایی · " + window.RadinLocale.formatNumber(remaining) + " امتیاز تا این ایستگاه" : "ایستگاه بعدی مسیر";
+      return '<li class="club-journey-step ' + stateClass + '"><span class="club-journey-node" aria-hidden="true">' + (reached ? "✓" : current ? "●" : "🔒") + '</span><div><small>ایستگاه ' + window.RadinLocale.formatNumber(index + 1) + '</small><strong>' + esc(reward.title) + '</strong><span>' + window.RadinLocale.formatNumber(threshold) + ' امتیاز</span><em>' + stateLabel + '</em></div></li>';
+    }).join("");
+    const journeyMarkup = journeyRewards.length ? '<section class="club-reward-journey" aria-label="مسیر پیشرفت و ایستگاه‌های هدیه"><header><div><span>مسیر گنج‌های تو</span><h3>هر قدم، نزدیک‌تر به یک هدیه 🎁</h3></div><p>ایستگاه‌ها از امتیاز واقعی هدیه‌های فعال ساخته شده‌اند؛ با خرج‌کردن امتیاز، پیشرفت کلی تو عقب نمی‌رود.</p></header><ol>' + journeySteps + '</ol>' + (journeyNextIndex < 0 ? '<p class="club-journey-complete">تمام ایستگاه‌های فعلی را پشت سر گذاشتی؛ موجودی قابل استفاده‌ات را برای دریافت هدیه بررسی کن.</p>' : "") + '</section>' : "";
     const missionCount = (missions.items || []).length;
     const requests = points.requests || [];
     const history = points.history || [];
@@ -103,6 +116,7 @@
         <div class="club-next-reward-track" role="progressbar" aria-label="پیشرفت تا هدیه بعدی" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${rewardProgress}"><span style="width:${rewardProgress}%"></span></div>
         <b>${window.RadinLocale.formatNumber(rewardProgress)}٪</b>
       </section>` : ""}
+      ${journeyMarkup}
       <div class="club-welcome">
         <strong>امتیاز فعالیت و هدیه‌های رادین 🎁</strong>
         <p>برای یادگیری، مشارکت و همراهی با رادین امتیاز بگیر؛ خرید کردن شرط دریافت هدیه نیست.</p>
