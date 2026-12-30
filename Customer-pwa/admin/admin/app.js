@@ -10381,7 +10381,7 @@ async function clubContentPage() {
   let page = 1;
   const pageSize = 25;
   const types = {
-    NEWS:"خبر فناوری", ARTICLE:"مقاله", GUIDE:"راهنمای خرید",
+    NEWS:"خبر فناوری", ARTICLE:"مقاله", GUIDE:"راهنمای خرید", WEEKLY_SPOTLIGHT:"قهرمانان و منتخب‌های هفته",
     TIP:"نکته کاربردی", GADGET:"معرفی گجت", OFFER:"پیشنهاد ویژه",
     AUTO_NEWS:"خبر فناوری خودکار", AUTO_GADGET:"معرفی محصول خودکار", AUTO_TIP:"نکته روزانه خودکار"
   };
@@ -10393,7 +10393,7 @@ async function clubContentPage() {
   main.innerHTML = `
     <section class="panel">
       <h2>مدیریت محتوای باشگاه رادین</h2>
-      <p class="muted">مطالب را ثبت کن، پیش‌نمایش بگیر و پس از تأیید منتشر یا زمان‌بندی کن.</p>
+      <p class="muted">مطالب را ثبت کن، پیش‌نمایش بگیر و پس از تأیید منتشر یا زمان‌بندی کن. برای «قهرمانان هفته»، فقط نام نمایشی با رضایت عضو و پس از تأیید مدیریت منتشر شود؛ نوع مشارکت و هدیه واقعی را شفاف ثبت کن.</p>
       <form id="clubContentForm">
         <label>عنوان مطلب</label><input id="ccTitle" required minlength="3" maxlength="160">
         <label>نوع محتوا</label>
@@ -10402,7 +10402,7 @@ async function clubContentPage() {
         </select>
         <label>خلاصه کوتاه</label><textarea id="ccSummary" rows="2" maxlength="500"></textarea>
         <label>متن مطلب</label><textarea id="ccBody" rows="7" required minlength="10" maxlength="12000"></textarea>
-        <label>آدرس تصویر (اختیاری)</label><input id="ccImage" type="url" placeholder="https://...">
+        <label>آدرس تصویر (اختیاری)</label><input id="ccImage" type="url" placeholder="https://..."><div id="ccImagePreview" class="radin-content-image-preview"><span>پیش‌نمایش تصویر مطلب</span></div>
         <label>نام منبع</label><input id="ccSourceName" maxlength="120">
         <label>لینک منبع</label><input id="ccSourceUrl" type="url" placeholder="https://...">
         <label>مخاطب</label>
@@ -10424,6 +10424,16 @@ async function clubContentPage() {
       <h3>فهرست مطالب</h3><div id="ccList">در حال دریافت...</div>
     </section>`;
   const el = id => document.getElementById(id);
+  const renderClubContentImagePreview = () => {
+    const host = el("ccImagePreview");
+    if (!host) return;
+    let url = "";
+    try { const parsed = new URL(el("ccImage").value.trim()); if (["https:","http:"].includes(parsed.protocol)) url = parsed.href; } catch {}
+    host.innerHTML = url ? `<img src="${esc(url)}" alt="پیش‌نمایش تصویر محتوا"><span>پیش‌نمایش تصویر</span>` : "<span>آدرس تصویر را وارد کن تا پیش‌نمایش نمایش داده شود</span>";
+    host.querySelector("img")?.addEventListener("error", () => { host.innerHTML = "<span>تصویر در دسترس نیست؛ آدرس را بررسی کن.</span>"; }, {once:true});
+  };
+  el("ccImage").addEventListener("input", renderClubContentImagePreview);
+
   const fields = ["title","type","summary","body","imageUrl","sourceName","sourceUrl","audience","status","scheduledAt","expiresAt","featured"];
   const readForm = () => ({
     title:el("ccTitle").value.trim(), type:el("ccType").value,
@@ -10450,7 +10460,7 @@ async function clubContentPage() {
           <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
             <strong>${esc(item.title)}</strong><span class="muted">${statuses[item.status] || item.status}</span>
           </div>
-          <p class="muted">${types[item.type] || item.type} · ${item.featured ? "ویژه" : "عادی"} · ${item.audience === "ALL" ? "همه مشتریان" : item.audience === "RETAIL" ? "خرده‌فروشی" : "عمده‌فروشی"}</p>
+          <p class="muted">${types[item.type] || item.type} · ${item.featured ? "ویژه" : "عادی"} · ${item.audience === "ALL" ? "همه مشتریان" : item.audience === "RETAIL" ? "خرده‌فروشی" : "عمده‌فروشی"}</p>${item.imageUrl ? `<img src="${esc(item.imageUrl)}" alt="" loading="lazy" style="width:100%;max-height:160px;object-fit:cover;border-radius:14px;margin:8px 0">` : ""}
           <p>${esc(item.summary || "")}</p>
           <div class="row" style="gap:8px;flex-wrap:wrap">
             <button class="btn alt" data-edit="${item.id}">ویرایش</button>
@@ -10473,7 +10483,7 @@ async function clubContentPage() {
           el("ccType").value = item.type;
           el("ccSummary").value = item.summary || "";
           el("ccBody").value = item.body;
-          el("ccImage").value = item.imageUrl || "";
+          el("ccImage").value = item.imageUrl || "";\n          renderClubContentImagePreview();
           el("ccSourceName").value = item.sourceName || "";
           el("ccSourceUrl").value = item.sourceUrl || "";
           el("ccAudience").value = item.audience;
