@@ -1,6 +1,7 @@
 export function validateWeeklyAppreciation(input = {}) {
   if (input.type !== "WEEKLY_SPOTLIGHT") return true;
-  if (input.consentConfirmed !== true) {
+  const requiresConsent = input.requireConsent === true || input.status === "PUBLISHED";
+  if (requiresConsent && input.consentConfirmed !== true) {
     throw Object.assign(new Error("برای معرفی هفتگی، تأیید رضایت انتشار نام نمایشی و مشارکت الزامی است."), { status: 403 });
   }
   const gift = String(input.giftDescription || "").trim();
