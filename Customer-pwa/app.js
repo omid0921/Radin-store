@@ -22,7 +22,7 @@ function readStoredCart(){
   return [];
  }
 }
-const state = { products: [], categories: [], comboBaskets: [], comboBasketFolders: [], customBasketSettings: { enabled: true }, customBasketSelections: [], cart: readStoredCart(), categoryViewId: null, checkoutAddresses: [], storeCreditBalance: 0n, referralCreditBalance: 0n, wholesalePermissions: { cashWholesale: false, creditWholesale: false }, selectedPaymentMethod: 'STANDARD', chequeMonths: 1 };
+const state = { products: [], categories: [], comboBaskets: [], comboBasketFolders: [], productReactionCounts: {}, productMyVotes: {}, customBasketSettings: { enabled: true }, customBasketSelections: [], cart: readStoredCart(), categoryViewId: null, checkoutAddresses: [], storeCreditBalance: 0n, referralCreditBalance: 0n, wholesalePermissions: { cashWholesale: false, creditWholesale: false }, selectedPaymentMethod: 'STANDARD', chequeMonths: 1 };
 const apiBase = (window.RADIN_CONFIG?.API_BASE_URL || '').replace(/\/$/, '');
 function setMessage(text, show=true){ $('#message').textContent=text; $('#message').classList.toggle('hidden',!show); }
 function updateCartBadge(){ $('#cartCount').textContent=moneyCount(state.cart.reduce((n,x)=>n+(x.type==='custom'?(x.items||[]).reduce((a,i)=>a+i.quantity,0):x.qty),0)); }
@@ -560,7 +560,10 @@ function renderProducts(){
    return '<div class="variant"><div><div>'+escapeHtml(v.title)+'</div><div class="price">'+money(getVariantDisplayPrice(v,1))+'</div><div class="stock">'+(inStock?'موجودی: '+moneyCount(v.stockQuantity)+' عدد':'ناموجود — موجودی: ۰ عدد')+'</div></div><div class="variant-actions">'+addButton+customButton+'</div></div>';
   }).join('');
   const variantsHtml='<div class="product-variants" aria-label="انتخاب رنگ و تنوع">'+variantHtml+'</div>';
-  return '<article class="product" data-product-category="'+escapeHtml(p.category?.name||'')+'" data-product-name="'+escapeHtml(p.name||'')+'">'+imageHtml+'<div class="muted">'+escapeHtml(p.category?.name||'محصول')+'</div><h3><button type="button" class="product-title-open" data-detail-product="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</button></h3>'+(p.brand?'<div class="brand-name">برند: '+escapeHtml(p.brand)+'</div>':'')+(p.description?'<div class="muted">'+escapeHtml(p.description)+'</div>':'')+variantsHtml+'</article>'
+  const reaction=state.productReactionCounts[p.id]||{likes:0,dislikes:0};
+  const myVote=state.productMyVotes[p.id]||'';
+  const reactionHtml='<div class="product-reactions" aria-label="نظر سریع درباره محصول"><button type="button" class="product-reaction '+(myVote==='LIKE'?'is-selected':'')+'" data-product-reaction="LIKE" data-product-id="'+escapeHtml(p.id)+'" aria-pressed="'+(myVote==='LIKE')+'"><span aria-hidden="true">👍</span><span>پسندیدم</span><b data-reaction-count="LIKE">'+moneyCount(reaction.likes)+'</b></button><button type="button" class="product-reaction '+(myVote==='DISLIKE'?'is-selected':'')+'" data-product-reaction="DISLIKE" data-product-id="'+escapeHtml(p.id)+'" aria-pressed="'+(myVote==='DISLIKE')+'"><span aria-hidden="true">👎</span><span>نپسندیدم</span><b data-reaction-count="DISLIKE">'+moneyCount(reaction.dislikes)+'</b></button></div>';
+  return '<article class="product" data-product-id="'+escapeHtml(p.id)+'" data-product-category="'+escapeHtml(p.category?.name||'')+'" data-product-name="'+escapeHtml(p.name||'')+'">'+imageHtml+'<div class="muted">'+escapeHtml(p.category?.name||'محصول')+'</div><h3><button type="button" class="product-title-open" data-detail-product="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</button></h3>'+(p.brand?'<div class="brand-name">برند: '+escapeHtml(p.brand)+'</div>':'')+(p.description?'<div class="muted">'+escapeHtml(p.description)+'</div>':'')+reactionHtml+variantsHtml+'</article>'
  };
 
  const productsHost=$('#products');
