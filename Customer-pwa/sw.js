@@ -20,7 +20,7 @@ const CORE = [
   './radin-catalog-showcase.css',
   './club-image-fallbacks.css',
   './radin-club-experience.css',
-  './radin-club-experience.css?v=20261231-club-editorial-02',
+  './radin-club-experience.css?v=20261231-club-journey-03',
   './radin-partnership-category-showcase.css',
   './assets/radin-live-monitor-art.svg',
   './storefront-redesign.css',
