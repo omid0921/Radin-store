@@ -35,3 +35,11 @@ test("generic club content editor requires explicit consent for weekly spotlight
   assert.match(contentPage, /syncWeeklyConsent\(\)/);
   assert.match(contentPage, /giftConfirmed: el\("ccWeeklyGiftConfirmed"\)\.checked/);
 });
+
+
+test("weekly appreciation history is paginated so older spotlights remain reachable", () => {
+  assert.match(page, /contentPage=\$\{previousPage\}&contentPageSize=\$\{previousPageSize\}/);
+  assert.match(page, /data-wa-history-page="prev"/);
+  assert.match(page, /data-wa-history-page="next"/);
+  assert.match(page, /previousPage = Math\.max\(1,/);
+});
