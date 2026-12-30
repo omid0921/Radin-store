@@ -121,6 +121,41 @@
   <link rel="stylesheet" href="radin-search-refinement.css?v=137">
 
 
+<style id="radin-mobile-header-final-recovery">
+@media(max-width:700px){
+  header.radin-site-header{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-areas:"install account cart" "brand brand brand" "partner partner partner"!important;
+    align-items:stretch!important;
+    justify-items:stretch!important;
+    gap:9px 7px!important;
+    padding:11px!important;
+  }
+  header.radin-site-header>.topbar-actions{display:contents!important}
+  header.radin-site-header #installBtn,
+  header.radin-site-header #accountOpen,
+  header.radin-site-header #cartOpen{
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    position:relative!important;grid-row:auto!important;
+    width:100%!important;min-width:0!important;min-height:62px!important;
+    margin:0!important;padding:7px 3px!important;
+    flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    gap:5px!important;border-radius:13px!important;font-size:10px!important;
+  }
+  header.radin-site-header #installBtn{grid-area:install!important}
+  header.radin-site-header #accountOpen{grid-area:account!important}
+  header.radin-site-header #cartOpen{grid-area:cart!important}
+  header.radin-site-header #installBtn svg,
+  header.radin-site-header #accountOpen svg,
+  header.radin-site-header #cartOpen svg{display:block!important;visibility:visible!important;opacity:1!important;width:22px!important;height:22px!important;flex:0 0 22px!important}
+  header.radin-site-header #installBtn span,
+  header.radin-site-header #accountOpen span,
+  header.radin-site-header #cartOpen span{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important}
+  header.radin-site-header>.brand{grid-area:brand!important;justify-self:center!important}
+  header.radin-site-header>.partnership-top-link{grid-area:partner!important;width:100%!important;max-width:none!important}
+}
+</style>
 </head>
 <body>
 <header class="topbar radin-site-header">
