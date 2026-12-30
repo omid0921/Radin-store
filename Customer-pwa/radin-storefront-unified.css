@@ -1387,3 +1387,182 @@ main{width:min(100%,1440px);margin-inline:auto;padding-inline:clamp(14px,3vw,42p
 @media(prefers-reduced-motion:reduce){
   #cartPanel *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* RADIN ACCOUNT HUB — profile, order timeline, saved addresses and partner requests */
+#accountPanel.account-panel{
+  width:min(560px,100vw)!important;max-width:100vw!important;
+  border-inline-start:1px solid #e2eae0!important;background:#fffefa!important;
+  box-shadow:-22px 0 60px rgba(34,50,38,.16)!important
+}
+#accountPanel .account-drawer-head{
+  position:sticky;top:0;z-index:8;min-height:72px;padding:13px 18px!important;
+  border-bottom:1px solid #e7ece4!important;background:rgba(255,255,251,.97)!important;
+  backdrop-filter:blur(15px)
+}
+#accountPanel .account-brand{display:flex;align-items:center;gap:11px}
+#accountPanel .account-brand-mark{
+  display:grid;place-items:center;width:42px;height:42px;border-radius:13px;
+  background:linear-gradient(145deg,#f6e6d5,#fff5e9);color:#b76e3e;
+  font-size:23px;font-weight:1000
+}
+#accountPanel .account-brand h2{margin:0;color:#3e5943;font-size:16px;font-weight:1000}
+#accountPanel .account-brand small{display:block;margin-top:4px;color:#89958a;font-size:9px}
+#accountPanel .account-drawer-head .close{
+  width:38px;height:38px;border:1px solid #e2e9df!important;border-radius:11px!important;
+  background:#f7faf5!important;color:#55745a!important
+}
+#accountPanel .account-content{
+  display:grid;gap:15px;padding:15px!important;background:#fbfcf9!important
+}
+#accountPanel .account-screen{display:grid;gap:14px}
+#accountPanel .account-profile-hero{
+  position:relative;overflow:hidden;padding:20px!important;border:1px solid #e8e9d9!important;
+  border-radius:17px!important;background:linear-gradient(135deg,#f5f8ef 0%,#fff8ed 100%)!important;
+  color:#456049!important
+}
+#accountPanel .account-profile-topline{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  color:#829081;font-size:9px;font-weight:950;letter-spacing:.04em
+}
+#accountPanel .account-member-mark{
+  padding:6px 9px;border:1px solid #e1e9dc;border-radius:30px;
+  background:rgba(255,255,255,.7);color:#648068;font-size:9px
+}
+#accountPanel .account-profile-greeting-icon{
+  display:grid;place-items:center;width:48px;height:48px;margin:19px 0 9px;
+  border:1px solid #e8dfd0;border-radius:15px;background:#fffaf2;color:#c47b48;font-size:24px
+}
+#accountPanel .account-welcome-name{color:#3f5b44;font-size:19px;font-weight:1000}
+#accountPanel .account-profile-hero>p{margin:7px 0;color:#718073;font-size:11px}
+#accountPanel .account-profile-foot{
+  margin-top:15px;padding-top:11px;border-top:1px solid rgba(125,151,119,.2);
+  color:#819081;font-size:9px
+}
+#accountPanel .account-profile-intro{
+  padding:15px!important;border:1px solid #e6ece3!important;border-radius:14px!important;
+  background:#fff!important
+}
+#accountPanel .account-kicker{color:#b9784d!important;font-size:9px!important;font-weight:1000!important}
+#accountPanel .account-profile-intro h3{margin:7px 0;color:#405a44;font-size:15px;font-weight:1000}
+#accountPanel .account-profile-intro p{margin:7px 0;color:#758175;font-size:10px;line-height:2}
+#accountPanel .account-profile-intro>strong{color:#66806a;font-size:10px}
+#accountPanel .account-section-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:3px 2px;color:#4d674f;font-size:12px;font-weight:1000
+}
+#accountPanel .account-section-heading i{color:#a0aa9d;font-size:8px;font-style:normal;letter-spacing:.1em}
+#accountPanel .account-feature-card{
+  display:flex!important;align-items:center!important;gap:12px!important;width:100%;
+  min-height:66px;padding:11px 13px!important;border:1px solid #e4ebe1!important;
+  border-radius:13px!important;background:#fff!important;text-align:start!important;
+  box-shadow:0 3px 12px rgba(44,64,46,.025)!important
+}
+#accountPanel .account-feature-card:focus-visible{
+  outline:3px solid rgba(132,169,126,.3);outline-offset:2px
+}
+#accountPanel .account-feature-icon{
+  display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;
+  border:1px solid #e7eee3;border-radius:12px;background:#f5f9f2;
+  color:#66836a;font-size:17px
+}
+#accountPanel .account-feature-copy{display:grid;gap:4px;min-width:0}
+#accountPanel .account-feature-copy strong{color:#47634b;font-size:11px;font-weight:1000}
+#accountPanel .account-feature-copy small{color:#929b91;font-size:9px;line-height:1.6}
+#accountPanel .account-feature-arrow{margin-inline-start:auto;color:#9aaa96;font-size:16px}
+#accountPanel .account-data-list{
+  display:grid;gap:10px;min-width:0;padding:0 1px;color:#788579;
+  font-size:10px;line-height:1.9;overflow-wrap:anywhere
+}
+#accountPanel .account-order-card{
+  display:grid;gap:8px;padding:14px!important;border:1px solid #e3ebe0!important;
+  border-radius:13px!important;background:#fff!important;
+  box-shadow:0 4px 14px rgba(43,62,45,.035)!important
+}
+#accountPanel .account-order-card>strong{
+  display:block;padding-bottom:8px;border-bottom:1px solid #edf1ea;
+  color:#405b45;font-size:12px;font-weight:1000
+}
+#accountPanel .account-order-card>p{
+  margin:0!important;padding:7px 9px;border-radius:8px;
+  background:#f8faf6;color:#718071;font-size:9px;line-height:1.9
+}
+#accountPanel .account-order-card>p:nth-of-type(2){
+  background:#f1f7ef;color:#5d795f;font-weight:850
+}
+#accountPanel .account-order-card.address-card{background:#fff!important}
+#accountPanel .address-toolbar{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;
+  padding:11px 12px;border:1px solid #e5ece2;border-radius:11px;background:#f7faf5;
+  color:#607660;font-size:10px
+}
+#accountPanel .address-toolbar .primary,
+#accountPanel .address-actions button{
+  min-height:35px;padding:7px 11px!important;border:1px solid #dfe9dc!important;
+  border-radius:9px!important;background:#f1f7ee!important;color:#557557!important;
+  font-size:9px!important;font-weight:950!important
+}
+#accountPanel .address-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+#accountPanel .address-actions button:last-child{
+  border-color:#f0e2dc!important;background:#fff8f5!important;color:#b16e58!important
+}
+#accountPanel .address-form{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;
+  padding:15px!important;border:1px solid #e1eade!important;border-radius:14px!important;
+  background:#fff!important
+}
+#accountPanel .address-form h3,
+#accountPanel .address-form .wholesale-form-welcome,
+#accountPanel .address-form>p,
+#accountPanel .address-form>button{grid-column:1/-1}
+#accountPanel .address-form h3{margin:0;color:#456149;font-size:14px;font-weight:1000}
+#accountPanel .address-form label{
+  display:grid;gap:6px;color:#657764;font-size:9px;font-weight:850
+}
+#accountPanel .address-form label:has(input[type="checkbox"]){
+  display:flex;align-items:center;grid-column:1/-1
+}
+#accountPanel .address-form input,
+#accountPanel .address-form select,
+#accountPanel .address-form textarea{
+  width:100%;min-width:0;min-height:40px;padding:9px 10px!important;
+  border:1px solid #e0e8dc!important;border-radius:9px!important;
+  background:#fafcf9!important;color:#405b45!important;font-size:10px!important
+}
+#accountPanel .address-form input[type="checkbox"]{width:17px;min-height:17px;accent-color:#66866a}
+#accountPanel .address-form .primary,
+#accountPanel .address-form .address-cancel-button{
+  min-height:42px;border-radius:10px!important;font-size:10px!important;font-weight:950!important
+}
+#accountPanel .address-form .address-cancel-button{
+  border:1px solid #e2e9df!important;background:#f7faf5!important;color:#687d69!important
+}
+#accountPanel .wholesale-credit-note{
+  padding:10px 11px;border:1px solid #f0e6d9;border-radius:9px;
+  background:#fffaf3;color:#927450;font-size:9px;line-height:1.9
+}
+#accountPanel .account-logout-button{
+  display:flex;align-items:center;justify-content:space-between;width:100%;
+  min-height:44px;padding:10px 13px!important;border:1px solid #f0e1dc!important;
+  border-radius:11px!important;background:#fff8f5!important;color:#ad6b59!important;
+  font-size:10px!important;font-weight:950!important
+}
+#accountPanel .account-message{margin:0!important}
+@media(max-width:700px){
+  #accountPanel.account-panel{width:100vw!important;border:0!important;border-radius:0!important}
+  #accountPanel .account-drawer-head{min-height:62px;padding:10px 13px!important}
+  #accountPanel .account-content{gap:11px;padding:11px!important}
+  #accountPanel .account-profile-hero{padding:16px!important}
+  #accountPanel .account-profile-greeting-icon{width:42px;height:42px;margin-top:14px}
+  #accountPanel .account-feature-card{min-height:60px;padding:9px 10px!important}
+  #accountPanel .account-data-list{gap:8px}
+  #accountPanel .account-order-card{padding:11px!important}
+  #accountPanel .address-form{grid-template-columns:1fr;padding:12px!important}
+  #accountPanel .address-form h3,
+  #accountPanel .address-form .wholesale-form-welcome,
+  #accountPanel .address-form>p,
+  #accountPanel .address-form>button{grid-column:1}
+}
+@media(prefers-reduced-motion:reduce){
+  #accountPanel *{transition:none!important;animation:none!important}
+}
