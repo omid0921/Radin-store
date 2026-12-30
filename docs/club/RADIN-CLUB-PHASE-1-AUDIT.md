@@ -137,3 +137,11 @@
 - هیچ جدول، ستون یا migration جدیدی ایجاد نشده است.
 - commitهای این دور: `858ef17427dfcd87ec8ce32595c3a95d5baea980`, `9c00c566f979b57fdfdeaa0a53cc079aa9f43dcd`, `195ca3ef851615aa1d10f2855d3f12800849c2bd`, `ed4ea6f95ce38edef46e5f7ba8321c1fc5d68c22`, `7a50efd19147ea00b841f9ca9e55983d87f6a71a`, `49f4b750c7b85c6907eb327208e49d9a320094fa`, `ab98689b09c2bc7f1e6b2e4ff5abe3fec8556995`.
 - آزمون‌ها هنوز اجرا نشده‌اند؛ به‌خصوص باید رفتار سقف هفتگی در API و reset دوشنبه در محیط تست تأیید شود.
+
+
+## دور هفتم — یکپارچه‌سازی کش PWA
+- چون فایل `club.js` تغییر کرده بود، فقط تغییر CSS کافی نبود؛ URL اسکریپت نیز نسخه‌دار شد.
+- نسخه کش اصلی Service Worker از `v153` به `v154-club-journey-missions` افزایش یافت و فهرست precache با URL نسخه‌دار اسکریپت هماهنگ شد.
+- آزمون منبع UI به کنترل نسخه اسکریپت و Service Worker گسترش یافت.
+- commitهای این دور: `b8d2d91fb654bdabd5f668b2cc6e6c236aa49cd5`, `29a862cc0a7bbcdbbb15887056db099b8a04d517`, `ab98689b09c2bc7f1e6b2e4ff5abe3fec8556995`.
+- آزمون‌های CI هنوز اجرا نشده‌اند؛ لازم است پس از فراهم‌شدن اجرای workflow، cache install/activate و بارگذاری واقعی PWA هم آزموده شوند.
