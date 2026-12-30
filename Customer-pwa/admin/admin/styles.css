@@ -11123,3 +11123,71 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
 @media(prefers-reduced-motion:reduce){
   #main .radin-shortcut{transition:none}
 }
+
+
+/* RADIN FLUENT — CLUB MODERATION, NEWS & REWARD QUEUES */
+#main:has(#clubNewsItems) #clubNewsFilters{
+  display:flex;align-items:end;gap:10px;flex-wrap:wrap;padding:13px;
+  border:1px solid #e7ede4;border-radius:14px;background:#f8faf6
+}
+#main:has(#clubNewsItems) #clubNewsFilters label{display:grid;gap:6px;min-width:min(100%,220px);color:#596b5b;font-size:12px;font-weight:750}
+#main:has(#clubNewsItems) #clubNewsFilters input,
+#main:has(#clubNewsItems) #clubNewsFilters select{min-height:42px;min-width:0;border:1px solid #dfe8dc;border-radius:10px;padding:9px 11px;background:#fff}
+#main:has(#clubNewsItems) #clubNewsAutomationState{display:inline-flex;align-items:center;min-height:32px;padding:5px 10px;border-radius:99px;background:#edf5eb;color:#426347}
+#main:has(#clubNewsItems) #clubNewsSummary,
+#main:has(#clubNewsItems) #clubNewsSources{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+#main:has(#clubNewsItems) #clubNewsSummary>.panel,
+#main:has(#clubNewsItems) #clubNewsSources>.panel{
+  min-width:0;padding:13px;border:1px solid #e7ede4;border-radius:13px;background:#fff
+}
+#main:has(#clubNewsItems) #clubNewsSummary b{display:block;color:#314b35;font-size:23px;font-variant-numeric:tabular-nums}
+#main:has(#clubNewsItems) #clubNewsItems>article.panel,
+#main:has(#pollList) #pollList>article.panel,
+#main:has(#ctList) #ctList>article.panel,
+#main:has(#cpRules) #cpRules>.panel,
+#main:has(#cpRewards) #cpRewards>.panel,
+#main:has(#cpRequests) #cpRequests>.panel,
+#main:has(#cpEntries) #cpEntries>.panel{
+  min-width:0;padding:15px;border:1px solid #e6ece3;border-radius:15px;
+  background:linear-gradient(150deg,#fff,#fbfdf9);box-shadow:0 5px 17px rgba(45,68,45,.035)
+}
+#main:has(#clubNewsItems) #clubNewsItems article>input,
+#main:has(#clubNewsItems) #clubNewsItems article>textarea{
+  display:block;width:100%;min-width:0;margin:8px 0;padding:10px 12px;
+  border:1px solid #dfe8dc;border-radius:10px;background:#fff;line-height:1.9
+}
+#main:has(#clubNewsItems) #clubNewsItems article>textarea{resize:vertical}
+#main:has(#clubNewsItems) #clubNewsItems article>input[readonly],
+#main:has(#clubNewsItems) #clubNewsItems article>textarea[readonly]{background:#f4f6f2}
+#main:has(#clubNewsItems) #clubNewsItems article .row,
+#main:has(#pollList) #pollList article .row,
+#main:has(#ctList) #ctList article .row{min-width:0}
+#main:has(#pollList) #pollList article>div[style*="height:8px"]{overflow:hidden;border-radius:99px;background:#edf2ea}
+#main:has(#pollList) #pollList article>div[style*="height:8px"]>div{border-radius:99px}
+#main:has(#cpRuleForm) #cpRules,
+#main:has(#cpRuleForm) #cpRewards,
+#main:has(#cpRuleForm) #cpRequests,
+#main:has(#cpRuleForm) #cpEntries{display:grid;gap:10px}
+#main:has(#cpRuleForm) #cpCustomerSearchResults{
+  position:relative;z-index:2;max-height:240px;overflow:auto;border:1px solid #e4ebe1;
+  border-radius:11px;background:#fff;box-shadow:0 8px 20px rgba(40,60,40,.08)
+}
+#main:has(#cpRuleForm) #cpCustomerSearchResults button{min-height:42px;border-radius:8px}
+#main:has(#cfList) #cfList article.panel,
+#main:has(#clubReferralFilters) #clubReferralList article,
+#main:has(#prList) #prList article.card{min-width:0;overflow-wrap:anywhere}
+#main:has(#cfList) #cfList article textarea,
+#main:has(#cfList) #cfList article select{width:100%;min-width:0;min-height:42px;border:1px solid #dfe8dc;border-radius:10px;padding:9px 11px;background:#fff}
+#main:has(#cfList) #cfList article label{display:grid;gap:6px;margin:10px 0;color:#596b5b;font-size:12px;font-weight:750}
+#main:has(#cfList) #cfList article label:has(input[type=checkbox]){display:flex;align-items:center;gap:9px}
+#main:has(#cfList) #cfList article input[type=checkbox]{width:18px;height:18px;accent-color:#527c55}
+@media(max-width:620px){
+  #main:has(#clubNewsItems) #clubNewsFilters{display:grid;grid-template-columns:minmax(0,1fr)}
+  #main:has(#clubNewsItems) #clubNewsFilters>*{width:100%;min-width:0}
+  #main:has(#clubNewsItems) #clubNewsItems article .row,
+  #main:has(#pollList) #pollList article .row,
+  #main:has(#ctList) #ctList article .row{align-items:stretch}
+  #main:has(#clubNewsItems) #clubNewsItems article .row button,
+  #main:has(#pollList) #pollList article .row button,
+  #main:has(#ctList) #ctList article .row button{flex:1 1 100%;width:100%}
+}
