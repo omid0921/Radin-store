@@ -15,3 +15,10 @@ export function extractWeeklyGiftDescription(body = "") {
   const match = String(body ?? "").match(/🎁\s*قدردانی رادین:\s*([^\r\n]+)/u);
   return match?.[1]?.trim() || "";
 }
+
+export function validateWeeklySpotlightTypeChange(currentType, nextType) {
+  if (currentType === "WEEKLY_SPOTLIGHT" && nextType && nextType !== currentType) {
+    throw Object.assign(new Error("نوع محتوای قهرمان هفته قابل تبدیل نیست؛ برای نوع محتوای دیگر، مطلب جداگانه بساز."), { status: 400 });
+  }
+  return true;
+}
