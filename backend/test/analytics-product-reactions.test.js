@@ -74,3 +74,12 @@ test("admin analytics exposes 1, 7, 30 and 90 day filters", () => {
   }
   assert.match(admin, /\/admin\/analytics\/overview\?days=/);
 });
+
+test("geo metadata is derived only from Cloudflare edge request properties", async () => {
+  const proxy = await read("../../Customer-pwa/functions/api/[[path]].js");
+  assert.match(proxy, /request\\.cf\\?\\.country/);
+  assert.match(proxy, /request\\.cf\\?\\.city/);
+  assert.match(proxy, /headers\\.set\\("cf-ipcountry", country\\)/);
+  assert.match(proxy, /headers\\.set\\("cf-ipcity", encodeURIComponent\\(city\\)\\)/);
+  assert.match(proxy, /headers\\.delete\\("cf-ipcity"\\)/);
+});
