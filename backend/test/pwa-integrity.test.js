@@ -359,9 +359,9 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(app.includes("branch.has(String(p.category?.id))"));
   assert.ok(editorial.includes('.product-category-row[aria-label*="کابل"] .product-gallery-open'));
   assert.ok(editorial.includes('.product-category-row[aria-label*="کابل"] .product-gallery-open .product-image'));
-  assert.ok(editorial.includes("min-height:118px!important") && editorial.includes("max-height:118px!important"));
-  assert.ok(editorial.includes("object-fit:cover!important"));
-  assert.ok(editorial.includes("height:118px!important") && editorial.includes("max-height:118px!important"));
+  assert.ok(editorial.includes("min-height: 118px !important") && editorial.includes("max-height: 118px !important"));
+  assert.ok(editorial.includes("object-fit: cover !important"));
+  assert.ok(editorial.includes("height: 118px !important") && editorial.includes("max-height: 118px !important"));
   assert.ok(worker.includes("radin-customer-v151-premium-design"));
 });
 
@@ -507,7 +507,7 @@ test("cable image framing targets each product rather than its parent category r
   assert.ok(editorial.includes('.product[data-product-category*="کابل"] .product-gallery-open'));
   assert.ok(editorial.includes('.product[data-product-name*="کابل"] .product-gallery-open'));
   assert.ok(editorial.includes(".product[data-product-category*=\"کابل\"] .product-gallery-open") && editorial.includes("min-height: 118px !important"));
-  assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
+  assert.ok(editorial.includes("object-fit: cover !important") && editorial.includes("object-position: center 42% !important"));
 });
 
 
