@@ -9859,3 +9859,175 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
   #main .radin-17-price-row{font-size:11px}
   #main .radin-17-price-row strong{font-size:12px}
 }
+
+
+/* RADIN FLUENT — CUSTOMER CLUB ADMIN WORKSPACE */
+#main:has(#cpRuleForm) .panel,
+#main:has(#cpRewardForm) .panel{
+  padding:20px;border:1px solid #e3ebe2;border-radius:19px;
+  background:linear-gradient(155deg,#fff,#fbfcfa);
+  box-shadow:0 7px 22px rgba(39,57,44,.045)
+}
+#main:has(#cpRuleForm) .panel h2,
+#main:has(#cpRuleForm) .panel h3{
+  margin:0 0 8px;color:#304638;font-weight:880;letter-spacing:-.2px
+}
+#main:has(#cpRuleForm) .panel>p.muted{
+  color:#778278;font-size:12px;line-height:1.9
+}
+#main #cpRuleForm,#main #cpRewardForm,#main #cpGrantForm{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 14px;
+  margin-top:15px;padding:16px;border:1px solid #e7eee6;border-radius:15px;background:#f8faf7
+}
+#main #cpRuleForm>label,#main #cpRewardForm>label,#main #cpGrantForm>label{
+  display:flex;align-items:center;gap:8px;min-width:0;color:#596b5d;font-size:12px;font-weight:750
+}
+#main #cpRuleForm>input,#main #cpRuleForm>textarea,
+#main #cpRewardForm>input,#main #cpRewardForm>textarea,
+#main #cpGrantForm>input,#main #cpGrantForm>select{
+  width:100%;min-width:0;min-height:43px;padding:10px 12px;
+  border:1px solid #dfe8de!important;border-radius:11px!important;background:#fff!important
+}
+#main #cpRuleForm>textarea,#main #cpRewardForm>textarea{min-height:80px;resize:vertical}
+#main #cpRuleForm>button,#main #cpRewardForm>button,#main #cpGrantForm>button{
+  min-height:44px;border-radius:11px;font-weight:800
+}
+#main #cpRuleForm>label:has(#cpEnabled),
+#main #cpRuleForm>label:has(#cpApproval),
+#main #cpRewardForm>label:has(#cpRewardActive){padding:8px 10px;border:1px solid #e4ece3;border-radius:10px;background:#fff}
+#main #cpCustomerSearchResults{
+  grid-column:1/-1;display:grid;gap:7px;max-height:230px;overflow:auto
+}
+#main #cpSelectedCustomer{
+  grid-column:1/-1;margin:0;padding:10px 12px;border-radius:10px;background:#eff6ed;color:#4e6a52
+}
+#main #cpRules,#main #cpRewards{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:11px;margin-top:15px
+}
+#main #cpRules>* ,#main #cpRewards>*{
+  min-width:0;padding:14px;border:1px solid #e4ebe3;border-radius:13px;background:#fff;
+  box-shadow:0 4px 13px rgba(39,57,44,.035)
+}
+#main #cpRules button,#main #cpRewards button{
+  min-height:36px;margin:4px 4px 0 0;border-radius:9px
+}
+#main #cpRuleForm input:focus,#main #cpRuleForm textarea:focus,
+#main #cpRewardForm input:focus,#main #cpRewardForm textarea:focus,
+#main #cpGrantForm input:focus,#main #cpGrantForm select:focus{
+  border-color:#9fbea1!important;box-shadow:0 0 0 3px rgba(126,166,130,.13)!important;outline:0
+}
+#main:has(#cpRuleForm) #cpMessage{
+  min-height:22px;padding:8px 10px;border-radius:9px;background:#f4f8f2
+}
+#main:has(#cpRuleForm) .panel>button#cpRefresh{
+  min-height:39px;border-radius:10px
+}
+#main .radin-command-hero{
+  position:relative;overflow:hidden;padding:25px!important;border:1px solid #e0eade!important;
+  border-radius:22px!important;background:linear-gradient(112deg,#fff 0%,#f7faf5 66%,#edf5eb 100%)!important;
+  box-shadow:0 9px 28px rgba(39,57,44,.055)!important
+}
+#main .radin-command-copy{max-width:720px}
+#main .radin-command-copy h2{margin:7px 0;color:#304638;font-size:clamp(23px,3vw,31px);font-weight:900;letter-spacing:-.5px}
+#main .radin-command-copy p{max-width:560px;color:#728074;font-size:13px;line-height:1.9}
+#main .radin-command-eyebrow{color:#829783;font-size:10px;font-weight:900;letter-spacing:1.3px}
+#main .radin-command-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+#main .radin-command-actions .btn{min-height:42px;border-radius:11px}
+#main .radin-command-mark{
+  display:grid;place-items:center;position:absolute;left:5%;top:50%;width:112px;height:112px;
+  transform:translateY(-50%);border:1px solid rgba(116,150,116,.2);border-radius:31px;
+  background:rgba(255,255,255,.64);color:#8aa78a;font-size:66px;font-weight:900;
+  box-shadow:0 12px 30px rgba(66,91,67,.06)
+}
+#main .radin-command-mark i,#main .radin-command-mark b{display:none}
+#main .radin-fx-market,#main .radin-command-section{
+  margin-top:17px;padding:19px;border:1px solid #e5ece3;border-radius:18px;
+  background:#fff;box-shadow:0 6px 20px rgba(39,57,44,.035)
+}
+#main .radin-fx-heading,#main .radin-command-section-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap
+}
+#main .radin-fx-heading h3,#main .radin-command-section-head h3{
+  margin:3px 0 5px;color:#34483a;font-size:16px;font-weight:850
+}
+#main .radin-fx-heading p,#main .radin-command-section-head p{
+  margin:0;color:#788379;font-size:12px;line-height:1.8
+}
+#main .radin-fx-rates{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px
+}
+#main .radin-fx-rates>*{
+  min-width:0;padding:13px;border:1px solid #e7eee5;border-radius:13px;background:#f9fbf8
+}
+#main .radin-fx-status{margin-top:10px;color:#7b877d;font-size:11px}
+#main .radin-import-calculator{
+  margin-top:13px;padding:13px;border:1px solid #e5ece3;border-radius:13px;background:#fafcf9
+}
+#main .radin-import-calculator summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;cursor:pointer
+}
+#main .radin-import-calculator summary span{display:grid;gap:4px}
+#main .radin-import-calculator summary strong{color:#405b44;font-size:13px}
+#main .radin-import-calculator summary small{color:#7b877d;font-size:11px}
+#main .radin-import-calculator summary>b{color:#67856a;font-size:11px}
+#main .radin-import-form{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:15px
+}
+#main .radin-import-form label{display:grid;gap:6px;color:#617164;font-size:11px;font-weight:750}
+#main .radin-import-form input,#main .radin-import-form select{
+  width:100%;min-width:0;min-height:41px;padding:9px 11px;border:1px solid #dfe8de!important;
+  border-radius:10px!important;background:#fff!important
+}
+#main .radin-command-workspace{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px;margin-top:17px
+}
+#main .radin-command-workspace .radin-command-section{margin:0}
+#main .radin-priority-list{display:grid;gap:8px;margin-top:13px}
+#main .radin-priority-list>*{
+  min-width:0;padding:12px;border:1px solid #e8eee6;border-radius:12px;background:#fafcf9
+}
+#main .radin-shortcut-grid{display:grid;gap:9px;margin-top:13px}
+#main .radin-shortcut{
+  display:flex;align-items:center;gap:11px;width:100%;min-width:0;padding:12px;
+  border:1px solid #e6ede4;border-radius:12px;background:#fff;text-align:right;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease
+}
+#main .radin-shortcut:hover{transform:translateY(-1px);border-color:#cbdcc9;background:#f9fcf8}
+#main .radin-shortcut-icon{
+  display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:11px;
+  background:#eff6ed;color:#648166;font-size:18px
+}
+#main .radin-shortcut>span:nth-child(2){display:grid;gap:4px;min-width:0}
+#main .radin-shortcut strong{color:#405545;font-size:12px}
+#main .radin-shortcut small{color:#849086;font-size:10px;line-height:1.7}
+#main .radin-shortcut>b{margin-right:auto;color:#91a491}
+#main .radin-recent-orders{display:grid;gap:8px;margin-top:13px}
+#main .radin-recent-orders>*{
+  min-width:0;padding:12px;border:1px solid #e7eee5;border-radius:12px;background:#fafcf9
+}
+#main .radin-command-loading,#main .radin-fx-empty{
+  padding:14px;border:1px dashed #dce7da;border-radius:11px;color:#849086;
+  background:#fafcf9;font-size:12px
+}
+@media(max-width:760px){
+  #main .radin-command-mark{left:4%;width:76px;height:76px;border-radius:22px;font-size:46px}
+  #main .radin-command-copy{max-width:calc(100% - 82px)}
+  #main .radin-fx-rates{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #main .radin-command-workspace{grid-template-columns:1fr}
+  #main .radin-import-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  #main .radin-command-hero{padding:17px!important;border-radius:17px!important}
+  #main .radin-command-copy h2{font-size:22px}
+  #main .radin-command-copy p{font-size:11px}
+  #main .radin-command-mark{left:12px;top:20px;transform:none;width:56px;height:56px;font-size:35px;border-radius:16px}
+  #main .radin-command-copy{max-width:calc(100% - 58px)}
+  #main .radin-command-actions{display:grid;grid-template-columns:1fr}
+  #main .radin-fx-market,#main .radin-command-section{padding:14px;border-radius:15px}
+  #main .radin-fx-rates{gap:7px}
+  #main .radin-fx-rates>*{padding:10px}
+  #main .radin-import-form{grid-template-columns:1fr}
+  #main #cpRuleForm,#main #cpRewardForm,#main #cpGrantForm{grid-template-columns:1fr;padding:12px}
+  #main #cpCustomerSearchResults,#main #cpSelectedCustomer{grid-column:1}
+  #main #cpRules,#main #cpRewards{grid-template-columns:1fr}
+}
