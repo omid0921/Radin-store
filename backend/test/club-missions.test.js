@@ -32,10 +32,10 @@ test("mission submissions are pending and require evidence and a request key", (
 });
 
 test("weekly mission week starts Saturday at midnight in Iran time", () => {
-  const beforeBoundary = getIranWeekStart(new Date("2026-12-26T20:29:00.000Z"));
-  const afterBoundary = getIranWeekStart(new Date("2026-12-26T20:30:00.000Z"));
-  const nextWeek = getIranWeekStart(new Date("2027-01-02T20:30:00.000Z"));
-  assert.equal(beforeBoundary.toISOString(), "2026-12-25T20:30:00.000Z");
+  const beforeBoundary = getIranWeekStart(new Date("2026-12-25T20:29:00.000Z"));
+  const afterBoundary = getIranWeekStart(new Date("2026-12-25T20:30:00.000Z"));
+  const nextWeek = getIranWeekStart(new Date("2027-01-01T20:30:00.000Z"));
+  assert.equal(beforeBoundary.toISOString(), "2026-12-18T20:30:00.000Z");
   assert.equal(afterBoundary.toISOString(), "2026-12-25T20:30:00.000Z");
   assert.equal(nextWeek.toISOString(), "2027-01-01T20:30:00.000Z");
 });
