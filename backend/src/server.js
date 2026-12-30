@@ -731,6 +731,19 @@ app.get("/admin/analytics/overview", requireAuth, allowRoles("OWNER"), asyncRout
   });
 }));
 
+app.get("/public/product-reactions", asyncRoute(async (_req, res) => {
+  const groups = await prisma.productReaction.groupBy({
+    by: ["productId", "value"],
+    _count: { _all: true }
+  });
+  const result = {};
+  for (const item of groups) {
+    if (!result[item.productId]) result[item.productId] = { likes: 0, dislikes: 0 };
+    result[item.productId][item.value === "LIKE" ? "likes" : "dislikes"] = item._count._all;
+  }
+  res.json(result);
+}));
+
 // Public catalogue intentionally never returns wholesale or purchase prices.
 app.use("/customer", customerRouter);
 app.get("/public/products", asyncRoute(async (_req, res) => {
