@@ -508,6 +508,7 @@ const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: "ت
 const bootstrapLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: "تعداد درخواست راه‌اندازی بیش از حد مجاز است." });
 const orderLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 8, message: "تعداد ثبت سفارش زیاد است؛ کمی بعد دوباره تلاش کنید." });
 const wholesaleApplicationLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 3, message: "تعداد درخواست همکاری زیاد است؛ یک ساعت دیگر دوباره تلاش کنید." });
+const analyticsEventLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 300, message: "تعداد ثبت بازدید زیاد است؛ کمی بعد دوباره تلاش کنید." });
 const money = z.coerce.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const variantSchema = z.object({
   title: z.string().trim().min(1).max(120),
@@ -655,7 +656,7 @@ const safeAnalyticsPath = value => {
   const path = String(value || "/").split("?")[0].split("#")[0].slice(0, 240);
   return path.startsWith("/") && !path.startsWith("//") ? path : "/";
 };
-app.post("/public/analytics/event", asyncRoute(async (req, res) => {
+app.post("/public/analytics/event", analyticsEventLimiter, asyncRoute(async (req, res) => {
   const visitorId = String(req.body?.visitorId || "");
   const sessionId = String(req.body?.sessionId || "");
   const eventType = req.body?.eventType === "PRODUCT_VIEW" ? "PRODUCT_VIEW" : "PAGE_VIEW";
