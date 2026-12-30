@@ -21,9 +21,9 @@ test("member journey has responsive milestone styling and refreshed PWA cache ke
   assert.match(css, /\.club-reward-journey/);
   assert.match(css, /\.club-journey-step\.is-current/);
   assert.match(css, /@media \(max-width: 760px\)/);
-  assert.match(html, /radin-club-experience\.css\?v=20261231-club-journey-03/);
-  assert.match(worker, /radin-club-experience\.css\?v=20261231-club-journey-03/);
-  assert.match(html, /club\.js\?v=20261231-club-journey-missions-04/);
-  assert.match(worker, /club\.js\?v=20261231-club-journey-missions-04/);
-  assert.match(worker, /radin-customer-v154-club-journey-missions/);
+  assert.match(html, /radin-club-experience\.css\?v=20261231-club-journey-missions-05/);
+  assert.match(worker, /radin-club-experience\.css\?v=20261231-club-journey-missions-05/);
+  assert.match(html, /club\.js\?v=20261231-club-journey-missions-05/);
+  assert.match(worker, /club\.js\?v=20261231-club-journey-missions-05/);
+  assert.match(worker, /radin-customer-v155-club-mission-progress/);
 });
