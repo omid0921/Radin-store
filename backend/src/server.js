@@ -5,7 +5,7 @@ import { calculateComboAvailability, calculateComboLineAllocations, calculateCom
 import { applyLoyaltyDiscount } from "./loyalty.js";
 import "dotenv/config";
 import { getClientIp } from "./client-ip.js";
-import { extractWeeklyGiftDescription, validateWeeklyAppreciation, validateWeeklySpotlightTypeChange } from "./club-weekly-appreciation.js";
+import { buildWeeklyModerationAuditData, extractWeeklyGiftDescription, validateWeeklyAppreciation, validateWeeklySpotlightTypeChange } from "./club-weekly-appreciation.js";
 import { isTrustedPagesProxyRequest } from "./pages-proxy-auth.js";
 import multer from "multer";
 import { inspectProductImage } from "./product-image-validation.js";
@@ -13649,14 +13649,14 @@ app.post("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(asy
     });
     if (created.type === "WEEKLY_SPOTLIGHT") {
       await tx.clubModerationAudit.create({
-        data: {
+        data: buildWeeklyModerationAuditData({
           contentId: created.id,
           staffId: req.staff.id,
           action: created.status === "PUBLISHED" ? "PUBLISHED" : "CREATED",
-          consentConfirmed: consentConfirmed === true,
-          giftConfirmed: giftConfirmed === true,
-          giftDescription: String(giftDescription ?? listedGift ?? "").trim() || null
-        }
+          consentConfirmed,
+          giftConfirmed,
+          giftDescription: giftDescription ?? listedGift
+        })
       });
     }
     return created;
@@ -13715,14 +13715,14 @@ app.patch("/admin/club/content/:id", requireAuth, allowRoles("OWNER"), asyncRout
           ? "PUBLISHED"
           : "UPDATED";
       await tx.clubModerationAudit.create({
-        data: {
+        data: buildWeeklyModerationAuditData({
           contentId: updated.id,
           staffId: req.staff.id,
           action,
-          consentConfirmed: consentConfirmed === true,
-          giftConfirmed: giftConfirmed === true,
-          giftDescription: String(giftDescription ?? listedGift ?? "").trim() || null
-        }
+          consentConfirmed,
+          giftConfirmed,
+          giftDescription: giftDescription ?? listedGift
+        })
       });
     }
     return updated;
