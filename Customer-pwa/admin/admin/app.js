@@ -10587,6 +10587,10 @@ async function clubContentPage() {
         <label>زمان انتشار (برای زمان‌بندی)</label><input id="ccSchedule" type="datetime-local">
         <label>تاریخ پایان نمایش (اختیاری)</label><input id="ccExpires" type="datetime-local">
         <label><input id="ccFeatured" type="checkbox"> نمایش به‌عنوان مطلب ویژه</label>
+        <div id="ccWeeklyConsentWrap" class="notice" hidden>
+          <label><input id="ccWeeklyConsent" type="checkbox"> رضایت روشن عضو برای انتشار همین نام نمایشی و مشارکت را تأیید می‌کنم.</label>
+          <small>برای ثبت یا انتشار قهرمان هفته، تأیید رضایت الزامی است. اطلاعات خصوصی را در متن عمومی وارد نکن.</small>
+        </div>
         <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
           <button class="btn" type="submit" id="ccSave">ذخیره محتوا</button>
           <button class="btn alt" type="button" id="ccCancel" hidden>لغو ویرایش</button>
@@ -10619,14 +10623,22 @@ async function clubContentPage() {
     audience:el("ccAudience").value, status:el("ccStatus").value,
     scheduledAt:el("ccSchedule").value ? new Date(el("ccSchedule").value).toISOString() : null,
     expiresAt:el("ccExpires").value ? new Date(el("ccExpires").value).toISOString() : null,
-    featured:el("ccFeatured").checked
+    featured:el("ccFeatured").checked,
+    ...(el("ccType").value === "WEEKLY_SPOTLIGHT" ? { consentConfirmed: el("ccWeeklyConsent").checked } : {})
   });
   const reset = () => {
     editingId = null;
     [...el("ccType").options].filter(option => option.dataset.generatedType === "true").forEach(option => option.remove());
     el("clubContentForm").reset();
+    el("ccWeeklyConsentWrap").hidden = el("ccType").value !== "WEEKLY_SPOTLIGHT";
     el("ccCancel").hidden = true; el("ccSave").textContent = "ذخیره محتوا";
   };
+  const syncWeeklyConsent = () => {
+    const isWeekly = el("ccType").value === "WEEKLY_SPOTLIGHT";
+    el("ccWeeklyConsentWrap").hidden = !isWeekly;
+    if (!isWeekly) el("ccWeeklyConsent").checked = false;
+  };
+  el("ccType").addEventListener("change", syncWeeklyConsent);
   const load = async () => {
     try {
       const result = await api("/admin/club/content?contentPage=" + page + "&contentPageSize=" + pageSize);
@@ -10656,6 +10668,8 @@ async function clubContentPage() {
             el("ccType").appendChild(option);
           }
           el("ccType").value = item.type;
+          syncWeeklyConsent();
+          el("ccWeeklyConsent").checked = false;
           el("ccSummary").value = item.summary || "";
           el("ccBody").value = item.body;
           el("ccImage").value = item.imageUrl || "";
