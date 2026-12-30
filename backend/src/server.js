@@ -5,7 +5,7 @@ import { calculateComboAvailability, calculateComboLineAllocations, calculateCom
 import { applyLoyaltyDiscount } from "./loyalty.js";
 import "dotenv/config";
 import { getClientIp } from "./client-ip.js";
-import { extractWeeklyGiftDescription, validateWeeklyAppreciation } from "./club-weekly-appreciation.js";
+import { extractWeeklyGiftDescription, validateWeeklyAppreciation, validateWeeklySpotlightTypeChange } from "./club-weekly-appreciation.js";
 import { isTrustedPagesProxyRequest } from "./pages-proxy-auth.js";
 import multer from "multer";
 import { inspectProductImage } from "./product-image-validation.js";
@@ -13637,6 +13637,7 @@ app.patch("/admin/club/content/:id", requireAuth, allowRoles("OWNER"), asyncRout
   const input = clubContentUpdateSchema.parse(req.body);
   const current = await prisma.clubContent.findUnique({ where: { id: req.params.id } });
   if (!current) throw Object.assign(new Error("محتوا پیدا نشد."), { status: 404 });
+  validateWeeklySpotlightTypeChange(current.type, input.type);
   const bodyForGiftCheck = String(input.body ?? current.body ?? "");
   const listedGift = extractWeeklyGiftDescription(bodyForGiftCheck);
   validateWeeklyAppreciation({
