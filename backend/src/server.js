@@ -13635,7 +13635,7 @@ app.patch("/admin/club/content/:id", requireAuth, allowRoles("OWNER"), asyncRout
   const input = clubContentUpdateSchema.parse(req.body);
   const current = await prisma.clubContent.findUnique({ where: { id: req.params.id } });
   if (!current) throw Object.assign(new Error("محتوا پیدا نشد."), { status: 404 });
-  validateWeeklyAppreciation({ ...current, ...input, type: input.type || current.type });
+  validateWeeklyAppreciation({ ...current, ...input, type: input.type || current.type, status: input.status || current.status });
   const { consentConfirmed, giftDescription, giftConfirmed, ...contentInput } = input;
   const merged = { ...current, ...contentInput };
   const data = {};
