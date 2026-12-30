@@ -31,6 +31,7 @@ import { translateClubNewsBatch } from "./club-news-translation.js";
 import { buildClubNewsAdminWhere } from "./club-news-admin-query.js";
 import { archiveClubNewsItem, publishClubNewsItem, rejectClubNewsItem, saveClubNewsTranslation } from "./club-news-workflow.js";
 import { buildClubReferralAdminWhere, canRejectClubReferral } from "./club-referral-admin.js";
+import { registerInvoiceVerificationRoutes } from "./invoice-verification.js";
 import { syncClubLoyaltyReward } from "./club-loyalty-rewards.js";
 import {
   assertServiceCaseCanClose,
@@ -76,6 +77,7 @@ app.use((req, res, next) => {
 });
 
 const asyncRoute = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+registerInvoiceVerificationRoutes(app, { prisma, requireAuth, allowRoles, asyncRoute });
 async function notifyAdminAboutPartnership(application) {
   const phone = process.env.RADIN_ADMIN_ALERT_PHONE?.trim();
 

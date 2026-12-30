@@ -305,6 +305,14 @@ model Order {
   shippingActualCost BigInt?
   shippingMethod String?
   shippingTrackingCode String?
+  invoiceVerificationTokenHash String? @unique
+  invoiceContentHash String?
+  invoiceSnapshot Json?
+  invoiceSignature String?
+  invoiceSignatureVersion Int?
+  invoiceSignedAt DateTime?
+  invoiceSignedById String?
+  invoiceSignedBy Staff? @relation("OrderInvoiceSigner", fields: [invoiceSignedById], references: [id], onDelete: SetNull)
 
   chequeReminderSentAt DateTime?
   chequeDecisionReminderSentAt DateTime?
@@ -322,6 +330,7 @@ model Order {
   @@unique([customerId, idempotencyKey])
   @@index([mobile, createdAt])
   @@index([status, createdAt])
+  @@index([invoiceSignedById])
   payments PaymentRecord[]
 
   cheques ChequeRecord[]
@@ -438,6 +447,7 @@ model Staff {
   updatedAt    DateTime  @updatedAt
   reviewedWholesaleApplications WholesaleApplication[] @relation("WholesaleApplicationReviewer")
   reviewedCreditOrders Order[] @relation("OrderCreditReviewer")
+  signedSalesInvoices Order[] @relation("OrderInvoiceSigner")
   recordedPayments PaymentRecord[] @relation("PaymentRecordRecorder")
   confirmedPayments PaymentRecord[] @relation("PaymentRecordConfirmer")
 

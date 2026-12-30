@@ -1,6 +1,7 @@
 
 const API = (window.RADIN_CONFIG?.API_BASE_URL || "/api").replace(/\/+$/, "");
 let token = "";
+let currentStaff = null;
 let categories = [];
 const app = document.getElementById("app");
 function normalizeSearchText(value){
@@ -59,6 +60,7 @@ async function login(){
   const d=await r.json().catch(()=>({}));
   if(!r.ok)throw Error(d.message||"ورود ناموفق بود.");
   token=d.token;
+  currentStaff=await api("/auth/me");
   await dashboard();
  }catch(e){
   msg.textContent=e.message||"ارتباط با سرور برقرار نشد.";
@@ -2715,6 +2717,7 @@ async function ordersPage(page=1){
     ${shippingCard}
     ${nextOrderStep?'<div class="radin-order-actions"><button class="btn radin-order-status-next" type="button" data-order-status="'+nextOrderStep.status+'" data-order-id="'+esc(o.id)+'" '+(confirmationBlocked?'disabled title="ابتدا بررسی اعتبار و اطلاعات چک را تکمیل کنید"':'')+'>'+nextOrderStep.label+'</button>'+(confirmationBlocked?'<div class="muted">برای تأیید این سفارش، ابتدا بررسی اعتبار و تاریخ و مبلغ چک را تکمیل کنید.</div>':'')+'</div>':''}
     <button class="btn" type="button" data-order-print="${esc(o.id)}">چاپ فاکتور فروش</button>
+    ${["OWNER","ORDER_MANAGER"].includes(currentStaff?.role) ? '<button class="btn alt" type="button" data-order-invoice="${esc(o.id)}">${o.invoiceSignature ? "چاپ فاکتور با QR معتبرسنجی" : "امضای دیجیتال و QR فاکتور"}</button>' : ""}
     ${creditReviewCard}${paymentCard}${canCancel?`<button class="btn alt" type="button" data-cancel-order="${esc(o.id)}">لغو سفارش</button>`:""}
    </article>`;
   }).join(""):'<p class="muted">هنوز سفارشی ثبت نشده است.</p>')+`
@@ -2725,8 +2728,9 @@ async function ordersPage(page=1){
    </nav>`;
   host.querySelector("#orders-prev")?.addEventListener("click",()=>ordersPage(page-1));
   host.querySelector("#orders-next")?.addEventListener("click",()=>ordersPage(page+1));
-  function printOrderInvoice(order) {
-   const w = window.open("", "_blank");
+  function printOrderInvoice(order, verificationUrl = "", targetWindow = null) {
+   const qrScriptUrl = new URL("./admin/assets/radin-qrcode.min.js", window.location.href).href;
+   const w = targetWindow || window.open("", "_blank");
    if (!w) {
      alert("مرورگر اجازه بازشدن پنجره چاپ را نداد.");
      return;
@@ -2769,6 +2773,9 @@ async function ordersPage(page=1){
    th{background:#f5eee4}
    .total{font-size:18px;font-weight:bold;margin-top:20px}
    .note{margin-top:24px;border-top:1px solid #ddd;padding-top:12px}
+   .verification{display:flex;align-items:center;justify-content:space-between;gap:18px;border:1px solid #b88a43;border-radius:12px;padding:12px;margin-top:22px;direction:rtl;break-inside:avoid}
+   .verification a{font-size:10px;overflow-wrap:anywhere;color:#704b18}
+   .verification #invoice-verification-qr{width:132px;height:132px;flex:0 0 132px;display:grid;place-items:center}.verification #invoice-verification-qr img{width:132px;height:132px;display:block}
    @media print{body{padding:8px}}
    </style>
    </head>
@@ -2790,11 +2797,13 @@ async function ordersPage(page=1){
    <tbody>${rows || '<tr><td colspan="6">اقلامی ثبت نشده است.</td></tr>'}</tbody>
    </table>
    <div class="total">مبلغ کل سفارش: ${money(order.totalAmount)} تومان</div>
+   ${verificationUrl ? `<section class="verification"><div><strong>اعتبارسنجی اصالت فاکتور</strong><br>این فاکتور با امضای دیجیتال رادین ثبت شده است.<br><a href="${esc(verificationUrl)}">${esc(verificationUrl)}</a></div><div id="invoice-verification-qr" role="img" aria-label="کد QR اعتبارسنجی فاکتور"></div></section>` : ""}
    <div class="note">
    <strong>توضیحات:</strong> ${esc(order.notes || "—")}<br>
    تاریخ شروع ضمانت، در صورت داشتن ضمانت، مطابق زمان تحویل سفارش محاسبه می‌شود.
    </div>
-   <script>window.onload=()=>window.print();<\/script>
+   <script src="${qrScriptUrl}"></script>
+   <script>window.onload=()=>{const host=document.getElementById("invoice-verification-qr");const url=${JSON.stringify(verificationUrl)};try{if(host&&url&&window.QRCode){new QRCode(host,{text:url,width:132,height:132,colorDark:"#26231f",colorLight:"#fffdfa",correctLevel:QRCode.CorrectLevel.M});} }catch(error){console.error("QR render failed",error);}window.setTimeout(()=>window.print(),350);};<\/script>
    </body></html>`);
    w.document.close();
   }
@@ -2844,6 +2853,33 @@ async function ordersPage(page=1){
      statusBtn.textContent=nextStatus==="CONFIRMED"?"تأیید سفارش":nextStatus==="PREPARING"?"شروع آماده‌سازی":nextStatus==="SHIPPED"?"ثبت ارسال":"تأیید تحویل";
     }
     return;
+   }
+   const invoiceBtn=event.target.closest("[data-order-invoice]");
+   if(invoiceBtn){
+     const order= a.find(item=>item.id===invoiceBtn.dataset.orderInvoice);
+     if(!order)return;
+     const printWindow=window.open("","_blank");
+     if(!printWindow){alert("مرورگر اجازه بازشدن پنجره چاپ را نداد.");return;}
+     // Prevent the print tab from navigating the authenticated admin page.
+     printWindow.opener=null;
+     invoiceBtn.disabled=true;
+     invoiceBtn.textContent="در حال آماده‌سازی فاکتور امن...";
+     try{
+       const signed=order.invoiceSignature
+         ? await api("/admin/orders/"+encodeURIComponent(order.id)+"/invoice/verification-link")
+         : await api("/admin/orders/"+encodeURIComponent(order.id)+"/invoice/sign",{method:"POST"});
+       const verificationUrl=window.location.origin+"/api"+signed.verificationPath;
+       const printData={...order,...(signed.snapshot||{}),createdAt:signed.snapshot?.issuedAt||order.createdAt};
+       printOrderInvoice(printData,verificationUrl,printWindow);
+       invoiceBtn.disabled=false;
+       invoiceBtn.textContent="چاپ فاکتور با QR معتبرسنجی";
+     }catch(error){
+       printWindow.close();
+       alert("امضای دیجیتال فاکتور انجام نشد: "+error.message);
+       invoiceBtn.disabled=false;
+       invoiceBtn.textContent=order.invoiceSignature?"چاپ فاکتور با QR معتبرسنجی":"امضای دیجیتال و QR فاکتور";
+     }
+     return;
    }
    const printBtn = event.target.closest("[data-order-print]");
    if (printBtn) {
