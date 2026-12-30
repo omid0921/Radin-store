@@ -2728,9 +2728,9 @@ async function ordersPage(page=1){
    </nav>`;
   host.querySelector("#orders-prev")?.addEventListener("click",()=>ordersPage(page-1));
   host.querySelector("#orders-next")?.addEventListener("click",()=>ordersPage(page+1));
-  function printOrderInvoice(order, verificationUrl = "") {
+  function printOrderInvoice(order, verificationUrl = "", targetWindow = null) {
    const qrScriptUrl = new URL("./admin/assets/radin-qrcode.min.js", window.location.href).href;
-   const w = window.open("", "_blank");
+   const w = targetWindow || window.open("", "_blank");
    if (!w) {
      alert("مرورگر اجازه بازشدن پنجره چاپ را نداد.");
      return;
@@ -2858,6 +2858,8 @@ async function ordersPage(page=1){
    if(invoiceBtn){
      const order= a.find(item=>item.id===invoiceBtn.dataset.orderInvoice);
      if(!order)return;
+     const printWindow=window.open("","_blank");
+     if(!printWindow){alert("مرورگر اجازه بازشدن پنجره چاپ را نداد.");return;}
      invoiceBtn.disabled=true;
      invoiceBtn.textContent="در حال آماده‌سازی فاکتور امن...";
      try{
@@ -2866,9 +2868,10 @@ async function ordersPage(page=1){
          : await api("/admin/orders/"+encodeURIComponent(order.id)+"/invoice/sign",{method:"POST"});
        const verificationUrl=window.location.origin+"/api"+signed.verificationPath;
        const printData={...order,...(signed.snapshot||{}),createdAt:signed.snapshot?.issuedAt||order.createdAt};
-       printOrderInvoice(printData,verificationUrl);
+       printOrderInvoice(printData,verificationUrl,printWindow);
        invoiceBtn.textContent="فاکتور امضاشده و QR";
      }catch(error){
+       printWindow.close();
        alert("امضای دیجیتال فاکتور انجام نشد: "+error.message);
        invoiceBtn.disabled=false;
        invoiceBtn.textContent=order.invoiceSignature?"چاپ فاکتور با QR معتبرسنجی":"امضای دیجیتال و QR فاکتور";
