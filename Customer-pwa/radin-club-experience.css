@@ -654,3 +654,10 @@
   #clubPage .club-reward-journey > header { grid-template-columns: 1fr; gap: 7px; }
   #clubPage .club-reward-journey ol { grid-template-columns: 1fr; }
 }
+
+#clubPage .club-mission-progress-list { display: grid; gap: 8px; margin-top: 9px; }
+#clubPage .club-mission-progress { display: grid; gap: 4px; max-width: 420px; }
+#clubPage .club-mission-progress > div:first-child { display: flex; justify-content: space-between; gap: 8px; color: var(--radin-club-muted); font-size: 10px; }
+#clubPage .club-mission-progress > div:first-child b { color: var(--radin-club-ink); font-weight: 850; }
+#clubPage .club-mission-progress-track { height: 6px; overflow: hidden; border-radius: 20px; background: #ebe8e0; }
+#clubPage .club-mission-progress-track span { display: block; height: 100%; border-radius: inherit; background: var(--radin-club-orange); transition: width .3s ease; }
