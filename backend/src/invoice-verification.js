@@ -226,9 +226,9 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;color:v
 <thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th><th>جمع</th></tr></thead>
 <tbody>${rows}</tbody>
 </table>
-<p><strong>مبلغ کل: ${escapeInvoiceHtml(publicView.totalAmount)} تومان</strong></p>
-<p>${valid ? "محتوای فاکتور با امضای ثبت‌شده مطابقت دارد." : "محتوای فاکتور با امضای ثبت‌شده مطابقت ندارد؛ به این نسخه اعتماد نکنید."}</p>
-<p>انتخاب هوشمندانه، خرید مطمئن</p>
+<div class="total">مبلغ کل: ${escapeInvoiceHtml(publicView.totalAmount)} تومان</div>
+<p class="explain">${valid ? "محتوای فاکتور با امضای ثبت‌شده مطابقت دارد." : "محتوای فاکتور با امضای ثبت‌شده مطابقت ندارد؛ به این نسخه اعتماد نکنید."}</p>
+<footer>این صفحه فقط اصالت نسخهٔ ثبت‌شده در سامانهٔ رادین را بررسی می‌کند.</footer>
 </main>
 </body></html>`);
   }));
