@@ -162,3 +162,14 @@ The first source-level audit confirms that the current visual gap is structural,
 - Fixed a deduplication defect: page and product views for the same path/session must not block each other. Composite uniqueness now includes `eventType`.
 - PR #288 preview run `52839519636` succeeded; its API is disabled by the safe preview workflow. Fresh-database migration job in run `52839519061` succeeded; verification job remains in progress at the time of this note.
 - PR #288 is not merged. No production migration or deployment has occurred.
+
+
+### Final checkpoint — 2026-12-31 late session
+
+- Stage 5 (storefront first impression) now has the first full visual pass: premium header/action hierarchy, photographic campaign hero, two primary journeys, search, eight-category grid, product-card treatment, basket collections, and wholesale entry. Full live-data and browser QA remain pending.
+- Stage 6 (product detail) has an implementation pass: two-column desktop gallery/details layout, clearer variant and stock selection, prominent add-to-cart action, review form/list, and immersive image viewer with responsive controls. Existing JS behavior and cart/review flows were not changed.
+- PWA cache was refreshed to `radin-customer-v152-premium-detail`, runtime cache to `radin-customer-runtime-v34`, editorial stylesheet query to `v144`; the club stylesheet has its own new cache-busting query. The production workflow's expected cache/version checks were updated to match. This only changes the PR branch; the production workflow has not run.
+- Current PR #281 head: `7fc7915f79082799af00942247f2b29a630dd77e`. Isolated preview run `52840434446` succeeded; alias https://pr-281-preview.radin-store.pages.dev and unique deployment https://103f1a3b.radin-store.pages.dev. Linux compatibility run `52840434395` succeeded: 513 tests passed, 0 failed; fresh-database migration job succeeded.
+- PR #288 latest tested head: `e08961aa1b158278339ef81542c9874bd1ca2b0e`. Linux compatibility run `52840204546` succeeded: 520 tests passed, 0 failed; fresh-database migration job succeeded; isolated preview succeeded. Its latest additions forward country/city only from Cloudflare `request.cf`, not browser-supplied headers.
+- PR #281 and PR #288 remain open and unmerged. PR #283 (invoice QR/signature) remains open and unmerged. No production Pages deployment, Render deployment, live migration, accounting change, or live database modification has occurred.
+- Remaining before any release: user visual review of the previews; test the complete customer and admin journeys in a separate backend environment; integrate the independent analytics/reactions and invoice branches with the final design branch; verify invoice signing secret handling; then seek explicit release approval.
