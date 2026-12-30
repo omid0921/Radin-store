@@ -31,7 +31,7 @@ CREATE INDEX "ProductReaction_productId_value_idx" ON "ProductReaction"("product
 CREATE INDEX "ProductReaction_customerId_updatedAt_idx" ON "ProductReaction"("customerId", "updatedAt");
 
 CREATE UNIQUE INDEX "AnalyticsPageView_eventKey_key" ON "AnalyticsPageView"("eventKey");
-CREATE UNIQUE INDEX "AnalyticsPageView_sessionHash_path_dayBucket_key" ON "AnalyticsPageView"("sessionHash", "path", "dayBucket");
+CREATE UNIQUE INDEX "AnalyticsPageView_sessionHash_eventType_path_dayBucket_key" ON "AnalyticsPageView"("sessionHash", "eventType", "path", "dayBucket");
 CREATE INDEX "AnalyticsPageView_createdAt_idx" ON "AnalyticsPageView"("createdAt");
 CREATE INDEX "AnalyticsPageView_dayBucket_idx" ON "AnalyticsPageView"("dayBucket");
 CREATE INDEX "AnalyticsPageView_visitorHash_dayBucket_idx" ON "AnalyticsPageView"("visitorHash", "dayBucket");
