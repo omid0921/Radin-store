@@ -23,9 +23,9 @@ test("member journey has responsive milestone styling and refreshed PWA cache ke
   assert.match(css, /@media \(max-width: 760px\)/);
   const clubAssetVersion = html.match(/radin-club-experience\.css\?v=(["']?)([^"']+)\1/)?.[2];
   assert.ok(clubAssetVersion, "club stylesheet must have an explicit cache-busting version");
-  assert.ok(html.includes(\`club.js?v=\${clubAssetVersion}\`));
-  assert.ok(worker.includes(\`radin-club-experience.css?v=\${clubAssetVersion}\`));
-  assert.ok(worker.includes(\`club.js?v=\${clubAssetVersion}\`));
+  assert.ok(html.includes("club.js?v=" + clubAssetVersion));
+  assert.ok(worker.includes("radin-club-experience.css?v=" + clubAssetVersion));
+  assert.ok(worker.includes("club.js?v=" + clubAssetVersion));
   assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
 });
 
