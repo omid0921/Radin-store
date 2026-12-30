@@ -163,3 +163,41 @@ test("public catalogue applies configured retail discounts without exposing whol
   assert.match(catalogue, /displayPrice/);
   assert.doesNotMatch(catalogue, /wholesalePrice:\s*v\.wholesalePrice/);
 });
+
+
+test("customer checkout requires authentication and rejects unapproved wholesale pricing", () => {
+  const start = server.indexOf('app.post("/public/orders"');
+  const end = server.indexOf("\napp.", start + 1);
+  const checkout = server.slice(start, end === -1 ? server.length : end);
+
+  assert.ok(start >= 0);
+  assert.match(checkout, /requireCustomerAuth/);
+  assert.match(checkout, /type:\s*"CASH"[\s\S]*status:\s*"APPROVED"/);
+  assert.match(checkout, /type:\s*"CREDIT"[\s\S]*status:\s*"APPROVED"[\s\S]*creditCheckStatus:\s*"VERIFIED"/);
+  assert.match(checkout, /WHOLESALE_CASH" && !cashPermission/);
+  assert.match(checkout, /WHOLESALE_CHEQUE" && !creditPermission/);
+});
+
+test("customer checkout recalculates every item price from database values and quantity", () => {
+  const start = server.indexOf('app.post("/public/orders"');
+  const end = server.indexOf("\napp.", start + 1);
+  const checkout = server.slice(start, end === -1 ? server.length : end);
+
+  assert.ok(start >= 0);
+  assert.match(checkout, /calculateVariantPrices\(v, settings\)/);
+  assert.match(checkout, /resolveUnitPrice\([\s\S]*?priceType,[\s\S]*?quantity/);
+  assert.match(checkout, /pricingType === "WHOLESALE_CHEQUE" \? body\.chequeMonths/);
+  assert.doesNotMatch(checkout, /body\.(?:unitPrice|totalAmount)|item\.(?:unitPrice|totalAmount)/);
+});
+
+test("customer order schema rejects client-supplied prices and totals", () => {
+  const start = server.indexOf("const orderSchema =");
+  const end = server.indexOf("app.get(\"/health\"", start);
+  const schema = server.slice(start, end);
+
+  assert.ok(start >= 0 && end > start);
+  assert.match(schema, /items:\s*z\.array\(z\.object\(\{\s*variantId:/);
+  assert.match(schema, /\}\)\.max\(50\)\.default\(\[\]\)/);
+  assert.match(schema, /\}\)\.strict\(\)\.superRefine/);
+  assert.doesNotMatch(schema, /unitPrice|totalAmount|lineTotal/);
+});
