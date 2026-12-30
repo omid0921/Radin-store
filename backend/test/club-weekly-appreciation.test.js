@@ -49,3 +49,10 @@ test("does not require public consent when a weekly spotlight remains a draft", 
     type: "WEEKLY_SPOTLIGHT", status: "DRAFT", consentConfirmed: false
   }), true);
 });
+
+test("allows archiving a spotlight without reconfirming a previously listed gift", () => {
+  assert.equal(validateWeeklyAppreciation({
+    type: "WEEKLY_SPOTLIGHT", status: "ARCHIVED",
+    giftDescription: "هدیه قبلی", giftConfirmed: false
+  }), true);
+});
