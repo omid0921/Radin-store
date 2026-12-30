@@ -20,6 +20,10 @@ export function buildInvoiceSnapshot(order) {
   };
 }
 
+export function escapeInvoiceHtml(value) {
+  return String(value ?? "").replace(/[&<>"\']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '" ': "&quot;", "\\'": "&#39;" }[char]));
+}
+
 export function hashInvoiceToken(token) {
   return createHash("sha256").update(String(token)).digest("hex");
 }
@@ -132,17 +136,28 @@ export function registerInvoiceVerificationRoutes(app, { prisma, requireAuth, al
       order.invoiceContentHash, order.invoiceSignature, secret, order.id
     );
 
-    res.json({
-      valid: contentUnchanged && signatureValid,
-      orderNumber: order.orderNumber,
-      issuedAt: snapshot.issuedAt,
-      signedAt: order.invoiceSignedAt.toISOString(),
-      signatureVersion: order.invoiceSignatureVersion,
-      totalAmount: snapshot.totalAmount,
-      items: snapshot.items,
-      message: contentUnchanged && signatureValid
-        ? "امضای دیجیتال فاکتور معتبر است."
-        : "اعتبار امضای فاکتور تأیید نشد؛ اطلاعات ممکن است تغییر کرده باشد."
-    });
+    const valid = contentUnchanged && signatureValid;
+    const rows = snapshot.items.map((item, index) => `<tr><td>${index + 1}</td><td>${escapeInvoiceHtml(item.productTitle)} - ${escapeInvoiceHtml(item.variantTitle)}</td><td>${item.quantity}</td><td>${escapeInvoiceHtml(item.lineTotal)}</td></tr>`).join("");
+    const status = valid ? "امضای دیجیتال معتبر است" : "اعتبار امضای فاکتور تأیید نشد";
+    res.status(200).type("html").send(`<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>اعتبارسنجی فاکتور رادین</title></head>
+<body>
+<main>
+<h1>فروشگاه رادین</h1>
+<h2>${status}</h2>
+<p>شماره فاکتور: ${escapeInvoiceHtml(order.orderNumber)}</p>
+<p>تاریخ صدور: ${escapeInvoiceHtml(snapshot.issuedAt)}</p>
+<p>تاریخ امضا: ${escapeInvoiceHtml(order.invoiceSignedAt.toISOString())}</p>
+<p>نسخه امضا: ${Number(order.invoiceSignatureVersion || VERSION)}</p>
+<table border="1" cellpadding="8" cellspacing="0">
+<thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th><th>جمع</th></tr></thead>
+<tbody>${rows}</tbody>
+</table>
+<p><strong>مبلغ کل: ${escapeInvoiceHtml(snapshot.totalAmount)} تومان</strong></p>
+<p>${valid ? "محتوای فاکتور با امضای ثبت‌شده مطابقت دارد." : "محتوای فاکتور با امضای ثبت‌شده مطابقت ندارد؛ به این نسخه اعتماد نکنید."}</p>
+<p>انتخاب هوشمندانه، خرید مطمئن</p>
+</main>
+</body></html>`);
   }));
 }
