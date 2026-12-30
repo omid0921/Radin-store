@@ -9,7 +9,7 @@ import { isTrustedPagesProxyRequest } from "./pages-proxy-auth.js";
 import multer from "multer";
 import { inspectProductImage } from "./product-image-validation.js";
 import { optimizeProductImage, uploadProductImageObject, deleteProductImageObject, getProductImagePublicUrl, getProductImageObjectKeyFromPublicUrl } from "./product-image-storage.js";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createSecureQrToken } from "./radin-identity.js";
 import { buildCashLedgerReversalInput, recordCashLedgerOnce, requireCashLedgerSource, resolveCashLedgerReversalSource } from "./cash-ledger.js";
 import { createJournalEntry, requirePostedJournalEntry } from "./journal-ledger.js";
@@ -508,6 +508,7 @@ const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: "ت
 const bootstrapLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: "تعداد درخواست راه‌اندازی بیش از حد مجاز است." });
 const orderLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 8, message: "تعداد ثبت سفارش زیاد است؛ کمی بعد دوباره تلاش کنید." });
 const wholesaleApplicationLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 3, message: "تعداد درخواست همکاری زیاد است؛ یک ساعت دیگر دوباره تلاش کنید." });
+const analyticsEventLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 600, message: "تعداد ثبت رویدادهای بازدید بیش از حد مجاز است." });
 const money = z.coerce.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const variantSchema = z.object({
   title: z.string().trim().min(1).max(120),
@@ -648,6 +649,101 @@ app.get("/auth/me", requireAuth, (req, res) => {
   const { id, mobile, fullName, role } = req.staff;
   res.json({ id, mobile, fullName, role });
 });
+
+// Privacy-conscious storefront analytics: random browser IDs are one-way hashed; raw IPs are never stored.
+const hashAnalyticsId = value => createHash("sha256").update("radin-analytics-v1:" + value).digest("hex");
+const safeAnalyticsPath = value => {
+  const path = String(value || "/").split("?")[0].split("#")[0].slice(0, 240);
+  return path.startsWith("/") && !path.startsWith("//") ? path : "/";
+};
+app.post("/public/analytics/event", analyticsEventLimiter, asyncRoute(async (req, res) => {
+  const visitorId = String(req.body?.visitorId || "");
+  const sessionId = String(req.body?.sessionId || "");
+  const eventType = req.body?.eventType === "PRODUCT_VIEW" ? "PRODUCT_VIEW" : "PAGE_VIEW";
+  const productId = eventType === "PRODUCT_VIEW" ? String(req.body?.productId || "").slice(0, 80) : null;
+  if (!/^[a-f0-9-]{32,40}$/i.test(visitorId) || !/^[a-f0-9-]{32,40}$/i.test(sessionId)) {
+    return res.status(400).json({ message: "شناسه ناشناس بازدید معتبر نیست." });
+  }
+  if (eventType === "PRODUCT_VIEW" && !productId) {
+    return res.status(400).json({ message: "شناسه محصول معتبر نیست." });
+  }
+  if (productId) {
+    const product = await prisma.product.findFirst({ where: { id: productId, isActive: true }, select: { id: true } });
+    if (!product) return res.status(404).json({ message: "محصول پیدا نشد." });
+  }
+  const now = new Date();
+  const dayBucket = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const visitorHash = hashAnalyticsId(visitorId);
+  const sessionHash = hashAnalyticsId(sessionId);
+  const path = safeAnalyticsPath(req.body?.path || (productId ? "/product/" + productId : "/"));
+  const eventKey = hashAnalyticsId([sessionHash, eventType, path, productId || "", dayBucket.toISOString()].join("|"));
+  const countryHeader = String(req.headers["cf-ipcountry"] || "").toUpperCase();
+  const countryCode = /^[A-Z]{2}$/.test(countryHeader) ? countryHeader : null;
+  let city = null;
+  const cityHeader = String(req.headers["cf-ipcity"] || "").slice(0, 160);
+  if (cityHeader) {
+    try { city = decodeURIComponent(cityHeader).replace(/[\u0000-\u001f]/g, "").trim().slice(0, 80) || null; }
+    catch { city = null; }
+  }
+  await prisma.analyticsPageView.createMany({
+    data: [{
+      visitorHash, sessionHash, path, eventKey, eventType, productId,
+      countryCode, city, dayBucket
+    }],
+    skipDuplicates: true
+  });
+  res.status(202).json({ ok: true });
+}));
+
+app.get("/admin/analytics/overview", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const allowed = new Set([1, 7, 30, 90]);
+  const requested = Number(req.query.days || 7);
+  const days = allowed.has(requested) ? requested : 7;
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  const where = { createdAt: { gte: since } };
+  const [views, uniqueVisitors, pageGroups, countryGroups, cityGroups, dailyGroups, productGroups, reactionGroups] = await Promise.all([
+    prisma.analyticsPageView.count({ where: { ...where, eventType: "PAGE_VIEW" } }),
+    prisma.analyticsPageView.findMany({ where: { ...where, eventType: "PAGE_VIEW" }, distinct: ["visitorHash"], select: { visitorHash: true } }),
+    prisma.analyticsPageView.groupBy({ by: ["path"], where: { ...where, eventType: "PAGE_VIEW" }, _count: { _all: true }, orderBy: { _count: { path: "desc" } }, take: 10 }),
+    prisma.analyticsPageView.groupBy({ by: ["countryCode"], where: { ...where, eventType: "PAGE_VIEW", countryCode: { not: null } }, _count: { _all: true }, orderBy: { _count: { countryCode: "desc" } }, take: 10 }),
+    prisma.analyticsPageView.groupBy({ by: ["city", "countryCode"], where: { ...where, eventType: "PAGE_VIEW", city: { not: null } }, _count: { _all: true }, orderBy: { _count: { city: "desc" } }, take: 10 }),
+    prisma.analyticsPageView.groupBy({ by: ["dayBucket"], where: { ...where, eventType: "PAGE_VIEW" }, _count: { _all: true }, orderBy: { dayBucket: "asc" } }),
+    prisma.analyticsPageView.groupBy({ by: ["productId"], where: { ...where, eventType: "PRODUCT_VIEW", productId: { not: null } }, _count: { _all: true }, orderBy: { _count: { productId: "desc" } }, take: 10 }),
+    prisma.productReaction.groupBy({ by: ["productId", "value"], _count: { _all: true }, orderBy: { _count: { productId: "desc" } }, take: 100 })
+  ]);
+  const productIds = [...new Set([...productGroups.map(x => x.productId), ...reactionGroups.map(x => x.productId)])].filter(Boolean);
+  const products = productIds.length ? await prisma.product.findMany({ where: { id: { in: productIds } }, select: { id: true, name: true, brand: true } }) : [];
+  const productNames = new Map(products.map(x => [x.id, x]));
+  const productViews = productGroups.map(x => ({ product: productNames.get(x.productId) || { id: x.productId, name: "محصول حذف‌شده" }, views: x._count._all }));
+  const reactions = new Map();
+  for (const item of reactionGroups) {
+    const current = reactions.get(item.productId) || { product: productNames.get(item.productId) || { id: item.productId, name: "محصول حذف‌شده" }, likes: 0, dislikes: 0 };
+    current[item.value === "LIKE" ? "likes" : "dislikes"] = item._count._all;
+    reactions.set(item.productId, current);
+  }
+  res.json({
+    days, views, uniqueVisitors: uniqueVisitors.length,
+    pages: pageGroups.map(x => ({ path: x.path, views: x._count._all })),
+    countries: countryGroups.map(x => ({ countryCode: x.countryCode, views: x._count._all })),
+    cities: cityGroups.map(x => ({ city: x.city, countryCode: x.countryCode, views: x._count._all })),
+    daily: dailyGroups.map(x => ({ date: x.dayBucket, views: x._count._all })),
+    productViews,
+    productReactions: [...reactions.values()].sort((a, b) => (b.likes + b.dislikes) - (a.likes + a.dislikes)).slice(0, 10)
+  });
+}));
+
+app.get("/public/product-reactions", asyncRoute(async (_req, res) => {
+  const groups = await prisma.productReaction.groupBy({
+    by: ["productId", "value"],
+    _count: { _all: true }
+  });
+  const result = {};
+  for (const item of groups) {
+    if (!result[item.productId]) result[item.productId] = { likes: 0, dislikes: 0 };
+    result[item.productId][item.value === "LIKE" ? "likes" : "dislikes"] = item._count._all;
+  }
+  res.json(result);
+}));
 
 // Public catalogue intentionally never returns wholesale or purchase prices.
 app.use("/customer", customerRouter);
