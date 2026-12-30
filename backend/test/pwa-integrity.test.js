@@ -492,7 +492,8 @@ test("mobile action grid children must be auto-placed and cable photos fill thei
   assert.ok(!html.includes("RADIN MOBILE HEADER GRID RECOVERY v132"));
   assert.ok(html.includes('radin-2026-photo-editorial.css?v=144'));
   assert.ok(html.includes('grid-area:auto!important'));
-  assert.ok(html.includes('>.topbar-actions>button#accountOpen span'));
+  assert.ok(html.includes('id="radin-mobile-header-final-recovery"'));
+  assert.ok(html.includes('#accountOpen span{display:block!important'));
   assert.ok(editorial.includes("RADIN STOREFRONT — consolidated editorial system"));
   assert.ok(editorial.includes("object-fit: cover !important") && editorial.includes("object-position: center 42% !important"));
   assert.ok(worker.includes("radin-customer-v153-editorial-cascade"));
