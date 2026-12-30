@@ -2087,6 +2087,11 @@ model ProductReview {
 }
 
 
+enum AnalyticsEventType {
+  PAGE_VIEW
+  PRODUCT_VIEW
+}
+
 enum ProductReactionValue {
   LIKE
   DISLIKE
@@ -2112,6 +2117,8 @@ model AnalyticsPageView {
   visitorHash String
   sessionHash String
   path        String
+  eventKey    String   @unique
+  eventType   AnalyticsEventType @default(PAGE_VIEW)
   productId   String?
   countryCode String?
   city        String?
