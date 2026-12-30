@@ -621,3 +621,36 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Member progress journey: milestones use configured live reward thresholds. */
+#clubPage .club-reward-journey {
+  position: relative; margin: 18px 0 22px; padding: clamp(18px, 3vw, 26px);
+  overflow: hidden; border: 1px solid var(--radin-club-line); border-radius: 16px;
+  background: linear-gradient(125deg, #fff 0%, #fbf8f0 100%);
+}
+#clubPage .club-reward-journey > header {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, .8fr);
+  align-items: end; gap: 18px; margin-bottom: 20px;
+}
+#clubPage .club-reward-journey > header span { color: var(--radin-club-orange-dark); font-size: 11px; font-weight: 900; }
+#clubPage .club-reward-journey > header h3 { margin: 5px 0 0; color: var(--radin-club-ink); font-size: clamp(18px, 2.2vw, 24px); font-weight: 950; }
+#clubPage .club-reward-journey > header p { margin: 0; color: var(--radin-club-muted); font-size: 11px; line-height: 1.9; }
+#clubPage .club-reward-journey ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0; padding: 0; list-style: none; }
+#clubPage .club-journey-step { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: start; gap: 12px; min-height: 88px; padding: 8px 0 18px; }
+#clubPage .club-journey-step::after { position: absolute; top: 39px; right: 17px; bottom: -1px; width: 2px; background: #e8e2d5; content: ""; }
+#clubPage .club-journey-step:last-child::after { display: none; }
+#clubPage .club-journey-node { z-index: 1; display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #e5dfd2; border-radius: 50%; background: #fff; color: #777064; font-size: 14px; font-weight: 950; }
+#clubPage .club-journey-step > div { display: grid; gap: 3px; padding-top: 1px; }
+#clubPage .club-journey-step > div small { color: var(--radin-club-muted); font-size: 10px; font-weight: 800; }
+#clubPage .club-journey-step > div strong { color: var(--radin-club-ink); font-size: 13px; font-weight: 900; }
+#clubPage .club-journey-step > div span, #clubPage .club-journey-step > div em { color: var(--radin-club-muted); font-size: 10px; }
+#clubPage .club-journey-step > div em { font-style: normal; font-weight: 750; }
+#clubPage .club-journey-step.is-reached .club-journey-node { border-color: #b7d7c2; background: #edf7ef; color: #247044; }
+#clubPage .club-journey-step.is-current .club-journey-node { border: 2px solid var(--radin-club-orange); background: #fff2e8; color: var(--radin-club-orange-dark); box-shadow: 0 0 0 5px rgba(232,120,40,.10); }
+#clubPage .club-journey-step.is-current > div em { color: var(--radin-club-orange-dark); }
+#clubPage .club-journey-step.is-locked .club-journey-node { background: #f5f3ee; }
+#clubPage .club-journey-complete { margin: 8px 0 0; padding: 12px 14px; border-radius: 10px; background: #edf7ef; color: #247044; font-size: 12px; font-weight: 850; }
+@media (max-width: 760px) {
+  #clubPage .club-reward-journey > header { grid-template-columns: 1fr; gap: 7px; }
+  #clubPage .club-reward-journey ol { grid-template-columns: 1fr; }
+}
