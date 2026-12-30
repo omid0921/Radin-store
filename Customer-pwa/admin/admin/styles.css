@@ -10327,3 +10327,159 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* RADIN FLUENT — FORMS, FILTERS & DATA TABLES */
+#main .field,
+#main label.field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+#main .field > label,
+#main label.field {
+  color: #526456;
+  font-size: 12px;
+  font-weight: 780;
+  line-height: 1.7;
+}
+#main input:not([type="checkbox"]):not([type="radio"]),
+#main select,
+#main textarea {
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 11px;
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+#main input:focus,
+#main select:focus,
+#main textarea:focus {
+  border-color: #b5cbb3 !important;
+  box-shadow: 0 0 0 3px rgba(113, 151, 115, .14) !important;
+}
+#main input:disabled,
+#main select:disabled,
+#main textarea:disabled,
+#main button:disabled {
+  opacity: .58;
+  cursor: not-allowed;
+  box-shadow: none !important;
+}
+#main input[readonly],
+#main textarea[readonly] {
+  background: #f5f7f3 !important;
+  color: #667568 !important;
+  border-style: dashed !important;
+}
+#main input[aria-invalid="true"],
+#main select[aria-invalid="true"],
+#main textarea[aria-invalid="true"],
+#main .is-invalid {
+  border-color: #d58b80 !important;
+  background-color: #fffafa !important;
+  box-shadow: 0 0 0 3px rgba(185, 77, 66, .08) !important;
+}
+#main .toolbar,
+#main .products-toolbar,
+#main .radin-return-toolbar,
+#main .radin-cheque-filters,
+#main .radin-cheque-advanced-filters,
+#main .radin-expense-report-filters,
+#main .finance-report-filters {
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+}
+#main .toolbar input,
+#main .toolbar select,
+#main .products-toolbar input,
+#main .products-toolbar select,
+#main .radin-return-toolbar input,
+#main .radin-return-toolbar select,
+#main .radin-cheque-filters input,
+#main .radin-cheque-filters select,
+#main .radin-cheque-advanced-filters input,
+#main .radin-cheque-advanced-filters select,
+#main .radin-expense-report-filters input,
+#main .radin-expense-report-filters select,
+#main .finance-report-filters input,
+#main .finance-report-filters select {
+  min-width: 0;
+  min-height: 42px;
+}
+#main .table-wrap,
+#main .table-responsive,
+#main .radin-supplier-table-wrap,
+#main .radin-finance-table-wrap,
+#main .radin-cash-table-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd8c9 #f5f7f3;
+}
+#main .table-wrap table,
+#main .table-responsive table,
+#main .radin-supplier-table-wrap table,
+#main .radin-finance-table-wrap table,
+#main .radin-cash-table-wrap table {
+  margin: 0;
+}
+#main table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+#main table tbody tr {
+  transition: background-color .14s ease;
+}
+#main table tbody tr:nth-child(even) td {
+  background-color: rgba(248, 250, 247, .62);
+}
+#main table tbody tr:hover td {
+  background-color: #f1f7ef !important;
+}
+#main table td,
+#main table th {
+  vertical-align: middle;
+  line-height: 1.75;
+}
+#main .message,
+#main [role="alert"],
+#main [aria-live="polite"] {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  #main .toolbar,
+  #main .products-toolbar,
+  #main .radin-return-toolbar,
+  #main .radin-cheque-filters,
+  #main .radin-cheque-advanced-filters,
+  #main .radin-expense-report-filters,
+  #main .finance-report-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+  #main .toolbar > *,
+  #main .products-toolbar > *,
+  #main .radin-return-toolbar > *,
+  #main .radin-cheque-filters > *,
+  #main .radin-cheque-advanced-filters > *,
+  #main .radin-expense-report-filters > *,
+  #main .finance-report-filters > * {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  #main table thead th {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #main input,
+  #main select,
+  #main textarea,
+  #main table tbody tr {
+    transition: none !important;
+  }
+}
