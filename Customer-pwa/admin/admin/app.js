@@ -10469,21 +10469,38 @@ async function weeklyAppreciationPage() {
       el("waCount").textContent = "خطا در دریافت";
     }
   };
+  let previousPage = 1;
+  const previousPageSize = 50;
   const loadPrevious = async () => {
     try {
-      const result = await api("/admin/club/content?contentPage=1&contentPageSize=50");
+      const result = await api(`/admin/club/content?contentPage=${previousPage}&contentPageSize=${previousPageSize}`);
       const items = (result.items || []).filter(item => item.type === "WEEKLY_SPOTLIGHT");
-      el("waPublished").innerHTML = items.length ? items.map(item => `
+      const pagination = result.pagination || {};
+      const pageNav = Number(pagination.totalPages) > 1 ? `
+        <div class="toolbar" style="justify-content:space-between;align-items:center">
+          <span class="muted">صفحه ${pagination.page || previousPage} از ${pagination.totalPages}</span>
+          <span>
+            <button class="btn alt" type="button" data-wa-history-page="prev" ${!pagination.hasPrevious ? "disabled" : ""}>قبلی</button>
+            <button class="btn alt" type="button" data-wa-history-page="next" ${!pagination.hasNext ? "disabled" : ""}>بعدی</button>
+          </span>
+        </div>` : "";
+      el("waPublished").innerHTML = (items.length ? items.map(item => `
         <article class="card" style="margin:8px 0;padding:12px">
           <strong>${escWeekly(item.title)}</strong>
           <p class="muted">${item.status === "PUBLISHED" ? "منتشرشده" : item.status === "ARCHIVED" ? "آرشیو" : "پیش‌نویس"} · ${item.publishedAt ? new Date(item.publishedAt).toLocaleDateString("fa-IR") : "هنوز منتشر نشده"}</p>
           <p>${escWeekly(item.summary || "")}</p>
           <button class="btn alt" type="button" data-wa-audit="${escWeekly(item.id)}">مشاهده سوابق تأیید</button>
           <div class="muted" data-wa-audit-host="${escWeekly(item.id)}" hidden></div>
-        </article>`).join("") : "<p class='muted'>هنوز معرفی هفتگی ثبت نشده است.</p>";
+        </article>`).join("") : "<p class='muted'>در این صفحه معرفی هفتگی وجود ندارد.</p>") + pageNav;
     } catch (error) { el("waPublished").textContent = error.message || "دریافت سوابق انجام نشد."; }
   };
   el("waPublished").addEventListener("click", async event => {
+    const pageButton = event.target.closest("[data-wa-history-page]");
+    if (pageButton && !pageButton.disabled) {
+      previousPage = Math.max(1, previousPage + (pageButton.dataset.waHistoryPage === "next" ? 1 : -1));
+      loadPrevious();
+      return;
+    }
     const button = event.target.closest("[data-wa-audit]");
     if (!button) return;
     const contentId = button.dataset.waAudit;
