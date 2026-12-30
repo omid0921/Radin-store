@@ -9305,3 +9305,214 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
   .radin-admin-nav-group,.radin-nav-sales,#main .radin-metric-card,
   .radin-admin-nav-items>.btn,#main .radin-shortcut{transition:none!important}
 }
+
+
+/* RADIN FLUENT — PRODUCTS, ORDERS & CATEGORY WORKSPACES */
+#main .products-intro,
+#main .radin-orders-intro{
+  overflow:hidden;
+  border:1px solid #e3ebe3!important;
+  border-radius:22px!important;
+  background:linear-gradient(180deg,#fff 0%,#fbfcf9 100%)!important;
+  box-shadow:0 10px 28px rgba(39,57,44,.055)!important;
+}
+#main .products-intro>.header,
+#main .radin-orders-intro>.header{
+  align-items:center;
+  gap:14px;
+  padding-bottom:16px;
+  border-bottom:1px solid #edf1ec;
+}
+#main .products-intro h2,
+#main .radin-orders-intro h2{
+  color:#2d4033;
+  font-weight:850;
+  letter-spacing:-.3px;
+}
+#main .products-toolbar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.5fr) minmax(190px,.8fr) auto;
+  align-items:end;
+  gap:12px!important;
+  padding:15px;
+  margin-top:14px;
+  border:1px solid #e8eee7;
+  border-radius:16px;
+  background:#f7faf6;
+}
+#main .products-toolbar .field,
+#main .products-intro .field{
+  min-width:0;
+  color:#59685d;
+  font-weight:650;
+}
+#main .products-toolbar input,
+#main .products-toolbar select,
+#main .products-intro input,
+#main .products-intro select{
+  min-height:44px;
+  border:1px solid #dfe8df!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  box-shadow:inset 0 1px 2px rgba(34,53,39,.025);
+}
+#main .products-toolbar input:focus,
+#main .products-toolbar select:focus,
+#main .products-intro input:focus,
+#main .products-intro select:focus{
+  border-color:#83aa8a!important;
+  box-shadow:0 0 0 3px rgba(106,155,116,.13)!important;
+}
+#main .products-hero-visual{
+  border-radius:18px;
+  overflow:hidden;
+}
+#main .radin-product-overview{
+  margin-top:15px;
+}
+#main #newProductPanel,
+#main #imageStudioPanel{
+  border:1px solid #e4ebe3!important;
+  border-radius:20px!important;
+  background:#fff!important;
+  box-shadow:0 9px 26px rgba(39,57,44,.05)!important;
+}
+#main #newProductPanel form,
+#main #imageStudioPanel .grid{
+  gap:14px;
+}
+#main #newProductPanel .field,
+#main #imageStudioPanel .field{
+  color:#536257;
+  font-weight:650;
+}
+#main #newProductPanel input,
+#main #newProductPanel select,
+#main #newProductPanel textarea,
+#main #imageStudioPanel input:not([type=range]):not([type=file]),
+#main #imageStudioPanel select{
+  min-height:43px;
+  border:1px solid #e0e8df!important;
+  border-radius:11px!important;
+  background:#fff!important;
+}
+#main #categoryForm{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+  align-items:end;
+}
+#main #categoryForm .muted,
+#main #categoryForm .message{grid-column:1/-1}
+#main #categoryList>.item,
+#main #ordersList>.item,
+#main #ordersList .radin-order-card{
+  border:1px solid #e6ece5!important;
+  border-radius:16px!important;
+  background:linear-gradient(150deg,#fff,#fbfcfa)!important;
+  box-shadow:0 5px 16px rgba(40,56,43,.035)!important;
+  padding:15px!important;
+  margin:10px 0!important;
+}
+#main #categoryList details{
+  margin-top:10px;
+  border:1px solid #edf1eb;
+  border-radius:12px;
+  background:#f9fbf8;
+  padding:4px 10px;
+}
+#main #categoryList details>summary{
+  color:#54765d!important;
+  font-weight:750;
+}
+#main #ordersList{
+  display:grid;
+  gap:12px;
+  color:#48564c;
+}
+#main .radin-orders-hero{
+  border:1px solid #e6e9dc!important;
+  border-radius:19px!important;
+  background:linear-gradient(112deg,#fff 0%,#f8f8ef 60%,#edf3e9 100%)!important;
+  box-shadow:0 8px 22px rgba(49,62,43,.045)!important;
+}
+#main .radin-order-credit{
+  border:1px solid #e7e9d8!important;
+  border-radius:14px!important;
+  background:#fbfcf6!important;
+  padding:14px!important;
+}
+#main .radin-order-credit label{
+  color:#59685d;
+  font-weight:650;
+}
+#main .radin-order-credit input,
+#main .radin-order-credit textarea{
+  border:1px solid #e0e8dc!important;
+  border-radius:10px!important;
+  background:#fff!important;
+}
+#main .radin-credit-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:10px;
+}
+#main .radin-product-overview-loading,
+#main .radin-command-loading{
+  border:1px dashed #dfe8dd;
+  border-radius:14px;
+  background:#f8fbf7;
+  padding:16px;
+  color:#748176;
+}
+#main .item .header{gap:10px;flex-wrap:wrap}
+#main .item .header>div:first-child{min-width:0;flex:1}
+#main .item .header strong{color:#34483a}
+#main table:not(.admin-table){
+  border-collapse:separate;
+  border-spacing:0;
+  overflow:hidden;
+  border-radius:13px;
+}
+#main table:not(.admin-table) thead th{
+  background:#f2f6f1!important;
+  color:#536657!important;
+  font-weight:750;
+}
+#main table:not(.admin-table) tbody tr:nth-child(even){background:#fbfcfa}
+#main table:not(.admin-table) tbody tr:hover{background:#f2f8f1}
+#main table:not(.admin-table) th,
+#main table:not(.admin-table) td{
+  border-bottom:1px solid #edf1ec;
+  padding:11px 12px;
+}
+#main .radin-supplier-table-wrap,
+#main .radin-finance-table-wrap,
+#main .radin-cash-table-wrap,
+#main .finance-report-table-wrap{
+  overflow-x:auto;
+  border:1px solid #e5ece4;
+  border-radius:15px;
+  background:#fff;
+  -webkit-overflow-scrolling:touch;
+}
+#main button:disabled{opacity:.48;cursor:not-allowed}
+@media(max-width:760px){
+  #main .products-toolbar{grid-template-columns:1fr 1fr}
+  #main .products-toolbar .field:first-child{grid-column:1/-1}
+  #main #categoryForm{grid-template-columns:1fr}
+  #main #categoryForm>*{grid-column:1}
+  #main .products-intro>.header,
+  #main .radin-orders-intro>.header{align-items:flex-start}
+  #main #ordersList>.item,
+  #main #categoryList>.item{padding:12px!important}
+}
+@media(max-width:480px){
+  #main .products-toolbar{grid-template-columns:1fr}
+  #main .products-toolbar .field:first-child{grid-column:1}
+  #main .products-intro,
+  #main .radin-orders-intro{border-radius:16px!important}
+  #main .radin-orders-hero{padding:14px!important}
+  #main .radin-credit-actions .btn{flex:1;min-width:125px}
+}
