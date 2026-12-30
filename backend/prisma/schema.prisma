@@ -307,6 +307,7 @@ model Order {
   shippingTrackingCode String?
   invoiceVerificationTokenHash String? @unique
   invoiceContentHash String?
+  invoiceSnapshot Json?
   invoiceSignature String?
   invoiceSignatureVersion Int?
   invoiceSignedAt DateTime?
