@@ -131,3 +131,15 @@ The first source-level audit confirms that the current visual gap is structural,
 - PR #282 remains a draft based on PR #281 and is not merge-ready. Rebuild analytics/reactions on a clean main-based branch before review.
 - PR #283 remains open and separate. Its backend API is not deployed; the Pages preview disables API access; invoice signing remains inactive until a strong secret is configured securely.
 - The preview deployment is for visual/static inspection only. Never log in or attempt operational actions in it while the API stub is active.
+
+
+### 2026-12-31 implementation update — storefront foundation
+
+- Stage 4 (coherent storefront visual foundation) has begun and the first consolidation is committed as `786fdb0669d46e47744fce3667896951debffa8f`.
+- Replaced the accumulated 841-line `radin-2026-photo-editorial.css` override chain with a single editorial system: quiet neutral surfaces, controlled orange/gold accents, stronger typography, consistent product/category cards, photography-led feature panels, and deliberate mobile layouts.
+- Preserved the existing storefront markup and behavior, including the header actions, wholesale partnership entry, carousel, search, eight-category catalog, product variants, cable/headphone image framing, ready/custom baskets, club entry, and reduced-motion support.
+- CSS structural check: 201 opening and 201 closing braces.
+- Isolated Cloudflare preview workflow run `52838583426` succeeded for this exact commit. The workflow verified the admin shell and app script. Preview API remains deliberately disabled with HTTP 503; no production API is reachable.
+- Preview alias: https://pr-281-preview.radin-store.pages.dev
+- Unique deployment: https://cfebe2e7.radin-store.pages.dev
+- This is not yet a full visual/browser QA approval. The user should inspect the preview on an Android phone and desktop before any merge decision.
