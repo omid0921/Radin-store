@@ -72,12 +72,18 @@ jobs:
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
             if curl --silent --show-error --fail "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
-               curl --silent --show-error --fail "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js &&
-               curl --silent --show-error --fail "$PREVIEW_URL/admin/admin/assets/radin-qrcode.min.js" --output /tmp/radin-preview-qrcode.js; then
-              if grep -Fq 'id="app"' /tmp/radin-preview-admin.html &&
-                 grep -Fq 'data-order-invoice' /tmp/radin-preview-admin.js &&
-                 grep -Fq 'QRCode' /tmp/radin-preview-qrcode.js; then
-                echo "PR preview admin shell and local QR library are available at $PREVIEW_URL"
+               curl --silent --show-error --fail "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
+              if ! grep -Fq 'id="app"' /tmp/radin-preview-admin.html; then
+                echo "Preview admin shell is missing the app mount point."
+              elif grep -Fq 'data-order-invoice' /tmp/radin-preview-admin.js; then
+                if curl --silent --show-error --fail "$PREVIEW_URL/admin/admin/assets/radin-qrcode.min.js" --output /tmp/radin-preview-qrcode.js &&
+                   grep -Fq 'QRCode' /tmp/radin-preview-qrcode.js; then
+                  echo "PR preview admin shell and invoice QR library are available at $PREVIEW_URL"
+                  exit 0
+                fi
+                echo "Invoice-enabled preview is missing its local QR library."
+              else
+                echo "PR preview admin shell and application script are available at $PREVIEW_URL"
                 exit 0
               fi
             fi
