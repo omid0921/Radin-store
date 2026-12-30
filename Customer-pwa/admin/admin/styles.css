@@ -10031,3 +10031,152 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
   #main #cpCustomerSearchResults,#main #cpSelectedCustomer{grid-column:1}
   #main #cpRules,#main #cpRewards{grid-template-columns:1fr}
 }
+
+
+/* RADIN FLUENT — WARRANTY, SERVICE, LABEL & SCANNER WORKSPACES */
+#main:has(#warrantySearch) .radin-suppliers,
+#main:has(#svcSearch) > .panel,
+#main:has(#radinScannerVideo) .radin-suppliers,
+#main:has(#labelProductsList) .radin-suppliers{
+  max-width:1180px;margin:0 auto
+}
+#main:has(#warrantySearch) .radin-supplier-head,
+#main:has(#radinScannerVideo) .radin-supplier-head,
+#main:has(#labelProductsList) .radin-supplier-head{
+  padding:22px 24px;border:1px solid #e2ebe1;border-radius:20px;
+  background:linear-gradient(115deg,#fff 0%,#f8fbf7 72%,#edf5eb 100%);
+  box-shadow:0 8px 24px rgba(39,57,44,.045)
+}
+#main:has(#warrantySearch) .radin-supplier-head h2,
+#main:has(#radinScannerVideo) .radin-supplier-head h2,
+#main:has(#labelProductsList) .radin-supplier-head h2,
+#main:has(#svcSearch) h2{
+  color:#304638;font-size:clamp(21px,2.5vw,27px);font-weight:900;letter-spacing:-.35px
+}
+#main:has(#warrantySearch) .radin-supplier-card,
+#main:has(#radinScannerVideo) .radin-supplier-card,
+#main:has(#labelProductsList) .radin-supplier-card,
+#main:has(#svcSearch) > .panel{
+  margin-top:15px;padding:19px;border:1px solid #e4ebe3;border-radius:18px;
+  background:#fff;box-shadow:0 6px 20px rgba(39,57,44,.04)
+}
+#main:has(#warrantySearch) #warrantySearch,
+#main:has(#warrantySearch) #warrantyFilter,
+#main:has(#radinScannerVideo) .radin-scanner-manual input,
+#main:has(#labelProductsList) #labelSearch,
+#main:has(#svcSearch) #svcSearch,
+#main:has(#svcSearch) #svcStatus,
+#main:has(#svcSearch) .field input,
+#main:has(#svcSearch) .field select,
+#main:has(#svcSearch) .field textarea{
+  min-height:44px;padding:10px 13px;border:1px solid #dfe8de!important;
+  border-radius:11px!important;background:#fff!important;color:#34483a
+}
+#main:has(#warrantySearch) #warrantySearch{width:min(100%,560px);margin:8px 8px 12px 0}
+#main:has(#warrantySearch) #warrantyFilter{min-width:210px;margin:8px 0 12px}
+#main:has(#warrantySearch) #warrantyAlerts{
+  margin-bottom:15px;padding:14px;border:1px solid #e5ece3;border-radius:14px;background:#f8faf7
+}
+#main:has(#warrantySearch) #warrantyAlerts table{min-width:0}
+#main:has(#warrantySearch) #warrantyAlerts tbody tr:last-child td{border-bottom:0}
+#main:has(#warrantySearch) #warrantyList>p{
+  margin:12px 0;padding:10px 12px;border-radius:10px;background:#f7faf6;color:#68776b;font-size:12px
+}
+#main:has(#warrantySearch) #warrantyHistory{
+  margin-top:15px;padding:17px;border:1px solid #dfe9dd;border-radius:16px;background:#fbfdfb
+}
+#main:has(#warrantySearch) #warrantyHistory h3{color:#405b44;font-weight:850}
+#main:has(#svcSearch) #svcList{display:grid;gap:10px;margin-top:14px}
+#main:has(#svcSearch) #svcList article{
+  margin:0!important;padding:16px!important;border:1px solid #e4ebe3!important;
+  border-radius:15px!important;background:linear-gradient(145deg,#fff,#fbfcfa);
+  box-shadow:0 4px 14px rgba(39,57,44,.035)
+}
+#main:has(#svcSearch) #svcList article>div:first-child{align-items:center}
+#main:has(#svcSearch) #svcList article>div:first-child strong{color:#34483a;font-size:14px}
+#main:has(#svcSearch) #svcCreate,
+#main:has(#svcSearch) #svcDetail{
+  margin-top:16px;padding:18px;border:1px solid #e4ebe3;border-radius:16px;background:#fbfdfb
+}
+#main:has(#svcSearch) #svcCreate h3,
+#main:has(#svcSearch) #svcDetail h3,
+#main:has(#svcSearch) #svcDetail h4{color:#405b44;font-weight:850}
+#main:has(#svcSearch) #svcForm,
+#main:has(#svcSearch) #svcAssessment,
+#main:has(#svcSearch) #svcAssign,
+#main:has(#svcSearch) #svcStatusForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#main:has(#svcSearch) #svcForm .field:has(textarea),
+#main:has(#svcSearch) #svcAssessment .field:has(textarea){grid-column:1/-1}
+#main:has(#svcSearch) #svcForm button,
+#main:has(#svcSearch) #svcAssessment button,
+#main:has(#svcSearch) #svcAssign button,
+#main:has(#svcSearch) #svcStatusForm button{min-height:43px;border-radius:11px}
+#main:has(#radinScannerVideo) #radinScannerVideo{
+  display:block;width:100%;max-width:680px;max-height:390px;min-height:220px;
+  border:5px solid #f1f5ef;border-radius:18px;background:#263329;
+  box-shadow:0 8px 22px rgba(35,52,39,.12)
+}
+#main:has(#radinScannerVideo) #radinScannerStatus{
+  padding:11px 13px;border:1px solid #e5ece3;border-radius:11px;background:#f8faf7;color:#627365
+}
+#main:has(#radinScannerVideo) .radin-scanner-manual input{flex:1;min-width:0}
+#main:has(#radinScannerVideo) .radin-scanner-product{
+  margin-top:8px;padding:14px;border:1px solid #e4ebe3;border-radius:13px;
+  background:#fbfdfb;box-shadow:0 4px 13px rgba(39,57,44,.035)
+}
+#main:has(#radinScannerVideo) .radin-brand-qr-wrap{
+  min-height:250px;border:1px solid #e5ece3;border-radius:16px;
+  background:linear-gradient(145deg,#fff,#f8fbf7)
+}
+#main:has(#radinScannerVideo) .radin-brand-qr-wrap strong{color:#c86d2d;font-size:30px}
+#main:has(#radinScannerVideo) #radinBrandQr{
+  padding:10px;border:1px solid #edf1eb;border-radius:13px;background:#fff
+}
+#main:has(#labelProductsList) .radin-label-controls{
+  padding:15px;border:1px solid #e5ece3;border-radius:14px;background:#f8faf7
+}
+#main:has(#labelProductsList) .radin-label-controls input,
+#main:has(#labelProductsList) .radin-label-controls select{
+  min-height:43px;border-color:#dfe8de;border-radius:10px
+}
+#main:has(#labelProductsList) .radin-label-list-head{
+  padding:11px 13px;border:1px solid #e7eee6;border-radius:12px;background:#fafcf9
+}
+#main:has(#labelProductsList) #labelProductsList{
+  overflow-x:auto;border:1px solid #e5ece3;border-radius:13px
+}
+#main:has(#labelProductsList) #labelProductsList table{min-width:620px;margin:0}
+#main:has(#labelProductsList) .radin-label-sheet{
+  min-height:150px;padding:16px;border:1px dashed #d5e2d2;border-radius:15px;
+  background:repeating-linear-gradient(135deg,#fafcf9 0,#fafcf9 12px,#f5f8f3 12px,#f5f8f3 24px)
+}
+#main:has(#labelProductsList) .radin-label-actions{padding-top:12px;border-top:1px solid #edf1eb}
+#main:has(#labelProductsList) #labelStatus{
+  display:block;min-height:22px;padding:10px 12px;border-radius:10px;background:#f5f9f4
+}
+@media(max-width:760px){
+  #main:has(#svcSearch) #svcForm,
+  #main:has(#svcSearch) #svcAssessment,
+  #main:has(#svcSearch) #svcAssign,
+  #main:has(#svcSearch) #svcStatusForm{grid-template-columns:1fr}
+  #main:has(#svcSearch) #svcForm .field:has(textarea),
+  #main:has(#svcSearch) #svcAssessment .field:has(textarea){grid-column:auto}
+}
+@media(max-width:520px){
+  #main:has(#warrantySearch) .radin-supplier-head,
+  #main:has(#radinScannerVideo) .radin-supplier-head,
+  #main:has(#labelProductsList) .radin-supplier-head{padding:16px;border-radius:16px}
+  #main:has(#warrantySearch) .radin-supplier-card,
+  #main:has(#radinScannerVideo) .radin-supplier-card,
+  #main:has(#labelProductsList) .radin-supplier-card,
+  #main:has(#svcSearch) > .panel{padding:13px;border-radius:15px}
+  #main:has(#warrantySearch) #warrantySearch,
+  #main:has(#warrantySearch) #warrantyFilter{width:100%;margin:6px 0}
+  #main:has(#radinScannerVideo) .radin-scanner-actions{display:grid;grid-template-columns:1fr 1fr}
+  #main:has(#radinScannerVideo) .radin-brand-qr-wrap{padding:13px;gap:13px}
+  #main:has(#radinScannerVideo) #radinBrandQr{min-width:0}
+  #main:has(#radinScannerVideo) #radinBrandQr canvas,
+  #main:has(#radinScannerVideo) #radinBrandQr img{width:min(62vw,220px)!important;height:auto!important}
+  #main:has(#labelProductsList) .radin-label-actions{display:grid;grid-template-columns:1fr}
+  #main:has(#labelProductsList) .radin-label-actions button{width:100%}
+}
