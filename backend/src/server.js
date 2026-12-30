@@ -5,6 +5,7 @@ import { calculateComboAvailability, calculateComboLineAllocations, calculateCom
 import { applyLoyaltyDiscount } from "./loyalty.js";
 import "dotenv/config";
 import { getClientIp } from "./client-ip.js";
+import { validateWeeklyAppreciation } from "./club-weekly-appreciation.js";
 import { isTrustedPagesProxyRequest } from "./pages-proxy-auth.js";
 import multer from "multer";
 import { inspectProductImage } from "./product-image-validation.js";
@@ -12767,7 +12768,10 @@ const clubContentSchema = z.object({
   audience: z.enum(["ALL", "RETAIL", "WHOLESALE"]).default("ALL"),
   featured: z.boolean().default(false),
   scheduledAt: z.string().optional().nullable(),
-  expiresAt: z.string().optional().nullable()
+  expiresAt: z.string().optional().nullable(),
+  consentConfirmed: z.boolean().optional(),
+  giftDescription: z.string().trim().max(160).optional().nullable(),
+  giftConfirmed: z.boolean().optional()
 });
 
 const clubContentUpdateSchema = clubContentSchema.partial().extend({
@@ -13618,7 +13622,9 @@ app.get("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(asyn
 
 app.post("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
   const input = clubContentSchema.parse(req.body);
-  const data = clubContentData(input);
+  validateWeeklyAppreciation(input);
+  const { consentConfirmed, giftDescription, giftConfirmed, ...contentInput } = input;
+  const data = clubContentData(contentInput);
   const item = await prisma.clubContent.create({
     data: { ...data, createdById: req.staff.id }
   });
@@ -13629,9 +13635,11 @@ app.patch("/admin/club/content/:id", requireAuth, allowRoles("OWNER"), asyncRout
   const input = clubContentUpdateSchema.parse(req.body);
   const current = await prisma.clubContent.findUnique({ where: { id: req.params.id } });
   if (!current) throw Object.assign(new Error("محتوا پیدا نشد."), { status: 404 });
-  const merged = { ...current, ...input };
+  validateWeeklyAppreciation({ ...current, ...input, type: input.type || current.type });
+  const { consentConfirmed, giftDescription, giftConfirmed, ...contentInput } = input;
+  const merged = { ...current, ...contentInput };
   const data = {};
-  for (const key of Object.keys(input)) data[key] = input[key];
+  for (const key of Object.keys(contentInput)) data[key] = contentInput[key];
   if ("scheduledAt" in input || "expiresAt" in input) {
     for (const key of ["scheduledAt", "expiresAt"]) {
       if (key in input) {
