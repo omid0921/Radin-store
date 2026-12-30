@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isClubMissionRule, buildClubMissionEntryData, getUtcWeekStart, getClubMissionLimitState } from "../src/club-missions.js";
+import { isClubMissionRule, buildClubMissionEntryData, getIranWeekStart, getClubMissionLimitState } from "../src/club-missions.js";
 
 const rule = {
   id: "rule-1", key: "MISSION_FEEDBACK", title: "پیشنهاد سازنده",
@@ -31,11 +31,13 @@ test("mission submissions are pending and require evidence and a request key", (
   assert.throws(() => buildClubMissionEntryData({customerId:"customer-1",rule,evidence:"شرح کافی برای ماموریت",requestKey:"x"}), {status:400});
 });
 
-test("weekly mission week starts on Monday at UTC midnight", () => {
-  const sunday = getUtcWeekStart(new Date("2026-12-27T18:45:00.000Z"));
-  const monday = getUtcWeekStart(new Date("2026-12-28T00:05:00.000Z"));
-  assert.equal(sunday.toISOString(), "2026-12-21T00:00:00.000Z");
-  assert.equal(monday.toISOString(), "2026-12-28T00:00:00.000Z");
+test("weekly mission week starts Saturday at midnight in Iran time", () => {
+  const beforeBoundary = getIranWeekStart(new Date("2026-12-26T20:29:00.000Z"));
+  const afterBoundary = getIranWeekStart(new Date("2026-12-26T20:30:00.000Z"));
+  const nextWeek = getIranWeekStart(new Date("2027-01-02T20:30:00.000Z"));
+  assert.equal(beforeBoundary.toISOString(), "2026-12-25T20:30:00.000Z");
+  assert.equal(afterBoundary.toISOString(), "2026-12-25T20:30:00.000Z");
+  assert.equal(nextWeek.toISOString(), "2027-01-01T20:30:00.000Z");
 });
 
 test("weekly mission cap resets by week while regular mission cap remains lifetime", () => {
