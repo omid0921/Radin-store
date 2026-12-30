@@ -213,12 +213,15 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;color:v
 </style></head>
 <body>
 <main>
-<h1>فروشگاه رادین</h1>
-<h2>${status}</h2>
-<p>شماره فاکتور: ${escapeInvoiceHtml(publicView.orderNumber)}</p>
-<p>تاریخ صدور: ${escapeInvoiceHtml(publicView.issuedAt)}</p>
-<p>تاریخ امضا: ${escapeInvoiceHtml(order.invoiceSignedAt.toISOString())}</p>
-<p>نسخه امضا: ${Number(order.invoiceSignatureVersion || VERSION)}</p>
+<header class="brand"><div class="mark">ر</div><div><h1>فروشگاه رادین</h1><small>انتخاب هوشمندانه، خرید مطمئن</small></div></header>
+<h2>بررسی اصالت فاکتور فروش</h2>
+<div class="status">${status}</div>
+<div class="summary">
+<p>شماره فاکتور: <strong>${escapeInvoiceHtml(publicView.orderNumber)}</strong></p>
+<p>تاریخ صدور: <strong>${escapeInvoiceHtml(publicView.issuedAt)}</strong></p>
+<p>تاریخ امضا: <strong>${escapeInvoiceHtml(order.invoiceSignedAt.toISOString())}</strong></p>
+<p>نسخه امضا: <strong>${Number(order.invoiceSignatureVersion || VERSION)}</strong></p>
+</div>
 <table border="1" cellpadding="8" cellspacing="0">
 <thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th><th>جمع</th></tr></thead>
 <tbody>${rows}</tbody>
