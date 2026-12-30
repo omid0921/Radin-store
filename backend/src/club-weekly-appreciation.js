@@ -10,3 +10,8 @@ export function validateWeeklyAppreciation(input = {}) {
   }
   return true;
 }
+
+export function extractWeeklyGiftDescription(body = "") {
+  const match = String(body ?? "").match(/🎁\s*قدردانی رادین:\s*([^\r\n]+)/u);
+  return match?.[1]?.trim() || "";
+}
