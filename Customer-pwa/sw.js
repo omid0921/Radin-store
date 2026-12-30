@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v154-club-journey-missions';
+const CACHE = 'radin-customer-v155-club-mission-progress';
 const RUNTIME = 'radin-customer-runtime-v34';
 
 const CORE = [
@@ -20,7 +20,7 @@ const CORE = [
   './radin-catalog-showcase.css',
   './club-image-fallbacks.css',
   './radin-club-experience.css',
-  './radin-club-experience.css?v=20261231-club-journey-03',
+  './radin-club-experience.css?v=20261231-club-journey-missions-05',
   './radin-partnership-category-showcase.css',
   './assets/radin-live-monitor-art.svg',
   './storefront-redesign.css',
@@ -34,7 +34,7 @@ const CORE = [
   './partnership.js',
   './detail.js',
   './gallery.js',
-  './carousel.js', './live-monitor.js', './club.js?v=20261231-club-journey-missions-04',
+  './carousel.js', './live-monitor.js', './club.js?v=20261231-club-journey-missions-05',
   './club-feedback.js', './club-reviews.js',
   './club-contests.js',
   './assets/banners/radin-storefront.svg',
