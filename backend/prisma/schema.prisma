@@ -330,6 +330,7 @@ model Order {
   @@unique([customerId, idempotencyKey])
   @@index([mobile, createdAt])
   @@index([status, createdAt])
+  @@index([invoiceSignedById])
   payments PaymentRecord[]
 
   cheques ChequeRecord[]
