@@ -18,6 +18,7 @@ const sections = [
   ["💡","نکته‌های کاربردی","club-tips","ترفندهای استفاده و نگهداری از گوشی و لوازم جانبی را یاد بگیر و عمر وسایلت را بیشتر کن.","https://images.pexels.com/photos/4195332/pexels-photo-4195332.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🎧","گجت‌های جذاب","club-gadgets","با گجت‌های کاربردی آشنا شو، امکاناتشان را ببین و در صورت موجود بودن، مشخصات و صفحه خریدشان را بررسی کن.","https://images.pexels.com/photos/8004015/pexels-photo-8004015.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🎯","مسابقه و سؤال","club-games","در پرسش‌ها و مسابقه‌های رادین شرکت کن، پاسخ‌هایت را ثبت کن و نتیجه را ببین.","https://images.pexels.com/photos/10019142/pexels-photo-10019142.jpeg?auto=compress&cs=tinysrgb&w=700"],
+  ["🏆","قهرمانان هفته","club-weekly","بهترین مشارکت‌ها و پیشنهادهای منتخب هفته را ببین؛ انتشار نام فقط با رضایت عضو انجام می‌شود.","https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🎁","پیشنهادهای ویژه","club-offers","پیشنهادهای مخصوص اعضا، تخفیف‌ها و شرایط استفاده از آن‌ها را دنبال کن.","https://images.pexels.com/photos/17794870/pexels-photo-17794870.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🤝","معرفی دوستان","club-referrals","دوستت را به رادین معرفی کن. پس از خرید واجد شرایط او، پاداش معرفی طبق قوانین باشگاه برایت ثبت می‌شود.","https://images.pexels.com/photos/4526419/pexels-photo-4526419.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["📊","نظرسنجی‌ها","club-polls","در نظرسنجی‌ها شرکت کن و به رادین کمک کن محصولات و خدمات بهتری ارائه دهد.","https://images.pexels.com/photos/7856670/pexels-photo-7856670.jpeg?auto=compress&cs=tinysrgb&w=700"],
@@ -165,7 +166,7 @@ function addNavigation() {
 async function openContentSection(item) {
   const base = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/+$/, "");
   const keywords = {
-    "club-news": /خبر|news|rss|رویداد/i,
+    "club-news": /خبر|news|rss|رویداد/i,\n    "club-weekly": /WEEKLY_SPOTLIGHT|قهرمان|منتخب هفته/i,
     "club-guides": /راهنما|guide|آموزش/i,
     "club-tips": /نکته|ترفند|tip|کاربردی/i,
     "club-gadgets": /گجت|gadget|معرفی محصول/i
