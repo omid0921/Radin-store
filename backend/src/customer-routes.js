@@ -1775,6 +1775,16 @@ router.post("/club/polls/:id/vote", requireCustomerAuth, async (req, res, next) 
 });
 
 
+router.get("/product-reactions/mine", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const items = await prisma.productReaction.findMany({
+      where: { customerId: req.customer.id },
+      select: { productId: true, value: true }
+    });
+    res.json(items);
+  } catch (error) { next(error); }
+});
+
 // Product reactions are one active vote per signed-in customer and product.
 router.get("/products/:id/reactions", optionalCustomerAuth, async (req, res, next) => {
   try {
