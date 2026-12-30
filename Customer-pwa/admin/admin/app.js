@@ -1,6 +1,7 @@
 
 const API = (window.RADIN_CONFIG?.API_BASE_URL || "/api").replace(/\/+$/, "");
 let token = "";
+let currentStaff = null;
 let categories = [];
 const app = document.getElementById("app");
 function normalizeSearchText(value){
@@ -59,6 +60,7 @@ async function login(){
   const d=await r.json().catch(()=>({}));
   if(!r.ok)throw Error(d.message||"ورود ناموفق بود.");
   token=d.token;
+  currentStaff=await api("/auth/me");
   await dashboard();
  }catch(e){
   msg.textContent=e.message||"ارتباط با سرور برقرار نشد.";
@@ -2715,7 +2717,7 @@ async function ordersPage(page=1){
     ${shippingCard}
     ${nextOrderStep?'<div class="radin-order-actions"><button class="btn radin-order-status-next" type="button" data-order-status="'+nextOrderStep.status+'" data-order-id="'+esc(o.id)+'" '+(confirmationBlocked?'disabled title="ابتدا بررسی اعتبار و اطلاعات چک را تکمیل کنید"':'')+'>'+nextOrderStep.label+'</button>'+(confirmationBlocked?'<div class="muted">برای تأیید این سفارش، ابتدا بررسی اعتبار و تاریخ و مبلغ چک را تکمیل کنید.</div>':'')+'</div>':''}
     <button class="btn" type="button" data-order-print="${esc(o.id)}">چاپ فاکتور فروش</button>
-    <button class="btn alt" type="button" data-order-invoice="${esc(o.id)}">${o.invoiceSignature ? "چاپ فاکتور با QR معتبرسنجی" : "امضای دیجیتال و QR فاکتور"}</button>
+    ${["OWNER","ORDER_MANAGER"].includes(currentStaff?.role) ? '<button class="btn alt" type="button" data-order-invoice="${esc(o.id)}">${o.invoiceSignature ? "چاپ فاکتور با QR معتبرسنجی" : "امضای دیجیتال و QR فاکتور"}</button>' : ""}
     ${creditReviewCard}${paymentCard}${canCancel?`<button class="btn alt" type="button" data-cancel-order="${esc(o.id)}">لغو سفارش</button>`:""}
    </article>`;
   }).join(""):'<p class="muted">هنوز سفارشی ثبت نشده است.</p>')+`
