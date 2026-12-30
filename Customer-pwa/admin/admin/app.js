@@ -2860,6 +2860,7 @@ async function ordersPage(page=1){
      if(!order)return;
      const printWindow=window.open("","_blank");
      if(!printWindow){alert("مرورگر اجازه بازشدن پنجره چاپ را نداد.");return;}
+     printWindow.opener=null;
      invoiceBtn.disabled=true;
      invoiceBtn.textContent="در حال آماده‌سازی فاکتور امن...";
      try{
