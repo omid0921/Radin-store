@@ -184,11 +184,15 @@ async function openContentSection(item) {
     const all = Array.isArray(data.items) ? data.items : Array.isArray(data.content) ? data.content : [];
     const pattern = keywords[item[2]];
     const selected = all.filter(entry => pattern && pattern.test([entry.type,entry.title,entry.summary].join(" ")));
-    const articles = selected.length ? selected : (localArticles[item[2]] || []);
+    const articles = item[2] === "club-weekly"
+      ? selected
+      : (selected.length ? selected : (localArticles[item[2]] || []));
     const host = document.querySelector("#radinClubDetail section > div");
     if (!host) return;
     if (!articles.length) {
-      host.textContent = "هنوز مطلبی در این بخش ثبت نشده است.";
+      host.textContent = item[2] === "club-weekly"
+        ? "هنوز منتخب هفته‌ای پس از بررسی و تأیید مدیریت منتشر نشده است. به‌محض ثبت برگزیده‌های واقعی، همین‌جا نمایش داده می‌شوند. نام نمایشی اعضا فقط با رضایت آن‌ها منتشر خواهد شد."
+        : "هنوز مطلبی در این بخش ثبت نشده است.";
       return;
     }
     host.innerHTML = articles.map(entry => {
