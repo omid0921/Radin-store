@@ -2126,7 +2126,7 @@ model AnalyticsPageView {
   createdAt   DateTime @default(now())
   product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
 
-  @@unique([sessionHash, path, dayBucket])
+  @@unique([sessionHash, eventType, path, dayBucket])
   @@index([createdAt])
   @@index([dayBucket])
   @@index([visitorHash, dayBucket])
