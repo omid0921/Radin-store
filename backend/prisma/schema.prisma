@@ -203,6 +203,7 @@ clubPointEntries ClubPointEntry[]
  referralReceived ClubReferral? @relation("ReferralInvitee")
  referralCode String? @unique
   productReviews ProductReview[]
+  productReactions ProductReaction[]
 
   referralCreditEntries ClubReferralCreditEntry[]
   referralCreditUsages ClubReferralCreditUsage[]
@@ -668,6 +669,8 @@ model Product {
   updatedAt   DateTime         @updatedAt
   variants    ProductVariant[]
   reviews ProductReview[]
+  reactions ProductReaction[]
+  pageViews AnalyticsPageView[]
 
   @@index([categoryId, sortOrder, updatedAt])
 }
@@ -2083,6 +2086,47 @@ model ProductReview {
   @@index([customerId, createdAt])
 }
 
+
+enum ProductReactionValue {
+  LIKE
+  DISLIKE
+}
+
+model ProductReaction {
+  id         String               @id @default(cuid())
+  customerId String
+  productId  String
+  value      ProductReactionValue
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+  customer   Customer             @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product    Product              @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([customerId, productId])
+  @@index([productId, value])
+  @@index([customerId, updatedAt])
+}
+
+model AnalyticsPageView {
+  id          String   @id @default(cuid())
+  visitorHash String
+  sessionHash String
+  path        String
+  productId   String?
+  countryCode String?
+  city        String?
+  dayBucket   DateTime @db.Date
+  createdAt   DateTime @default(now())
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@unique([sessionHash, path, dayBucket])
+  @@index([createdAt])
+  @@index([dayBucket])
+  @@index([visitorHash, dayBucket])
+  @@index([countryCode, dayBucket])
+  @@index([city, dayBucket])
+  @@index([productId, dayBucket])
+}
 
 model ClubAutomationSettings {
   id                String   @id @default("global")
