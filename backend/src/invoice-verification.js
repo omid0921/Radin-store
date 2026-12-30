@@ -7,8 +7,6 @@ export function buildInvoiceSnapshot(order) {
     version: VERSION,
     orderNumber: String(order.orderNumber),
     issuedAt: new Date(order.createdAt).toISOString(),
-    status: String(order.status),
-    paymentStatus: String(order.paymentStatus),
     totalAmount: String(order.totalAmount),
     items: [...(order.items || [])]
       .sort((a, b) => String(a.id).localeCompare(String(b.id)))
@@ -49,8 +47,9 @@ export function verifyInvoiceSignature(contentHash, signature, secret, orderId) 
   }
 }
 
-export function createInvoiceToken() {
-  return randomBytes(32).toString("base64url");
+export function createInvoiceToken(secret, orderId) {
+  if (!secret || String(secret).length < 32) throw new Error("A strong invoice signing secret is required.");
+  return createHmac("sha256", secret).update(`radin-invoice-token:v${VERSION}:${orderId}`).digest("base64url");
 }
 
 export function registerInvoiceVerificationRoutes(app, { prisma, requireAuth, allowRoles, asyncRoute }) {
@@ -69,7 +68,7 @@ export function registerInvoiceVerificationRoutes(app, { prisma, requireAuth, al
       return res.status(409).json({ message: "این فاکتور قبلاً امضا شده است؛ برای حفظ سابقه، امضای مجدد خودکار مجاز نیست." });
     }
 
-    const token = createInvoiceToken();
+    const token = createInvoiceToken(secret, order.id);
     const snapshot = buildInvoiceSnapshot(order);
     const contentHash = hashInvoiceSnapshot(snapshot);
     const signature = signInvoiceHash(contentHash, secret, order.id);
@@ -93,6 +92,22 @@ export function registerInvoiceVerificationRoutes(app, { prisma, requireAuth, al
       signedAt: signedAt.toISOString(),
       signatureVersion: VERSION
     });
+  }));
+
+  app.get("/admin/orders/:id/invoice/verification-link", requireAuth, allowRoles("OWNER", "ORDER_MANAGER"), asyncRoute(async (req, res) => {
+    const secret = process.env.RADIN_INVOICE_SIGNING_SECRET?.trim();
+    if (!secret || secret.length < 32) {
+      return res.status(503).json({ message: "کلید امن امضای فاکتور هنوز در تنظیمات سرور ثبت نشده است." });
+    }
+    const order = await prisma.order.findUnique({ where: { id: req.params.id } });
+    if (!order || !order.invoiceSignature || !order.invoiceVerificationTokenHash) {
+      return res.status(404).json({ message: "فاکتور امضاشده پیدا نشد." });
+    }
+    const token = createInvoiceToken(secret, order.id);
+    if (hashInvoiceToken(token) !== order.invoiceVerificationTokenHash) {
+      return res.status(409).json({ message: "کلید امضای فاکتور تغییر کرده است؛ پیوند قبلی قابل بازیابی نیست." });
+    }
+    res.json({ orderNumber: order.orderNumber, verificationPath: `/public/invoices/${token}`, signedAt: order.invoiceSignedAt?.toISOString() || null });
   }));
 
   app.get("/public/invoices/:token", asyncRoute(async (req, res) => {
