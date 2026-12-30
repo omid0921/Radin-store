@@ -10738,14 +10738,14 @@ async function clubPointsPage() {
       <p id="cpMessage" class="muted"></p>
     </section>
     <section class="panel">
-      <h3>تعریف فعالیت و امتیاز</h3><p class="muted">برای ساخت ماموریت قابل مشاهده برای اعضا، شناسه را با MISSION_ شروع کن، گزینه «نیازمند تأیید مدیریت» را روشن بگذار و حد روزانه یا سقف هر عضو تعیین کن. امتیاز فقط پس از تأیید ثبت می‌شود.</p>
+      <h3>تعریف فعالیت و امتیاز</h3><p class="muted">برای ماموریت روزانه از شناسه MISSION_ و برای ماموریت هفتگی از MISSION_WEEKLY_ شروع کن. در ماموریت هفتگی، «حداکثر دفعات هر عضو» سقف هر هفته است؛ حد روزانه هم می‌تواند هم‌زمان فعال باشد. گزینه «نیازمند تأیید مدیریت» را روشن بگذار؛ امتیاز فقط پس از تأیید ثبت می‌شود.</p>
       <form id="cpRuleForm">
-        <label>شناسه انگلیسی و یکتا</label><input id="cpKey" required maxlength="60" placeholder="DAILY_QUIZ">
+        <label>شناسه انگلیسی و یکتا</label><input id="cpKey" required maxlength="60" placeholder="MISSION_WEEKLY_IDEA">
         <label>عنوان فعالیت</label><input id="cpTitle" required maxlength="120">
         <label>توضیحات</label><textarea id="cpDesc" maxlength="500"></textarea>
         <label>امتیاز</label><input id="cpPoints" type="number" min="0" max="1000000" value="0" required>
         <label>حداکثر دفعات روزانه (اختیاری)</label><input id="cpDaily" type="number" min="1">
-        <label>حداکثر دفعات هر عضو (اختیاری)</label><input id="cpMax" type="number" min="1">
+        <label>حداکثر دفعات هر عضو (برای MISSION_WEEKLY_ سقف هفتگی)</label><input id="cpMax" type="number" min="1">
         <label><input id="cpEnabled" type="checkbox"> فعال باشد</label>
         <label><input id="cpApproval" type="checkbox" checked> نیازمند تأیید مدیریت باشد</label>
         <button class="btn" type="submit">ثبت قانون</button>
