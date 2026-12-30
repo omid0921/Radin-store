@@ -2729,6 +2729,7 @@ async function ordersPage(page=1){
   host.querySelector("#orders-prev")?.addEventListener("click",()=>ordersPage(page-1));
   host.querySelector("#orders-next")?.addEventListener("click",()=>ordersPage(page+1));
   function printOrderInvoice(order, verificationUrl = "") {
+   const qrScriptUrl = new URL("./admin/assets/radin-qrcode.min.js", window.location.href).href;
    const w = window.open("", "_blank");
    if (!w) {
      alert("مرورگر اجازه بازشدن پنجره چاپ را نداد.");
@@ -2774,7 +2775,7 @@ async function ordersPage(page=1){
    .note{margin-top:24px;border-top:1px solid #ddd;padding-top:12px}
    .verification{display:flex;align-items:center;justify-content:space-between;gap:18px;border:1px solid #b88a43;border-radius:12px;padding:12px;margin-top:22px;direction:rtl;break-inside:avoid}
    .verification a{font-size:10px;overflow-wrap:anywhere;color:#704b18}
-   .verification canvas{width:132px;height:132px;flex:0 0 132px}
+   .verification #invoice-verification-qr{width:132px;height:132px;flex:0 0 132px;display:grid;place-items:center}.verification #invoice-verification-qr img{width:132px;height:132px;display:block}
    @media print{body{padding:8px}}
    </style>
    </head>
@@ -2796,13 +2797,13 @@ async function ordersPage(page=1){
    <tbody>${rows || '<tr><td colspan="6">اقلامی ثبت نشده است.</td></tr>'}</tbody>
    </table>
    <div class="total">مبلغ کل سفارش: ${money(order.totalAmount)} تومان</div>
-   ${verificationUrl ? `<section class="verification"><div><strong>اعتبارسنجی اصالت فاکتور</strong><br>این فاکتور با امضای دیجیتال رادین ثبت شده است.<br><a href="${esc(verificationUrl)}">${esc(verificationUrl)}</a></div><canvas id="invoice-verification-qr" aria-label="کد QR اعتبارسنجی فاکتور"></canvas></section>` : ""}
+   ${verificationUrl ? `<section class="verification"><div><strong>اعتبارسنجی اصالت فاکتور</strong><br>این فاکتور با امضای دیجیتال رادین ثبت شده است.<br><a href="${esc(verificationUrl)}">${esc(verificationUrl)}</a></div><div id="invoice-verification-qr" role="img" aria-label="کد QR اعتبارسنجی فاکتور"></div></section>` : ""}
    <div class="note">
    <strong>توضیحات:</strong> ${esc(order.notes || "—")}<br>
    تاریخ شروع ضمانت، در صورت داشتن ضمانت، مطابق زمان تحویل سفارش محاسبه می‌شود.
    </div>
-   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
-   <script>window.onload=()=>{const canvas=document.getElementById("invoice-verification-qr");const url=${JSON.stringify(verificationUrl)};if(canvas&&url&&window.QRCode){QRCode.toCanvas(canvas,url,{width:132,margin:1},()=>window.print());}else{window.print();}};<\/script>
+   <script src="${qrScriptUrl}"></script>
+   <script>window.onload=()=>{const host=document.getElementById("invoice-verification-qr");const url=${JSON.stringify(verificationUrl)};try{if(host&&url&&window.QRCode){new QRCode(host,{text:url,width:132,height:132,colorDark:"#26231f",colorLight:"#fffdfa",correctLevel:QRCode.CorrectLevel.M});} }catch(error){console.error("QR render failed",error);}window.setTimeout(()=>window.print(),350);};<\/script>
    </body></html>`);
    w.document.close();
   }
