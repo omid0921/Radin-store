@@ -546,7 +546,7 @@ test("production deploy verification matches the current PWA cache and editorial
   const workflow = readFileSync(resolve(pwaRoot, "../.github/workflows/radin-cloudflare-pages-deploy.yml"), "utf8");
   assert.ok(worker.includes("radin-customer-v156-club-milestone-celebration"));
   assert.ok(html.includes("radin-2026-photo-editorial.css?v=144"));
-  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v156-club-milestone-celebration"));
+  assert.match(workflow, /EXPECTED_CACHE=.*Customer-pwa\\/sw\\.js/);
   assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=144"));
   assert.ok(workflow.includes("x-content-type-options: *nosniff"));
   assert.ok(workflow.includes("referrer-policy: *strict-origin-when-cross-origin"));
@@ -568,7 +568,7 @@ test("v143 mobile bottom navigation uses refined icon tiles and preserves touch 
   assert.ok(styles.includes("min-height:58px"));
   assert.ok(styles.includes("prefers-reduced-motion:reduce"));
   assert.ok(worker.includes("radin-customer-v156-club-milestone-celebration"));
-  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v156-club-milestone-celebration"));
+  assert.match(workflow, /EXPECTED_CACHE=.*Customer-pwa\\/sw\\.js/);
 });
 
 
