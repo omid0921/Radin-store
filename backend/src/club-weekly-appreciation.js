@@ -5,7 +5,7 @@ export function validateWeeklyAppreciation(input = {}) {
     throw Object.assign(new Error("برای معرفی هفتگی، تأیید رضایت انتشار نام نمایشی و مشارکت الزامی است."), { status: 403 });
   }
   const gift = String(input.giftDescription || "").trim();
-  if (gift && input.giftConfirmed !== true) {
+  if (gift && input.status !== "ARCHIVED" && input.giftConfirmed !== true) {
     throw Object.assign(new Error("برای ثبت هدیه، تأیید موجودی واقعی و بودجه الزامی است."), { status: 400 });
   }
   return true;
