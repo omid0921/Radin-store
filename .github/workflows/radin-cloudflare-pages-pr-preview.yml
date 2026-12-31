@@ -51,6 +51,7 @@ jobs:
           node --check Customer-pwa/account.js
           node --check backend/test/customer-pwa-checkout.test.js
           node --check backend/test/customer-order-history-pagination.test.js
+          node --check backend/test/pwa-integrity.test.js
 
       - name: Check Cloudflare preview credentials
         env:
