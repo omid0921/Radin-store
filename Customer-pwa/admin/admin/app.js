@@ -8537,47 +8537,24 @@ async function radinLabelDesignerPage() {
   root.innerHTML = `
     <section class="radin-suppliers radin-label-designer">
       <div class="radin-supplier-head">
-        <div>
-          <h2>طراحی و چاپ لیبل رادین</h2>
-          <p>ساخت لیبل اختصاصی با بارکد و QR برای کالاهای فروشگاه</p>
-        </div>
+        <div><h2>طراحی و چاپ لیبل رادین</h2><p>ساخت لیبل اختصاصی با بارکد و QR برای هر مدل و رنگ کالا</p></div>
         <button class="btn alt" id="labelRefresh">به‌روزرسانی کالاها</button>
       </div>
-
       <section class="radin-supplier-card">
         <h3>تنظیمات طراحی</h3>
         <div class="radin-label-controls">
-          <div>
-            <label>اندازه لیبل</label>
-            <select id="labelSize">
-              <option value="50x30">۵۰ × ۳۰ میلی‌متر</option>
-              <option value="60x40">۶۰ × ۴۰ میلی‌متر</option>
-              <option value="70x50">۷۰ × ۵۰ میلی‌متر</option>
-            </select>
-          </div>
-          <div>
-            <label>نمایش قیمت</label>
-            <select id="labelPrice">
-              <option value="yes">نمایش قیمت خرده</option>
-              <option value="no">بدون قیمت</option>
-            </select>
-          </div>
-          <div>
-            <label>جست‌وجوی کالا</label>
-            <input id="labelSearch" placeholder="نام کالا، شناسه یا بارکد">
-          </div>
+          <div><label>اندازه لیبل</label><select id="labelSize">
+            <option value="50x30">۵۰ × ۳۰ میلی‌متر</option><option value="60x40">۶۰ × ۴۰ میلی‌متر</option><option value="70x50">۷۰ × ۵۰ میلی‌متر</option>
+          </select></div>
+          <div><label>نمایش قیمت</label><select id="labelPrice"><option value="yes">نمایش قیمت خرده</option><option value="no">بدون قیمت</option></select></div>
+          <div><label>جست‌وجوی کالا</label><input id="labelSearch" placeholder="نام کالا، شناسه یا بارکد"></div>
         </div>
-        <p class="radin-supplier-hint">
-          ابتدا کالاها را انتخاب کن. کالاهای بدون کد را می‌توانی از همین صفحه کدگذاری کنی.
-        </p>
+        <p class="radin-supplier-hint">انتخاب‌ها هنگام جابه‌جایی صفحه حفظ می‌شوند؛ می‌توانی کالاها را از چند صفحه انتخاب و یک‌جا چاپ کنی.</p>
       </section>
-
       <section class="radin-supplier-card">
-        <div class="radin-label-list-head">
-          <h3>انتخاب کالاها</h3>
-          <button class="btn alt" id="labelSelectAll">انتخاب همه موارد نمایش‌داده‌شده</button>
-        </div>
+        <div class="radin-label-list-head"><h3>انتخاب کالاها</h3><button class="btn alt" id="labelSelectAll">انتخاب همه موارد این صفحه</button></div>
         <div id="labelProductsList">در حال دریافت کالاها...</div>
+        <nav id="labelPagination" class="radin-label-pagination" aria-label="صفحه‌های لیبل"></nav>
         <div class="radin-label-actions">
           <button class="btn" id="labelGenerateMissing">تولید کد برای کالاهای انتخاب‌شده</button>
           <button class="btn alt" id="labelPreview">ساخت پیش‌نمایش لیبل‌ها</button>
@@ -8585,271 +8562,118 @@ async function radinLabelDesignerPage() {
         </div>
         <p id="labelStatus" class="radin-supplier-hint"></p>
       </section>
+      <section class="radin-supplier-card"><h3>پیش‌نمایش لیبل‌ها</h3><div id="radinLabelSheet" class="radin-label-sheet"><p>پس از انتخاب کالا و ساخت پیش‌نمایش، لیبل‌ها اینجا نمایش داده می‌شوند.</p></div></section>
+    </section>`;
 
-      <section class="radin-supplier-card">
-        <h3>پیش‌نمایش لیبل</h3>
-        <div id="radinLabelSheet" class="radin-label-sheet">
-          <p>پس از انتخاب کالا و ساخت پیش‌نمایش، لیبل‌ها اینجا نمایش داده می‌شوند.</p>
-        </div>
-      </section>
-    </section>
-  `;
+  const list=root.querySelector("#labelProductsList"),sheet=root.querySelector("#radinLabelSheet");
+  const status=root.querySelector("#labelStatus"),search=root.querySelector("#labelSearch");
+  const paginationHost=root.querySelector("#labelPagination");
+  const PAGE_SIZE=50;
+  let products=[],page=1,pagination={page:1,pageSize:PAGE_SIZE,total:0,totalPages:1};
+  const selected=new Set(),selectedProducts=new Map();
+  const safe=value=>typeof esc==="function"?esc(String(value??"")):String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 
-  const list = root.querySelector("#labelProductsList");
-  const sheet = root.querySelector("#radinLabelSheet");
-  const status = root.querySelector("#labelStatus");
-  const search = root.querySelector("#labelSearch");
-
-  let products = [];
-  let selected = new Set();
-
-  const safe = value => typeof esc === "function"
-    ? esc(String(value ?? ""))
-    : String(value ?? "").replace(/[&<>"']/g, ch => ({
-        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-      }[ch]));
-
-  async function loadProducts(term = "") {
-    const data = await api(
-      "/admin/radin-codes" + (term ? "?search=" + encodeURIComponent(term) : "")
-    );
-
-    products = Array.isArray(data) ? data : (data.items || []);
-
-    const visibleIds = new Set(products.map(p => p.variantId));
-    selected = new Set([...selected].filter(id => visibleIds.has(id)));
-
-    list.innerHTML = products.length ? `
-      <div class="radin-supplier-table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>انتخاب</th>
-              <th>کالا</th>
-              <th>شناسه</th>
-              <th>وضعیت کد</th>
-              <th>موجودی</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${products.map(p => `
-              <tr>
-                <td>
-                  <input type="checkbox" data-label-select="${safe(p.variantId)}"
-                    ${selected.has(p.variantId) ? "checked" : ""}>
-                </td>
-                <td>${safe(p.productName)}<br><small>${safe(p.variantName)}</small></td>
-                <td dir="ltr">${safe(p.radinCode || "بدون شناسه")}</td>
-                <td>${p.radinCode && p.qrToken && p.radinBarcode
-                  ? "کدگذاری شده" : "نیازمند تولید کد"}</td>
-                <td>${Number(p.stockQuantity || 0).toLocaleString("fa-IR")}</td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      </div>
-    ` : "<p>کالایی پیدا نشد.</p>";
+  function updateSelectionStatus(){
+    status.textContent="تعداد تنوع‌های انتخاب‌شده برای چاپ: "+selected.size.toLocaleString("fa-IR");
   }
-
-  list.addEventListener("change", event => {
-    const checkbox = event.target.closest("[data-label-select]");
-    if (!checkbox) return;
-
-    if (checkbox.checked) selected.add(checkbox.dataset.labelSelect);
-    else selected.delete(checkbox.dataset.labelSelect);
-
-    status.textContent = "تعداد کالاهای انتخاب‌شده: " +
-      selected.size.toLocaleString("fa-IR");
+  async function loadProducts(term="",nextPage=1){
+    page=Math.max(1,nextPage);
+    const data=await api("/admin/radin-codes?"+new URLSearchParams({search:term,page:String(page),pageSize:String(PAGE_SIZE)}).toString());
+    products=Array.isArray(data)?data:(data.items||[]);
+    pagination=data.pagination||{page,pageSize:PAGE_SIZE,total:products.length,totalPages:1,hasPreviousPage:false,hasNextPage:false};
+    const visibleIds=new Set(products.map(p=>p.variantId));
+    for(const id of [...selected])if(!selectedProducts.has(id))selected.delete(id);
+    for(const p of products)if(selected.has(p.variantId))selectedProducts.set(p.variantId,p);
+    list.innerHTML=products.length?`
+      <div class="radin-supplier-table-wrap"><table><thead><tr><th>انتخاب</th><th>کالا و رنگ</th><th>شناسه رادین</th><th>وضعیت کد</th><th>موجودی</th></tr></thead><tbody>
+      ${products.map(p=>`<tr><td><input type="checkbox" data-label-select="${safe(p.variantId)}" ${selected.has(p.variantId)?"checked":""}></td>
+      <td>${safe(p.productName)}<br><small>${safe(p.variantName)}</small></td><td dir="ltr">${safe(p.radinCode||"بدون شناسه")}</td>
+      <td>${p.radinCode&&p.qrToken&&p.radinBarcode?"کدگذاری شده":"نیازمند تولید کد"}</td><td>${Number(p.stockQuantity||0).toLocaleString("fa-IR")}</td></tr>`).join("")}
+      </tbody></table></div>`:"<p>کالایی پیدا نشد.</p>";
+    paginationHost.innerHTML=`
+      <button class="btn alt" type="button" data-label-page="${page-1}" ${pagination.hasPreviousPage?"":"disabled"}>صفحه قبل</button>
+      <span>صفحه ${Number(pagination.page||page).toLocaleString("fa-IR")} از ${Math.max(1,Number(pagination.totalPages||1)).toLocaleString("fa-IR")} · ${Number(pagination.total||0).toLocaleString("fa-IR")} تنوع کالا</span>
+      <button class="btn alt" type="button" data-label-page="${page+1}" ${pagination.hasNextPage?"":"disabled"}>صفحه بعد</button>`;
+    updateSelectionStatus();
+  }
+  list.addEventListener("change",event=>{
+    const checkbox=event.target.closest("[data-label-select]");if(!checkbox)return;
+    const id=checkbox.dataset.labelSelect;
+    if(checkbox.checked){selected.add(id);const item=products.find(p=>p.variantId===id);if(item)selectedProducts.set(id,item);}
+    else{selected.delete(id);selectedProducts.delete(id);}
+    updateSelectionStatus();
   });
-
-  async function loadLibrary(url) {
-    const existing = document.querySelector(`script[data-radin-lib="${url}"]`);
-    if (existing && existing.dataset.loaded === "yes") return;
-
-    if (existing) {
-      await new Promise((resolve, reject) => {
-        existing.addEventListener("load", resolve, { once: true });
-        existing.addEventListener("error", reject, { once: true });
-      });
-      return;
-    }
-
-    await new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = url;
-      script.async = true;
-      script.dataset.radinLib = url;
-      script.onload = () => {
-        script.dataset.loaded = "yes";
-        resolve();
-      };
-      script.onerror = () => reject(new Error("بارگذاری کتابخانه طراحی ناموفق بود."));
-      document.head.appendChild(script);
-    });
+  paginationHost.addEventListener("click",async event=>{
+    const button=event.target.closest("[data-label-page]");if(!button||button.disabled)return;
+    try{await loadProducts(search.value.trim(),Number(button.dataset.labelPage));}
+    catch(error){alert(error.message||"دریافت صفحه ناموفق بود.");}
+  });
+  async function loadLibrary(url){
+    const existing=document.querySelector(`script[data-radin-lib="${url}"]`);
+    if(existing&&existing.dataset.loaded==="yes")return;
+    if(existing)await new Promise((resolve,reject)=>{existing.addEventListener("load",resolve,{once:true});existing.addEventListener("error",reject,{once:true});});
+    else await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=url;script.async=true;script.dataset.radinLib=url;script.onload=()=>{script.dataset.loaded="yes";resolve();};script.onerror=()=>reject(new Error("بارگذاری کتابخانه بارکد یا QR ناموفق بود."));document.head.appendChild(script);});
   }
-
-  async function renderLabels() {
-    if (!selected.size) {
-      alert("حداقل یک کالا انتخاب کن.");
-      return;
-    }
-
-    status.textContent = "در حال آماده‌سازی بارکد و QR...";
-
-    try {
-      await loadLibrary(
-        "https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"
-      );
-      await loadLibrary(
-        "https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"
-      );
-
-      if (typeof JsBarcode !== "function" || typeof QRCode !== "function") {
-        throw new Error("کتابخانه بارکد یا QR در دسترس نیست.");
-      }
-
-      const chosen = products.filter(p => selected.has(p.variantId));
-      const size = root.querySelector("#labelSize").value;
-      const priceMode = root.querySelector("#labelPrice").value;
-      const [width, height] = size.split("x");
-
-      sheet.style.setProperty("--label-w", width + "mm");
-      sheet.style.setProperty("--label-h", height + "mm");
-
-      sheet.innerHTML = chosen.map((p, index) => `
+  async function renderLabels(){
+    if(!selected.size)return alert("حداقل یک کالا انتخاب کن.");
+    status.textContent="در حال آماده‌سازی بارکد و QR...";
+    try{
+      await loadLibrary("https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js");
+      await loadLibrary("https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js");
+      if(typeof JsBarcode!=="function"||typeof QRCode!=="function")throw new Error("کتابخانه بارکد یا QR در دسترس نیست.");
+      const chosen=[...selected].map(id=>selectedProducts.get(id)).filter(Boolean);
+      if(!chosen.length)throw new Error("اطلاعات کالاهای انتخاب‌شده در دسترس نیست؛ فهرست را تازه‌سازی کن.");
+      const [width,height]=root.querySelector("#labelSize").value.split("x");
+      const priceMode=root.querySelector("#labelPrice").value;
+      sheet.style.setProperty("--label-w",width+"mm");sheet.style.setProperty("--label-h",height+"mm");
+      sheet.innerHTML=chosen.map((p,index)=>`
         <article class="radin-print-label" data-label-index="${index}">
-          <header>
-            <strong>رادین</strong>
-            <span>انتخاب هوشمندانه، خرید مطمئن</span>
-          </header>
-          <div class="radin-label-product">${safe(p.productName)}</div>
-          <div class="radin-label-variant">${safe(p.variantName)}</div>
-          <div class="radin-label-code" dir="ltr">${safe(p.radinCode)}</div>
-          <svg class="radin-barcode"></svg>
-          <div class="radin-label-qr-row">
-            <div class="radin-qr"></div>
-            <div class="radin-label-details">
-              ${priceMode === "yes"
-                ? `<strong>${Number(p.retailPrice || 0).toLocaleString("fa-IR")} تومان</strong>`
-                : ""}
-              <small>موجودی: ${Number(p.stockQuantity || 0).toLocaleString("fa-IR")}</small>
-            </div>
-          </div>
-        </article>
-      `).join("");
-
-      chosen.forEach((p, index) => {
-        const label = sheet.querySelector(`[data-label-index="${index}"]`);
-        const barcode = label.querySelector(".radin-barcode");
-        const qr = label.querySelector(".radin-qr");
-
-        JsBarcode(barcode, p.radinBarcode, {
-          format: "CODE128",
-          lineColor: "#111111",
-          width: 1.5,
-          height: 34,
-          displayValue: true,
-          fontSize: 10,
-          margin: 2
-        });
-
-        const qrUrl = p.qrUrl ||
-          ("https://radin-store.onrender.com/public/radin/" + p.qrToken);
-
-        new QRCode(qr, {
-          text: qrUrl,
-          width: 64,
-          height: 64,
-          colorDark: "#111111",
-          colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.M
-        });
+          <header><strong>رادین</strong><span>انتخاب هوشمندانه، خرید مطمئن</span></header>
+          <div class="radin-label-product">${safe(p.productName)}</div><div class="radin-label-variant">${safe(p.variantName)}</div>
+          <div class="radin-label-code" dir="ltr">${safe(p.radinCode)}</div><svg class="radin-barcode"></svg>
+          <div class="radin-label-qr-row"><div class="radin-qr"></div><div class="radin-label-details">
+          ${priceMode==="yes"?`<strong>${Number(p.retailPrice||0).toLocaleString("fa-IR")} تومان</strong>`:""}
+          <small>موجودی: ${Number(p.stockQuantity||0).toLocaleString("fa-IR")}</small></div></div>
+        </article>`).join("");
+      chosen.forEach((p,index)=>{
+        const label=sheet.querySelector(`[data-label-index="${index}"]`);
+        JsBarcode(label.querySelector(".radin-barcode"),p.radinBarcode,{format:"CODE128",lineColor:"#111111",width:1.5,height:34,displayValue:true,fontSize:10,margin:2});
+        const qrUrl=p.qrUrl||("https://radin-store.onrender.com/public/radin/"+p.qrToken);
+        new QRCode(label.querySelector(".radin-qr"),{text:qrUrl,width:64,height:64,colorDark:"#111111",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
       });
-
-      status.textContent = chosen.length.toLocaleString("fa-IR") +
-        " لیبل آماده شد. پیش‌نمایش را بررسی کن.";
-    } catch (error) {
-      status.textContent = error.message || "ساخت لیبل ناموفق بود.";
-      alert(status.textContent);
-    }
+      status.textContent=chosen.length.toLocaleString("fa-IR")+" لیبل از تمام صفحه‌های انتخاب‌شده آماده شد.";
+    }catch(error){status.textContent=error.message||"ساخت لیبل ناموفق بود.";alert(status.textContent);}
   }
-
-  root.querySelector("#labelGenerateMissing").addEventListener("click", async () => {
-    if (!selected.size) return alert("ابتدا کالاها را انتخاب کن.");
-
-    const missing = products.filter(p =>
-      selected.has(p.variantId) &&
-      (!p.radinCode || !p.radinBarcode || !p.qrToken)
-    );
-
-    if (!missing.length) {
-      return alert("تمام کالاهای انتخاب‌شده کد اختصاصی دارند.");
-    }
-
-    if (!confirm("برای " + missing.length +
-      " تنوع کالا شناسه، بارکد و QR تولید شود؟")) return;
-
-    let done = 0;
-    for (const p of missing) {
-      try {
-        await api(`/admin/variants/${encodeURIComponent(p.variantId)}/radin-codes`, {
-          method: "POST",
-          body: JSON.stringify({})
-        });
-        done++;
-      } catch (error) {
-        alert("تولید کد برای " + p.productName + " ناموفق بود: " +
-          (error.message || "خطا"));
-      }
-    }
-
-    await loadProducts(search.value.trim());
-    status.textContent = done.toLocaleString("fa-IR") +
-      " مورد کدگذاری شد. حالا پیش‌نمایش را بساز.";
+  root.querySelector("#labelGenerateMissing").addEventListener("click",async()=>{
+    if(!selected.size)return alert("ابتدا کالاها را انتخاب کن.");
+    const missing=[...selected].map(id=>selectedProducts.get(id)).filter(p=>p&&(!p.radinCode||!p.radinBarcode||!p.qrToken));
+    if(!missing.length)return alert("تمام کالاهای انتخاب‌شده کد اختصاصی دارند.");
+    if(!confirm("برای "+missing.length+" تنوع کالا شناسه، بارکد و QR تولید شود؟"))return;
+    let done=0,failed=0;
+    for(const p of missing){try{await api(`/admin/variants/${encodeURIComponent(p.variantId)}/radin-codes`,{method:"POST",body:JSON.stringify({})});done++;}catch(error){failed++;}}
+    await loadProducts(search.value.trim(),page);
+    status.textContent=done.toLocaleString("fa-IR")+" مورد کدگذاری شد"+(failed?"؛ "+failed.toLocaleString("fa-IR")+" مورد ناموفق بود.":"؛ پیش‌نمایش را دوباره بساز.");
   });
-
-  root.querySelector("#labelPreview").addEventListener("click", renderLabels);
-
-  root.querySelector("#labelSelectAll").addEventListener("click", () => {
-    products.forEach(p => selected.add(p.variantId));
-    list.querySelectorAll("[data-label-select]").forEach(el => el.checked = true);
-    status.textContent = selected.size.toLocaleString("fa-IR") +
-      " کالا انتخاب شد.";
+  root.querySelector("#labelPreview").addEventListener("click",renderLabels);
+  root.querySelector("#labelSelectAll").addEventListener("click",()=>{
+    products.forEach(p=>{selected.add(p.variantId);selectedProducts.set(p.variantId,p);});
+    list.querySelectorAll("[data-label-select]").forEach(el=>el.checked=true);updateSelectionStatus();
   });
-
-  root.querySelector("#labelPrint").addEventListener("click", () => {
-    if (!sheet.querySelector(".radin-print-label")) {
-      return alert("ابتدا پیش‌نمایش لیبل‌ها را بساز.");
-    }
-
-    document.body.classList.add("radin-printing");
-    window.print();
-    setTimeout(() => document.body.classList.remove("radin-printing"), 1200);
+  root.querySelector("#labelPrint").addEventListener("click",()=>{
+    if(!sheet.querySelector(".radin-print-label"))return alert("ابتدا پیش‌نمایش لیبل‌ها را بساز.");
+    document.body.classList.add("radin-printing");window.print();setTimeout(()=>document.body.classList.remove("radin-printing"),1200);
   });
-
-  search.addEventListener("input", async event => {
-    try {
-      await loadProducts(event.target.value.trim());
-    } catch (error) {
-      list.textContent = error.message || "جست‌وجو ناموفق بود.";
-    }
+  search.addEventListener("input",async()=>{
+    try{await loadProducts(search.value.trim(),1);}
+    catch(error){list.textContent=error.message||"جست‌وجو ناموفق بود.";}
   });
-
-  root.querySelector("#labelRefresh").addEventListener("click", async () => {
-    try {
-      await loadProducts(search.value.trim());
-    } catch (error) {
-      alert(error.message || "به‌روزرسانی ناموفق بود.");
-    }
+  root.querySelector("#labelRefresh").addEventListener("click",async()=>{
+    try{await loadProducts(search.value.trim(),page);}
+    catch(error){alert(error.message||"به‌روزرسانی ناموفق بود.");}
   });
-
-  try {
-    await loadProducts();
-  } catch (error) {
-    list.textContent = error.message || "دریافت کالاها ناموفق بود.";
-  }
+  try{await loadProducts();}
+  catch(error){list.textContent=error.message||"دریافت کالاها ناموفق بود.";}
 }
-
 // ================= END RADIN LABEL DESIGNER =================
 
 
