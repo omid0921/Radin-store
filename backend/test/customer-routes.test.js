@@ -446,7 +446,7 @@ test("club poll edits and votes share a PostgreSQL transaction lock", () => {
   const voteStart = routes.indexOf('router.post("/club/polls/:id/vote"');
   const voteEnd = routes.indexOf("// Verified product reviews", voteStart);
   const voteRoute = routes.slice(voteStart, voteEnd);
-  const lock = /pg_advisory_xact_lock\\(hashtext\\(\\$\\{req\\.params\\.id\\}\\), hashtext\\('radin-club-poll'\\)\\) IS NULL AS lock_result_is_null/;
+  const lock = /pg_advisory_xact_lock\(hashtext\(\$\{req\.params\.id\}\), hashtext\('radin-club-poll'\)\) IS NULL AS lock_result_is_null/;
 
   assert.ok(adminStart >= 0 && adminEnd > adminStart);
   assert.ok(voteStart >= 0 && voteEnd > voteStart);
