@@ -740,5 +740,5 @@ test("Radin live pulse rotates eligible real destinations on a configurable ten-
   assert.ok(schema.includes("livePulseBasketsPerDay"));
   assert.ok(styles.includes(".radin-pulse-card"));
   assert.ok(styles.includes(".radin-pulse-dialog"));
-  assert.ok(worker.includes("radin-customer-v166-club-photo-fallbacks"));
+  assert.ok(worker.includes("radin-customer-v167-live-pulse-product-detail"));
 });
