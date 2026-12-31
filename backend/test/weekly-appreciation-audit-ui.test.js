@@ -6,6 +6,8 @@ const root = new URL("../../", import.meta.url);
 const server = readFileSync(new URL("backend/src/server.js", root), "utf8");
 const schema = readFileSync(new URL("backend/prisma/schema.prisma", root), "utf8");
 const admin = readFileSync(new URL("Customer-pwa/admin/admin/app.js", root), "utf8");
+const migration = readFileSync(new URL("backend/prisma/migrations/20261231010000_club_moderation_audit/migration.sql", root), "utf8");
+const customerRoutes = readFileSync(new URL("backend/src/customer-routes.js", root), "utf8");
 
 test("weekly moderation audit is additive and linked to the content and owner", () => {
   assert.match(schema, /model ClubModerationAudit\s*\{/);
@@ -30,4 +32,20 @@ test("weekly appreciation admin can inspect who confirmed consent and gift check
   assert.match(admin, /entry\.consentConfirmed/);
   assert.match(admin, /entry\.giftConfirmed/);
   assert.match(admin, /entry\.giftDescription/);
+});
+
+
+test("weekly moderation audit records cannot be detached by deleting content or staff", () => {
+  assert.match(migration, /ClubModerationAudit_contentId_fkey[\\s\\S]*?ON DELETE RESTRICT/);
+  assert.match(migration, /ClubModerationAudit_staffId_fkey[\\s\\S]*?ON DELETE RESTRICT/);
+});
+
+test("weekly moderation audit is owner-only and is not exposed by public club content", () => {
+  assert.match(server, /app\\.get\\("\\/admin\\/club\\/content\\/:id\\/audit", requireAuth, allowRoles\\("OWNER"\\)/);
+  assert.doesNotMatch(server, /app\\.(?:post|put|patch|delete)\\("\\/admin\\/club\\/content\\/:id\\/audit/);
+  const publicStart = customerRoutes.indexOf('router.get("/club/content"');
+  const publicEnd = customerRoutes.indexOf('router.get("/club/referrals/me"', publicStart);
+  const publicRoute = customerRoutes.slice(publicStart, publicEnd);
+  assert.ok(publicStart >= 0 && publicEnd > publicStart);
+  assert.doesNotMatch(publicRoute, /clubModerationAudit|consentConfirmed|giftConfirmed|staffId/);
 });
