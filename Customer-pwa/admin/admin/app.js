@@ -1284,7 +1284,7 @@ ${(p.variants||[]).map(v=>`
 <div class="image-editor" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">
  <section class="product-image-entry">
   <h3>عکس اصلی محصول</h3>
-  ${p.imageUrl ? `<img data-product-image data-url="${esc(p.imageUrl)}" src="${esc(p.imageUrl)}" alt="${esc(p.name)}" style="width:100%;max-width:220px;height:180px;object-fit:contain;background:#fff;border-radius:10px;display:block;margin:8px 0" loading="lazy"><button type="button" class="btn alt" data-delete-image="${esc(p.id)}" data-image-url="${esc(p.imageUrl)}">حذف عکس اصلی</button>` : '<p class="muted">عکس اصلی هنوز ثبت نشده است.</p>'}
+  ${p.imageUrl ? `<img data-product-image data-url="${esc(p.imageUrl)}" src="${esc(p.imageUrl)}" alt="${esc(p.name)}" style="width:100%;max-width:220px;height:180px;object-fit:contain;background:#fff;border-radius:10px;display:block;margin:8px 0" loading="lazy"><button type="button" class="btn alt" data-delete-image="${esc(p.id)}" data-image-url="${esc(p.imageUrl)}">حذف از محصول</button>` : '<p class="muted">عکس اصلی هنوز ثبت نشده است.</p>'}
   <label class="field">انتخاب یا جایگزینی عکس اصلی<input type="file" accept="image/jpeg,image/png,image/webp" data-main-image-file></label>
   <button type="button" class="btn" data-upload-main-image="${esc(p.id)}">ذخیره عکس اصلی</button>
   <label class="field">یا نشانی اینترنتی عکس اصلی<input type="url" data-main-image-url value="${esc(p.imageUrl||"")}" placeholder="https://..."></label>
@@ -1293,7 +1293,7 @@ ${(p.variants||[]).map(v=>`
  <section class="product-image-entry">
   <h3>گالری تصاویر تکمیلی (${(p.images||[]).length}/۴)</h3>
   <div class="product-image-list">
-   ${(p.images||[]).map((url,index)=>`<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0"><strong>عکس گالری ${index+1}</strong><img data-product-image data-url="${esc(url)}" src="${esc(url)}" alt="${esc(p.name)}" style="width:100%;max-width:180px;height:130px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:8px 0" loading="lazy"><button type="button" class="btn alt" data-move-gallery="${esc(p.id)}" data-gallery-index="${index}" data-direction="up" ${index===0?"disabled":""}>↑ جابه‌جایی به بالا</button><button type="button" class="btn alt" data-move-gallery="${esc(p.id)}" data-gallery-index="${index}" data-direction="down" ${index===(p.images||[]).length-1?"disabled":""}>↓ جابه‌جایی به پایین</button><button type="button" class="btn alt" data-set-main-image="${esc(p.id)}" data-image-url="${esc(url)}">انتقال به عکس اصلی</button><button type="button" class="btn alt" data-delete-image="${esc(p.id)}" data-image-url="${esc(url)}">حذف از گالری</button></div>`).join("")}
+   ${(p.images||[]).map((url,index)=>`<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0"><strong>عکس گالری ${index+1}</strong><img data-product-image data-url="${esc(url)}" src="${esc(url)}" alt="${esc(p.name)}" style="width:100%;max-width:180px;height:130px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:8px 0" loading="lazy"><button type="button" class="btn alt" data-move-gallery="${esc(p.id)}" data-gallery-index="${index}" data-direction="up" ${index===0?"disabled":""}>↑ جابه‌جایی به بالا</button><button type="button" class="btn alt" data-move-gallery="${esc(p.id)}" data-gallery-index="${index}" data-direction="down" ${index===(p.images||[]).length-1?"disabled":""}>↓ جابه‌جایی به پایین</button><button type="button" class="btn alt" data-set-main-image="${esc(p.id)}" data-image-url="${esc(url)}">انتقال به عکس اصلی</button><button type="button" class="btn alt" data-delete-image="${esc(p.id)}" data-image-url="${esc(url)}">حذف از محصول</button></div>`).join("")}
   </div>
   <label class="field">افزودن عکس به گالری (حداکثر ۴ عکس)<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-gallery-image-files></label>
   <button type="button" class="btn" data-upload-gallery-images="${esc(p.id)}">افزودن به گالری</button>
@@ -1562,7 +1562,7 @@ if(deleteButton){
  const item=deleteButton.closest(".item");
  const message=item.querySelector("[data-image-message]");
  const imageUrl=deleteButton.dataset.imageUrl;
- if(!confirm("این عکس از محصول حذف شود؟ در صورت استفاده محصول دیگری، فایل اصلی آن محفوظ می‌ماند."))return;
+ if(!confirm("این عکس از محصول جدا شود؟ اگر محصول دیگری از آن استفاده کند، فایل اصلی محفوظ می‌ماند. فایل‌های قدیمی داخل مخزن ثابت سایت نیز برای جلوگیری از انتشار ناخواسته حذف نمی‌شوند."))return;
  deleteButton.disabled=true;
  message.textContent="در حال حذف عکس...";
  try{
