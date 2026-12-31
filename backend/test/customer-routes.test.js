@@ -500,3 +500,26 @@ test("club contest edits and customer answers share a PostgreSQL transaction loc
   assert.ok(adminContest.includes('isolationLevel: "Serializable"'));
   assert.ok(answerRoute.includes('isolationLevel: "Serializable"'));
 });
+
+
+test("club product review and feedback updates reject stale writes and require current public consent", () => {
+  const reviewStart = server.indexOf('app.patch("/admin/product-reviews/:id"');
+  const feedbackStart = server.indexOf('app.patch("/admin/club/feedback/:id"');
+  const pollsStart = server.indexOf('app.get("/admin/club/polls"', feedbackStart);
+  const review = server.slice(reviewStart, server.indexOf('app.get("/admin/club/feedback"', reviewStart));
+  const feedback = server.slice(feedbackStart, pollsStart);
+
+  assert.ok(reviewStart >= 0 && feedbackStart >= 0 && pollsStart > feedbackStart);
+  assert.ok(review.includes('updateMany({'));
+  assert.ok(review.includes('updatedAt: current.updatedAt'));
+  assert.ok(review.includes('changed.count !== 1'));
+  assert.ok(review.includes('status: 409'));
+  assert.ok(review.includes('findUnique({ where: { id: current.id } })'));
+
+  assert.ok(feedback.includes('updatedAt: current.updatedAt'));
+  assert.ok(feedback.includes('if (req.body.publicApproved === true) where.wantsPublic = true;'));
+  assert.ok(feedback.includes('updateMany({ where, data })'));
+  assert.ok(feedback.includes('changed.count !== 1'));
+  assert.ok(feedback.includes('status: 409'));
+  assert.ok(feedback.includes('findUnique({ where: { id: current.id } })'));
+});
