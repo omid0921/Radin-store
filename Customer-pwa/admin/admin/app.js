@@ -5136,7 +5136,7 @@ async function ordersPage(page=1){
       روش پرداخت: ${esc(methodLabels[o.paymentMethod]||"نامشخص")}<br>
       نوع قیمت‌گذاری: ${esc(pricingLabels[o.pricingType]||"نامشخص")}<br>
       وضعیت اعتبار: ${esc(creditLabels[o.creditStatus]||"نامشخص")}<br>
-      ${o.pricingType==="RETAIL_CREDIT"?`پیش‌پرداخت ۳۳٪: ${money(o.downPaymentAmount||"0")} تومان<br>مبلغ چک: ${money(o.chequeAmount||"0")} تومان<br>سررسید چک: ${o.chequeDueDate?esc(new Date(o.chequeDueDate).toLocaleDateString("fa-IR")):"هنوز تعیین نشده"}<br>یادداشت بررسی: ${esc(o.creditReviewNote||"ثبت نشده")}<br>`:""}
+      ${o.pricingType==="RETAIL_CREDIT"?`پیش‌پرداخت ۳۳٪: ${money(o.downPaymentAmount||"0")} تومان<br>مبلغ چک: ${money(o.chequeAmount||"0")} تومان<br>سررسید چک: ${o.chequeDueDate?esc(new Date(o.chequeDueDate).toLocaleDateString("fa-IR")):"هنوز تعیین نشده"}<br>${currentStaff?.role !== "SELLER" ? "یادداشت بررسی: " + esc(o.creditReviewNote||"ثبت نشده") + "<br>" : ""}`:""}
       ${o.pricingType==="WHOLESALE_CHEQUE"?`مدت محاسبه چک: ${quantity(o.chequeMonths||0)} ماه<br>مبلغ چک: ${money(o.chequeAmount||"0")} تومان<br>`:""}
       ${chequeAlert}
       مبلغ کل: ${money(o.totalAmount)}
