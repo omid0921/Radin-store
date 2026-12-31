@@ -173,3 +173,12 @@ The first source-level audit confirms that the current visual gap is structural,
 - PR #288 latest tested head: `e08961aa1b158278339ef81542c9874bd1ca2b0e`. Linux compatibility run `52840204546` succeeded: 520 tests passed, 0 failed; fresh-database migration job succeeded; isolated preview succeeded. Its latest additions forward country/city only from Cloudflare `request.cf`, not browser-supplied headers.
 - PR #281 and PR #288 remain open and unmerged. PR #283 (invoice QR/signature) remains open and unmerged. No production Pages deployment, Render deployment, live migration, accounting change, or live database modification has occurred.
 - Remaining before any release: user visual review of the previews; test the complete customer and admin journeys in a separate backend environment; integrate the independent analytics/reactions and invoice branches with the final design branch; verify invoice signing secret handling; then seek explicit release approval.
+
+
+### 2026-12-31 implementation update — storefront visual consolidation and campaign structure
+
+- Identified the additional `radin-2026-experience-layer.css` as a conflicting last-loaded overlay: it reintroduced green-tinted gradients, oversized rounded panels and a tall full-bleed hero after the consolidated editorial stylesheet. Removed its HTML reference rather than layering more overrides on top.
+- Moved the category-heading shortcut and direct category-home button styles into `radin-2026-photo-editorial.css` so both navigation improvements remain intact without the conflicting stylesheet.
+- Added a genuine split editorial campaign composition: product photography occupies a dedicated image pane and campaign copy/actions sit in a clean cream-white panel; mobile uses a deliberate stacked image-and-copy layout. Header markup and its recently stabilized placement were not changed.
+- Refreshed the PWA shell/runtime cache identifiers and versioned stylesheet URL to `v157` so the preview does not reuse an older cached layout.
+- Static checks: CSS braces balanced; old overlay no longer linked; category shortcut styles retained in the consolidated stylesheet. Automated tests and isolated preview deployment are pending for this commit. This is not yet user-approved visual QA and remains isolated from production.
