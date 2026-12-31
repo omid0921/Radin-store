@@ -591,6 +591,36 @@ function renderCustomBasketBuilder(){
  (details.length?'<div class="custom-basket-selected">'+details.map(item=>'<div class="custom-basket-row"><div><strong>'+escapeHtml(item.title)+'</strong><small>'+money(item.price)+' برای هر عدد</small></div><div class="qty"><button type="button" data-custom-dec="'+escapeHtml(item.variantId)+'" '+(item.quantity<=1?'disabled':'')+'>−</button><span>'+moneyCount(item.quantity)+'</span><button type="button" data-custom-inc="'+escapeHtml(item.variantId)+'" '+(item.quantity>=Math.min(10,item.stock)?'disabled':'')+'>+</button><button type="button" data-custom-remove="'+escapeHtml(item.variantId)+'">حذف</button></div></div>').join('')+'</div>':'<p class="muted">از کارت کالاها، گزینه «انتخاب سبدی» را بزن تا مدل‌ها اینجا اضافه شوند.</p>')+
  '<div class="custom-basket-footer"><span>تخفیف نهایی بر اساس سود واقعی و در سرور محاسبه می‌شود؛ قیمت این بخش فعلاً برآوردی است.</span><button type="button" class="add" data-custom-add-cart '+(selected.length<5?'disabled':'')+'>افزودن سبد انتخابی به سبد خرید</button></div>';
 }
+const comboBasketPhotoUsage=new Set();
+function comboBasketPhotoOptions(name,preferred=''){
+ const value=String(name||'');
+ const family=/شارژ|کابل|پاور|باتری|آداپتور/.test(value)
+  ?['https://images.pexels.com/photos/4072683/pexels-photo-4072683.jpeg?auto=compress&cs=tinysrgb&w=900','https://images.pexels.com/photos/994870/pexels-photo-994870.jpeg?auto=compress&cs=tinysrgb&w=900']
+  :/هندزفری|هدفون|اسپیکر|صدا|ایرپاد/.test(value)
+   ?['https://images.pexels.com/photos/8420319/pexels-photo-8420319.jpeg?auto=compress&cs=tinysrgb&w=900','https://images.pexels.com/photos/5208781/pexels-photo-5208781.jpeg?auto=compress&cs=tinysrgb&w=900']
+   :/کامپیوتر|کیبورد|ماوس|موس|لپ.?تاپ/.test(value)
+    ?['https://images.pexels.com/photos/15372902/pexels-photo-15372902.jpeg?auto=compress&cs=tinysrgb&w=900','https://images.pexels.com/photos/30469969/pexels-photo-30469969.jpeg?auto=compress&cs=tinysrgb&w=900']
+    :/کنسول|بازی|دسته/.test(value)
+     ?['https://images.pexels.com/photos/12718841/pexels-photo-12718841.jpeg?auto=compress&cs=tinysrgb&w=900','https://images.pexels.com/photos/4004228/pexels-photo-4004228.jpeg?auto=compress&cs=tinysrgb&w=900']
+     :['https://images.pexels.com/photos/6927559/pexels-photo-6927559.jpeg?auto=compress&cs=tinysrgb&w=900','https://images.pexels.com/photos/4032362/pexels-photo-4032362.jpeg?auto=compress&cs=tinysrgb&w=900'];
+ return [...new Set([categoryPhoto(value),preferred,...family,
+  'https://images.pexels.com/photos/994870/pexels-photo-994870.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'https://images.pexels.com/photos/5208781/pexels-photo-5208781.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'https://images.pexels.com/photos/8420319/pexels-photo-8420319.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'https://images.pexels.com/photos/15372902/pexels-photo-15372902.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'https://images.pexels.com/photos/30469969/pexels-photo-30469969.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'https://images.pexels.com/photos/12718841/pexels-photo-12718841.jpeg?auto=compress&cs=tinysrgb&w=900'
+ ].filter(url=>typeof url==='string'&&url.trim()))];
+}
+function resolveComboBasketPhoto(name,preferred=''){
+ const candidates=comboBasketPhotoOptions(name,preferred);
+ const available=candidates.filter(url=>!comboBasketPhotoUsage.has(url));
+ const source=available[0]||candidates[0]||'';
+ const fallback=available[1]||'';
+ if(source)comboBasketPhotoUsage.add(source);
+ if(fallback)comboBasketPhotoUsage.add(fallback);
+ return {source,fallback};
+}
 function renderComboBasketImage(b){
  const components=Array.isArray(b.items)?b.items:[];
  if(components.length){
@@ -599,16 +629,18 @@ function renderComboBasketImage(b){
    const name=String(item.productName||'کالای سبد');
    const variant=String(item.variantTitle||'');
    const alt=name+(variant?'، '+variant:'');
-   const photo=item.imageUrl
-    ?'<img src="'+escapeHtml(item.imageUrl)+'" alt="'+escapeHtml(alt)+'" loading="lazy" decoding="async">'
-    :'<span class="combo-basket-tile-placeholder" aria-hidden="true">🛍️</span>';
+   const photoData=resolveComboBasketPhoto(name,item.imageUrl);
+   const photo=photoData.source
+    ?'<img src="'+escapeHtml(photoData.source)+'" data-fallback="'+escapeHtml(photoData.fallback)+'" alt="'+escapeHtml(alt)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fallbackUsed&&this.dataset.fallback){this.dataset.fallbackUsed=\'1\';this.src=this.dataset.fallback}else{this.remove();this.parentNode.textContent=\'تصویر در دسترس نیست\'}">'
+    :'<span class="combo-basket-tile-placeholder" aria-hidden="true">تصویر کالا</span>';
    return '<div class="combo-basket-image-tile"><div class="combo-basket-tile-photo">'+photo+'</div><span class="combo-basket-tile-name">'+escapeHtml(name)+'</span><small>× '+moneyCount(item.quantity)+'</small></div>';
   }).join('');
-  return '<div class="combo-basket-image-grid '+layoutClass+'" aria-label="تصویر ترکیبی اقلام سبد '+escapeHtml(b.title)+'">'+tiles+'</div>';
+  return '<div class="combo-basket-image-grid '+layoutClass+'" aria-label="تصاویر واقعی و متمایز اقلام سبد '+escapeHtml(b.title)+'">'+tiles+'</div>';
  }
- return b.imageUrl
-  ?'<img class="product-image combo-basket-image" src="'+escapeHtml(b.imageUrl)+'" alt="'+escapeHtml(b.title)+'" loading="lazy" decoding="async">'
-  :'<div class="combo-basket-image-placeholder">🛍️</div>';
+ const photoData=resolveComboBasketPhoto(b.title,b.imageUrl);
+ return photoData.source
+  ?'<img class="product-image combo-basket-image" src="'+escapeHtml(photoData.source)+'" data-fallback="'+escapeHtml(photoData.fallback)+'" alt="'+escapeHtml(b.title)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fallbackUsed&&this.dataset.fallback){this.dataset.fallbackUsed=\'1\';this.src=this.dataset.fallback}else{this.remove()}">'
+  :'<div class="combo-basket-image-placeholder">تصویر سبد</div>';
 }
 
 
@@ -668,6 +700,7 @@ function renderComboBasketCard(b){
 }
 function renderComboBaskets(){
  const host=document.getElementById('comboBaskets');if(!host)return;
+ comboBasketPhotoUsage.clear();
  const rows=state.comboBaskets.filter(b=>Number(b.availableQuantity)>0&&Number(b.finalPrice)>0);
  const folders=Array.isArray(state.comboBasketFolders)?state.comboBasketFolders:[];
  const collections=[
@@ -941,13 +974,21 @@ if(voiceSearchButton){
  const searchInput=$('#search');
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  let voiceRecognition=null;
+ let voiceFallbackMode=!SpeechRecognition;
+ const fallbackMessage='سرویس گفتار مرورگر در دسترس نیست. برای ادامه، میکروفون صفحه‌کلید گوشی را بزن؛ جست‌وجوی نوشتاری هم فعاله.';
  const setVoiceState=(state,message)=>{
   voiceSearchButton.classList.toggle('is-listening',state==='listening');
+  voiceSearchButton.classList.toggle('is-fallback',voiceFallbackMode);
   voiceSearchButton.disabled=state==='listening';
   voiceSearchButton.setAttribute('aria-pressed',state==='listening'?'true':'false');
-  voiceSearchButton.querySelector('span').textContent=state==='listening'?'در حال شنیدن…':'جست‌وجوی صوتی';
-  voiceSearchButton.setAttribute('aria-label',state==='listening'?'میکروفون فعال است':'شروع جست‌وجوی صوتی');
+  voiceSearchButton.querySelector('span').textContent=state==='listening'?'در حال شنیدن…':voiceFallbackMode?'میکروفون صفحه‌کلید':'جست‌وجو با صدا';
+  voiceSearchButton.setAttribute('aria-label',state==='listening'?'میکروفون فعال است':voiceFallbackMode?'استفاده از میکروفون صفحه‌کلید گوشی':'شروع جست‌وجوی صوتی');
   voiceSearchStatus.textContent=message;
+ };
+ const focusKeyboardVoice=()=>{
+  voiceFallbackMode=true;
+  setVoiceState('fallback',fallbackMessage);
+  searchInput.focus();
  };
  const applyVoiceTranscript=(transcript,isFinal)=>{
   const clean=transcript.trim();
@@ -957,12 +998,12 @@ if(voiceSearchButton){
   setVoiceState('listening',isFinal?'عبارت کامل شد؛ نتایج جست‌وجو به‌روز شد.':'در حال تشخیص گفتار و جست‌وجوی زنده…');
  };
  if(!SpeechRecognition){
-  voiceSearchButton.addEventListener('click',()=>{
-   setVoiceState('unsupported','جست‌وجوی صوتی در این مرورگر در دسترس نیست؛ می‌توانی عبارت را تایپ کنی.');
-  });
-  voiceSearchButton.title='جست‌وجوی صوتی در این مرورگر پشتیبانی نمی‌شود';
+  voiceSearchButton.addEventListener('click',focusKeyboardVoice);
+  voiceSearchButton.title='استفاده از میکروفون صفحه‌کلید گوشی';
+  setVoiceState('fallback',fallbackMessage);
  }else{
   voiceSearchButton.addEventListener('click',()=>{
+   if(voiceFallbackMode){searchInput.focus();setVoiceState('fallback',fallbackMessage);return;}
    if(voiceRecognition)return;
    const recognition=new SpeechRecognition();
    voiceRecognition=recognition;
@@ -985,27 +1026,28 @@ if(voiceSearchButton){
    recognition.onerror=event=>{
     const messages={
      'not-allowed':'اجازهٔ میکروفون داده نشد؛ دسترسی میکروفون مرورگر را بررسی کن.',
-     'service-not-allowed':'سرویس تشخیص گفتار در دسترس نیست.',
+     'service-not-allowed':fallbackMessage,
      'no-speech':'صدایی دریافت نشد؛ دوباره امتحان کن.',
      'audio-capture':'میکروفون در دسترس نیست؛ اتصال آن را بررسی کن.',
-     'network':'ارتباط سرویس تشخیص گفتار برقرار نشد؛ جست‌وجوی نوشتاری همچنان فعاله.'
+     'network':fallbackMessage
     };
-    setVoiceState('error',messages[event.error]||'تشخیص صدا انجام نشد؛ دوباره تلاش کن یا عبارت را تایپ کن.');
+    if(event.error==='network'||event.error==='service-not-allowed'){
+     voiceFallbackMode=true;
+     setVoiceState('fallback',messages[event.error]);
+    }else{
+     setVoiceState('error',messages[event.error]||'تشخیص صدا انجام نشد؛ دوباره تلاش کن یا عبارت را تایپ کن.');
+    }
    };
    recognition.onend=()=>{
     voiceRecognition=null;
     voiceSearchButton.disabled=false;
     voiceSearchButton.classList.remove('is-listening');
     voiceSearchButton.setAttribute('aria-pressed','false');
-    voiceSearchButton.querySelector('span').textContent='جست‌وجوی صوتی';
-    voiceSearchButton.setAttribute('aria-label','شروع جست‌وجوی صوتی');
+    voiceSearchButton.querySelector('span').textContent=voiceFallbackMode?'میکروفون صفحه‌کلید':'جست‌وجو با صدا';
+    voiceSearchButton.setAttribute('aria-label',voiceFallbackMode?'استفاده از میکروفون صفحه‌کلید گوشی':'شروع جست‌وجوی صوتی');
    };
    try{recognition.start();}
-   catch(error){
-    voiceRecognition=null;
-    setVoiceState('error','شروع میکروفون ممکن نشد؛ دوباره تلاش کن.');
-    voiceSearchButton.disabled=false;
-   }
+   catch(error){voiceRecognition=null;focusKeyboardVoice();}
   });
  }
 }
