@@ -203,7 +203,7 @@ test("Radin live monitor uses editorial content imagery with a local visual fall
   assert.ok(source.includes("radin-pulse-image-fallback"));
   assert.ok(source.includes("radin-pulse-art"));
   assert.ok(source.includes("radin-pulse-card"));
-  assert.ok(source.includes("loading=\'lazy\'"));
+  assert.ok(source.includes('loading="lazy"'));
 });
 
 
