@@ -3556,6 +3556,8 @@ app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAG
     })),
     items: o.items.map(i => ({
       ...i,
+      // Sellers can process orders without access to device serials or IMEIs.
+      ...(req.staff?.role === "SELLER" ? { inventoryUnits: [] } : {}),
       unitPrice: i.unitPrice.toString(),
       lineTotal: i.lineTotal.toString()
     }))
