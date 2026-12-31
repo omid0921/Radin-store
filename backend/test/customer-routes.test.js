@@ -254,11 +254,15 @@ test("seller service case responses omit internal costs, device serials, and sta
   assert.notEqual(detailStart, -1);
   assert.match(listRoute, /req\.staff\?\.role === "SELLER"/);
   assert.match(listRoute, /customerUnitPrice/);
+  assert.match(listRoute, /createdById: undefined/);
+  assert.match(listRoute, /warrantyDecisionNote: undefined/);
   assert.match(detailRoute, /req\.staff\?\.role === "SELLER"/);
   assert.match(detailRoute, /events: item\.events\.map/);
   assert.match(detailRoute, /radinUnitCode/);
   assert.doesNotMatch(detailRoute, /imei1: item\.inventoryUnit\.imei1|serialNumber: item\.inventoryUnit\.serialNumber/);
   assert.match(detailRoute, /createdBy: undefined/);
+  assert.match(detailRoute, /createdById: undefined/);
+  assert.match(detailRoute, /diagnosis: undefined/);
   assert.match(detailRoute, /events: item\.events\.map\(event => \(\{/);
   assert.match(detailRoute, /costs: item\.costs\.filter\(cost => cost\.customerCharge\)/);
   assert.doesNotMatch(detailRoute, /details: event\.details/);
