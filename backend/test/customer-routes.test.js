@@ -264,3 +264,35 @@ test("seller cheque list omits internal cheque notes and staff audit details", (
   assert.match(route, /return \{ \.\.\.safeHistory, note: null, changedBy: null \}/);
   assert.match(route, /amount: c\.amount\.toString\(\)/);
 });
+
+
+test("seller cheque alerts and follow-up endpoints omit internal notes and staff identities", () => {
+  const route = (startMarker, endMarker) => {
+    const start = server.indexOf(startMarker);
+    const end = server.indexOf(endMarker, start + 1);
+    assert.notEqual(start, -1);
+    assert.notEqual(end, -1);
+    return server.slice(start, end);
+  };
+
+  const dueAlerts = route(
+    'app.get("/admin/cheques/due-alerts"',
+    'app.get("/admin/cheques/follow-ups/tasks"'
+  );
+  assert.match(dueAlerts, /const isSeller = req\.staff\?\.role === "SELLER"/);
+  assert.match(dueAlerts, /\.\.\.\(isSeller \? \{\} : \{ note, recordedById, reviewedById \}\)/);
+
+  const tasks = route(
+    'app.get("/admin/cheques/follow-ups/tasks"',
+    'app.get("/admin/cheques/:id/follow-ups"'
+  );
+  assert.match(tasks, /const isSeller = req\.staff\?\.role === "SELLER"/);
+  assert.match(tasks, /\.\.\.\(isSeller \? \{\} : \{ note, recordedById, reviewedById \}\)/);
+  assert.match(tasks, /recordedBy: !isSeller && row\.recordedBy/);
+
+  const history = route(
+    'app.get("/admin/cheques/:id/follow-ups"',
+    'app.post("/admin/cheques/:id/follow-ups"'
+  );
+  assert.match(history, /recordedBy: !isSeller && row\.recordedBy/);
+});
