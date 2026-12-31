@@ -11856,3 +11856,43 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
   #main:has(#pollForm) #pollList>article button,
   #main:has(#contestForm) #ctList>article button{width:100%}
 }
+
+
+/* RADIN FLUENT — FINAL NAVIGATION CASCADE & MOBILE SAFETY */
+.radin-mobile-nav-toggle{display:none}
+.radin-admin-shell{min-width:0}
+.radin-admin-sidebar,.radin-admin-content,.radin-admin-navigation{min-width:0}
+.radin-admin-nav-items>.btn{overflow-wrap:anywhere}
+.radin-admin-nav-items>.btn:focus-visible,
+.radin-header-actions>.btn:focus-visible{
+  outline:3px solid rgba(190,124,69,.34)!important;
+  outline-offset:3px!important;
+  position:relative;
+  z-index:1;
+}
+@media(max-width:680px){
+  .radin-mobile-nav-toggle{display:inline-flex!important;align-items:center;justify-content:center}
+  .radin-admin-sidebar{
+    display:none!important;
+    position:static!important;
+    inset:auto!important;
+    width:100%!important;
+    max-height:min(68vh,560px)!important;
+    margin:0 0 12px!important;
+    overflow:auto!important;
+  }
+  #app.radin-nav-open .radin-admin-sidebar{display:block!important}
+  .radin-admin-shell{display:flex!important;flex-direction:column!important;gap:0!important}
+  .radin-admin-navigation{display:flex!important;flex-direction:column!important;gap:9px!important}
+  .radin-admin-nav-group{min-width:0!important}
+  .radin-admin-nav-items{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .radin-admin-nav-items>.btn{min-width:0!important;max-width:100%!important;white-space:normal!important}
+  .radin-admin-content{width:100%!important;max-width:100%!important}
+}
+@media(max-width:360px){
+  .radin-admin-nav-items{grid-template-columns:minmax(0,1fr)!important}
+  .radin-header-actions{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .radin-mobile-nav-toggle,.radin-admin-nav-items>.btn{transition:none!important}
+}
