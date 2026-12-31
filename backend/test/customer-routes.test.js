@@ -236,3 +236,18 @@ test("service-case summary never exposes internal part cost to sellers", async (
   );
   assert.match(adminUi, /summary\.partsCost != null \? \`<p>بهای تمام‌شده قطعات:/);
 });
+
+test("seller order responses omit sold device identifiers while other roles retain them", () => {
+  const start = server.indexOf('app.get("/admin/orders"');
+  const end = server.indexOf('\napp.post("/admin/orders/:id/payments"', start + 1);
+  const ordersRoute = server.slice(start, end);
+
+  assert.notEqual(start, -1);
+  assert.match(ordersRoute, /allowRoles\("OWNER", "SELLER", "ORDER_MANAGER"\)/);
+  assert.match(
+    ordersRoute,
+    /req\.staff\?\.role === "SELLER" \? \{ inventoryUnits: \[\] \} : \{\}/
+  );
+  assert.match(ordersRoute, /imei1:\s*true/);
+  assert.match(ordersRoute, /imei2:\s*true/);
+});
