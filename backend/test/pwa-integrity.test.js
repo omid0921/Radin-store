@@ -219,14 +219,15 @@ test("club news and guide photos fall back to locally cached editorial artwork",
   assert.ok(source.includes('"/assets/club/guide-audio.svg"'));
   assert.ok(source.includes("image.dataset.fallbackAttempted"));
   assert.ok(source.includes("bindStaticContentCards"));
+  assert.ok(source.includes("image?.complete && image.naturalWidth === 0"));
   assert.ok(source.includes("data-static-open"));
   assert.ok(source.includes("data-open-radin-content"));
   assert.ok(source.includes("card.addEventListener(\"keydown\""));
   assert.ok(source.includes("if (items.length) grid.querySelectorAll"));
   assert.ok(source.includes("card.addEventListener(\"click\""));
   assert.ok(source.includes("articleImage.getAttribute(\"src\")!==fallback"));
-  assert.ok(html.includes("club-content.js?v=20261231-club-photo-fallback-03"));
-  assert.ok(worker.includes("./club-content.js?v=20261231-club-photo-fallback-03"));
+  assert.ok(html.includes("club-content.js?v=20261231-club-photo-fallback-04"));
+  assert.ok(worker.includes("./club-content.js?v=20261231-club-photo-fallback-04"));
   for (const asset of ["hero-gadgets.svg","guide-battery.svg","guide-cable.svg","guide-audio.svg"]) {
     assert.ok(worker.includes("./assets/club/" + asset));
     assert.ok(existsSync(resolve(pwaRoot, "assets/club", asset)));
@@ -560,7 +561,7 @@ test("consolidated editorial CSS retains accessible category shortcuts without t
   assert.ok(html.includes('radin-2026-photo-editorial.css?v=160'));
   assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-reference-storefront-01'));
   assert.ok(html.includes('app.js?v=20261231-category-pages-02'));
-  assert.match(worker, /radin-customer-v168-clickable-club-content/);
+  assert.match(worker, /radin-customer-v169-static-club-image-fallback/);
   assert.ok(worker.includes("'./app.js?v=20261231-category-pages-02'"));
   assert.ok(html.includes('radin-storefront-story-sections.css?v=20261231-story-02'));
   assert.ok(worker.includes("'./radin-storefront-story-sections.css?v=20261231-story-02'"));
