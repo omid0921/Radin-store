@@ -2604,7 +2604,12 @@ async function radinBrandQrDataUrl() {
         document.head.appendChild(script);
       });
     }
-    await radinBrandQrLoadPromise;
+    try {
+      await radinBrandQrLoadPromise;
+    } catch (error) {
+      radinBrandQrLoadPromise = null;
+      throw error;
+    }
   }
   const holder = document.createElement("div");
   new QRCode(holder, {text:"https://radin-store.pages.dev/",width:180,height:180,colorDark:"#24211e",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
@@ -8971,17 +8976,6 @@ async function radinScannerPage() {
   let lastValue = "";
   let lastTime = 0;
 
-  async function loadQR() {
-    if (typeof QRCode === "function") return;
-    await new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js";
-      script.onload = resolve;
-      script.onerror = () => reject(new Error("کتابخانه QR بارگذاری نشد."));
-      document.head.appendChild(script);
-    });
-  }
-
   function stopCamera() {
     scanning = false;
     if (frame) cancelAnimationFrame(frame);
@@ -9087,19 +9081,20 @@ async function radinScannerPage() {
   });
 
   try {
-    await loadQR();
-    new QRCode(brandQr, {
-      text: brandUrl, width:220, height:220,
-      correctLevel:QRCode.CorrectLevel.H
-    });
+    const dataUrl = await radinBrandQrDataUrl();
+    const image = document.createElement("img");
+    image.alt = "QR ثابت ورود به وب‌سایت رادین";
+    image.width = 220;
+    image.height = 220;
+    image.src = dataUrl;
+    brandQr.replaceChildren(image);
   } catch (error) {
     brandQr.textContent = error.message || "ساخت QR ناموفق بود.";
   }
 
   function qrImage() {
-    const canvas = brandQr.querySelector("canvas");
-    const img = brandQr.querySelector("img");
-    return canvas?.toDataURL("image/png") || img?.src || "";
+    const image = brandQr.querySelector("img");
+    return image?.src || "";
   }
 
   $("#radinBrandQrDownload").addEventListener("click", () => {
