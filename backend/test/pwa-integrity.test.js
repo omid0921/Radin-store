@@ -48,18 +48,18 @@ test("service-worker core files all exist", () => {
 test("service-worker precaches the exact versioned stylesheet URLs used by the storefront", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const source = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=144'));
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=155'));
   assert.ok(html.includes('radin-search-refinement.css?v=137'));
-  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=144'"));
+  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=155'"));
   assert.ok(source.includes("'./radin-search-refinement.css?v=137'"));
 });
 
 test("versioned storefront styles are included in the offline shell cache", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const source = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=144'));
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=155'));
   assert.ok(html.includes('radin-search-refinement.css?v=137'));
-  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=144'"));
+  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=155'"));
   assert.ok(source.includes("'./radin-search-refinement.css?v=137'"));
 });
 
@@ -490,7 +490,7 @@ test("mobile action grid children must be auto-placed and cable photos fill thei
   const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   assert.ok(!html.includes("RADIN MOBILE HEADER GRID RECOVERY v132"));
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=144'));
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=155'));
   assert.ok(html.includes('grid-template-areas:"install account cart" "brand brand brand" "partner partner partner"!important'));
   assert.ok(html.includes('id="radin-mobile-header-final-recovery"'));
   assert.ok(html.includes('#accountOpen{grid-area:account!important'));
@@ -544,9 +544,9 @@ test("production deploy verification matches the current PWA cache and editorial
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   const workflow = readFileSync(resolve(pwaRoot, "../.github/workflows/radin-cloudflare-pages-deploy.yml"), "utf8");
   assert.ok(worker.includes("radin-customer-v154-windows11-preview"));
-  assert.ok(html.includes("radin-2026-photo-editorial.css?v=144"));
+  assert.ok(html.includes("radin-2026-photo-editorial.css?v=155"));
   assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v154-windows11-preview"));
-  assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=144"));
+  assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=155"));
   assert.ok(workflow.includes("x-content-type-options: *nosniff"));
   assert.ok(workflow.includes("referrer-policy: *strict-origin-when-cross-origin"));
   assert.ok(workflow.includes("permissions-policy:.*microphone="));
