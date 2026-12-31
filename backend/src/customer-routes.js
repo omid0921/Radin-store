@@ -1061,37 +1061,39 @@ router.post("/club/referrals/accept", requireCustomerAuth, async (req, res, next
   if (code.length !== 8)
    return res.status(400).json({message:"کد دعوت باید ۸ کاراکتر باشد."});
 
-  const inviter = await prisma.customer.findUnique({
-   where: { referralCode: code },
-   select: { id: true }
-  });
-  if (!inviter)
-   return res.status(404).json({message:"این کد دعوت معتبر نیست."});
+  const referral = await prisma.$transaction(async tx => {
+   const inviter = await tx.customer.findUnique({
+    where: { referralCode: code },
+    select: { id: true }
+   });
+   if (!inviter)
+    throw Object.assign(new Error("این کد دعوت معتبر نیست."), { status: 404 });
 
-  if (inviter.id === customerId)
-   return res.status(400).json({message:"نمی‌توانید کد دعوت خودتان را ثبت کنید."});
+   if (inviter.id === customerId)
+    throw Object.assign(new Error("نمی‌توانید کد دعوت خودتان را ثبت کنید."), { status: 400 });
 
-  const existing = await prisma.clubReferral.findUnique({
-   where: { inviteeId: customerId },
-   select: { id: true }
-  });
-  if (existing)
-   return res.status(409).json({message:"برای حساب شما قبلاً کد دعوت ثبت شده است."});
+   const existing = await tx.clubReferral.findUnique({
+    where: { inviteeId: customerId },
+    select: { id: true }
+   });
+   if (existing)
+    throw Object.assign(new Error("برای حساب شما قبلاً کد دعوت ثبت شده است."), { status: 409 });
 
-  const previousPurchases = await prisma.order.count({
-   where: { customerId, status: "DELIVERED" }
-  });
-  if (previousPurchases > 0)
-   return res.status(409).json({message:"کد دعوت فقط پیش از اولین خرید تکمیل‌شده قابل ثبت است."});
+   const previousPurchases = await tx.order.count({
+    where: { customerId, status: "DELIVERED" }
+   });
+   if (previousPurchases > 0)
+    throw Object.assign(new Error("کد دعوت فقط پیش از اولین خرید تکمیل‌شده قابل ثبت است."), { status: 409 });
 
-  const referral = await prisma.clubReferral.create({
-   data: {
-    inviterId: inviter.id,
-    inviteeId: customerId,
-    referralCode: code
-   },
-   select: { id: true, status: true, createdAt: true }
-  });
+   return tx.clubReferral.create({
+    data: {
+     inviterId: inviter.id,
+     inviteeId: customerId,
+     referralCode: code
+    },
+    select: { id: true, status: true, createdAt: true }
+   });
+  }, { isolationLevel: "Serializable" });
 
   res.status(201).json({
    message:"دعوت شما با موفقیت ثبت شد. پس از تکمیل شرایط دعوت، وضعیت آن به‌روزرسانی می‌شود.",
@@ -1100,6 +1102,8 @@ router.post("/club/referrals/accept", requireCustomerAuth, async (req, res, next
  } catch (error) {
   if (error.code === "P2002")
    return res.status(409).json({message:"این حساب قبلاً در یک دعوت ثبت شده است."});
+  if (error.code === "P2034")
+   return res.status(409).json({message:"هم‌زمان وضعیت خرید شما تغییر کرده است؛ دوباره تلاش کنید."});
   next(error);
  }
 });
