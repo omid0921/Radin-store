@@ -144,3 +144,28 @@ main{width:min(1360px,100%)!important;max-width:1360px!important;padding-inline:
 .category-home:focus-visible{outline:3px solid #8dbb86;outline-offset:3px}
 .category-home.hidden{display:none!important}
 @media(max-width:520px){.category-navigation-actions{width:100%;justify-content:stretch}.category-navigation-actions button{flex:1;min-width:0}}
+
+
+/* HOTFIX 2026-12-31: restore the photographic slide shade.
+   The previous editorial stylesheet set .radin-slide-shade opacity:0!important;
+   the final experience layer restored its background but not its opacity,
+   leaving white slide copy over bright/unshaded photos. */
+.radin-slide-shade,
+.radin-slide-store .radin-slide-shade,
+.radin-slide-bundles .radin-slide-shade,
+.radin-slide-club .radin-slide-shade,
+.radin-slide-partners .radin-slide-shade{
+  opacity:1!important;
+  visibility:visible!important;
+  display:block!important;
+  background:linear-gradient(270deg,rgba(23,36,27,.91) 0%,rgba(29,42,32,.72) 39%,rgba(32,42,34,.2) 76%,rgba(32,42,34,.03) 100%)!important;
+}
+@media(max-width:700px){
+  .radin-slide-shade,
+  .radin-slide-store .radin-slide-shade,
+  .radin-slide-bundles .radin-slide-shade,
+  .radin-slide-club .radin-slide-shade,
+  .radin-slide-partners .radin-slide-shade{
+    background:linear-gradient(0deg,rgba(25,38,28,.93) 0%,rgba(28,39,30,.7) 43%,rgba(29,38,30,.05) 100%)!important;
+  }
+}
