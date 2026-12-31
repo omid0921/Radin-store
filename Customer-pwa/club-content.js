@@ -301,7 +301,7 @@ function bindStaticContentCards(grid) {
       }
     });
     const image = card.querySelector("img");
-    image?.addEventListener("error", () => {
+    const applyStaticImageFallback = () => {
       const fallback = localClubImage("", title);
       if (!image.dataset.fallbackAttempted && image.getAttribute("src") !== fallback) {
         image.dataset.fallbackAttempted = "1";
@@ -310,7 +310,9 @@ function bindStaticContentCards(grid) {
       }
       image.hidden = true;
       image.closest(".club-content-visual")?.classList.add("club-image-unavailable");
-    });
+    };
+    image?.addEventListener("error", applyStaticImageFallback);
+    if (image?.complete && image.naturalWidth === 0) applyStaticImageFallback();
   });
 }
 
