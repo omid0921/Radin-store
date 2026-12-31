@@ -1,300 +1,74 @@
 (() => {
-  const root = document.getElementById("radinLiveMonitor");
-  const track = document.getElementById("radinMonitorTrack");
-  const dotsBox = document.getElementById("radinMonitorDots");
-  const status = document.getElementById("radinMonitorStatus");
-  const previous = document.getElementById("radinMonitorPrev");
-  const next = document.getElementById("radinMonitorNext");
-  const api = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/+$/, "");
-  if (!root || !track || !dotsBox || !api) return;
-
-  let slides = [];
-  let current = 0;
-  let timer = null;
-  let refreshTimer = null;
-  let paused = false;
-  let loading = false;
-  let startX = 0;
-
-  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[char]);
-
-  const safeImage = value => {
-    if (!value) return "";
-    try {
-      const url = new URL(String(value), window.location.origin);
-      return url.protocol === "https:" || url.origin === window.location.origin ? url.href : "";
-    } catch { return ""; }
-  };
-
-  const money = value => {
-    const amount = Number(value || 0);
-    return Number.isFinite(amount) && amount > 0 ? window.RadinLocale.formatMoney(amount) : "";
-  };
-
-  const listFrom = (data, keys = []) => {
-    if (Array.isArray(data)) return data;
-    for (const key of keys) if (Array.isArray(data?.[key])) return data[key];
-    return [];
-  };
-
-  async function getJson(path) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
-    try {
-      const response = await fetch(api + path, {
-        method: "GET", cache: "no-store", signal: controller.signal
-      });
-      if (!response.ok) return null;
-      return await response.json();
-    } catch { return null; }
-    finally { clearTimeout(timeout); }
-  }
-
-  function clubTypeLabel(value) {
-    const type = String(value || "").trim();
-    if (!type) return "مطلب باشگاه";
-    if (/[\u0600-\u06FF]/.test(type)) return type;
-    const labels = {
-      NEWS: "خبر", ARTICLE: "مطلب", GUIDE: "راهنما", POLL: "نظرسنجی",
-      CONTEST: "مسابقه", OFFER: "پیشنهاد ویژه", EVENT: "رویداد",
-      VIDEO: "ویدئو", TIP: "نکته آموزشی", ANNOUNCEMENT: "اطلاعیه"
-    };
-    return labels[type.toUpperCase()] || "مطلب باشگاه";
-  }
-
-  function imageMarkup(value, alt, fallback) {
-    const original = safeImage(value);
-    const backup = safeImage(fallback);
-    const src = original || backup;
-    if (!src) return '<div class="radin-monitor-placeholder" aria-hidden="true">ر</div>';
-    const localFallback = './assets/club/hero-gadgets.svg';
-    const firstFallback = original && backup && original !== backup ? backup : localFallback;
-    const secondFallback = original && backup && original !== backup ? localFallback : '';
-    return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt) +
-      '" loading="lazy" decoding="async" data-radin-fallback="' + escapeHtml(firstFallback) +
-      '" data-radin-local-fallback="' + escapeHtml(secondFallback) + '">';
-  }
-
-  function contentFallbackImage(item) {
-    const title = String(item?.title || '').replace(/[يى]/g,'ی').replace(/ك/g,'ک').toLowerCase();
-    const text = title + ' ' + String(item?.summary || '').toLowerCase();
-    if (/باتری|شارژ|power|battery/.test(text))
-      return 'https://images.pexels.com/photos/4526407/pexels-photo-4526407.jpeg?auto=compress&cs=tinysrgb&w=1000';
-    if (/امنیت|حریم|محافظت|رمز|اطلاعات|backup|بک.?آپ|پشتیبان/.test(text))
-      return 'https://images.pexels.com/photos/5380642/pexels-photo-5380642.jpeg?auto=compress&cs=tinysrgb&w=1000';
-    if (/لپ.?تاپ|کامپیوتر|کیبورد|ماوس|دما|حرارت/.test(text))
-      return 'https://images.pexels.com/photos/7974/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=1000';
-    if (/گوشی|موبایل|اندروید|ios|اپلیکیشن|نرم.?افزار/.test(text))
-      return 'https://images.pexels.com/photos/607812/pexels-photo-607812.jpeg?auto=compress&cs=tinysrgb&w=1000';
-    if (/هدفون|هندزفری|صدا|بلوتوث|اسپیکر|لوازم جانبی/.test(text))
-      return 'https://images.pexels.com/photos/3394665/pexels-photo-3394665.jpeg?auto=compress&cs=tinysrgb&w=1000';
-    return 'https://images.pexels.com/photos/4195332/pexels-photo-4195332.jpeg?auto=compress&cs=tinysrgb&w=1000';
-  }
-
-  function productSlide(product) {
-    const variants = Array.isArray(product.variants) ? product.variants : [];
-    const variant = variants.find(item =>
-      Number(item.stockQuantity ?? item.availableQuantity ?? item.quantity) > 0
-    );
-    if (!variant) return null;
-    const image = product.imageUrl || (Array.isArray(product.images) ? product.images[0] : "");
-    const price = variant.retailPrice || variant.displayPrice || variant.price;
-    return {
-      kind: "product",
-      html: '<article class="radin-monitor-card">' +
-        '<div class="radin-monitor-image">' + imageMarkup(image, product.name) + '</div>' +
-        '<div class="radin-monitor-copy"><span class="radin-monitor-kicker">تازه‌های ویترین رادین</span>' +
-        '<h3>' + escapeHtml(product.name) + '</h3>' +
-        '<p>' + escapeHtml([product.brand, product.category?.name].filter(Boolean).join(" · ") || "محصول موجود در فروشگاه") + '</p>' +
-        '<div class="radin-monitor-meta">' +
-        (money(price) ? '<strong>' + money(price) + '</strong>' : "") +
-        '<button type="button" class="radin-monitor-action" data-detail-product="' + escapeHtml(product.id) + '">مشاهده محصول</button>' +
-        '</div></div></article>'
-    };
-  }
-
-  function basketSlide(basket) {
-    return {
-      kind: "basket",
-      html: '<article class="radin-monitor-card">' +
-        '<div class="radin-monitor-image">' + imageMarkup(basket.imageUrl, basket.title) + '</div>' +
-        '<div class="radin-monitor-copy"><span class="radin-monitor-kicker">سبد آماده رادین</span>' +
-        '<h3>' + escapeHtml(basket.title) + '</h3>' +
-        '<p>' + escapeHtml(basket.description || "ترکیبی از کالاهای کاربردی با قیمت یک‌جا") + '</p>' +
-        '<div class="radin-monitor-meta">' +
-        (money(basket.finalPrice) ? '<strong>' + money(basket.finalPrice) + '</strong>' : "") +
-        '<a class="radin-monitor-action" href="#comboBasketsSection">دیدن سبدها</a>' +
-        '</div></div></article>'
-    };
-  }
-
-  function contentSlide(item) {
-    const fallbackImage = contentFallbackImage(item);
-    return {
-      kind: "club",
-      html: '<article class="radin-monitor-card">' +
-        '<div class="radin-monitor-image">' + imageMarkup(item.imageUrl, item.title, fallbackImage) + '</div>' +
-        '<div class="radin-monitor-copy"><span class="radin-monitor-kicker">تازه‌های باشگاه مشتریان</span>' +
-        '<h3>' + escapeHtml(item.title) + '</h3>' +
-        '<p>' + escapeHtml(item.summary || "مطالب و رویدادهای تازه باشگاه مشتریان رادین") + '</p>' +
-        '<div class="radin-monitor-meta"><span class="radin-monitor-note">' + escapeHtml(clubTypeLabel(item.type)) + '</span>' +
-        '<a class="radin-monitor-action" href="#club">ورود به باشگاه</a>' +
-        '</div></div></article>'
-    };
-  }
-
-  function updateControls() {
-    const canMove = slides.length > 1;
-    if (previous) previous.disabled = !canMove;
-    if (next) next.disabled = !canMove;
-    if (status) {
-      status.textContent = slides.length
-        ? window.RadinLocale.formatNumber(current + 1) + " از " + window.RadinLocale.formatNumber(slides.length) + " تازه"
-        : "در انتظار محتوای تازه";
+  "use strict";
+  const root=document.getElementById("radinLiveMonitor");
+  const track=document.getElementById("radinMonitorTrack");
+  const dots=document.getElementById("radinMonitorDots");
+  const status=document.getElementById("radinMonitorStatus");
+  const prev=document.getElementById("radinMonitorPrev");
+  const next=document.getElementById("radinMonitorNext");
+  const api=String(window.RADIN_CONFIG?.API_BASE_URL||"").replace(/\\/+$/,"");
+  if(!root||!track||!dots||!api)return;
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const safeUrl=v=>{try{const u=new URL(String(v||""),location.origin);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}};
+  const money=v=>{const n=Number(v||0);return n>0?window.RadinLocale.formatMoney(n):"";};
+  const list=(d,...keys)=>Array.isArray(d)?d:keys.map(k=>d?.[k]).find(Array.isArray)||[];
+  const label={news:"خبر تازه",ads:"تبلیغ ویژه",discounts:"پیشنهاد تخفیف",products:"محصول رادین",baskets:"سبد ترکیبی",club:"تازه‌های باشگاه"};
+  let slides=[],index=0,timer=null,refreshTimer=null,paused=false,loading=false,settings={enabled:true,intervalSeconds:10,quotas:{news:12,ads:8,discounts:8,products:12,baskets:8,club:8}};
+  const historyKey="radin-live-pulse-history-v1";
+  const readHistory=()=>{try{const x=JSON.parse(localStorage.getItem(historyKey)||"[]");return Array.isArray(x)?x.filter(v=>Date.now()-Number(v.at)<86400000):[];}catch{return [];}};
+  const writeHistory=x=>{try{localStorage.setItem(historyKey,JSON.stringify(x.slice(-500)));}catch{}};
+  async function get(path){try{const r=await fetch(api+path,{cache:"no-store",headers:{Accept:"application/json"}});return r.ok?await r.json():null;}catch{return null;}}
+  const shuffle=a=>{const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;};
+  function image(v,alt){const src=safeUrl(v);return src?'<img src="'+esc(src)+'" alt="'+esc(alt)+'" loading="lazy" decoding="async">':'<div class="radin-pulse-image-fallback" aria-hidden="true">ر</div>';}
+  function productItem(p){const v=(p.variants||[]).find(x=>Number(x.stockQuantity)>0);if(!p.id||!v)return null;return {id:"product:"+p.id,kind:"products",title:p.name,image:p.imageUrl||(p.images||[])[0],summary:[p.brand,p.category?.name].filter(Boolean).join(" · ")||"موجود در فروشگاه رادین",price:v.retailPrice||v.displayPrice,action:"مشاهده محصول",html:'<button type="button" class="radin-pulse-cta" data-detail-product="'+esc(p.id)+'">مشاهده و انتخاب محصول</button>'};}
+  function basketItem(b){if(!b.id||Number(b.availableQuantity)<=0||Number(b.finalPrice)<=0)return null;const discounted=Number(b.discountAmount)>0;return {id:"basket:"+b.id,kind:discounted?"discounts":"baskets",title:b.title,image:b.imageUrl,summary:b.description||"سبد آماده با چند کالای کاربردی",price:b.finalPrice,oldPrice:b.subtotal,action:"جزئیات سبد",html:'<button type="button" class="radin-pulse-cta" data-pulse-basket="'+esc(b.id)+'">جزئیات و سفارش سبد</button>',basket:b};}
+  function contentItem(c){if(!c.id||!c.title)return null;const type=String(c.type||"").toUpperCase();const kind=type==="NEWS"||type==="AUTO_NEWS"?"news":type==="ADVERTISEMENT"||type==="GADGET"||type==="AUTO_GADGET"?"ads":type==="OFFER"?"discounts":"club";const source=safeUrl(c.sourceUrl);return {id:"content:"+c.id,kind,title:c.title,image:c.imageUrl,summary:c.summary||c.body||"برای مطالعه جزئیات باز کن",action:"مطالعه جزئیات",html:'<button type="button" class="radin-pulse-cta" data-pulse-content="'+esc(c.id)+'">مطالعه کامل</button>',content:c,source};}
+  function makePlan(data){
+    const products=list(data.products).map(productItem).filter(Boolean);
+    const baskets=list(data.baskets).map(basketItem).filter(Boolean);
+    const content=list(data.content,"items","content").map(contentItem).filter(Boolean);
+    const groups={news:[],ads:[],discounts:[],products,baskets:[],club:[]};
+    for(const item of baskets){groups[item.kind].push(item);}
+    for(const item of content){groups[item.kind].push(item);}
+    const old=readHistory(),used=new Set(old.map(x=>x.id));
+    const remaining={};
+    for(const key of Object.keys(groups)){
+      const quota=Math.max(0,Number(settings.quotas?.[key]??0));
+      const already=old.filter(x=>x.kind===key).length;
+      remaining[key]=Math.max(0,quota-already);
+      groups[key]=shuffle(groups[key].filter(x=>!used.has(x.id))).slice(0,remaining[key]);
     }
-  }
-
-  function showSlide(index) {
-    if (!slides.length) return;
-    current = (index + slides.length) % slides.length;
-    track.style.transform = "translateX(-" + (current * 100) + "%)";
-    [...track.children].forEach((slide, i) => {
-      slide.setAttribute("aria-hidden", String(i !== current));
-      slide.inert = i !== current;
-    });
-    [...dotsBox.children].forEach((dot, i) => {
-      dot.classList.toggle("is-active", i === current);
-      if (i === current) dot.setAttribute("aria-current", "true");
-      else dot.removeAttribute("aria-current");
-    });
-    updateControls();
-  }
-
-  function stopAuto() {
-    clearInterval(timer);
-    timer = null;
-  }
-
-  function startAuto() {
-    stopAuto();
-    if (paused || slides.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    timer = setInterval(() => showSlide(current + 1), 6500);
-  }
-
-  function render(nextSlides) {
-    slides = nextSlides.filter(Boolean).slice(0, 12);
-    if (!slides.length) {
-      root.classList.add("hidden");
-      status.textContent = "مورد تازه‌ای برای نمایش نیست";
-      if (previous) previous.disabled = true;
-      if (next) next.disabled = true;
-      stopAuto();
-      return;
+    const plan=[],keys=shuffle(Object.keys(groups).filter(k=>groups[k].length));
+    let last="";
+    while(keys.some(k=>groups[k].length)){
+      const candidates=keys.filter(k=>groups[k].length&&k!==last);
+      const key=(candidates.length?candidates:keys.filter(k=>groups[k].length))[0];
+      if(!key)break;
+      plan.push(groups[key].shift());last=key;
     }
-
-    track.innerHTML = slides.map((slide, index) =>
-      '<div class="radin-monitor-slide" data-kind="' + slide.kind + '" aria-hidden="' + String(index !== 0) + '">' + slide.html + '</div>'
-    ).join("");
-    track.querySelectorAll("img[data-radin-fallback]").forEach(image => {
-      image.addEventListener("error", () => {
-        if (!image.dataset.fallbackAttempted) {
-          image.dataset.fallbackAttempted = "1";
-          image.src = image.dataset.radinFallback;
-          return;
-        }
-        if (image.dataset.radinLocalFallback && !image.dataset.localFallbackAttempted) {
-          image.dataset.localFallbackAttempted = "1";
-          image.src = image.dataset.radinLocalFallback;
-          return;
-        }
-        image.hidden = true;
-        const frame = image.closest(".radin-monitor-image");
-        if (frame) {
-          frame.classList.add("radin-monitor-image-unavailable");
-          if (!frame.querySelector(".radin-monitor-placeholder")) {
-            const placeholder = document.createElement("div");
-            placeholder.className = "radin-monitor-placeholder";
-            placeholder.setAttribute("aria-hidden", "true");
-            placeholder.textContent = "ر";
-            frame.appendChild(placeholder);
-          }
-        }
-      });
-    });
-    dotsBox.innerHTML = slides.map((_, index) =>
-      '<button type="button" class="' + (index === 0 ? "is-active" : "") + '" data-monitor-slide="' + index +
-      '" aria-label="نمایش مورد ' + window.RadinLocale.formatNumber(index + 1) + '"' +
-      (index === 0 ? ' aria-current="true"' : "") + '></button>'
-    ).join("");
-    current = 0;
-    root.classList.remove("hidden");
-    showSlide(0);
-    startAuto();
+    if(!plan.length){
+      const fallback=shuffle(Object.values(data).flatMap(x=>Array.isArray(x)?x:[]).map(x=>null).filter(Boolean));
+      void fallback;
+    }
+    return plan;
   }
-
-  async function refresh() {
-    if (loading) return;
-    loading = true;
-    try {
-      const [productsData, basketsData, contentData] = await Promise.all([
-        getJson("/public/products"),
-        getJson("/public/combo-baskets"),
-        getJson("/customer/club/content")
-      ]);
-      const productSlides = listFrom(productsData, ["items", "products", "data"])
-        .map(productSlide).filter(Boolean).slice(0, 4);
-      const basketSlides = listFrom(basketsData, ["items", "baskets", "data"])
-        .filter(basket => Number(basket.availableQuantity) > 0 && Number(basket.finalPrice) > 0)
-        .map(basketSlide).slice(0, 4);
-      const contentSlides = listFrom(contentData, ["items", "content", "data"])
-        .map(contentSlide).slice(0, 4);
-      const balancedSlides = [];
-      for (let index = 0; index < 4; index++) {
-        if (productSlides[index]) balancedSlides.push(productSlides[index]);
-        if (basketSlides[index]) balancedSlides.push(basketSlides[index]);
-        if (contentSlides[index]) balancedSlides.push(contentSlides[index]);
-      }
-      render(balancedSlides);
-    } finally { loading = false; }
+  function show(i){if(!slides.length)return;index=(i+slides.length)%slides.length;track.style.transform="translateX(-"+index*100+"%)";[...track.children].forEach((el,n)=>{el.setAttribute("aria-hidden",String(n!==index));el.inert=n!==index;});[...dots.children].forEach((el,n)=>{el.classList.toggle("is-active",n===index);if(n===index)el.setAttribute("aria-current","true");else el.removeAttribute("aria-current");});status.textContent=window.RadinLocale.formatNumber(index+1)+" از "+window.RadinLocale.formatNumber(slides.length)+" · "+label[slides[index].kind];const item=slides[index];const seen=readHistory();if(!seen.some(x=>x.id===item.id)){seen.push({id:item.id,kind:item.kind,at:Date.now()});writeHistory(seen);}}
+  function stop(){clearInterval(timer);timer=null;}
+  function start(){stop();if(paused||slides.length<2||document.hidden||!settings.enabled)return;timer=setInterval(()=>show(index+1),Math.max(10,Number(settings.intervalSeconds)||10)*1000);}
+  function render(plan){
+    slides=plan;
+    if(!settings.enabled||!slides.length){root.classList.add("hidden");status.textContent=settings.enabled?"محتوای تازهٔ واجد شرایط در دسترس نیست":"پخش خودکار غیرفعال است";stop();return;}
+    track.innerHTML=slides.map((x,i)=>'<div class="radin-monitor-slide" aria-hidden="'+(i!==0)+'"><article class="radin-pulse-card" data-kind="'+esc(x.kind)+'"><div class="radin-pulse-art">'+image(x.image,x.title)+'<span class="radin-pulse-art-label">'+label[x.kind]+'</span></div><div class="radin-pulse-copy"><span class="radin-pulse-kicker">RADIN · LIVE</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.summary)+'</p><div class="radin-pulse-prices">'+(x.oldPrice?'<del>'+money(x.oldPrice)+'</del>':"")+(x.price?'<strong>'+money(x.price)+'</strong>':"")+'</div>'+x.html+'</div></article></div>').join("");
+    dots.innerHTML=slides.map((x,i)=>'<button type="button" data-pulse-dot="'+i+'" aria-label="نمایش '+esc(x.title)+'" '+(i===0?'aria-current="true"':'')+'></button>').join("");
+    index=0;root.classList.remove("hidden");show(0);start();
   }
-
-  previous?.addEventListener("click", () => { showSlide(current - 1); startAuto(); });
-  next?.addEventListener("click", () => { showSlide(current + 1); startAuto(); });
-  dotsBox.addEventListener("click", event => {
-    const button = event.target.closest("[data-monitor-slide]");
-    if (!button) return;
-    showSlide(Number(button.dataset.monitorSlide));
-    startAuto();
-  });
-
-  root.addEventListener("mouseenter", () => { paused = true; stopAuto(); });
-  root.addEventListener("mouseleave", () => { paused = false; startAuto(); });
-  root.addEventListener("focusin", stopAuto);
-  root.addEventListener("focusout", () => {
-    if (!root.contains(document.activeElement)) startAuto();
-  });
-  root.addEventListener("touchstart", event => {
-    startX = event.changedTouches[0].clientX;
-  }, { passive: true });
-  root.addEventListener("touchend", event => {
-    const distance = event.changedTouches[0].clientX - startX;
-    if (Math.abs(distance) < 45 || slides.length < 2) return;
-    showSlide(current + (distance < 0 ? 1 : -1));
-    startAuto();
-  }, { passive: true });
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopAuto();
-    else startAuto();
-  });
-
-  refresh();
-  refreshTimer = setInterval(() => {
-    if (!document.hidden) refresh();
-  }, 180000);
-  window.addEventListener("pagehide", () => {
-    stopAuto();
-    clearInterval(refreshTimer);
-  }, { once: true });
+  function openBasket(id){const b=slides.find(x=>x.id==="basket:"+id)?.basket;if(!b)return;document.getElementById("radinPulseDetail")?.remove();const box=document.createElement("div");box.id="radinPulseDetail";box.className="radin-pulse-dialog";box.innerHTML='<button class="radin-pulse-dialog-backdrop" data-pulse-close aria-label="بستن"></button><section role="dialog" aria-modal="true" aria-label="'+esc(b.title)+'"><button type="button" data-pulse-close class="radin-pulse-dialog-close">بستن ×</button><h2>'+esc(b.title)+'</h2><p>'+esc(b.description||"")+'</p><ul>'+list(b.items).map(i=>'<li>'+esc(i.productName)+' · '+esc(i.variantTitle)+' × '+esc(i.quantity)+'</li>').join("")+'</ul><strong>'+money(b.finalPrice)+'</strong><button type="button" class="radin-pulse-cta" data-pulse-add="'+esc(id)+'">افزودن همین سبد به خرید</button></section>';document.body.appendChild(box);}
+  track.addEventListener("click",e=>{const b=e.target.closest("[data-pulse-basket]");if(b){openBasket(b.dataset.pulseBasket);return;}const c=e.target.closest("[data-pulse-content]");if(c){const item=slides.find(x=>x.id==="content:"+c.dataset.pulseContent)?.content;if(item){if(typeof window.RadinOpenClubContent==="function")window.RadinOpenClubContent(item);else{const d=document.createElement("div");d.className="radin-pulse-dialog";d.innerHTML='<button class="radin-pulse-dialog-backdrop" data-pulse-close></button><section role="dialog" aria-modal="true"><button data-pulse-close>بستن ×</button><h2>'+esc(item.title)+'</h2><p>'+esc(item.body||item.summary)+'</p>'+(safeUrl(item.sourceUrl)?'<a target="_blank" rel="noopener noreferrer" href="'+esc(safeUrl(item.sourceUrl))+'">مشاهده منبع اصلی</a>':"")+'</section>';document.body.appendChild(d);}}}});
+  document.addEventListener("click",e=>{const close=e.target.closest("[data-pulse-close]");if(close){close.closest(".radin-pulse-dialog")?.remove();return;}const add=e.target.closest("[data-pulse-add]");if(add){const target=document.querySelector('[data-add-combo="'+CSS.escape(add.dataset.pulseAdd)+'"]');if(target){target.click();add.closest(".radin-pulse-dialog")?.remove();}}});
+  dots.addEventListener("click",e=>{const b=e.target.closest("[data-pulse-dot]");if(b){show(Number(b.dataset.pulseDot));start();}});
+  prev?.addEventListener("click",()=>{show(index-1);start();});next?.addEventListener("click",()=>{show(index+1);start();});
+  root.addEventListener("mouseenter",()=>{paused=true;stop();});root.addEventListener("mouseleave",()=>{paused=false;start();});root.addEventListener("focusin",()=>{paused=true;stop();});root.addEventListener("focusout",()=>{if(!root.contains(document.activeElement)){paused=false;start();}});
+  document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
+  async function refresh(){if(loading)return;loading=true;try{const [p,b,c,s]=await Promise.all([get("/public/products"),get("/public/combo-baskets"),get("/customer/club/content"),get("/public/live-pulse/settings")]);if(s){settings={enabled:s.enabled!==false,intervalSeconds:s.intervalSeconds||10,quotas:s.quotas||settings.quotas};}render(makePlan({products:list(p),baskets:list(b),content:list(c,"items","content")}));}finally{loading=false;}}
+  refresh();refreshTimer=setInterval(()=>{if(!document.hidden)refresh();},180000);window.addEventListener("pagehide",()=>{stop();clearInterval(refreshTimer);},{once:true});
 })();
