@@ -120,3 +120,18 @@ main{width:min(1360px,100%)!important;max-width:1360px!important;padding-inline:
  .radin-experience-layer *{transition:none!important;animation:none!important}
  .radin-carousel-track,.radin-photo-slide>img{transition:none!important}
 }
+
+/* Clickable category headings in the storefront product showcase. */
+.radin-products-showcase .product-category-open{
+ display:inline-flex!important;align-items:center!important;gap:9px!important;
+ border:0!important;background:transparent!important;padding:3px 0!important;
+ color:inherit!important;font:inherit!important;font-weight:950!important;
+ cursor:pointer!important;text-align:right!important;transition:color .18s ease,transform .18s ease!important;
+}
+.radin-products-showcase .product-category-open span{
+ display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;
+ background:#edf3e9;color:#47764a;font-size:15px;transition:transform .18s ease,background .18s ease!important;
+}
+.radin-products-showcase .product-category-open:hover{color:#47764a!important}
+.radin-products-showcase .product-category-open:hover span{transform:translateX(-3px);background:#dcebd8}
+.radin-products-showcase .product-category-open:focus-visible{outline:3px solid #8dbb86!important;outline-offset:4px;border-radius:7px}
