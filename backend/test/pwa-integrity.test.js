@@ -378,7 +378,7 @@ test("homepage voice search performs live Persian product search with clear perm
   assert.match(html, /id="voiceSearch"[^>]*aria-label="شروع جست‌وجوی صوتی"/);
   assert.match(html, /id="voiceSearchStatus" role="status" aria-live="polite"/);
   assert.ok(html.includes("radin-search-refinement.css?v=137"));
-  assert.ok(html.includes("radin-smart-search.css?v=163-radin-smart-search"));
+  assert.ok(html.includes("radin-smart-search.css?v=164-voice-search-results"));
   assert.ok(html.includes("دنبال چی می‌گردی؟"));
   assert.ok(smartSearch.includes(".radin-search-panel"));
   assert.ok(smartSearch.includes(".radin-voice-search.is-fallback"));
