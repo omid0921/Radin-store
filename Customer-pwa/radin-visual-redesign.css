@@ -254,3 +254,45 @@ header.radin-site-header>.brand small{
     background:linear-gradient(0deg,rgba(30,23,18,.88) 0%,rgba(35,27,21,.58) 43%,rgba(35,27,21,.04) 100%)!important;
   }
 }
+
+
+/* RADIN HEADER HOTFIX — keep all three primary actions visible on narrow screens.
+   This block is intentionally last so older mobile header rules cannot collapse
+   the account and install actions behind the cart. */
+@media(max-width:700px){
+  header.radin-site-header{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-areas:"brand brand brand" "install account cart" "partner partner partner"!important;
+    align-items:center!important;
+  }
+  header.radin-site-header>.brand{grid-area:brand!important}
+  header.radin-site-header>.topbar-actions{display:contents!important}
+  header.radin-site-header #installBtn{grid-area:install!important}
+  header.radin-site-header #accountOpen{grid-area:account!important}
+  header.radin-site-header #cartOpen{grid-area:cart!important}
+  header.radin-site-header #installBtn,
+  header.radin-site-header #accountOpen,
+  header.radin-site-header #cartOpen{
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    position:relative!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:62px!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:5px!important;
+    padding:8px 3px!important;
+    overflow:visible!important;
+  }
+  header.radin-site-header #installBtn span,
+  header.radin-site-header #accountOpen span,
+  header.radin-site-header #cartOpen span{
+    display:block!important;
+    visibility:visible!important;
+    opacity:1!important;
+  }
+}
