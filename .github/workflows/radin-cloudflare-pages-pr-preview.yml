@@ -33,7 +33,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Run storefront integrity tests
-        run: node --test backend/test/pwa-integrity.test.js backend/test/admin-staff.test.js backend/test/club-rss.test.js backend/test/club-news-service.test.js backend/test/radin-code-pagination.test.js backend/test/radin-document-identity.test.js backend/test/customer-pwa-checkout.test.js
+        run: node --test backend/test/pwa-integrity.test.js backend/test/admin-staff.test.js backend/test/club-rss.test.js backend/test/club-news-service.test.js backend/test/radin-code-pagination.test.js backend/test/radin-document-identity.test.js backend/test/customer-pwa-checkout.test.js backend/test/customer-routes.test.js
 
       - name: Check live pulse and storefront JavaScript syntax
         run: |
@@ -41,6 +41,7 @@ jobs:
           node --check Customer-pwa/detail.js
           node --check Customer-pwa/club-content.js
           node --check backend/src/customer-routes.js
+          node --check backend/test/customer-routes.test.js
           node --check backend/src/admin-staff-routes.js
           node --check backend/src/club-rss.js
           node --check backend/src/club-news-service.js
