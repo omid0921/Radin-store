@@ -4389,9 +4389,10 @@ app.patch("/admin/cheques/follow-ups/:id/complete",
       }
     });
 
+    const isSeller = req.staff?.role === "SELLER";
     res.json({
       ...row,
-      completedBy: row.completedBy
+      completedBy: !isSeller && row.completedBy
         ? { id: row.completedBy.id, name: row.completedBy.name }
         : null
     });
@@ -4429,6 +4430,7 @@ app.get("/admin/cheques/due-alerts",
       orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }]
     });
 
+    const isSeller = req.staff?.role === "SELLER";
     const alerts = {
       OVERDUE: [],
       TODAY: [],
@@ -4448,8 +4450,15 @@ app.get("/admin/cheques/due-alerts",
       else if (days <= 7) bucket = "DAYS_4_7";
 
       if (bucket) {
+        const {
+          note,
+          recordedById,
+          reviewedById,
+          ...safeCheque
+        } = cheque;
         alerts[bucket].push({
-          ...cheque,
+          ...safeCheque,
+          ...(isSeller ? {} : { note, recordedById, reviewedById }),
           amount: cheque.amount.toString(),
           dueDate: dueKey
         });
@@ -4513,7 +4522,7 @@ app.get("/admin/cheques/follow-ups/tasks",
           customer: row.cheque.customer,
           order: row.cheque.order
         } : null,
-        recordedBy: row.recordedBy
+        recordedBy: !isSeller && row.recordedBy
           ? { id: row.recordedBy.id, name: row.recordedBy.name }
           : null
       };
@@ -4552,9 +4561,10 @@ app.get("/admin/cheques/:id/follow-ups",
       orderBy: { createdAt: "desc" }
     });
 
+    const isSeller = req.staff?.role === "SELLER";
     res.json(rows.map(row => ({
       ...row,
-      recordedBy: row.recordedBy
+      recordedBy: !isSeller && row.recordedBy
         ? { id: row.recordedBy.id, name: row.recordedBy.name }
         : null
     })));
