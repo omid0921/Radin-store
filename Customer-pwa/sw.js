@@ -1,5 +1,5 @@
-const CACHE = 'radin-customer-v157-split-hero';
-const RUNTIME = 'radin-customer-runtime-v36';
+const CACHE = 'radin-customer-v158-club-discovery';
+const RUNTIME = 'radin-customer-runtime-v37';
 
 const CORE = [
   './',
@@ -8,7 +8,8 @@ const CORE = [
   './radin-photo-banners.css',
   './radin-visual-redesign.css',
   './radin-2026-photo-editorial.css',
-  './radin-2026-photo-editorial.css?v=157',
+  './radin-2026-photo-editorial.css?v=158',
+  './radin-club-discovery.css?v=20261231-club-discovery-01',
   './radin-storefront-unified.css?v=20261231-radin-unified-01',
   './radin-homepage-journey.css',
   './radin-search-refinement.css',
