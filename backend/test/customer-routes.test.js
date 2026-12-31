@@ -486,17 +486,17 @@ test("club contest edits and customer answers share a PostgreSQL transaction loc
   const answerStart = routes.indexOf('router.post("/club/contests/:id/answer"');
   const answerEnd = routes.indexOf('router.post("/club/feedback"', answerStart);
   const answerRoute = routes.slice(answerStart, answerEnd);
-  const lock = /pg_advisory_xact_lock\\(hashtext\\(\\$\\{req\\.params\\.id\\}\\), hashtext\\('radin-club-contest'\\)\\) IS NULL AS lock_result_is_null/;
+  const lock = "pg_advisory_xact_lock(hashtext(${req.params.id}), hashtext('radin-club-contest')) IS NULL AS lock_result_is_null";
 
   assert.ok(adminStart >= 0 && adminEnd > adminStart);
   assert.ok(answerStart >= 0 && answerEnd > answerStart);
-  assert.match(adminContest, lock);
-  assert.match(answerRoute, lock);
+  assert.ok(adminContest.includes(lock));
+  assert.ok(answerRoute.includes(lock));
   assert.ok(adminContest.includes('SELECT "id" FROM "ClubContest" WHERE "id" = ${req.params.id} FOR UPDATE'));
   assert.ok(answerRoute.includes('SELECT "id" FROM "ClubContest" WHERE "id" = ${req.params.id} FOR UPDATE'));
   assert.ok(adminContest.indexOf("pg_advisory_xact_lock") < adminContest.indexOf("tx.clubContest.findUnique"));
   assert.ok(adminContest.indexOf("tx.clubContest.findUnique") < adminContest.indexOf("tx.clubContest.update"));
   assert.ok(answerRoute.indexOf("pg_advisory_xact_lock") < answerRoute.indexOf("tx.clubContest.findFirst"));
-  assert.match(adminContest, /isolationLevel:\\s*"Serializable"/);
-  assert.match(answerRoute, /isolationLevel:\\s*"Serializable"/);
+  assert.ok(adminContest.includes('isolationLevel: "Serializable"'));
+  assert.ok(answerRoute.includes('isolationLevel: "Serializable"'));
 });
