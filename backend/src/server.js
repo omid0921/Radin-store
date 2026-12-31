@@ -4510,18 +4510,28 @@ app.get("/admin/cheques/follow-ups/tasks",
       orderBy: [{ nextActionAt: "asc" }, { createdAt: "desc" }]
     });
 
+    const isSeller = req.staff?.role === "SELLER";
     const overdue = [];
     const todayTasks = [];
 
     for (const row of rows) {
       const item = {
         ...row,
-        cheque: row.cheque ? {
-          ...row.cheque,
-          amount: row.cheque.amount.toString(),
-          customer: row.cheque.customer,
-          order: row.cheque.order
-        } : null,
+        cheque: row.cheque ? (() => {
+          const {
+            note,
+            recordedById,
+            reviewedById,
+            ...safeCheque
+          } = row.cheque;
+          return {
+            ...safeCheque,
+            ...(isSeller ? {} : { note, recordedById, reviewedById }),
+            amount: row.cheque.amount.toString(),
+            customer: row.cheque.customer,
+            order: row.cheque.order
+          };
+        })() : null,
         recordedBy: !isSeller && row.recordedBy
           ? { id: row.recordedBy.id, name: row.recordedBy.name }
           : null
