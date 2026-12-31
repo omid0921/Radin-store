@@ -289,12 +289,20 @@ test("seller cheque alerts and follow-up endpoints omit internal notes and staff
   assert.match(tasks, /const isSeller = req\.staff\?\.role === "SELLER"/);
   assert.match(tasks, /\.\.\.\(isSeller \? \{\} : \{ note, recordedById, reviewedById \}\)/);
   assert.match(tasks, /recordedBy: !isSeller && row\.recordedBy/);
+  assert.match(tasks, /\.\.\.\(!isSeller \? \{ recordedById \} : \{\}\)/);
 
   const history = route(
     'app.get("/admin/cheques/:id/follow-ups"',
     'app.post("/admin/cheques/:id/follow-ups"'
   );
   assert.match(history, /recordedBy: !isSeller && row\.recordedBy/);
+  assert.match(history, /\.\.\.\(!isSeller \? \{ recordedById \} : \{\}\)/);
+
+  const completion = route(
+    'app.patch("/admin/cheques/follow-ups/:id/complete"',
+    '// Automatic cheque due-date alerts'
+  );
+  assert.match(completion, /\.\.\.\(!isSeller \? \{ completedById \} : \{\}\)/);
 });
 
 
