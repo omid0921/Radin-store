@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v162-category-pages';
+const CACHE = 'radin-customer-v163-smart-search-basket-photos';
 const RUNTIME = 'radin-customer-runtime-v37';
 
 const CORE = [
@@ -19,6 +19,8 @@ const CORE = [
   './radin-homepage-journey.css',
   './radin-search-refinement.css',
   './radin-search-refinement.css?v=137',
+  './radin-smart-search.css',
+  './radin-smart-search.css?v=163-radin-smart-search',
   './assets/radin-homepage-atmosphere.svg',
   './mobile-layout-correction.css',
   './radin-brand-identity.css',
