@@ -217,6 +217,12 @@ test("club news and guide photos fall back to locally cached editorial artwork",
   assert.ok(source.includes('"/assets/club/guide-cable.svg"'));
   assert.ok(source.includes('"/assets/club/guide-audio.svg"'));
   assert.ok(source.includes("image.dataset.fallbackAttempted"));
+  assert.ok(source.includes("bindStaticContentCards"));
+  assert.ok(source.includes("data-static-open"));
+  assert.ok(source.includes("data-open-radin-content"));
+  assert.ok(source.includes("card.addEventListener(\"keydown\""));
+  assert.ok(source.includes("if (items.length) grid.querySelectorAll"));
+  assert.ok(source.includes("card.addEventListener(\"click\""));
   assert.ok(source.includes("articleImage.getAttribute(\"src\")!==fallback"));
   for (const asset of ["hero-gadgets.svg","guide-battery.svg","guide-cable.svg","guide-audio.svg"]) {
     assert.ok(worker.includes("./assets/club/" + asset));
@@ -551,7 +557,7 @@ test("consolidated editorial CSS retains accessible category shortcuts without t
   assert.ok(html.includes('radin-2026-photo-editorial.css?v=159'));
   assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-reference-storefront-01'));
   assert.ok(html.includes('app.js?v=20261231-category-pages-02'));
-  assert.match(worker, /radin-customer-v167-live-pulse-product-detail/);
+  assert.match(worker, /radin-customer-v168-clickable-club-content/);
   assert.ok(worker.includes("'./app.js?v=20261231-category-pages-02'"));
   assert.ok(html.includes('radin-storefront-story-sections.css?v=20261231-story-02'));
   assert.ok(worker.includes("'./radin-storefront-story-sections.css?v=20261231-story-02'"));
