@@ -235,6 +235,7 @@ test("service-case summary never exposes internal part cost to sellers", async (
     /req\.staff\?\.role === "SELLER" \? \{\} : \{ partsCost:financials\.partsCost\.toString\(\) \}/
   );
   assert.match(adminUi, /summary\.partsCost != null \? \`<p>بهای تمام‌شده قطعات:/);
+  assert.match(summaryRoute, /req\.staff\?\.role === "SELLER" \? \{\} : \{\s*nonBillableCosts:/);
 });
 
 test("seller service case responses omit internal costs, device serials, and staff identifiers", () => {
@@ -255,6 +256,9 @@ test("seller service case responses omit internal costs, device serials, and sta
   assert.doesNotMatch(detailRoute, /imei1: item\.inventoryUnit\.imei1|serialNumber: item\.inventoryUnit\.serialNumber/);
   assert.match(detailRoute, /createdBy: undefined/);
   assert.match(detailRoute, /events: item\.events\.map\(event => \(\{/);
+  assert.match(detailRoute, /costs: item\.costs\.filter\(cost => cost\.customerCharge\)/);
+  assert.doesNotMatch(detailRoute, /details: event\.details/);
+  assert.match(listRoute, /costs: item\.costs\.filter\(cost => cost\.customerCharge\)/);
   assert.match(adminUi, /role!=="SELLER" && p\.totalCost!=null/);
   assert.ok(paymentStart > summaryStart);
 });
