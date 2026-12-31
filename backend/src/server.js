@@ -3496,7 +3496,7 @@ app.post("/admin/pos/sales", requireAuth, allowRoles("OWNER", "SELLER"), asyncRo
       quantity: item.quantity,
       unitPrice: item.unitPrice.toString(),
       lineTotal: item.lineTotal.toString(),
-      devices: item.inventoryUnits.map(unit => ({
+      devices: req.staff?.role === "SELLER" ? [] : item.inventoryUnits.map(unit => ({
         radinUnitCode: unit.radinUnitCode,
         serialNumber: unit.serialNumber,
         imei1: unit.imei1,
@@ -4996,16 +4996,21 @@ app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELL
 
     return res.json({
       accountBalance,
-      returns: completedReturns.map(item => ({
-        ...item,
-        refundAmount: item.refundAmount.toString(),
-        storeCreditAmount: item.storeCreditAmount.toString()
-      })),
-      creditEntries: creditEntries.map(item => ({
-        ...item,
-        ...(isSeller ? { sourceId: undefined } : {}),
-        amount: item.amount.toString()
-      })),
+      returns: completedReturns.map(item => {
+        const { note, ...sellerSafeReturn } = item;
+        return {
+          ...(isSeller ? sellerSafeReturn : item),
+          refundAmount: item.refundAmount.toString(),
+          storeCreditAmount: item.storeCreditAmount.toString()
+        };
+      }),
+      creditEntries: creditEntries.map(item => {
+        const { sourceId, sourceType, ...sellerSafeEntry } = item;
+        return {
+          ...(isSeller ? sellerSafeEntry : item),
+          amount: item.amount.toString()
+        };
+      }),
       customer: { ...customer, name: customer.fullName },
       orderPagination: {
         page: ordersPage,
