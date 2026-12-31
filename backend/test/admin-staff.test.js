@@ -69,3 +69,19 @@ test("seller cheque workspace hides owner-only financial summaries and mutations
   assert.match(server, /app\.get\("\/admin\/cheques\/summary",[\s\S]{0,100}allowRoles\("OWNER", "ORDER_MANAGER"\)/);
   assert.match(server, /app\.get\("\/admin\/cheques\/:id\/expenses",[\s\S]{0,100}allowRoles\("OWNER", "SELLER", "ORDER_MANAGER"\)/);
 });
+
+
+test("order-manager and seller workspaces do not expose owner-only mutations", () => {
+  assert.match(admin, /cashCreateAccountPanel[^\n]*currentStaff\?\.role==="OWNER"/);
+  assert.match(admin, /cashTransferPanel[^\n]*currentStaff\?\.role==="OWNER"/);
+  assert.match(admin, /cash-toggle/);
+  assert.match(admin, /currentStaff\?\.role==="OWNER" \? `<button class="btn alt cash-toggle/);
+  assert.match(admin, /chartCreateForm[^\n]*currentStaff\?\.role==="OWNER"/);
+  assert.match(admin, /chartTrialBtn[^\n]*currentStaff\?\.role==="OWNER"/);
+  assert.match(admin, /const canManageOrders=\["OWNER","ORDER_MANAGER"\]/);
+  assert.match(admin, /canManageOrders && \["PREPARING","SHIPPED"\]/);
+  assert.match(admin, /retailCreditPending && canManageOrders/);
+  assert.match(server, /app\.post\("\/admin\/cash-accounts",[\s\S]{0,80}allowRoles\("OWNER"\)/);
+  assert.match(server, /app\.post\("\/admin\/cash-ledger\/transfers",[\s\S]{0,100}allowRoles\("OWNER"\)/);
+  assert.match(server, /app\.post\("\/admin\/cash-ledger",[\s\S]{0,100}allowRoles\("OWNER", "ORDER_MANAGER"\)/);
+});
