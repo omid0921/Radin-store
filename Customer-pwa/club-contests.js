@@ -17,15 +17,43 @@
 
   function showModal(title, html) {
     document.getElementById("radinContestModal")?.remove();
+    const previouslyFocused = document.activeElement;
     const modal = document.createElement("div");
     modal.id = "radinContestModal";
     modal.innerHTML = `<section class="radin-contest-dialog" role="dialog" aria-modal="true" aria-labelledby="radinContestTitle">
       <div class="radin-contest-head"><h3 id="radinContestTitle">${esc(title)}</h3><button type="button" data-close aria-label="بستن">✕</button></div>
       <div class="radin-contest-body">${html}</div></section>`;
+    const close = () => {
+      modal.remove();
+      if (previouslyFocused && typeof previouslyFocused.focus === "function") previouslyFocused.focus();
+    };
     modal.addEventListener("click", e => {
-      if (e.target === modal || e.target.closest("[data-close]")) modal.remove();
+      if (e.target === modal || e.target.closest("[data-close]")) close();
+    });
+    modal.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const focusable = [...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')];
+      if (!focusable.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     });
     document.body.appendChild(modal);
+    modal.querySelector("[data-close]")?.focus();
   }
 
   async function openContests() {
@@ -55,9 +83,12 @@
         </article>`).join("") + "</div>";
 
       result.items.forEach(item => {
-        host.querySelector(`[data-answer="${item.id}"]`)?.addEventListener("click", async event => {
-          const output = host.querySelector(`[data-result="${item.id}"]`);
-          const selected = host.querySelector(`input[name="contest-${item.id}"]:checked`);
+        const itemId = String(item.id);
+        const button = [...host.querySelectorAll("[data-answer]")].find(node => node.dataset.answer === itemId);
+        button?.addEventListener("click", async event => {
+          const output = [...host.querySelectorAll("[data-result]")].find(node => node.dataset.result === itemId);
+          const selected = [...host.querySelectorAll('input[type="radio"]:checked')].find(input => input.name === "contest-" + itemId);
+          if (!output) return;
           if (!selected) { output.textContent = "اول یکی از گزینه‌ها رو انتخاب کن 🙂"; return; }
           const button = event.currentTarget;
           button.disabled = true;
