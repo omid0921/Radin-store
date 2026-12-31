@@ -12,6 +12,14 @@ const safeUrl = value => {
   } catch { return ""; }
 };
 
+const localClubImage = (key = "", title = "") => {
+  const value = String(key + " " + title).replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLowerCase();
+  if (/باتری|شارژ|ظرفیت|مصرف/.test(value)) return "/assets/club/guide-battery.svg";
+  if (/کابل|سیم|انتقال داده/.test(value)) return "/assets/club/guide-cable.svg";
+  if (/صدا|هندزفری|هدفون|میکروفون|گجت/.test(value)) return "/assets/club/guide-audio.svg";
+  return "/assets/club/hero-gadgets.svg";
+};
+
 const sections = [
   ["📰","دانستنی‌های فناوری","club-news","نکته‌های کوتاه و فارسی درباره فناوری، بدون خبرهای ترجمه‌نشده.","https://images.pexels.com/photos/19967666/pexels-photo-19967666.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["📘","راهنمای خرید","club-guides","قبل از خرید، راهنمای انتخاب، مقایسه محصولات و نکته‌های کاربردی را بخوان تا انتخاب مطمئن‌تری داشته باشی.","https://images.pexels.com/photos/4032362/pexels-photo-4032362.jpeg?auto=compress&cs=tinysrgb&w=700"],
@@ -149,9 +157,16 @@ function addNavigation() {
     </div>`;
   nav.querySelectorAll(".club-quick-photo").forEach(image => {
     image.addEventListener("error", () => {
+      const card = image.closest(".club-quick-card");
+      const fallback = localClubImage(card?.dataset.clubSection || "");
+      if (!image.dataset.fallbackAttempted) {
+        image.dataset.fallbackAttempted = "1";
+        image.src = fallback;
+        return;
+      }
       image.hidden = true;
-      image.closest(".club-quick-card")?.classList.add("club-photo-unavailable");
-    }, { once: true });
+      card?.classList.add("club-photo-unavailable");
+    });
   });
   anchor.parentNode.insertBefore(nav, anchor);
   nav.addEventListener("click", event => {
@@ -266,13 +281,7 @@ function renderContent(items) {
     const titleText = String(item.title || "");
     const typeLabel = item.type === "WEEKLY_SPOTLIGHT" ? "🏆 منتخب هفته" : (item.type || "مطلب باشگاه");
     const normalizedTitle = titleText.replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLowerCase();
-    const fallbackImage = /پشتیبان|بک.?آپ|backup/.test(normalizedTitle)
-      ? "https://images.pexels.com/photos/4032362/pexels-photo-4032362.jpeg?auto=compress&cs=tinysrgb&w=1000"
-      : /محافظت|اطلاعات|حریم|امنیت/.test(normalizedTitle)
-        ? "https://images.pexels.com/photos/8004015/pexels-photo-8004015.jpeg?auto=compress&cs=tinysrgb&w=1000"
-        : /دمای|دما|لپ.?تاپ|حرارت/.test(normalizedTitle)
-          ? "https://images.pexels.com/photos/7742585/pexels-photo-7742585.jpeg?auto=compress&cs=tinysrgb&w=1000"
-          : "https://images.pexels.com/photos/4195332/pexels-photo-4195332.jpeg?auto=compress&cs=tinysrgb&w=1000";
+    const fallbackImage = localClubImage("", normalizedTitle);
     const source = safeUrl(item.sourceUrl);
     card.innerHTML = `
       <div class="club-content-visual"><img src="${escapeHtml(image || fallbackImage)}" data-fallback-src="${escapeHtml(fallbackImage)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async"><span>${escapeHtml(typeLabel)}</span><h3>${escapeHtml(item.title)}</h3></div>
@@ -281,7 +290,7 @@ function renderContent(items) {
     const articleImage=card.querySelector(".club-content-visual img");
     articleImage.addEventListener("error",()=>{
       const fallback=articleImage.dataset.fallbackSrc;
-      if(fallback && !articleImage.dataset.fallbackAttempted && articleImage.src!==fallback) {
+      if(fallback && !articleImage.dataset.fallbackAttempted && articleImage.getAttribute("src")!==fallback) {
         articleImage.dataset.fallbackAttempted = "1";
         articleImage.src=fallback;
         return;
