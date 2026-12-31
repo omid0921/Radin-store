@@ -5476,7 +5476,7 @@ async function cashAccountsPage() {
     <div id="cashTotals" class="radin-cash-summary">در حال دریافت اطلاعات...</div>
 
     <div class="radin-cash-layout">
-      <section class="radin-cash-panel">
+      <section class="radin-cash-panel" id="cashCreateAccountPanel" ${currentStaff?.role==="OWNER"?"":"hidden"}>
         <h3>ایجاد صندوق یا حساب بانکی</h3>
         <form id="cashAccountForm" class="radin-cash-form">
           <label>نام حساب
@@ -5547,7 +5547,7 @@ async function cashAccountsPage() {
         </form>
       </section>
 
-      <section class="radin-cash-panel">
+      <section class="radin-cash-panel" id="cashTransferPanel" ${currentStaff?.role==="OWNER"?"":"hidden"}>
         <h3>انتقال وجه بین حساب‌ها</h3>
         <p class="radin-cash-hint">انتقال با دو سند مرتبط برای حساب مبدأ و مقصد ثبت می‌شود.</p>
         <form id="cashTransferForm" class="radin-cash-form">
@@ -5648,8 +5648,8 @@ async function cashAccountsPage() {
           <small>دریافت: ${money(a.incoming)} · پرداخت: ${money(a.outgoing)}</small>
           <div class="radin-cash-actions">
             <button class="btn alt cash-open" data-id="${safe(a.id)}" data-name="${safe(a.name)}">گردش حساب</button>
-            ${a.isActive && !a.isDefault ? `<button class="btn alt cash-default" data-id="${safe(a.id)}" data-name="${safe(a.name)}" data-type="${safe(a.type)}">انتخاب پیش‌فرض</button>` : ""}
-            <button class="btn alt cash-toggle" data-id="${safe(a.id)}" data-active="${a.isActive ? "1":"0"}">${a.isActive ? "غیرفعال‌سازی":"فعال‌سازی"}</button>
+            ${currentStaff?.role==="OWNER" && a.isActive && !a.isDefault ? `<button class="btn alt cash-default" data-id="${safe(a.id)}" data-name="${safe(a.name)}" data-type="${safe(a.type)}">انتخاب پیش‌فرض</button>` : ""}
+            ${currentStaff?.role==="OWNER" ? `<button class="btn alt cash-toggle" data-id="${safe(a.id)}" data-active="${a.isActive ? "1":"0"}">${a.isActive ? "غیرفعال‌سازی":"فعال‌سازی"}</button>` : ""}
           </div>
         </article>`).join("")}</div>`
       : '<p class="radin-cash-empty">هنوز حسابی ثبت نشده است.</p>';
@@ -5697,10 +5697,10 @@ async function cashAccountsPage() {
             <td>${item.status === "POSTED"
               ? item.entryType === "TRANSFER"
                 ? item.transferGroupId
-                  ? `<button class="btn alt cash-transfer-void" data-group-id="${safe(item.transferGroupId)}">ابطال انتقال</button>`
+                  ? (currentStaff?.role==="OWNER" ? `<button class="btn alt cash-transfer-void" data-group-id="${safe(item.transferGroupId)}">ابطال انتقال</button>` : "<small>فقط مدیر اصلی مجاز به ابطال است.</small>")
                   : "شناسه انتقال ناقص"
                 : (!item.sourceType || ["MANUAL_CASH_LEDGER","DIRECT_CASH_TRANSACTION","CASH_ACCOUNT_OPENING"].includes(item.sourceType))
-                  ? `<button class="btn alt cash-void" data-id="${safe(item.id)}">ابطال سند</button>`
+                  ? (currentStaff?.role==="OWNER" ? `<button class="btn alt cash-void" data-id="${safe(item.id)}">ابطال سند</button>` : "<small>فقط مدیر اصلی مجاز به ابطال است.</small>")
                   : `<small class="muted">اصلاح از عملیات اصلی</small>`
               : "—"}</td>
           </tr>`).join("")}</tbody>
@@ -10089,10 +10089,10 @@ async function chartOfAccountsPage() {
           <h2>کدینگ حسابداری رادین</h2>
           <p>مدیریت حساب‌های اصلی و زیرحساب‌های دفتر کل</p>
         </div>
-        <button type="button" class="btn alt" id="chartReload">به‌روزرسانی</button><button type="button" class="btn alt" id="chartTrialBtn">تراز آزمایشی</button>
+        <button type="button" class="btn alt" id="chartReload">به‌روزرسانی</button><button type="button" class="btn alt" id="chartTrialBtn" ${currentStaff?.role==="OWNER"?"":"hidden"}>تراز آزمایشی</button>
       </div>
 
-      <form id="chartCreateForm" class="finance-report-filters">
+      <form id="chartCreateForm" class="finance-report-filters" ${currentStaff?.role==="OWNER"?"":"hidden"}>
         <label>کد حساب<input id="chartCode" inputmode="numeric" maxlength="12" required placeholder="مثلاً 1011"></label>
         <label>نام حساب<input id="chartName" maxlength="120" required placeholder="نام حساب"></label>
         <label>نوع حساب
@@ -10188,7 +10188,7 @@ async function chartOfAccountsPage() {
         <td>${a.isActive ? "فعال" : "غیرفعال"}</td>
         <td>${quantity(a._count?.children || 0)}</td>
         <td>${quantity(a._count?.journalLines || 0)}</td>
-        <td><button type="button" class="btn alt chartEdit" data-id="${esc(a.id)}">ویرایش نام</button></td>
+        <td>${currentStaff?.role==="OWNER" ? `<button type="button" class="btn alt chartEdit" data-id="${esc(a.id)}">ویرایش نام</button>` : '<small class="muted">فقط مشاهده</small>'}</td>
       </tr>
     `).join("") : '<tr><td colspan="9">حسابی پیدا نشد.</td></tr>';
 
