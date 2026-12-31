@@ -455,6 +455,6 @@ test("club poll edits and votes share a PostgreSQL transaction lock", () => {
   assert.ok(adminPoll.indexOf("tx.clubPollVote.count") > adminPoll.indexOf("pg_advisory_xact_lock"));
   assert.ok(adminPoll.indexOf("tx.clubPoll.update") > adminPoll.indexOf("tx.clubPollVote.count"));
   assert.ok(voteRoute.indexOf("pg_advisory_xact_lock") < voteRoute.indexOf("tx.clubPoll.findFirst"));
-  assert.match(adminPoll, /isolationLevel:\\s*"Serializable"/);
-  assert.match(voteRoute, /isolationLevel:\\s*"Serializable"/);
+  assert.match(adminPoll, /isolationLevel:\s*"Serializable"/);
+  assert.match(voteRoute, /isolationLevel:\s*"Serializable"/);
 });
