@@ -352,13 +352,14 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(worker.includes("const RUNTIME = 'radin-customer-runtime-v37';"));
   assert.ok(worker.includes("fetchWithTimeout(request, { cache: 'reload' })"));
   assert.ok(worker.includes('...options, signal: controller.signal'));
-  assert.ok(app.includes("const productsShowcase=productsHost?.closest('.radin-products-showcase')"));
-  assert.ok(app.includes("customBasketSection.parentNode.insertBefore(productsShowcase,customBasketSection)"));
-  assert.ok(app.includes("comboBasketsSection.parentNode.insertBefore(productsShowcase,comboBasketsSection.nextSibling)"));
+  assert.ok(app.includes("productsShowcase.hidden=!cat"));
+  assert.ok(app.includes("document.body.classList.toggle('radin-category-view-active',Boolean(state.categoryViewId))"));
+  assert.ok(!app.includes("customBasketSection.parentNode.insertBefore(productsShowcase,customBasketSection)"));
+  assert.ok(!app.includes("comboBasketsSection.parentNode.insertBefore(productsShowcase,comboBasketsSection.nextSibling)"));
   assert.ok(!app.includes("productsHost?.parentNode?.insertBefore(productsHost,customBasketSection)"));
   assert.ok(app.includes("String(x.id)===target"));
   assert.ok(app.includes("String(x.parentId??'')===parent"));
-  assert.ok(app.includes("branch.has(String(p.category?.id))"));
+  assert.ok(app.includes("String(p.category?.id)===String(cat)"));
   assert.ok(editorial.includes('.product-category-row[aria-label*="کابل"] .product-gallery-open'));
   assert.ok(editorial.includes('.product-category-row[aria-label*="کابل"] .product-gallery-open .product-image'));
   assert.ok(editorial.includes("min-height: 118px !important") && editorial.includes("max-height: 118px !important"));
