@@ -3545,8 +3545,31 @@ app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAG
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         ...pagination
       }), null, []];
-  const items = orders.map(o => ({
-    ...o,
+  const items = orders.map(o => {
+    const isSeller = req.staff?.role === "SELLER";
+    const safeOrder = { ...o };
+    if (isSeller) {
+      for (const field of [
+        "idempotencyKey",
+        "customerId",
+        "sourceAddressId",
+        "creditReviewNote",
+        "creditReviewedAt",
+        "creditReviewedById",
+        "shippingActualCost",
+        "chequeReminderSentAt",
+        "chequeDecisionReminderSentAt",
+        "loyaltyDiscountBps",
+        "loyaltyDiscountAmount",
+        "customBasketDiscountAmount",
+        "customBasketProfitShareBps",
+        "loyaltyPurchaseCount",
+        "storeCreditApplied",
+        "referralCreditApplied"
+      ]) delete safeOrder[field];
+    }
+    return {
+    ...safeOrder,
     totalAmount: o.totalAmount.toString(),
     downPaymentAmount: (o.downPaymentAmount ?? 0n).toString(),
     chequeAmount: (o.chequeAmount ?? 0n).toString(),
@@ -3579,7 +3602,8 @@ app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAG
       unitPrice: i.unitPrice.toString(),
       lineTotal: i.lineTotal.toString()
     }))
-  }));
+    };
+  });
   if (!paginationRequested) return res.json(items);
   res.json({
     items,
