@@ -435,6 +435,13 @@ document.getElementById("inventoryMovementTab").onclick=inventoryMovementPage;
  bind("quickOrders",ordersPage);
  bind("allOrders",ordersPage);
  bind("quickPos",posPage);
+ const roleCanProducts=["OWNER","WAREHOUSE"].includes(currentStaff?.role);
+ const roleCanOrders=["OWNER","SELLER","ORDER_MANAGER"].includes(currentStaff?.role);
+ const roleCanPos=["OWNER","SELLER"].includes(currentStaff?.role);
+ ["quickProducts","quickCategories"].forEach(id=>{const item=document.getElementById(id);if(item)item.hidden=!roleCanProducts;});
+ ["quickOrders","allOrders"].forEach(id=>{const item=document.getElementById(id);if(item)item.hidden=!roleCanOrders;});
+ const quickPos=document.getElementById("quickPos");if(quickPos)quickPos.hidden=!roleCanPos;
+ if(!roleCanOrders){const recentSection=recentHost.closest(".radin-command-section");if(recentSection)recentSection.hidden=true;}
  const statusLabels={PENDING_REVIEW:"در انتظار بررسی",CONFIRMED:"تأییدشده",PREPARING:"در حال آماده‌سازی",SHIPPED:"ارسال‌شده",DELIVERED:"تحویل‌شده",CANCELLED:"لغوشده",EXPIRED:"منقضی‌شده"};
  try{
   const canReadProducts=["OWNER","WAREHOUSE"].includes(currentStaff?.role);
