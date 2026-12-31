@@ -68,95 +68,14 @@
   </script>
   <link rel="canonical" href="https://radin-store.pages.dev/"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="storefront-redesign.css"><link rel="stylesheet" href="storefront-experience.css?v=20261230-live-storefront-01"><link rel="stylesheet" href="radin-photo-banners.css"><link rel="stylesheet" href="mobile-layout-correction.css"><link rel="stylesheet" href="radin-brand-identity.css"><link rel="stylesheet" href="radin-bottom-navigation.css"><link rel="stylesheet" href="radin-header-refinement.css"><link rel="stylesheet" href="live-monitor-refinement.css"><link rel="stylesheet" href="radin-catalog-showcase.css"><link rel="stylesheet" href="club-image-fallbacks.css"><link rel="stylesheet" href="radin-club-experience.css?v=20261231-club-editorial-02"> <link rel="stylesheet" href="radin-partnership-category-showcase.css?v=20261228-category-photo-01"><link rel="stylesheet" href="radin-homepage-journey.css"><title>رادین | فروشگاه آنلاین</title>
-<style>
-/* Mobile header: three always-visible, equal-width touch targets above the brand. */
-@media(max-width:700px){
-.radin-site-header{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-areas:"install account cart" "brand brand brand" "partner partner partner"!important;align-items:stretch!important;justify-items:stretch!important;gap:10px 8px!important;min-height:0;padding:12px 12px 13px!important}
-.radin-site-header .topbar-actions{display:contents!important}
-.radin-site-header #installBtn,.radin-site-header #accountOpen,.radin-site-header #cartOpen{box-sizing:border-box!important;display:flex!important;width:100%!important;min-width:0!important;min-height:76px!important;padding:10px 4px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;border-radius:15px!important;font-size:12px!important;font-weight:850!important;line-height:1.25!important;text-align:center!important;white-space:normal!important}
-.radin-site-header #installBtn{grid-area:install!important}
-.radin-site-header #accountOpen{grid-area:account!important}
-.radin-site-header #cartOpen{grid-area:cart!important}
-.radin-site-header #installBtn svg,.radin-site-header #accountOpen svg,.radin-site-header #cartOpen svg{display:block!important;width:32px!important;height:32px!important;flex:0 0 32px!important}
-.radin-site-header #cartOpen{position:relative}
-.radin-site-header #cartOpen b{position:absolute;top:3px;inset-inline-end:5px;min-width:19px;height:19px;font-size:10px}
-.radin-site-header>.brand{grid-area:brand!important;justify-self:center!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;width:max-content;max-width:100%;padding:2px 0}
-.radin-site-header .partnership-top-link{grid-area:partner!important;justify-self:stretch!important;width:100%!important;min-height:48px!important;padding:9px 12px!important;border-radius:13px;font-size:12px}
-}
-@media(max-width:390px){
-.radin-site-header{gap:8px 6px!important;padding-inline:9px!important}
-.radin-site-header #installBtn,.radin-site-header #accountOpen,.radin-site-header #cartOpen{min-height:72px!important;padding:9px 3px!important;font-size:11px!important}
-.radin-site-header #installBtn svg,.radin-site-header #accountOpen svg,.radin-site-header #cartOpen svg{width:30px!important;height:30px!important;flex-basis:30px!important}
-}
 
-/* RADIN HEADER — expressive quick actions and a stronger brand signature */
-.radin-site-header .brand-mark{width:62px!important;height:62px!important;flex-basis:62px!important}
-.radin-site-header .brand>span:last-child{font-size:29px!important;letter-spacing:-.4px}
-.radin-site-header .brand small{display:block!important;color:#95602f!important;font-size:12px!important;font-weight:850!important;line-height:1.55!important}
-.radin-site-header #installBtn,.radin-site-header #accountOpen,.radin-site-header #cartOpen{border:1px solid #eadfd1!important;background:linear-gradient(145deg,#fff 0%,#fffaf3 100%)!important;color:#493b2d!important;box-shadow:0 7px 18px rgba(104,72,42,.09),inset 0 1px 0 rgba(255,255,255,.9)!important;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important}
-.radin-site-header #installBtn svg,.radin-site-header #accountOpen svg,.radin-site-header #cartOpen svg{width:22px!important;height:22px!important;flex:0 0 22px!important;box-sizing:content-box!important;padding:8px!important;border-radius:13px!important;stroke-width:1.85!important;stroke-linecap:round!important;stroke-linejoin:round!important;filter:drop-shadow(0 2px 2px rgba(65,45,24,.10))}
-.radin-site-header #installBtn svg{color:#bd6b2e;background:linear-gradient(145deg,#fff0df,#f9d9b8);stroke:currentColor}
-.radin-site-header #accountOpen svg{color:#557b69;background:linear-gradient(145deg,#eaf5ed,#d6e9dc);stroke:currentColor}
-.radin-site-header #cartOpen svg{color:#8b653d;background:linear-gradient(145deg,#f8edda,#ead8b8);stroke:currentColor}
-.radin-site-header #installBtn:hover,.radin-site-header #accountOpen:hover,.radin-site-header #cartOpen:hover{transform:translateY(-2px)!important;border-color:#d6b58f!important;box-shadow:0 10px 22px rgba(104,72,42,.13)!important}
-.radin-site-header #cartOpen b{background:linear-gradient(145deg,#e9873c,#c65a20)!important;box-shadow:0 2px 7px rgba(166,82,31,.25)}
-@media(max-width:700px){
-.radin-site-header .brand-mark{width:64px!important;height:64px!important;flex-basis:64px!important}
-.radin-site-header .brand>span:last-child{font-size:26px!important}
-.radin-site-header .brand small{display:block!important;font-size:11.5px!important}
-.radin-site-header #installBtn,.radin-site-header #accountOpen,.radin-site-header #cartOpen{min-height:82px!important;border-radius:17px!important;padding:9px 4px!important;gap:7px!important;font-size:12px!important;font-weight:900!important}
-.radin-site-header #installBtn svg,.radin-site-header #accountOpen svg,.radin-site-header #cartOpen svg{width:24px!important;height:24px!important;flex-basis:24px!important;padding:8px!important;border-radius:14px!important}
-.radin-site-header>.brand{gap:10px!important;padding:5px 0!important}
-}
-@media(max-width:390px){
-.radin-site-header .brand-mark{width:58px!important;height:58px!important;flex-basis:58px!important}
-.radin-site-header .brand>span:last-child{font-size:24px!important}
-.radin-site-header .brand small{font-size:10.5px!important}
-.radin-site-header #installBtn,.radin-site-header #accountOpen,.radin-site-header #cartOpen{min-height:78px!important;font-size:11px!important}
-}
-
-</style>
   <link rel="stylesheet" href="radin-storefront-unified.css?v=20261231-radin-unified-01">
 <link rel="stylesheet" href="radin-visual-redesign.css">
   <link rel="stylesheet" href="radin-2026-photo-editorial.css?v=155">
   <link rel="stylesheet" href="radin-search-refinement.css?v=137">
 
 
-<style id="radin-mobile-header-final-recovery">
-@media(max-width:700px){
-  header.radin-site-header{
-    display:grid!important;
-    grid-template-columns:repeat(3,minmax(0,1fr))!important;
-    grid-template-areas:"install account cart" "brand brand brand" "partner partner partner"!important;
-    align-items:stretch!important;
-    justify-items:stretch!important;
-    gap:9px 7px!important;
-    padding:11px!important;
-  }
-  header.radin-site-header>.topbar-actions{display:contents!important}
-  header.radin-site-header #installBtn,
-  header.radin-site-header #accountOpen,
-  header.radin-site-header #cartOpen{
-    display:flex!important;visibility:visible!important;opacity:1!important;
-    position:relative!important;grid-row:auto!important;
-    width:100%!important;min-width:0!important;min-height:62px!important;
-    margin:0!important;padding:7px 3px!important;
-    flex-direction:column!important;align-items:center!important;justify-content:center!important;
-    gap:5px!important;border-radius:13px!important;font-size:10px!important;
-  }
-  header.radin-site-header #installBtn{grid-area:install!important}
-  header.radin-site-header #accountOpen{grid-area:account!important}
-  header.radin-site-header #cartOpen{grid-area:cart!important}
-  header.radin-site-header #installBtn svg,
-  header.radin-site-header #accountOpen svg,
-  header.radin-site-header #cartOpen svg{display:block!important;visibility:visible!important;opacity:1!important;width:22px!important;height:22px!important;flex:0 0 22px!important}
-  header.radin-site-header #installBtn span,
-  header.radin-site-header #accountOpen span,
-  header.radin-site-header #cartOpen span{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important}
-  header.radin-site-header>.brand{grid-area:brand!important;justify-self:center!important}
-  header.radin-site-header>.partnership-top-link{grid-area:partner!important;width:100%!important;max-width:none!important}
-}
-</style>
+
 
 </head>
 <body>
