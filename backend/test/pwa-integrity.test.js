@@ -809,3 +809,31 @@ test("customer account can navigate older and newer order-history pages accessib
   assert.match(account, /سفارش‌های قدیمی‌تر/);
   assert.match(account, /سفارش‌های جدیدتر/);
 });
+
+
+test("customer order history exposes only the authenticated customer's return-case tracking details", () => {
+  const server = readFileSync(resolve(repoRoot, "backend/src/customer-routes.js"), "utf8");
+  const start = server.indexOf('router.get("/orders", requireCustomerAuth');
+  const end = server.indexOf('router.get("/products"', start);
+  assert.ok(start >= 0 && end > start);
+  const route = server.slice(start, end);
+  assert.match(route, /where: \{ customerId: req\.customer\.id \}/);
+  assert.match(route, /customerReturns: \{/);
+  assert.match(route, /returnNumber: true/);
+  assert.match(route, /status: true/);
+  assert.match(route, /decision: true/);
+  assert.match(route, /refundAmount: true/);
+  assert.match(route, /storeCreditAmount: true/);
+  assert.match(route, /customerReturns: \(order\.customerReturns \|\| \[\]\)\.map/);
+});
+
+test("customer account displays return-case status and recorded financial outcome without direct refund controls", () => {
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  assert.match(account, /پیگیری مرجوعی‌های این سفارش/);
+  assert.match(account, /درخواست ثبت شده و در انتظار بررسی/);
+  assert.match(account, /در حال بررسی کالا/);
+  assert.match(account, /نتیجه بررسی/);
+  assert.match(account, /مبلغ بازپرداخت ثبت‌شده/);
+  assert.match(account, /اعتبار خرید ثبت‌شده/);
+  assert.doesNotMatch(account, /data-customer-return-submit/);
+});
