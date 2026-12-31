@@ -1997,6 +1997,11 @@ app.post("/admin/inventory-counts/:id/finalize", requireAuth, allowRoles("OWNER"
       }
 
       if (difference !== 0) {
+        // A stock-count shortage must also consume the matching FIFO purchase lots.
+        // The enclosing transaction rolls this back if the optimistic stock lock fails.
+        if (target < variant.stockQuantity) {
+          await allocateRadinStockLots(tx, variant.id, variant.stockQuantity - target);
+        }
         const stockLock = await tx.productVariant.updateMany({
           where: {
             id: variant.id,
