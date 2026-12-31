@@ -11273,3 +11273,110 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
   #main #pricingSettingsForm>.radin-settings-actions button{width:100%}
   #main #pricingSettingsForm #pricingSettingsMessage{flex-basis:100%}
 }
+
+
+/* RADIN FLUENT — CUSTOMER RELATIONSHIPS, WHOLESALE REVIEW & PRODUCT REVIEWS */
+#main .radin-customers-panel{
+  min-width:0;padding:clamp(16px,2.3vw,25px);border:1px solid #e4ebe1;border-radius:20px;
+  background:linear-gradient(155deg,#fff,#fbfdf9);box-shadow:0 8px 26px rgba(45,68,45,.04)
+}
+#main .radin-customer-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:17px}
+#main .radin-customer-heading h2{margin:0;color:#2d4432;letter-spacing:-.02em}
+#main .radin-customer-heading p{margin:6px 0 0;line-height:1.85}
+#main .radin-customer-search{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px;
+  padding:13px;border:1px solid #e7ede4;border-radius:14px;background:#f8faf6
+}
+#main .radin-customer-search label{display:grid;gap:6px;min-width:0;color:#596b5b;font-size:12px;font-weight:750}
+#main .radin-customer-search input{width:100%;min-width:0;min-height:44px;border:1px solid #dfe8dc;border-radius:11px;padding:10px 12px;background:#fff}
+#main #radinCustomersMessage{margin:12px 0;padding:10px 12px;border-radius:11px;background:#f7faf5;line-height:1.9}
+#main #radinCustomersList{display:grid;gap:10px;margin-top:14px;min-width:0}
+#main .radin-customer-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  min-width:0;padding:14px;border:1px solid #e7ede4;border-radius:14px;background:#fff;
+  transition:border-color .16s ease,box-shadow .16s ease
+}
+#main .radin-customer-row:hover{border-color:#cbdcc7;box-shadow:0 6px 16px rgba(45,68,45,.045)}
+#main .radin-customer-row>*{min-width:0;overflow-wrap:anywhere}
+#main .radin-customer-row button{min-height:39px}
+#main .radin-customer-statement{
+  margin-top:16px;padding:clamp(14px,2vw,21px);border:1px solid #e3ebe0;
+  border-radius:17px;background:#f9fbf7;min-width:0;overflow-wrap:anywhere
+}
+#main .radin-customer-statement-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#main .radin-customer-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0}
+#main .radin-customer-totals>div{min-width:0;padding:12px;border:1px solid #e5ece2;border-radius:12px;background:#fff}
+#main .radin-customer-totals strong{display:block;margin-top:5px;color:#304936;font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#main .radin-customer-history-section{margin-top:17px;padding-top:14px;border-top:1px solid #e6ede3}
+#main .radin-customer-events{display:grid;gap:9px}
+#main .radin-customer-event{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0;padding:11px 12px;border:1px solid #e9eee6;border-radius:11px;background:#fff}
+#main .radin-customer-event>*{min-width:0;overflow-wrap:anywhere}
+#main .radin-customer-event-amount{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:800;color:#344c37}
+#main .radin-customer-linked-expense,
+#main .radin-customer-recovery-row{padding:10px 12px;border-radius:11px;background:#f2f7ef;line-height:1.9}
+#main .radin-confirmed-label{display:inline-flex;align-items:center;padding:4px 9px;border:1px solid #d9e8d5;border-radius:99px;background:#f0f7ed;color:#426a46;font-size:11px;font-weight:800}
+#main .radin-customer-pagination{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding-top:12px}
+#main .wholesale-admin{
+  min-width:0;padding:clamp(16px,2.3vw,25px);border:1px solid #e4ebe1;border-radius:20px;
+  background:linear-gradient(155deg,#fff,#fbfdf9);box-shadow:0 8px 26px rgba(45,68,45,.04)
+}
+#main .wholesale-admin>.header{align-items:center;gap:12px;flex-wrap:wrap}
+#main .wholesale-admin>.header h2{margin:0;color:#2d4432;letter-spacing:-.02em}
+#main .wholesale-admin-notice{
+  margin:14px 0;padding:12px 14px;border:1px solid #e6eddf;border-radius:13px;
+  background:#f6faf3;color:#5c705d;line-height:1.95;font-size:12px
+}
+#main .wholesale-admin>.field{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;max-width:420px;color:#596b5b;font-size:12px;font-weight:750}
+#main .wholesale-admin>.field select{width:100%;min-height:43px;border:1px solid #dfe8dc;border-radius:11px;padding:9px 11px;background:#fff}
+#main .wholesale-admin-count{display:inline-flex;align-items:center;min-height:30px;padding:5px 10px;border-radius:99px;background:#f0f6ed;color:#4e704e;font-weight:800;font-size:11px}
+#main #wholesaleApplicationsList{display:grid;gap:12px;margin-top:14px;min-width:0}
+#main .wholesale-admin-card{
+  min-width:0;padding:clamp(14px,2vw,19px);border:1px solid #e5ece2;border-radius:16px;
+  background:linear-gradient(150deg,#fff,#fbfdf9);box-shadow:0 5px 17px rgba(45,68,45,.035)
+}
+#main .wholesale-admin-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #edf1ea}
+#main .wholesale-admin-card-head>*{min-width:0;overflow-wrap:anywhere}
+#main .wholesale-status{display:inline-flex;align-items:center;min-height:29px;padding:5px 10px;border:1px solid #e4e9df;border-radius:99px;background:#f5f7f2;color:#667260;font-size:11px;font-weight:800}
+#main .wholesale-status-APPROVED{border-color:#d7e8d4;background:#eff7ec;color:#3f7044}
+#main .wholesale-status-REJECTED{border-color:#f0dddd;background:#fff4f2;color:#985c55}
+#main .wholesale-status-PENDING{border-color:#f0e5c9;background:#fff9ec;color:#8a6a2e}
+#main .wholesale-admin-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin:13px 0}
+#main .wholesale-admin-details>div{min-width:0;padding:10px 11px;border:1px solid #edf1ea;border-radius:11px;background:#fff;overflow-wrap:anywhere}
+#main .wholesale-credit-review{margin-top:13px;padding:13px;border:1px solid #e7ede4;border-radius:13px;background:#f8faf6}
+#main .wholesale-credit-review label{display:grid;gap:6px;margin:8px 0;color:#596b5b;font-size:12px;font-weight:750}
+#main .wholesale-credit-review input,
+#main .wholesale-credit-review select,
+#main .wholesale-credit-review textarea{width:100%;min-width:0;min-height:42px;border:1px solid #dfe8dc;border-radius:10px;padding:9px 11px;background:#fff}
+#main .wholesale-admin-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
+#main .wholesale-admin-actions button{min-height:41px}
+#main #wholesaleApplicationsList .radin-orders-pagination{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#app:has(#prList) .panel{
+  min-width:0;padding:clamp(16px,2.3vw,25px);border:1px solid #e4ebe1;border-radius:20px;
+  background:linear-gradient(155deg,#fff,#fbfdf9);box-shadow:0 8px 26px rgba(45,68,45,.04)
+}
+#app:has(#prList) .panel>h2{margin:0;color:#2d4432;letter-spacing:-.02em}
+#app:has(#prList) .panel>.muted{line-height:1.9}
+#app:has(#prList) .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0;padding:12px;border:1px solid #e7ede4;border-radius:13px;background:#f8faf6}
+#app:has(#prList) .toolbar select{flex:1 1 190px;min-width:0;min-height:43px;border:1px solid #dfe8dc;border-radius:10px;padding:9px 11px;background:#fff}
+#app:has(#prList) #prList{display:grid;gap:11px;min-width:0}
+#app:has(#prList) #prList>.card{
+  min-width:0;padding:15px;border:1px solid #e5ece2;border-radius:15px;
+  background:#fff;box-shadow:0 5px 16px rgba(45,68,45,.03);overflow-wrap:anywhere
+}
+#app:has(#prList) #prList textarea,
+#app:has(#prList) #prList input,
+#app:has(#prList) #prList select{width:100%;min-width:0;min-height:42px;border:1px solid #dfe8dc;border-radius:10px;padding:9px 11px;background:#fff}
+#app:has(#prList) #prList textarea{min-height:86px;resize:vertical}
+#app:has(#prList) #prList [data-review]{min-height:39px}
+#app:has(#prList) #prList .radin-orders-pagination{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+@media(max-width:640px){
+  #main .radin-customer-search{grid-template-columns:minmax(0,1fr)}
+  #main .radin-customer-search button{width:100%}
+  #main .radin-customer-row{align-items:stretch}
+  #main .radin-customer-row button{width:100%}
+  #main .radin-customer-event{display:grid;grid-template-columns:minmax(0,1fr)}
+  #main .radin-customer-event-amount{white-space:normal}
+  #main .wholesale-admin-actions button{flex:1 1 100%;width:100%}
+  #app:has(#prList) .toolbar{display:grid;grid-template-columns:minmax(0,1fr)}
+  #app:has(#prList) .toolbar>*{width:100%}
+}
