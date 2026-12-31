@@ -6,6 +6,7 @@ const routes = await readFile(new URL("../src/admin-staff-routes.js", import.met
 const server = await readFile(new URL("../src/server.js", import.meta.url), "utf8");
 const admin = await readFile(new URL("../../Customer-pwa/admin/admin/app.js", import.meta.url), "utf8");
 const styles = await readFile(new URL("../../Customer-pwa/admin/admin/styles.css", import.meta.url), "utf8");
+const server = await readFile(new URL("../src/server.js", import.meta.url), "utf8");
 
 test("staff management endpoints are mounted behind owner-only authorization", () => {
   assert.match(server, /createAdminStaffRouter/);
@@ -57,4 +58,14 @@ test("every admin navigation tab has an explicit role policy and shortcuts respe
   assert.match(admin, /quickProducts","quickCategories/);
   assert.match(admin, /quickOrders","allOrders/);
   assert.match(admin, /recentSection\.hidden=true/);
+});
+
+
+test("seller cheque workspace hides owner-only financial summaries and mutations", () => {
+  assert.match(admin, /if \(currentStaff\?\.role === "SELLER"\) return;/);
+  assert.match(admin, /currentStaff\?\.role !== "SELLER"/);
+  assert.match(admin, /radinChequeExpenseReport[^\n]*currentStaff\?\.role==="SELLER"/);
+  assert.match(admin, /radin-cheque-expense-form[^\n]*currentStaff\?\.role==="SELLER"/);
+  assert.match(server, /app\.get\("\/admin\/cheques\/summary",[\s\S]{0,100}allowRoles\("OWNER", "ORDER_MANAGER"\)/);
+  assert.match(server, /app\.get\("\/admin\/cheques\/:id\/expenses",[\s\S]{0,100}allowRoles\("OWNER", "SELLER", "ORDER_MANAGER"\)/);
 });
