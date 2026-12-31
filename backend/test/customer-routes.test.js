@@ -163,3 +163,57 @@ test("public catalogue applies configured retail discounts without exposing whol
   assert.match(catalogue, /displayPrice/);
   assert.doesNotMatch(catalogue, /wholesalePrice:\s*v\.wholesalePrice/);
 });
+
+test("every customer mutation except OTP exchange requires an authenticated customer session", () => {
+  const declarations = [...routes.matchAll(/router\.(get|post|put|patch|delete)\(\s*"([^"]+)"/g)];
+  const publicAuthExchanges = new Set(["/request-otp", "/verify-otp"]);
+  const mutations = declarations.filter(match =>
+    ["post", "put", "patch", "delete"].includes(match[1]) &&
+    !publicAuthExchanges.has(match[2])
+  );
+  assert.ok(mutations.length >= 12, "expected customer mutation surface to be covered");
+  for (const route of mutations) {
+    const next = declarations.find(item => item.index > route.index);
+    const block = routes.slice(route.index, next?.index ?? routes.length);
+    assert.match(
+      block.slice(0, 500),
+      /requireCustomerAuth/,
+      "customer mutation is not session-protected: " + route[1] + " " + route[2]
+    );
+  }
+});
+
+test("customer-private read endpoints require a verified active customer session", () => {
+  for (const route of [
+    /router\.get\("\/wholesale-applications",\s*requireCustomerAuth/,
+    /router\.get\("\/store-credit",\s*requireCustomerAuth/,
+    /router\.get\("\/addresses",\s*requireCustomerAuth/,
+    /router\.get\("\/orders",\s*requireCustomerAuth/,
+    /router\.get\("\/club\/referrals\/me",\s*requireCustomerAuth/,
+    /router\.get\("\/club\/referrals\/credits\/me",\s*requireCustomerAuth/,
+    /router\.get\("\/club\/points",\s*requireCustomerAuth/,
+    /router\.get\("\/club\/feedback\/mine",\s*requireCustomerAuth/
+  ]) assert.match(routes, route);
+  assert.match(auth, /!session\.customer\.isActive/);
+  assert.match(auth, /!session\.customer\.mobileVerifiedAt/);
+});
+
+test("customer-owned referral, feedback, and reward records are scoped by the session customer ID", () => {
+  const referralStart = routes.indexOf('router.get("/club/referrals/me"');
+  const referralEnd = routes.indexOf('router.get("/club/referrals/credits/me"', referralStart);
+  const referral = routes.slice(referralStart, referralEnd);
+  assert.notEqual(referralStart, -1);
+  assert.match(referral, /customerId:\s*req\.customer\.id/);
+
+  const feedbackStart = routes.indexOf('router.get("/club/feedback/mine"');
+  const feedbackEnd = routes.indexOf('router.get("/club/feedback/public"', feedbackStart);
+  const feedback = routes.slice(feedbackStart, feedbackEnd);
+  assert.notEqual(feedbackStart, -1);
+  assert.match(feedback, /customerId:\s*req\.customer\.id/);
+
+  const cancelStart = routes.indexOf('router.post("/club/reward-requests/:id/cancel"');
+  const cancelEnd = routes.indexOf('router.get("/club/quiz/submission"', cancelStart);
+  const cancel = routes.slice(cancelStart, cancelEnd);
+  assert.notEqual(cancelStart, -1);
+  assert.match(cancel, /where:\s*\{\s*id:\s*req\.params\.id,\s*customerId\s*\}/);
+});
