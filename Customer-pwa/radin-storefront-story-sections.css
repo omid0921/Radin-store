@@ -64,8 +64,8 @@
 
 /* RADIN CATEGORY PAGES — keep the homepage as a storefront, not a long product dump. */
 .radin-products-showcase[hidden]{display:none!important}
-body.radin-category-view-active main> :not(.category-section):not(.radin-products-showcase){display:none!important}
-body.radin-category-view-active main>.category-section{
+body.radin-category-view-active main> :not(#radinCategoryDirectory):not(.radin-products-showcase){display:none!important}
+body.radin-category-view-active main>#radinCategoryDirectory{
  width:min(1320px,calc(100% - 32px));margin:22px auto 18px;padding:22px;
  border:1px solid #e8dfd0;border-radius:22px;background:linear-gradient(135deg,#fffdf8,#f6f8f2);
  box-shadow:0 12px 32px #3445320c
