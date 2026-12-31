@@ -8801,7 +8801,6 @@ async function radinLabelDesignerPage() {
                 ? `<strong>${Number(p.retailPrice || 0).toLocaleString("fa-IR")} تومان</strong>`
                 : ""}
               <small>موجودی: ${Number(p.stockQuantity || 0).toLocaleString("fa-IR")}</small>
-            </div>
           </div>
         </article>
       `).join("");
