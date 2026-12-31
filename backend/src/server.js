@@ -13474,37 +13474,42 @@ app.post("/admin/club/contests", requireAuth, allowRoles("OWNER"), asyncRoute(as
 }));
 
 app.patch("/admin/club/contests/:id", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const current = await prisma.clubContest.findUnique({
-    where: { id: req.params.id },
-    include: { _count: { select: { submissions: true } } }
-  });
-  if (!current) throw Object.assign(new Error("مسابقه پیدا نشد."), { status: 404 });
-  const data = {};
-  if (["DRAFT", "PUBLISHED", "CLOSED", "ARCHIVED"].includes(req.body.status)) data.status = req.body.status;
-  if (req.body.title !== undefined || req.body.question !== undefined || req.body.options !== undefined || req.body.correctOptionIndex !== undefined || req.body.description !== undefined) {
-    const changesQuestion = ["question", "options", "correctOptionIndex"].some(key => key in req.body);
-    if (current._count.submissions > 0 && changesQuestion) {
-      throw Object.assign(new Error("پس از شرکت کاربران، سؤال، گزینه‌ها و پاسخ صحیح قفل می‌شوند؛ عنوان و توضیح همچنان قابل ویرایش‌اند."), { status: 409 });
+  const item = await prisma.$transaction(async tx => {
+    // Match customer submissions so the submission count and question lock are atomic.
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${req.params.id}), hashtext('radin-club-contest')) IS NULL AS lock_result_is_null`;
+    await tx.$queryRaw`SELECT "id" FROM "ClubContest" WHERE "id" = ${req.params.id} FOR UPDATE`;
+    const current = await tx.clubContest.findUnique({
+      where: { id: req.params.id },
+      include: { _count: { select: { submissions: true } } }
+    });
+    if (!current) throw Object.assign(new Error("مسابقه پیدا نشد."), { status: 404 });
+    const data = {};
+    if (["DRAFT", "PUBLISHED", "CLOSED", "ARCHIVED"].includes(req.body.status)) data.status = req.body.status;
+    if (req.body.title !== undefined || req.body.question !== undefined || req.body.options !== undefined || req.body.correctOptionIndex !== undefined || req.body.description !== undefined) {
+      const changesQuestion = ["question", "options", "correctOptionIndex"].some(key => key in req.body);
+      if (current._count.submissions > 0 && changesQuestion) {
+        throw Object.assign(new Error("پس از شرکت کاربران، سؤال، گزینه‌ها و پاسخ صحیح قفل می‌شوند؛ عنوان و توضیح همچنان قابل ویرایش‌اند."), { status: 409 });
+      }
+      const merged = validateContestInput({ ...current, ...req.body });
+      if (current._count.submissions > 0) {
+        if ("title" in req.body) data.title = merged.title;
+        if ("description" in req.body) data.description = merged.description;
+      } else {
+        Object.assign(data, merged);
+      }
     }
-    const merged = validateContestInput({ ...current, ...req.body });
-    if (current._count.submissions > 0) {
-      if ("title" in req.body) data.title = merged.title;
-      if ("description" in req.body) data.description = merged.description;
-    } else {
-      Object.assign(data, merged);
+    for (const key of ["startsAt", "endsAt"]) {
+      if (key in req.body) {
+        const value = req.body[key] ? new Date(req.body[key]) : null;
+        if (value && Number.isNaN(value.getTime())) throw Object.assign(new Error("تاریخ مسابقه معتبر نیست."), { status: 400 });
+        data[key] = value;
+      }
     }
-  }
-  for (const key of ["startsAt", "endsAt"]) {
-    if (key in req.body) {
-      const value = req.body[key] ? new Date(req.body[key]) : null;
-      if (value && Number.isNaN(value.getTime())) throw Object.assign(new Error("تاریخ مسابقه معتبر نیست."), { status: 400 });
-      data[key] = value;
-    }
-  }
-  const start = data.startsAt ?? current.startsAt;
-  const end = data.endsAt ?? current.endsAt;
-  if (start && end && end <= start) throw Object.assign(new Error("پایان مسابقه باید بعد از شروع باشد."), { status: 400 });
-  const item = await prisma.clubContest.update({ where: { id: current.id }, data });
+    const start = data.startsAt ?? current.startsAt;
+    const end = data.endsAt ?? current.endsAt;
+    if (start && end && end <= start) throw Object.assign(new Error("پایان مسابقه باید بعد از شروع باشد."), { status: 400 });
+    return tx.clubContest.update({ where: { id: current.id }, data });
+  }, { isolationLevel: "Serializable" });
   res.json({ message: "مسابقه به‌روزرسانی شد.", item });
 }));
 
