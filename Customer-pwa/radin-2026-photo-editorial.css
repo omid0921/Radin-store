@@ -1434,3 +1434,69 @@ button, a { -webkit-tap-highlight-color: transparent; }
   #productGallery .gallery-controls button { min-height: 35px; padding-inline: 9px; font-size: 10px; }
   #productGallery .gallery-thumb { width: 44px; height: 44px; flex-basis: 44px; }
 }
+
+
+/* Accessible category shortcuts retained in the consolidated editorial system. */
+.radin-products-showcase .product-category-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 900;
+  text-align: right;
+  cursor: pointer;
+  transition: color .18s ease, transform .18s ease;
+}
+.radin-products-showcase .product-category-open span {
+  display: inline-grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid #eee4d8;
+  border-radius: 50%;
+  background: #faf5ee;
+  color: var(--radin-orange-dark);
+  font-size: 15px;
+  transition: transform .18s ease, background .18s ease;
+}
+.radin-products-showcase .product-category-open:hover { color: var(--radin-orange-dark); }
+.radin-products-showcase .product-category-open:hover span {
+  transform: translateX(-3px);
+  background: #f5e9db;
+}
+.radin-products-showcase .product-category-open:focus-visible {
+  outline: 3px solid #d9a77d;
+  outline-offset: 4px;
+  border-radius: 7px;
+}
+.category-navigation-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.category-home {
+  min-height: 42px;
+  padding: 9px 15px;
+  border: 1px solid #ead8c5;
+  border-radius: 10px;
+  background: #fbf5ee;
+  color: #80502f;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: background .18s ease, transform .18s ease;
+}
+.category-home:hover { background: #f5e9dc; transform: translateY(-1px); }
+.category-home:focus-visible { outline: 3px solid #d9a77d; outline-offset: 3px; }
+.category-home.hidden { display: none !important; }
+@media (max-width: 520px) {
+  .category-navigation-actions { width: 100%; justify-content: stretch; }
+  .category-navigation-actions button { flex: 1; min-width: 0; }
+}
