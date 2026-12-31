@@ -3550,10 +3550,28 @@ app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAG
     totalAmount: o.totalAmount.toString(),
     downPaymentAmount: (o.downPaymentAmount ?? 0n).toString(),
     chequeAmount: (o.chequeAmount ?? 0n).toString(),
-    payments: (o.payments || []).map(payment => ({
-      ...payment,
-      amount: payment.amount.toString()
-    })),
+    payments: (o.payments || []).map(payment => {
+      if (req.staff?.role !== "SELLER") {
+        return {
+          ...payment,
+          amount: payment.amount.toString()
+        };
+      }
+      // Sellers need payment status and reference to process orders, not
+      // internal notes, idempotency tokens, or staff/customer foreign keys.
+      return {
+        id: payment.id,
+        type: payment.type,
+        method: payment.method,
+        status: payment.status,
+        amount: payment.amount.toString(),
+        reference: payment.reference,
+        receivedAt: payment.receivedAt,
+        confirmedAt: payment.confirmedAt,
+        createdAt: payment.createdAt,
+        updatedAt: payment.updatedAt
+      };
+    }),
     items: o.items.map(i => ({
       ...i,
       // Sellers can process orders without access to device serials or IMEIs.
