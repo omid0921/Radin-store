@@ -11064,7 +11064,38 @@ app.post("/admin/service-cases", requireAuth,
       });
     },{isolationLevel:"Serializable"});
 
-    res.status(201).json(result);
+    const response = req.staff?.role === "SELLER" ? {
+      ...result,
+      inventoryUnit: result.inventoryUnit ? {
+        id: result.inventoryUnit.id,
+        radinUnitCode: result.inventoryUnit.radinUnitCode,
+        warrantyStartAt: result.inventoryUnit.warrantyStartAt,
+        warrantyEndAt: result.inventoryUnit.warrantyEndAt
+      } : null,
+      assignedTo: result.assignedTo ? { fullName: result.assignedTo.fullName } : null,
+      assignedToId: undefined,
+      createdBy: undefined,
+      createdById: undefined,
+      diagnosis: undefined,
+      resolution: undefined,
+      warrantyDecisionNote: undefined,
+      parts: result.parts.map(part => ({
+        id: part.id, quantity: part.quantity,
+        customerUnitPrice: part.customerUnitPrice,
+        variant: part.variant, createdAt: part.createdAt
+      })),
+      costs: result.costs.filter(cost => cost.customerCharge).map(cost => ({
+        id: cost.id, type: cost.type, description: cost.description,
+        amount: cost.amount, customerCharge: cost.customerCharge,
+        createdAt: cost.createdAt
+      })),
+      events: result.events.map(event => ({
+        id: event.id, type: event.type, title: event.title,
+        fromStatus: event.fromStatus,
+        toStatus: event.toStatus, createdAt: event.createdAt
+      }))
+    } : result;
+    res.status(201).json(response);
   })
 );
 
