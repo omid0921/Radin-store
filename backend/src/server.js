@@ -3595,13 +3595,26 @@ app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAG
         updatedAt: payment.updatedAt
       };
     }),
-    items: o.items.map(i => ({
-      ...i,
-      // Sellers can process orders without access to device serials or IMEIs.
-      ...(req.staff?.role === "SELLER" ? { inventoryUnits: [] } : {}),
-      unitPrice: i.unitPrice.toString(),
-      lineTotal: i.lineTotal.toString()
-    }))
+    items: o.items.map(i => {
+      const safeItem = { ...i };
+      if (isSeller) {
+        // Keep customer-facing item, basket and warranty details; hide supplier
+        // linkage and internal landed-cost / margin calculations.
+        for (const field of [
+          "supplierInvoiceItemId",
+          "unitCostSnapshot",
+          "totalCostSnapshot",
+          "customBasketDiscountAmount",
+          "customBasketProfitShareBps"
+        ]) delete safeItem[field];
+        safeItem.inventoryUnits = [];
+      }
+      return {
+        ...safeItem,
+        unitPrice: i.unitPrice.toString(),
+        lineTotal: i.lineTotal.toString()
+      };
+    })
     };
   });
   if (!paginationRequested) return res.json(items);
