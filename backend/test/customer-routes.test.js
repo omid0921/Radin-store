@@ -203,7 +203,8 @@ test("customer-owned referral, feedback, and reward records are scoped by the se
   const referralEnd = routes.indexOf('router.get("/club/referrals/credits/me"', referralStart);
   const referral = routes.slice(referralStart, referralEnd);
   assert.notEqual(referralStart, -1);
-  assert.match(referral, /customerId:\s*req\.customer\.id/);
+  assert.match(referral, /const customerId = req\.customer\.id/);
+  assert.match(referral, /where: \{ inviterId: customerId \}/);
 
   const feedbackStart = routes.indexOf('router.get("/club/feedback/mine"');
   const feedbackEnd = routes.indexOf('router.get("/club/feedback/public"', feedbackStart);
