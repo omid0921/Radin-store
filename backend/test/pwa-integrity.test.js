@@ -506,6 +506,7 @@ test("mobile action grid uses the consolidated header styles and cable photos fi
 test("consolidated editorial CSS retains accessible category shortcuts without the conflicting overlay", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   assert.ok(html.includes('radin-2026-photo-editorial.css?v=159'));
   assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-reference-storefront-01'));
   assert.ok(html.includes('app.js?v=20261231-reference-storefront-01'));
