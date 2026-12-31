@@ -374,16 +374,27 @@ test("homepage voice search performs live Persian product search with clear perm
   const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   const styles = readFileSync(resolve(pwaRoot, "radin-search-refinement.css"), "utf8");
+  const smartSearch = readFileSync(resolve(pwaRoot, "radin-smart-search.css"), "utf8");
   assert.match(html, /id="voiceSearch"[^>]*aria-label="شروع جست‌وجوی صوتی"/);
   assert.match(html, /id="voiceSearchStatus" role="status" aria-live="polite"/);
   assert.ok(html.includes("radin-search-refinement.css?v=137"));
+  assert.ok(html.includes("radin-smart-search.css?v=163-radin-smart-search"));
+  assert.ok(html.includes("دنبال چی می‌گردی؟"));
+  assert.ok(smartSearch.includes(".radin-search-panel"));
+  assert.ok(smartSearch.includes(".radin-voice-search.is-fallback"));
   assert.ok(app.includes("recognition.lang='fa-IR'"));
   assert.ok(app.includes("recognition.interimResults=true"));
   assert.ok(app.includes("searchInput.dispatchEvent(new Event('input',{bubbles:true}))"));
   assert.ok(app.includes("'not-allowed':'اجازهٔ میکروفون داده نشد"));
   assert.ok(app.includes("recognition.continuous=false"));
+  assert.ok(app.includes("let voiceFallbackMode=!SpeechRecognition"));
+  assert.ok(app.includes("میکروفون صفحه‌کلید گوشی"));
+  assert.ok(app.includes("voiceFallbackMode=true"));
+  assert.ok(app.includes("comboBasketPhotoUsage.clear()"));
+  assert.ok(app.includes("resolveComboBasketPhoto(name,item.imageUrl)"));
   assert.ok(worker.includes("'./radin-search-refinement.css'"));
   assert.ok(styles.includes(".radin-voice-search.is-listening"));
+  assert.ok(smartSearch.includes(".radin-voice-search.is-fallback"));
 });
 
 test("storefront category counts include all active products and zero-stock products remain visible", () => {
@@ -411,6 +422,9 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(app.includes("const components=Array.isArray(b.items)?b.items:[]"));
   assert.ok(app.includes("components.map(item=>"));
   assert.ok(app.includes("item.imageUrl"));
+  assert.ok(app.includes("resolveComboBasketPhoto(name,item.imageUrl)"));
+  assert.ok(app.includes("data-fallback"));
+  assert.ok(app.includes("تصویر در دسترس نیست"));
   assert.ok(app.includes("combo-basket-image-tile"));
   assert.ok(app.includes("combo-basket-tile-name"));
   assert.ok(app.includes("combo-basket-image-grid"));
