@@ -79,15 +79,15 @@ jobs:
           PREVIEW_URL: ${{ steps.deploy-preview.outputs.preview_url }}
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
-            if curl --silent --show-error --fail "$PREVIEW_URL/?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-index.html &&
-               curl --silent --show-error --fail "$PREVIEW_URL/app.js?v=20261231-category-pages-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-app.js &&
-               curl --silent --show-error --fail "$PREVIEW_URL/radin-2026-photo-editorial.css?v=159&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-storefront.css &&
-               curl --silent --show-error --fail "$PREVIEW_URL/radin-smart-search.css?v=164-voice-search-results&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-smart-search.css &&
-               curl --silent --show-error --fail "$PREVIEW_URL/radin-live-pulse-autopilot.css?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-pulse.css &&
-               curl --silent --show-error --fail "$PREVIEW_URL/live-monitor.js?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-monitor.js &&
-               curl --silent --show-error --fail "$PREVIEW_URL/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-sw.js &&
-               curl --silent --show-error --fail "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
-               curl --silent --show-error --fail "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
+            if curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-index.html &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/app.js?v=20261231-category-pages-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-app.js &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-2026-photo-editorial.css?v=159&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-storefront.css &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-smart-search.css?v=164-voice-search-results&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-smart-search.css &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-live-pulse-autopilot.css?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-pulse.css &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/live-monitor.js?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-monitor.js &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-sw.js &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
               if grep -Fq 'app.js?v=20261231-category-pages-02' /tmp/radin-preview-index.html &&
                  grep -Fq 'radin-2026-photo-editorial.css?v=159' /tmp/radin-preview-index.html &&
                  grep -Fq 'id="categoryTiles"' /tmp/radin-preview-index.html &&
