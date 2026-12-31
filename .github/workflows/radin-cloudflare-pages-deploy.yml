@@ -104,7 +104,7 @@ jobs:
                  grep -Eiq '^referrer-policy: *strict-origin-when-cross-origin' /tmp/radin-production-index.headers &&
                  grep -Eiq '^x-frame-options: *DENY' /tmp/radin-production-index.headers &&
                  grep -Eiq '^permissions-policy:.*microphone=\(self\)' /tmp/radin-production-index.headers &&
-                 grep -Fq 'radin-2026-photo-editorial.css?v=144' /tmp/radin-production-index.html &&
+                 grep -Fq 'radin-2026-photo-editorial.css?v=155' /tmp/radin-production-index.html &&
                  grep -Fq 'radin-search-refinement.css?v=137' /tmp/radin-production-index.html &&
                  grep -Fq 'radin-voice-search.is-listening' /tmp/radin-production-search.css &&
                  grep -Fq "recognition.lang='fa-IR'" /tmp/radin-production-app.js &&
