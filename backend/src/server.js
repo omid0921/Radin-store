@@ -8963,11 +8963,21 @@ app.patch("/admin/supplier-invoices/:id", requireAuth, allowRoles("OWNER", "WARE
       throw Object.assign(new Error("برای تغییر تخفیف یا حمل، ردیف‌های فاکتور را هم ارسال کنید."), { status: 400 });
     }
 
-    return tx.supplierInvoice.update({
-      where: { id: req.params.id },
-      data: updateData,
-      include: supplierInvoiceInclude
-    });
+    try {
+      return await tx.supplierInvoice.update({
+        where: { id: req.params.id, status: "DRAFT" },
+        data: updateData,
+        include: supplierInvoiceInclude
+      });
+    } catch (error) {
+      if (error?.code === "P2025") {
+        throw Object.assign(
+          new Error("فاکتور هم‌زمان قطعی شده است؛ پیش‌نویس را تازه‌سازی کنید."),
+          { status: 409 }
+        );
+      }
+      throw error;
+    }
   });
 
   res.json(supplierInvoiceView(result));
