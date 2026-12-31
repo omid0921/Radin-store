@@ -1242,7 +1242,7 @@ app.post("/admin/products/:productId/variants", requireAuth, allowRoles("OWNER",
 
   res.status(201).json({ id: variant.id, title: variant.title });
 }));app.patch("/admin/variants/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
-  const body = variantSchema.partial()
+  const body = variantSchema.omit({ stockQuantity: true }).partial()
     .extend({ isActive: z.boolean().optional() })
     .strict()
     .parse(req.body);
@@ -1401,9 +1401,18 @@ app.post("/admin/variants/:id/stock-movements", requireAuth, allowRoles("OWNER",
           tx, variant.id, variant.stockQuantity - body.quantity
         );
       }
-      updated = await tx.productVariant.update({
+      const changed = await tx.productVariant.updateMany({
+        where: { id: variant.id, stockQuantity: variant.stockQuantity },
+        data: { stockQuantity: body.quantity }
+      });
+      if (changed.count !== 1) {
+        throw Object.assign(
+          new Error("موجودی هم‌زمان تغییر کرده است؛ اطلاعات را تازه‌سازی و دوباره تلاش کنید."),
+          { status: 409 }
+        );
+      }
+      updated = await tx.productVariant.findUnique({
         where: { id: variant.id },
-        data: { stockQuantity: body.quantity },
         select: { stockQuantity: true }
       });
     }
