@@ -296,3 +296,19 @@ test("seller cheque alerts and follow-up endpoints omit internal notes and staff
   );
   assert.match(history, /recordedBy: !isSeller && row\.recordedBy/);
 });
+
+
+test("seller cheque expense details omit internal notes and staff audit metadata", () => {
+  const start = server.indexOf('app.get("/admin/cheques/:id/expenses"');
+  const end = server.indexOf('app.post("/admin/cheques/:id/expenses"', start + 1);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const route = server.slice(start, end);
+
+  assert.match(route, /const isSeller = req\.staff\?\.role === "SELLER"/);
+  assert.match(route, /\.\.\.\(isSeller \? \{\} : \{/);
+  assert.match(route, /delete safeHistory\.note/);
+  assert.match(route, /delete safeHistory\.changedById/);
+  assert.match(route, /note: null, changedBy: null/);
+  assert.match(route, /amount: item\.amount\.toString\(\)/);
+});
