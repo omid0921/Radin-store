@@ -7734,7 +7734,7 @@ async function loadSupplierPayableCheques() {
       <tbody>
       ${items.map(item => {
         let actions = "";
-        if (!item.chequeNumber || !item.chequeStatus) {
+        if (isOwner && (!item.chequeNumber || !item.chequeStatus)) {
           actions = `
             <form data-cheque-register="${safe(item.id)}" class="radin-supplier-form">
               <input name="chequeNumber" placeholder="شماره چک *" required maxlength="64">
@@ -7744,7 +7744,7 @@ async function loadSupplierPayableCheques() {
               <input name="dueDate" type="date" required>
               <button class="btn" type="submit">ثبت مشخصات</button>
             </form>`;
-        } else {
+        } else if (isOwner) {
           const next = {
             REGISTERED: ["PRESENTED", "CANCELLED"],
             PRESENTED: ["CLEARED", "BOUNCED", "CANCELLED"],
@@ -7757,6 +7757,8 @@ async function loadSupplierPayableCheques() {
               data-cheque-id="${safe(item.id)}" data-cheque-next="${status}">
               ${{PRESENTED:"ارائه به بانک",CLEARED:"ثبت وصول",BOUNCED:"ثبت برگشت",CANCELLED:"ابطال"}[status]}
             </button>`).join(" ");
+        } else {
+          actions = "<small>مشاهده فقط؛ تغییر مشخصات و وضعیت چک در اختیار مدیر اصلی است.</small>";
         }
 
         const history = (item.history || []).map(h =>
@@ -7899,9 +7901,9 @@ async function loadSupplierReturns(page = returnListPage) {
           <td>
             <button class="btn alt" data-return-view="${safe(x.id)}" type="button">جزئیات</button>
             ${x.status === "DRAFT" ? `
-              <button class="btn alt" data-return-edit="${safe(x.id)}" type="button">ویرایش</button>
-              <button class="btn" data-return-post="${safe(x.id)}" type="button">ثبت نهایی</button>
-              <button class="btn alt" data-return-void="${safe(x.id)}" type="button">ابطال</button>
+              ${canManageSupplierDocs ? `<button class="btn alt" data-return-edit="${safe(x.id)}" type="button">ویرایش</button>` : ""}
+              ${canManageSupplierDocs ? `<button class="btn" data-return-post="${safe(x.id)}" type="button">ثبت نهایی</button>` : ""}
+              ${isOwner ? `<button class="btn alt" data-return-void="${safe(x.id)}" type="button">ابطال</button>` : ""}
             ` : ""}
           </td>
         </tr>`).join("")}</tbody>
