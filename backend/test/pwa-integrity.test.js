@@ -509,11 +509,11 @@ test("consolidated editorial CSS retains accessible category shortcuts without t
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   assert.ok(html.includes('radin-2026-photo-editorial.css?v=159'));
   assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-reference-storefront-01'));
-  assert.ok(html.includes('app.js?v=20261231-reference-storefront-01'));
-  assert.ok(worker.includes("radin-customer-v161-story-sections"));
-  assert.ok(worker.includes("'./app.js?v=20261231-reference-storefront-01'"));
-  assert.ok(html.includes('radin-storefront-story-sections.css?v=20261231-story-01'));
-  assert.ok(worker.includes("'./radin-storefront-story-sections.css?v=20261231-story-01'"));
+  assert.ok(html.includes('app.js?v=20261231-category-pages-02'));
+  assert.ok(worker.includes("radin-customer-v162-category-pages"));
+  assert.ok(worker.includes("'./app.js?v=20261231-category-pages-02'"));
+  assert.ok(html.includes('radin-storefront-story-sections.css?v=20261231-story-02'));
+  assert.ok(worker.includes("'./radin-storefront-story-sections.css?v=20261231-story-02'"));
   assert.ok(editorial.includes('.product-category-open'));
   assert.ok(editorial.includes('.category-home'));
 });
@@ -629,4 +629,32 @@ test("product detail and image gallery use a clear premium purchase layout", () 
   assert.ok(editorial.includes("#productDetail .detail-add"));
   assert.ok(editorial.includes("#productGallery.product-gallery:not(.hidden)"));
   assert.ok(editorial.includes("grid-template-columns: minmax(0, 1fr)"));
+});
+
+
+test("storefront home stays a visual category landing page and products open in isolated category pages", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const story = readFileSync(resolve(pwaRoot, "radin-storefront-story-sections.css"), "utf8");
+  assert.ok(app.includes("document.body.classList.toggle('radin-category-view-active',Boolean(state.categoryViewId))"));
+  assert.ok(app.includes("productsShowcase.hidden=!cat"));
+  assert.ok(app.includes("String(p.category?.id)===String(cat)"));
+  assert.ok(app.includes("productsHost.innerHTML=''"));
+  assert.ok(story.includes("body.radin-category-view-active main> :not(.category-section):not(.radin-products-showcase)"));
+  assert.ok(story.includes(".radin-products-showcase[hidden]{display:none!important}"));
+});
+
+test("six homepage shortcut cards use six distinct photos and club benefit cards use four distinct editorial photos", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const story = readFileSync(resolve(pwaRoot, "radin-storefront-story-sections.css"), "utf8");
+  const start = html.indexOf('<nav class="radin-journey-nav"');
+  const end = html.indexOf("</nav>", start);
+  const nav = html.slice(start, end);
+  const images = [...nav.matchAll(/<img src="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(images.length, 6);
+  assert.equal(new Set(images).size, 6);
+  const clubImages = [...story.matchAll(/\.radin-club-benefits \.radin-club-benefit:nth-child\\(\\d\\) \.radin-club-benefit-art\\{\\s*background-image:url\\\("([^"]+)"/g)].map(match => match[1]);
+  assert.equal(clubImages.length, 4);
+  assert.equal(new Set(clubImages).size, 4);
+  assert.ok(html.includes("ماموریت‌های کوتاه و مشخص"));
+  assert.ok(html.includes("اعتبار معرفی‌های تأییدشده"));
 });
