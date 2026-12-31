@@ -1894,6 +1894,11 @@ async function saveCategory(e){
 async function serviceCasesPage(){
  const main=document.getElementById("main");
  if(!main)return;
+ const role=currentStaff?.role||"";
+ const canAssessService=["OWNER","ORDER_MANAGER","WAREHOUSE"].includes(role);
+ const canAssignService=["OWNER","ORDER_MANAGER"].includes(role);
+ const canManageService=["OWNER","ORDER_MANAGER","WAREHOUSE"].includes(role);
+ const canDeliverService=canManageService;
  const labels={
   NEW:"جدید",RECEIVED:"دریافت دستگاه",DIAGNOSING:"در حال کارشناسی",
   WAITING_FOR_PARTS:"در انتظار قطعه",IN_REPAIR:"در حال تعمیر",
@@ -2007,7 +2012,7 @@ async function serviceCasesPage(){
    const [x,summary,options]=await Promise.all([
     api("/admin/service-cases/"+encodeURIComponent(id)),
     api("/admin/service-cases/"+encodeURIComponent(id)+"/summary"),
-    api("/admin/service-case-options")
+    role==="SELLER"?Promise.resolve({staff:[],variants:[]}):api("/admin/service-case-options")
    ]);
    const staff=options.staff||[];
    const variants=(options.variants||[]).filter(v=>Number(v.stockQuantity)>0);
@@ -2020,7 +2025,7 @@ async function serviceCasesPage(){
     <p>نوع: ${esc(types[x.type]||x.type)} · وضعیت: <strong>${esc(labels[x.status]||x.status)}</strong></p>
     <p>مسئول فعلی: ${esc(x.assignedTo?.fullName||"تعیین نشده")}</p>
     <p>شرح مشکل: ${esc(x.customerComplaint)}</p>
-    <h4>کارشناسی و ضمانت</h4>
+    ${canAssessService?`<h4>کارشناسی و ضمانت</h4>
     <form id="svcAssessment">
      <label class="field">تشخیص<textarea id="svcDiagnosis" rows="2">${esc(x.diagnosis||"")}</textarea></label>
      <label class="field">نتیجه یا اقدام انجام‌شده<textarea id="svcResolution" rows="2">${esc(x.resolution||"")}</textarea></label>
@@ -2032,27 +2037,27 @@ async function serviceCasesPage(){
      <label class="field">توضیح تصمیم ضمانت<textarea id="svcWarrantyNote" rows="2">${esc(x.warrantyDecisionNote||"")}</textarea></label>
      <label class="field">زمان تقریبی آماده‌شدن<input id="svcEstimate" type="datetime-local" value="${x.estimatedCompletionAt?new Date(x.estimatedCompletionAt).toISOString().slice(0,16):""}"></label>
      <button class="btn" ${closed?"disabled":""}>ذخیره کارشناسی</button>
-    </form>
+    </form>`:""}
 
-    <h4>تخصیص مسئول</h4>
+    ${canAssignService?`<h4>تخصیص مسئول</h4>
     <form id="svcAssign">
      <select id="svcAssignee">
       <option value="">بدون مسئول</option>
       ${staff.map(v=>`<option value="${esc(v.id)}" ${x.assignedToId===v.id?"selected":""}>${esc(v.fullName)} · ${esc(v.role)}</option>`).join("")}
      </select>
      <button class="btn alt" ${closed?"disabled":""}>ثبت مسئول</button>
-    </form>
+    </form>`:""}
 
-    <h4>تغییر وضعیت</h4>
+    ${canManageService?`<h4>تغییر وضعیت</h4>
     <form id="svcStatusForm">
      <select id="svcNextStatus" ${next.length?"":"disabled"}>
       ${next.map(v=>`<option value="${v}">${labels[v]}</option>`).join("")}
      </select>
      <input id="svcStatusNote" placeholder="توضیح تغییر وضعیت (اختیاری)">
      <button class="btn alt" ${next.length?"":"disabled"}>ثبت وضعیت</button>
-    </form>
+    </form>`:""}
 
-    ${!closed?`
+    ${!closed && canManageService?`
     <h4>ثبت قطعه مصرفی</h4>
     <form id="svcPartForm">
      <select id="svcVariant" required>
@@ -2076,7 +2081,7 @@ async function serviceCasesPage(){
      <button class="btn alt">ثبت هزینه</button>
     </form>`:""}
 
-    ${x.status==="READY_FOR_DELIVERY"?`
+    ${x.status==="READY_FOR_DELIVERY" && canDeliverService?`
     <h4>ثبت رسید تحویل</h4>
     <form id="svcDeliver">
      <input id="svcRecipient" required minlength="2" placeholder="نام تحویل‌گیرنده">
