@@ -86,9 +86,12 @@ jobs:
           exit 1
 
       - name: Verify the production domain serves the deployed PWA
-        env:
-          EXPECTED_CACHE: radin-customer-v154-windows11-preview
         run: |
+          EXPECTED_CACHE="$(sed -n "s/^const CACHE = '\([^']*\)';$/\1/p" Customer-pwa/sw.js)"
+          if [ -z "$EXPECTED_CACHE" ]; then
+            echo "::error::Could not read the expected PWA cache name from Customer-pwa/sw.js."
+            exit 1
+          fi
           for attempt in 1 2 3 4 5 6 7 8; do
             if curl --silent --show-error --fail "https://radin-store.pages.dev/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-sw.js &&
                curl --silent --show-error --fail --dump-header /tmp/radin-production-index.headers "https://radin-store.pages.dev/?radin_verify=$GITHUB_SHA" --output /tmp/radin-production-index.html &&
