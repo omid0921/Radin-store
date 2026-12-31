@@ -96,3 +96,23 @@ test("supplier workspace separates owner, warehouse, and read-only order-manager
   assert.match(server, /app\.post\("\/admin\/supplier-invoices\/:id\/payments",[\s\S]{0,100}allowRoles\("OWNER"\)/);
   assert.match(server, /app\.patch\("\/admin\/supplier-payments\/:paymentId\/cheque-status",[\s\S]{0,100}allowRoles\("OWNER"\)/);
 });
+
+
+test("order managers can enter finance records but cannot approve or reconfigure owner-only controls", () => {
+  assert.match(admin, /const isFinanceOwner = currentStaff\?\.role === "OWNER"/);
+  assert.match(admin, /financeCategoryForm[^\n]*isFinanceOwner/);
+  assert.match(admin, /isFinanceOwner \? `<button class="btn alt" data-income-post/);
+  assert.match(admin, /isFinanceOwner \? `<button class="btn alt" data-expense-post/);
+  assert.match(server, /app\.post\("\/admin\/finance\/incomes",[\s\S]{0,100}allowRoles\("OWNER", "ORDER_MANAGER"\)/);
+  assert.match(server, /app\.post\("\/admin\/finance\/incomes\/:id\/post",[\s\S]{0,100}allowRoles\("OWNER"\)/);
+  assert.match(server, /app\.post\("\/admin\/finance\/expenses\/:id\/post",[\s\S]{0,100}allowRoles\("OWNER"\)/);
+});
+
+test("service case controls and options endpoint match each staff role", () => {
+  assert.match(admin, /const canAssessService=\["OWNER","ORDER_MANAGER","WAREHOUSE"\]/);
+  assert.match(admin, /const canAssignService=\["OWNER","ORDER_MANAGER"\]/);
+  assert.match(admin, /role==="SELLER"\?Promise\.resolve\(\{staff:\[\],variants:\[\]\}\)/);
+  assert.match(admin, /!closed && canManageService/);
+  assert.match(admin, /READY_FOR_DELIVERY" && canDeliverService/);
+  assert.match(server, /app\.get\("\/admin\/service-case-options",[\s\S]{0,100}allowRoles\("OWNER","ORDER_MANAGER","WAREHOUSE"\)/);
+});
