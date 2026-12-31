@@ -4748,6 +4748,7 @@ app.get("/admin/customers", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MA
 
 app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAGER"), async (req, res) => {
   try {
+    const isSeller = req.staff?.role === "SELLER";
     const customerId = String(req.params.id || "").trim();
     const ordersPage = Math.max(1, parsePositiveInteger(req.query.ordersPage, 1));
     const ordersPageSize = Math.min(100, parsePositiveInteger(req.query.ordersPageSize, 25));
@@ -4835,13 +4836,13 @@ app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELL
       status: item.status,
       amount: item.amount.toString(),
       reference: item.reference || null,
-      note: item.note || null,
+      ...(isSeller ? {} : { note: item.note || null }),
       createdAt: item.createdAt,
       receivedAt: item.receivedAt,
       confirmedAt: item.confirmedAt,
       order: item.order || null,
       cheque: item.cheque || null,
-      chequeExpense: item.chequeExpense ? {
+      chequeExpense: !isSeller && item.chequeExpense ? {
         id: item.chequeExpense.id,
         title: item.chequeExpense.title,
         category: item.chequeExpense.category,
@@ -4861,7 +4862,7 @@ app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELL
       status: item.status,
       amount: item.amount.toString(),
       dueDate: item.dueDate,
-      note: item.note || null,
+      ...(isSeller ? {} : { note: item.note || null }),
       createdAt: item.createdAt,
       order: item.order || null,
       replacementOf: item.replacementOf || null,
@@ -4870,7 +4871,7 @@ app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELL
         status: item.paymentRecord.status,
         amount: item.paymentRecord.amount.toString()
       } : null,
-      recoveredExpenses: (item.expenses || []).map(expense => ({
+      recoveredExpenses: isSeller ? [] : (item.expenses || []).map(expense => ({
         id: expense.id,
         title: expense.title,
         category: expense.category,
@@ -4932,6 +4933,7 @@ app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELL
       })),
       creditEntries: creditEntries.map(item => ({
         ...item,
+        ...(isSeller ? { sourceId: undefined } : {}),
         amount: item.amount.toString()
       })),
       customer: { ...customer, name: customer.fullName },
