@@ -504,23 +504,14 @@ function renderCategories(){
 }
 function openCategory(id){
  state.categoryViewId=id||null;
- const productsHost=$('#products');
- const productsShowcase=productsHost?.closest('.radin-products-showcase');
- const customBasketSection=$('#customBasketSection');
- const comboBasketsSection=$('#comboBasketsSection');
- if(state.categoryViewId){
-  // Move the complete showcase section: productsHost itself is nested one level deeper.
-  if(productsShowcase&&customBasketSection?.parentNode){
-   customBasketSection.parentNode.insertBefore(productsShowcase,customBasketSection);
-  }
- }else if(comboBasketsSection?.parentNode&&productsShowcase){
-  // Return the complete showcase after the ready-made baskets on the home view.
-  comboBasketsSection.parentNode.insertBefore(productsShowcase,comboBasketsSection.nextSibling);
- }
- // A previous search must not silently hide products after entering a category.
+ // A category is a focused catalog page, not another branch appended to the homepage.
+ document.body.classList.toggle('radin-category-view-active',Boolean(state.categoryViewId));
  $('#search').value='';
  $('#categoryFilter').value=state.categoryViewId||'';
  renderCategories();renderProducts();
+ if(state.categoryViewId){
+  requestAnimationFrame(()=>document.querySelector('.category-section')?.scrollIntoView({behavior:'smooth',block:'start'}));
+ }
 }
 
 
@@ -545,7 +536,7 @@ function renderProducts(){
  const branch=getCategoryBranchIds(cat);
  const list=state.products
   .filter(p=>Array.isArray(p.variants)&&p.variants.length>0)
-  .filter(p=>!cat||branch.has(String(p.category?.id)))
+  .filter(p=>!cat||String(p.category?.id)===String(cat))
   .map(p=>({...p,_searchScore:scoreProductSearch(p,q)}))
   .filter(p=>!q||p._searchScore>0);
 
@@ -565,35 +556,27 @@ function renderProducts(){
  };
 
  const productsHost=$('#products');
+ const productsShowcase=productsHost.closest('.radin-products-showcase');
  productsHost.classList.toggle('category-products-grid',Boolean(cat));
+ productsShowcase.hidden=!cat;
  if(cat){
-  // A selected category is a dedicated catalog page: show products as a normal responsive grid.
-  // Horizontal category strips are reserved for the storefront home view only.
+  // Show only products assigned to this exact category. Child categories stay as
+  // separate category tiles and are never flattened into one long product list.
   list.sort((a,b)=>b._searchScore-a._searchScore);
-  productsHost.innerHTML=list.map(renderProductCard).join('');
+  productsHost.innerHTML=list.length
+   ?list.map(renderProductCard).join('')
+   :(getChildren(cat).length
+     ?'<div class="radin-category-empty">برای دیدن کالاها، یکی از زیر‌دسته‌های بالا را انتخاب کن.</div>'
+     :'<div class="radin-category-empty">هنوز کالایی در این دسته ثبت نشده است.</div>');
+  const categoryName=getCategory(cat)?.name||'محصولات';
+  const heading=productsShowcase.querySelector('.radin-products-heading h2');
+  const subtitle=productsShowcase.querySelector('.radin-products-heading p');
+  if(heading)heading.textContent='محصولات '+categoryName;
+  if(subtitle)subtitle.textContent='فقط کالاهای همین دسته؛ برای انتخاب دقیق‌تر، رنگ و موجودی هر مدل را ببین.';
  }else{
-  const categoryOrder=new Map(state.categories.map((item,index)=>[item.id,index]));
-  const groups=new Map();
-  list.forEach(product=>{
-   const category=product.category||null;
-   const parent=category?.parentId?getCategory(category.parentId):null;
-   // On the storefront home view, group depth-3 categories into their depth-2 family.
-   const rowCategory=parent?.parentId?parent:category;
-   const key=rowCategory?.id||'__uncategorized__';
-   if(!groups.has(key))groups.set(key,{category:rowCategory,products:[]});
-   groups.get(key).products.push(product);
-  });
-  const orderedGroups=[...groups.entries()].sort((a,b)=>{
-   if(a[0]==='__uncategorized__')return 1;
-   if(b[0]==='__uncategorized__')return -1;
-   return (categoryOrder.get(a[0])??Number.MAX_SAFE_INTEGER)-(categoryOrder.get(b[0])??Number.MAX_SAFE_INTEGER);
-  });
-  productsHost.innerHTML=orderedGroups.map(([categoryId,group])=>{
-   const products=group.products;
-   products.sort((a,b)=>b._searchScore-a._searchScore);
-   const title=group.category?.name||'سایر محصولات';
-   return '<section class="product-category-row" aria-label="محصولات '+escapeHtml(title)+'"><div class="product-category-heading"><h3><button type="button" class="product-category-open" data-product-category-open="'+escapeHtml(categoryId)+'" aria-label="مشاهده همه محصولات دسته '+escapeHtml(title)+'">'+escapeHtml(title)+' <span aria-hidden="true">←</span></button></h3><span>'+moneyCount(products.length)+' کالا</span></div><div class="product-category-grid">'+products.map(renderProductCard).join('')+'</div></section>';
-  }).join('');
+  // The homepage is a visual storefront. Products appear only after a customer
+  // opens their own category page, instead of dumping dozens of cards below it.
+  productsHost.innerHTML='';
  }
  productsHost.querySelectorAll('[data-product-category-open]').forEach(button=>{
   button.addEventListener('click',()=>openCategory(button.getAttribute('data-product-category-open')));
