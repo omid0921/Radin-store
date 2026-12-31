@@ -285,6 +285,17 @@ test("seller order responses omit sold device identifiers while other roles reta
   );
   assert.match(ordersRoute, /imei1:\s*true/);
   assert.match(ordersRoute, /imei2:\s*true/);
+  assert.match(ordersRoute, /const safeOrder = \{ \.\.\.o \}/);
+  assert.match(ordersRoute, /if \(isSeller\) \{[\s\S]*delete safeOrder\[field\]/);
+  for (const field of [
+    "idempotencyKey", "customerId", "sourceAddressId",
+    "creditReviewNote", "creditReviewedAt", "creditReviewedById",
+    "shippingActualCost", "chequeReminderSentAt",
+    "chequeDecisionReminderSentAt", "loyaltyDiscountBps",
+    "loyaltyDiscountAmount", "customBasketDiscountAmount",
+    "customBasketProfitShareBps", "loyaltyPurchaseCount",
+    "storeCreditApplied", "referralCreditApplied"
+  ]) assert.ok(ordersRoute.includes('"'+field+'"'), "seller order response must omit "+field);
   assert.match(ordersRoute, /if \(req\.staff\?\.role !== "SELLER"\)/);
   assert.match(ordersRoute, /id: payment\.id,[\s\S]*type: payment\.type,[\s\S]*status: payment\.status/);
   assert.doesNotMatch(ordersRoute, /return \{[\s\S]{0,300}idempotencyKey: payment\.idempotencyKey/);
