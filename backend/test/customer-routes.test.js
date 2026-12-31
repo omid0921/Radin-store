@@ -218,3 +218,21 @@ test("customer-owned referral, feedback, and reward records are scoped by the se
   assert.notEqual(cancelStart, -1);
   assert.match(cancel, /where:\s*\{\s*id:\s*req\.params\.id,\s*customerId\s*\}/);
 });
+
+test("service-case summary never exposes internal part cost to sellers", async () => {
+  const adminUi = await readFile(
+    new URL("../../Customer-pwa/admin/admin/app.js", import.meta.url),
+    "utf8"
+  );
+  const start = server.indexOf('app.get("/admin/service-cases/:id/summary"');
+  const end = server.indexOf("\\napp.", start + 1);
+  const summaryRoute = server.slice(start, end === -1 ? server.length : end);
+
+  assert.notEqual(start, -1);
+  assert.match(summaryRoute, /allowRoles\\("OWNER","ORDER_MANAGER","WAREHOUSE","SELLER"\\)/);
+  assert.match(
+    summaryRoute,
+    /req\\.staff\\?\\.role === "SELLER" \\? \\{\\} : \\{ partsCost:financials\\.partsCost\\.toString\\(\\) \\}/
+  );
+  assert.match(adminUi, /summary\\.partsCost != null \\? `<p>بهای تمام‌شده قطعات:/);
+});
