@@ -39,7 +39,7 @@ test("ویرایش محتوای زمان‌بندی‌شده، تاریخ نها
   );
   assert.ok(route.includes('if (merged.status === "SCHEDULED")'));
   assert.ok(route.includes('Object.hasOwn(data, "scheduledAt")'));
-  assert.ok(route.includes('data.scheduledAt : current.scheduledAt'));
+  assert.match(route, /\?\s*data\.scheduledAt\s*:\s*current\.scheduledAt/);
   assert.ok(route.includes('new Date(scheduled) <= new Date()'));
 });
 
