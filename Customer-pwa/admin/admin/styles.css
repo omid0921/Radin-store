@@ -4665,3 +4665,10 @@ body:has(.radin-admin-navigation) #app{width:min(100%,1600px)!important;max-widt
 @media(max-width:1100px){.radin-fx-rates{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.radin-fx-market{padding:14px;border-radius:16px}.radin-fx-heading{align-items:flex-start}.radin-fx-heading h3{font-size:15px}.radin-fx-heading .btn{font-size:10px;padding:8px}.radin-fx-rates{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.radin-fx-rate{padding:10px 8px}.radin-fx-rate>b{font-size:14px}.radin-import-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.radin-import-result{grid-template-columns:1fr}}
 @media(max-width:420px){.radin-fx-rates{grid-template-columns:repeat(2,minmax(0,1fr))}.radin-fx-heading{flex-direction:column}.radin-import-calculator>summary{align-items:flex-start;flex-direction:column}.radin-import-calculator>summary>b{align-self:flex-end}.radin-import-form{grid-template-columns:1fr}.radin-import-unit-cost b{font-size:15px}}
+
+
+/* Multi-page selection controls for the Radin label designer */
+.radin-label-pagination{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px 0;padding:12px;border:1px solid var(--border,#eee5dc);border-radius:12px;background:var(--surface,#fff)}
+.radin-label-pagination span{font-size:12px;color:var(--muted,#777);text-align:center}
+.radin-label-pagination button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:520px){.radin-label-pagination{gap:7px}.radin-label-pagination span{width:100%;order:-1}.radin-label-pagination button{flex:1}}
