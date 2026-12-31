@@ -11690,3 +11690,169 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
   #main:has(#svcList) #svcList>article button{width:100%}
   #main:has(#warrantyList) .radin-supplier-head button{width:100%}
 }
+
+
+/* RADIN FLUENT — CLUB OPERATIONS & CATEGORY MANAGEMENT */
+#main:has(#clubContentForm)>.panel,
+#main:has(#cpRuleForm)>.panel,
+#main:has(#pollForm)>.panel,
+#main:has(#contestForm)>.panel,
+#main:has(#cfList)>.panel,
+#main:has(#clubAutomationSettingsForm)>.panel,
+#main:has(#clubNewsItems)>.panel,
+#main:has(#clubReferralFilters)>.panel,
+#main:has(#referralSettingsForm)>.panel,
+#main:has(#categoryForm)>.panel{
+  min-width:0;padding:clamp(16px,2.2vw,24px);border:1px solid #e4ebe1;border-radius:19px;
+  background:linear-gradient(155deg,#fff,#fbfdf9);box-shadow:0 8px 24px rgba(45,68,45,.035)
+}
+#main:has(#clubContentForm) h2,
+#main:has(#cpRuleForm) h2,
+#main:has(#pollForm) h2,
+#main:has(#contestForm) h2,
+#main:has(#cfList) h2,
+#main:has(#clubAutomationSettingsForm) h2,
+#main:has(#clubNewsItems) h2,
+#main:has(#clubReferralFilters) h2,
+#main:has(#referralSettingsForm) h2,
+#main:has(#categoryForm) h2{margin-top:0;color:#2d4432;letter-spacing:-.02em}
+#main:has(#clubContentForm) form,
+#main:has(#cpRuleForm) form,
+#main:has(#pollForm) form,
+#main:has(#contestForm) form,
+#main:has(#referralSettingsForm) form{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 13px;align-items:end
+}
+#main:has(#clubContentForm) form>label,
+#main:has(#cpRuleForm) form>label,
+#main:has(#pollForm) form>label,
+#main:has(#contestForm) form>label,
+#main:has(#referralSettingsForm) form>label{display:grid;gap:7px;min-width:0;color:#596b5b;font-size:12px;font-weight:750}
+#main:has(#clubContentForm) form>input,
+#main:has(#clubContentForm) form>select,
+#main:has(#clubContentForm) form>textarea,
+#main:has(#cpRuleForm) form>input,
+#main:has(#cpRuleForm) form>select,
+#main:has(#cpRuleForm) form>textarea,
+#main:has(#pollForm) form>input,
+#main:has(#pollForm) form>select,
+#main:has(#pollForm) form>textarea,
+#main:has(#contestForm) form>input,
+#main:has(#contestForm) form>select,
+#main:has(#contestForm) form>textarea,
+#main:has(#referralSettingsForm) form>input,
+#main:has(#referralSettingsForm) form>select{
+  width:100%;min-width:0;min-height:43px;padding:9px 11px;border:1px solid #dfe8dc;border-radius:10px;background:#fff
+}
+#main:has(#clubContentForm) form>textarea,
+#main:has(#cpRuleForm) form>textarea,
+#main:has(#pollForm) form>textarea,
+#main:has(#contestForm) form>textarea{min-height:88px;resize:vertical}
+#main:has(#clubContentForm) form>button,
+#main:has(#cpRuleForm) form>button,
+#main:has(#pollForm) form>button,
+#main:has(#contestForm) form>button,
+#main:has(#referralSettingsForm) form>button{min-height:43px}
+#main:has(#clubContentForm) #ccImagePreview{
+  grid-column:1/-1;min-height:120px;padding:14px;border:1px dashed #d7e3d2;border-radius:12px;
+  background:#f8faf6;overflow:hidden
+}
+#main:has(#clubContentForm) #ccImagePreview img{max-width:100%;max-height:230px;object-fit:contain;border-radius:9px}
+#main:has(#clubContentForm) #ccMessage,
+#main:has(#cpRuleForm) #cpMessage,
+#main:has(#pollForm) #pollMessage,
+#main:has(#contestForm) #ctMessage,
+#main:has(#referralSettingsForm) #referralSettingsStatus{
+  padding:10px 12px;border-radius:10px;background:#f5f9f2;line-height:1.9;overflow-wrap:anywhere
+}
+#main:has(#cpRuleForm) #cpRules,
+#main:has(#cpRuleForm) #cpRewards,
+#main:has(#cpRuleForm) #cpRequests,
+#main:has(#cpRuleForm) #cpEntries,
+#main:has(#pollForm) #pollList,
+#main:has(#contestForm) #ctList,
+#main:has(#cfList) #cfList,
+#main:has(#clubNewsItems) #clubNewsItems,
+#main:has(#clubReferralFilters) #clubReferralList{display:grid;gap:10px;min-width:0;margin-top:13px}
+#main:has(#cfList) #cfList>article,
+#main:has(#pollForm) #pollList>article,
+#main:has(#contestForm) #ctList>article,
+#main:has(#clubNewsItems) #clubNewsItems>article,
+#main:has(#clubReferralFilters) #clubReferralList>article{
+  min-width:0;margin:0!important;padding:14px;border:1px solid #e5ece2;border-radius:14px;
+  background:#fff;box-shadow:0 4px 14px rgba(45,68,45,.03);overflow-wrap:anywhere
+}
+#main:has(#cfList) #cfList textarea,
+#main:has(#cfList) #cfList select,
+#main:has(#pollForm) #pollList select,
+#main:has(#contestForm) #ctList select,
+#main:has(#clubNewsItems) #clubNewsItems select,
+#main:has(#clubNewsItems) #clubNewsItems input,
+#main:has(#clubReferralFilters) #clubReferralList select{
+  width:100%;min-width:0;min-height:41px;padding:8px 10px;border:1px solid #dfe8dc;border-radius:10px;background:#fff
+}
+#main:has(#cfList) #cfList textarea{min-height:86px;resize:vertical}
+#main:has(#cfList) #cfList label,
+#main:has(#clubNewsItems) #clubNewsItems label{display:grid;gap:6px;margin:8px 0;color:#596b5b;font-size:12px;font-weight:750}
+#main:has(#clubAutomationSettingsForm) #clubAutomationSettingsForm{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:14px;
+  border:1px solid #e6ede3;border-radius:13px;background:#f8faf6
+}
+#main:has(#clubAutomationSettingsForm) #clubAutomationSettingsForm label{
+  display:flex;align-items:center;gap:9px;min-width:0;padding:9px 10px;border:1px solid #e8eee5;border-radius:10px;background:#fff
+}
+#main:has(#clubAutomationSettingsForm) #clubAutomationSettingsForm input[type="number"]{
+  width:100%;min-width:0;min-height:41px;padding:8px 10px;border:1px solid #dfe8dc;border-radius:10px;background:#fff
+}
+#main:has(#clubNewsItems) #clubNewsFilters{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;
+  align-items:end;padding:13px;border:1px solid #e7ede4;border-radius:13px;background:#f8faf6
+}
+#main:has(#clubNewsItems) #clubNewsFilters label{display:grid;gap:6px;min-width:0}
+#main:has(#clubNewsItems) #clubNewsSummary,
+#main:has(#clubNewsItems) #clubNewsSources{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:12px 0}
+#main:has(#clubNewsItems) #clubNewsSummary>div,
+#main:has(#clubNewsItems) #clubNewsSources>div{min-width:0;padding:12px;border:1px solid #e5ece2;border-radius:12px;background:#fff;overflow-wrap:anywhere}
+#main:has(#clubReferralFilters) #clubReferralFilters{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:end;
+  padding:13px;border:1px solid #e7ede4;border-radius:13px;background:#f8faf6
+}
+#main:has(#clubReferralFilters) #clubReferralFilters label{display:grid;gap:7px;min-width:0;color:#596b5b;font-size:12px;font-weight:750}
+#main:has(#clubReferralFilters) #clubReferralFilters input,
+#main:has(#clubReferralFilters) #clubReferralFilters select,
+#main:has(#referralSettingsForm) #referralSettingsForm input,
+#main:has(#referralSettingsForm) #referralSettingsForm select{
+  width:100%;min-width:0;min-height:43px;padding:9px 11px;border:1px solid #dfe8dc;border-radius:10px;background:#fff
+}
+#main:has(#clubReferralFilters) #clubReferralCounts{
+  margin:13px 0;padding:11px 13px;border:1px solid #e5ece2;border-radius:11px;background:#f5f9f2;line-height:1.9
+}
+#main:has(#categoryForm) #categoryForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+#main:has(#categoryForm) #categoryForm .field{display:grid;gap:7px;min-width:0;color:#596b5b;font-size:12px;font-weight:750}
+#main:has(#categoryForm) #categoryForm input,
+#main:has(#categoryForm) #categoryForm select{
+  width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #dfe8dc;border-radius:11px;background:#fff
+}
+#main:has(#categoryForm) #categoryList{margin-top:12px;min-width:0;line-height:1.9;overflow-wrap:anywhere}
+#main:has(#categoryForm) #categoryList button{min-height:37px;margin:3px}
+#main :is(#clubContentForm,#cpRuleForm,#pollForm,#contestForm,#cfList,#clubNewsItems,#clubReferralFilters,#referralSettingsForm,#categoryForm) :focus-visible{
+  outline:3px solid rgba(105,151,91,.28);outline-offset:2px
+}
+@media(max-width:640px){
+  #main:has(#clubContentForm) form,
+  #main:has(#cpRuleForm) form,
+  #main:has(#pollForm) form,
+  #main:has(#contestForm) form,
+  #main:has(#referralSettingsForm) form,
+  #main:has(#clubAutomationSettingsForm) #clubAutomationSettingsForm,
+  #main:has(#clubReferralFilters) #clubReferralFilters,
+  #main:has(#categoryForm) #categoryForm{grid-template-columns:minmax(0,1fr)}
+  #main:has(#clubContentForm) form>button,
+  #main:has(#cpRuleForm) form>button,
+  #main:has(#pollForm) form>button,
+  #main:has(#contestForm) form>button,
+  #main:has(#referralSettingsForm) form>button{width:100%}
+  #main:has(#cfList) #cfList>article button,
+  #main:has(#pollForm) #pollList>article button,
+  #main:has(#contestForm) #ctList>article button{width:100%}
+}
