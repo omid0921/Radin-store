@@ -575,3 +575,17 @@ test("Club fallback contests clearly disclose that practice questions award no p
   assert.match(source, /امتیاز یا جایزه‌ای ثبت نمی‌کنند/);
   assert.match(source, /host\.innerHTML = practiceNotice \+ result\.items\.map/);
 });
+
+
+test("admin order invoices provide A4 and thermal preview with browser PDF output", () => {
+  const admin = readFileSync(resolve(pwaRoot, "admin/admin/app.js"), "utf8");
+  assert.ok(admin.includes("function printOrderInvoice(order)"));
+  assert.ok(admin.includes("پیش‌نمایش فاکتور و چاپ / PDF"));
+  assert.ok(admin.includes('id="a4"'));
+  assert.ok(admin.includes('id="thermal"'));
+  assert.ok(admin.includes("@page{size:A4;margin:0}"));
+  assert.ok(admin.includes("@page{size:80mm auto;margin:3mm}"));
+  assert.ok(admin.includes('window.print()'));
+  assert.ok(admin.includes("انتخاب هوشمندانه، خرید مطمئن"));
+  assert.ok(admin.includes("warranty-cell"));
+});
