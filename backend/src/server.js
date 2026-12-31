@@ -4919,22 +4919,38 @@ app.get("/admin/cheques",
       orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }]
     });
 
-    res.json(rows.map(c => ({
-      ...c,
-      amount: c.amount.toString(),
-      customer: c.customer ? {
-        id: c.customer.id,
-        name: c.customer.name,
-        mobile: c.customer.mobile
-      } : null,
-      statusHistory: c.statusHistory.map(h => ({
-        ...h,
-        changedBy: h.changedBy ? {
-          id: h.changedBy.id,
-          name: h.changedBy.name
-        } : null
-      }))
-    })));
+    res.json(rows.map(c => {
+      const isSeller = req.staff?.role === "SELLER";
+      const {
+        note,
+        recordedById,
+        reviewedById,
+        ...safeCheque
+      } = c;
+      return {
+        ...safeCheque,
+        ...(isSeller ? {} : { note, recordedById, reviewedById }),
+        amount: c.amount.toString(),
+        customer: c.customer ? {
+          id: c.customer.id,
+          name: c.customer.name,
+          mobile: c.customer.mobile
+        } : null,
+        statusHistory: c.statusHistory.map(h => {
+          if (isSeller) {
+            const { note: internalNote, changedById, changedBy, ...safeHistory } = h;
+            return { ...safeHistory, note: null, changedBy: null };
+          }
+          return {
+            ...h,
+            changedBy: h.changedBy ? {
+              id: h.changedBy.id,
+              name: h.changedBy.name
+            } : null
+          };
+        })
+      };
+    }));
   })
 );
 
