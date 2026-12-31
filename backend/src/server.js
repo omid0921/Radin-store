@@ -13230,9 +13230,14 @@ app.patch("/admin/club/rewards/:id", requireAuth, allowRoles("OWNER"), asyncRout
     availableFrom: input.availableFrom === undefined ? current.availableFrom : input.availableFrom,
     availableUntil: input.availableUntil === undefined ? current.availableUntil : input.availableUntil
   });
-  const reward = await prisma.clubReward.update({
-    where: { id: req.params.id }, data: { ...input, ...window }
+  const changed = await prisma.clubReward.updateMany({
+    where: { id: req.params.id, updatedAt: current.updatedAt },
+    data: { ...input, ...window }
   });
+  if (changed.count !== 1) {
+    throw Object.assign(new Error("اطلاعات هدیه هم‌زمان تغییر کرده است؛ فهرست را تازه‌سازی کنید."), { status: 409 });
+  }
+  const reward = await prisma.clubReward.findUnique({ where: { id: req.params.id } });
   res.json({
     message: "هدیه به‌روزرسانی شد.",
     reward: { ...reward, costAmount: String(reward.costAmount) }
@@ -13397,8 +13402,8 @@ app.patch("/admin/club/reward-requests/:id", requireAuth, allowRoles("OWNER"), a
       });
     }
 
-    return tx.clubRewardRequest.update({
-      where: { id: request.id },
+    const changed = await tx.clubRewardRequest.updateMany({
+      where: { id: request.id, status: request.status },
       data: {
         status: input.status,
         reviewedById: req.staff.id,
@@ -13407,6 +13412,10 @@ app.patch("/admin/club/reward-requests/:id", requireAuth, allowRoles("OWNER"), a
         deliveryNote: input.deliveryNote ?? request.deliveryNote
       }
     });
+    if (changed.count !== 1) {
+      throw Object.assign(new Error("وضعیت درخواست هدیه هم‌زمان تغییر کرده است؛ فهرست را تازه‌سازی کنید."), { status: 409 });
+    }
+    return tx.clubRewardRequest.findUnique({ where: { id: request.id } });
   }, { isolationLevel: "Serializable" });
 
   res.json({ message: "وضعیت درخواست هدیه به‌روزرسانی شد.", request: result });
