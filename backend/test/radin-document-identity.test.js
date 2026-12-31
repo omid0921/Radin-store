@@ -54,6 +54,9 @@ test("admin exposes working brand QR download and print controls without product
   assert.match(scanner, /radin-brand-qr\.png/);
   assert.match(scanner, /window\.print\(\)/);
   assert.match(scanner, /const brandUrl = "https:\/\/radin-store\.pages\.dev\/";/);
+  assert.match(scanner, /await radinBrandQrDataUrl\(\)/);
+  assert.doesNotMatch(scanner, /async function loadQR\(/);
+  assert.match(admin, /radinBrandQrLoadPromise = null;[\s\S]*?throw error;/);
   assert.match(admin, /radinScannerTab:\["OWNER","WAREHOUSE"\]/);
 });
 
