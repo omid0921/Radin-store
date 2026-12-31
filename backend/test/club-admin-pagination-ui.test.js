@@ -49,3 +49,28 @@ test("محتوای خودکار باشگاه قابل ویرایش و بایگا
   assert.ok(app.includes('AUTO_NEWS:"خبر فناوری خودکار"'));
   assert.ok(app.includes('option.dataset.generatedType = "true"'));
 });
+
+
+test("club content rejects expiry before scheduled publication", () => {
+  const helperStart = server.indexOf("const clubContentData = input =>");
+  const helperEnd = server.indexOf("// گزارش و مدیریت امتیازها و جوایز باشگاه", helperStart);
+  const helper = server.slice(helperStart, helperEnd);
+  const routeStart = server.indexOf('app.patch("/admin/club/content/:id"');
+  const routeEnd = server.indexOf('app.use((err, _req, res, _next) =>', routeStart);
+  const route = server.slice(routeStart, routeEnd);
+
+  assert.match(helper, /data\.expiresAt <= data\.scheduledAt/);
+  assert.match(route, /expires && expires <= scheduled/);
+  assert.match(route, /expires && expires <= new Date\(\)/);
+});
+
+test("club content PATCH uses updatedAt optimistic concurrency", () => {
+  const routeStart = server.indexOf('app.patch("/admin/club/content/:id"');
+  const routeEnd = server.indexOf('app.use((err, _req, res, _next) =>', routeStart);
+  const route = server.slice(routeStart, routeEnd);
+
+  assert.match(route, /updateMany\(\{\s*where:\s*\{\s*id:\s*req\.params\.id,\s*updatedAt:\s*current\.updatedAt\s*\}/);
+  assert.match(route, /if \(changed\.count !== 1\)/);
+  assert.match(route, /status: 409/);
+  assert.ok(route.indexOf("changed.count !== 1") < route.indexOf("prisma.clubContent.findUnique"));
+});
