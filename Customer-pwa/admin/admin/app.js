@@ -2714,7 +2714,7 @@ async function ordersPage(page=1){
     </details>
     ${shippingCard}
     ${nextOrderStep?'<div class="radin-order-actions"><button class="btn radin-order-status-next" type="button" data-order-status="'+nextOrderStep.status+'" data-order-id="'+esc(o.id)+'" '+(confirmationBlocked?'disabled title="ابتدا بررسی اعتبار و اطلاعات چک را تکمیل کنید"':'')+'>'+nextOrderStep.label+'</button>'+(confirmationBlocked?'<div class="muted">برای تأیید این سفارش، ابتدا بررسی اعتبار و تاریخ و مبلغ چک را تکمیل کنید.</div>':'')+'</div>':''}
-    <button class="btn" type="button" data-order-print="${esc(o.id)}">چاپ فاکتور فروش</button>
+    <button class="btn" type="button" data-order-print="${esc(o.id)}">پیش‌نمایش فاکتور و چاپ / PDF</button>
     ${creditReviewCard}${paymentCard}${canCancel?`<button class="btn alt" type="button" data-cancel-order="${esc(o.id)}">لغو سفارش</button>`:""}
    </article>`;
   }).join(""):'<p class="muted">هنوز سفارشی ثبت نشده است.</p>')+`
@@ -2728,74 +2728,119 @@ async function ordersPage(page=1){
   function printOrderInvoice(order) {
    const w = window.open("", "_blank");
    if (!w) {
-     alert("مرورگر اجازه بازشدن پنجره چاپ را نداد.");
+     alert("مرورگر اجازه بازشدن پنجره پیش‌نمایش را نداد.");
      return;
    }
-
-   const dateText = value => value
-     ? new Date(value).toLocaleDateString("fa-IR")
-     : "ثبت نشده";
-
+   const dateText = value => value ? new Date(value).toLocaleDateString("fa-IR") : "ثبت نشده";
+   const statusLabels = {
+    PENDING_REVIEW:"در انتظار بررسی",CONFIRMED:"تأییدشده",PREPARING:"در حال آماده‌سازی",
+    SHIPPED:"ارسال‌شده",DELIVERED:"تحویل‌شده",CANCELLED:"لغوشده",EXPIRED:"منقضی‌شده"
+   };
+   const paymentLabels = {UNPAID:"پرداخت‌نشده",PAID:"پرداخت‌شده",REFUNDED:"بازپرداخت‌شده"};
    const rows = (order.items || []).map((it, i) => {
-     const warranty = it.warrantyEnabled
-       ? `دارای ضمانت - ${quantity(it.warrantyMonths || 0)} ماه<br>
-          شروع: ${it.warrantyStartAt ? dateText(it.warrantyStartAt) : "پس از تحویل فعال می‌شود"}<br>
-          پایان: ${it.warrantyEndAt ? dateText(it.warrantyEndAt) : "پس از فعال‌سازی مشخص می‌شود"}<br>
-          شرایط: ${esc(it.warrantyTerms || "طبق شرایط ضمانت رادین")}`
-       : "فاقد ضمانت";
-
-     return `<tr>
-       <td>${quantity(i + 1)}</td>
-       <td>${esc(it.productTitle || "کالا")}<br>${esc(it.variantTitle || "—")}</td>
-       <td>${quantity(it.quantity)}</td>
-       <td>${money(it.unitPrice)}</td>
-       <td>${money(it.lineTotal)}</td>
-       <td>${warranty}</td>
-     </tr>`;
+    const warranty = it.warrantyEnabled
+     ? `دارای ضمانت · ${quantity(it.warrantyMonths || 0)} ماه
+        <small>شروع: ${it.warrantyStartAt ? dateText(it.warrantyStartAt) : "پس از تحویل"} · پایان: ${it.warrantyEndAt ? dateText(it.warrantyEndAt) : "پس از فعال‌سازی"}</small>`
+     : "فاقد ضمانت";
+    return `<tr>
+     <td class="row-number">${quantity(i + 1)}</td>
+     <td class="product-cell"><strong>${esc(it.productTitle || "کالا")}</strong><small>${esc(it.variantTitle || "—")}</small></td>
+     <td class="qty-cell">${quantity(it.quantity)}</td>
+     <td class="price-cell">${money(it.unitPrice)}</td>
+     <td class="sum-cell">${money(it.lineTotal)}</td>
+     <td class="warranty-cell">${warranty}</td>
+    </tr>`;
    }).join("");
-
+   const customerAddress = order.shippingAddress || order.addressText || order.address?.fullAddress || "";
+   const shippingLabels = {SNAPBOX:"اسنپ‌باکس",POST:"پست",TIPAX:"تیپاکس",CHAPAR:"چاپار",MAHEX:"ماهکس",FREIGHT:"باربری"};
+   const paymentMethodLabels = {STANDARD:"عادی",CHEQUE:"چکی",CASH:"نقدی",BANK_TRANSFER:"انتقال بانکی",CARD_TO_CARD:"کارت‌به‌کارت"};
    w.document.write(`<!doctype html>
-   <html lang="fa" dir="rtl">
-   <head>
-   <meta charset="utf-8">
-   <title>فاکتور فروش رادین</title>
-   <style>
-   body{font-family:Tahoma,Arial;padding:24px;color:#222;line-height:2}
-   h2{text-align:center}
-   .sub{text-align:center;color:#777}
-   .info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
-   table{width:100%;border-collapse:collapse;margin-top:18px}
-   th,td{border:1px solid #bbb;padding:8px;text-align:right;vertical-align:top}
-   th{background:#f5eee4}
-   .total{font-size:18px;font-weight:bold;margin-top:20px}
-   .note{margin-top:24px;border-top:1px solid #ddd;padding-top:12px}
-   @media print{body{padding:8px}}
-   </style>
-   </head>
-   <body>
-   <h2>فروشگاه رادین</h2>
-   <div class="sub">انتخاب هوشمندانه، خرید مطمئن</div>
-   <h3 style="text-align:center">فاکتور فروش / سفارش</h3>
-   <div class="info">
-   <div>شماره سفارش: ${esc(order.orderNumber || order.id)}</div>
-   <div>تاریخ ثبت: ${dateText(order.createdAt)}</div>
-   <div>نام مشتری: ${esc(order.customerName || "—")}</div>
-   <div>شماره همراه: ${esc(order.mobile || "—")}</div>
-   <div>وضعیت سفارش: ${esc(order.status || "—")}</div>
-   <div>وضعیت پرداخت: ${esc(order.paymentStatus || "—")}</div>
-   </div>
-   <table>
-   <thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th>
-   <th>قیمت واحد</th><th>جمع</th><th>ضمانت</th></tr></thead>
-   <tbody>${rows || '<tr><td colspan="6">اقلامی ثبت نشده است.</td></tr>'}</tbody>
-   </table>
-   <div class="total">مبلغ کل سفارش: ${money(order.totalAmount)} تومان</div>
-   <div class="note">
-   <strong>توضیحات:</strong> ${esc(order.notes || "—")}<br>
-   تاریخ شروع ضمانت، در صورت داشتن ضمانت، مطابق زمان تحویل سفارش محاسبه می‌شود.
-   </div>
-   <script>window.onload=()=>window.print();<\/script>
-   </body></html>`);
+   <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+   <title>پیش‌نمایش فاکتور رادین · ${esc(order.orderNumber || order.id)}</title>
+   <style id="invoice-style">
+    *{box-sizing:border-box}body{margin:0;background:#f1f2ef;color:#253329;font-family:Tahoma,Arial,sans-serif;line-height:1.9}
+    .toolbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px;background:#243c31;color:#fff;box-shadow:0 4px 16px #0002}
+    .toolbar button{border:1px solid #ffffff50;border-radius:9px;padding:9px 14px;background:#ffffff14;color:#fff;font:inherit;cursor:pointer}
+    .toolbar button.active,.toolbar button.primary{background:#d58b54;border-color:#d58b54;color:#fff;font-weight:bold}
+    .toolbar .hint{font-size:11px;opacity:.8;margin-inline:8px}
+    .sheet{width:210mm;min-height:270mm;margin:20px auto;padding:13mm;background:#fff;box-shadow:0 8px 34px #20302018}
+    .brand-row{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:3px solid #d58b54;padding-bottom:15px}
+    .brand h1{margin:0;color:#3e5944;font-size:25px}.brand p{margin:2px 0;color:#a66a42;font-size:11px}
+    .invoice-title{text-align:left}.invoice-title strong{display:block;font-size:19px}.invoice-title small{color:#788078}
+    .meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+    .meta div{padding:9px 11px;border:1px solid #e8e9e3;border-radius:8px;font-size:11px}
+    .meta b{display:block;color:#798277;font-size:9px;font-weight:normal}.section-title{margin:16px 0 7px;color:#49634d;font-size:12px;font-weight:bold}
+    .customer{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:12px;border-radius:10px;background:#f7f8f4;font-size:11px}
+    .customer small{display:block;color:#7a8279;font-size:9px}.customer .address{grid-column:1/-1}
+    table{width:100%;border-collapse:collapse;margin-top:12px;font-size:10px}
+    th{padding:9px 7px;background:#edf2e9;color:#435b46;text-align:right;font-size:9px}
+    td{padding:9px 7px;border-bottom:1px solid #e8eae5;vertical-align:top}
+    .product-cell small,.warranty-cell small{display:block;color:#7d857b;font-size:8px}.row-number,.qty-cell{text-align:center}.price-cell,.sum-cell{white-space:nowrap}
+    .totals{width:min(100%,360px);margin:18px 0 0 auto;padding:12px 15px;border:1px solid #e5e9e0;border-radius:10px}
+    .total-line{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:11px}
+    .grand-total{margin-top:7px;padding-top:9px;border-top:1px solid #dfe5da;color:#3e5944;font-size:16px;font-weight:bold}
+    .notes{margin-top:18px;padding:11px 13px;border-right:3px solid #d58b54;background:#faf8f3;font-size:10px}
+    .footer{display:flex;justify-content:space-between;gap:15px;margin-top:26px;padding-top:12px;border-top:1px dashed #cbd3c7;color:#788078;font-size:9px}
+    .thermal-only{display:none}
+    body.thermal{background:#fff;font-size:10px}.thermal .sheet{width:72mm;min-height:0;margin:0 auto;padding:2mm;box-shadow:none}
+    .thermal .brand-row{display:block;text-align:center;border-bottom:1px dashed #777;padding-bottom:6px}
+    .thermal .brand h1{font-size:16px}.thermal .brand p{font-size:8px}.thermal .invoice-title{text-align:center;margin-top:5px}
+    .thermal .invoice-title strong{font-size:13px}.thermal .invoice-title small{font-size:8px}
+    .thermal .meta{grid-template-columns:1fr 1fr;gap:3px;margin:7px 0}.thermal .meta div{padding:3px;border:0;border-bottom:1px dotted #bbb;font-size:8px}.thermal .meta b{font-size:7px}
+    .thermal .section-title{margin:8px 0 3px;font-size:9px}.thermal .customer{grid-template-columns:1fr;gap:2px;padding:5px;font-size:8px}.thermal .customer .address{grid-column:auto}
+    .thermal table{font-size:8px;margin-top:6px}.thermal th{padding:4px 2px;font-size:7px}.thermal td{padding:5px 2px}
+    .thermal .warranty-cell{display:none}.thermal .totals{width:100%;margin-top:8px;padding:6px}.thermal .total-line{font-size:9px}.thermal .grand-total{font-size:12px}
+    .thermal .notes{margin-top:8px;padding:6px;font-size:8px}.thermal .footer{display:block;margin-top:12px;padding-top:6px;font-size:7px}
+    @media print{body{background:#fff}.toolbar{display:none}.sheet{margin:0 auto;box-shadow:none}.thermal .sheet{width:72mm;padding:2mm}}
+    @page{size:A4;margin:0}
+   </style></head><body>
+   <nav class="toolbar" aria-label="تنظیمات چاپ">
+    <strong>پیش‌نمایش فاکتور رادین</strong>
+    <button type="button" id="a4" class="active">فاکتور A4</button>
+    <button type="button" id="thermal">رسید حرارتی ۸۰ میلی‌متری</button>
+    <span class="hint">برای ذخیره PDF، در پنجره چاپ گزینه «ذخیره به‌صورت PDF» را انتخاب کنید.</span>
+    <button type="button" id="print" class="primary">چاپ / ذخیره PDF</button>
+   </nav>
+   <main class="sheet">
+    <header class="brand-row"><div class="brand"><h1>رادین</h1><p>انتخاب هوشمندانه، خرید مطمئن</p></div><div class="invoice-title"><strong>فاکتور فروش / سفارش</strong><small>نسخه چاپی سفارش مشتری</small></div></header>
+    <section class="meta">
+     <div><b>شماره سفارش</b>${esc(order.orderNumber || order.id)}</div>
+     <div><b>تاریخ ثبت</b>${dateText(order.createdAt)}</div>
+     <div><b>نوع فروش</b>${esc(order.pricingType || "خرده‌فروشی")}</div>
+     <div><b>وضعیت سفارش</b>${esc(statusLabels[order.status] || order.status || "—")}</div>
+     <div><b>وضعیت پرداخت</b>${esc(paymentLabels[order.paymentStatus] || order.paymentStatus || "—")}</div>
+     <div><b>روش پرداخت</b>${esc(paymentMethodLabels[order.paymentMethod] || order.paymentMethod || "—")}</div>
+    </section>
+    <h2 class="section-title">مشخصات خریدار</h2>
+    <section class="customer">
+     <div><small>نام مشتری</small>${esc(order.customerName || "—")}</div>
+     <div><small>شماره همراه</small>${esc(order.mobile || "—")}</div>
+     ${customerAddress ? `<div class="address"><small>نشانی تحویل</small>${esc(customerAddress)}</div>` : ""}
+    </section>
+    <h2 class="section-title">اقلام سفارش</h2>
+    <table><thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th><th class="warranty-cell">ضمانت</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="6">اقلامی ثبت نشده است.</td></tr>'}</tbody></table>
+    <section class="totals">
+     <div class="total-line"><span>جمع اقلام</span><strong>${money(order.subtotalAmount ?? order.totalAmount)}</strong></div>
+     ${BigInt(order.discountAmount || "0") > 0n ? `<div class="total-line"><span>تخفیف</span><strong>${money(order.discountAmount)}</strong></div>` : ""}
+     <div class="total-line grand-total"><span>مبلغ نهایی</span><strong>${money(order.totalAmount)}</strong></div>
+    </section>
+    ${order.notes ? `<section class="notes"><strong>توضیحات سفارش:</strong> ${esc(order.notes)}</section>` : ""}
+    <footer class="footer"><span>رادین · انتخاب هوشمندانه، خرید مطمئن</span><span>این برگه بر اساس اطلاعات ثبت‌شده سفارش تهیه شده است.</span></footer>
+   </main>
+   <script>
+    const body=document.body,style=document.getElementById("invoice-style");
+    const a4=document.getElementById("a4"),thermal=document.getElementById("thermal");
+    function setFormat(format){
+     const isThermal=format==="thermal";body.classList.toggle("thermal",isThermal);
+     a4.classList.toggle("active",!isThermal);thermal.classList.toggle("active",isThermal);
+     style.textContent=style.textContent.replace(/@page\\s*\\{[^}]*\\}/g,"");
+     style.textContent+=isThermal?"\\n@page{size:80mm auto;margin:3mm}":"\\n@page{size:A4;margin:0}";
+    }
+    a4.addEventListener("click",()=>setFormat("a4"));
+    thermal.addEventListener("click",()=>setFormat("thermal"));
+    document.getElementById("print").addEventListener("click",()=>window.print());
+   </script></body></html>`);
    w.document.close();
   }
 
