@@ -223,6 +223,25 @@ test("customer-owned referral, feedback, and reward records are scoped by the se
   assert.match(cancel, /where:\s*\{\s*id:\s*req\.params\.id,\s*customerId\s*\}/);
 });
 
+test("club reward edits and request transitions reject stale concurrent writes", () => {
+  const rewardStart = server.indexOf('app.patch("/admin/club/rewards/:id"');
+  const rewardEnd = server.indexOf('\napp.', rewardStart + 1);
+  const rewardRoute = server.slice(rewardStart, rewardEnd);
+  assert.notEqual(rewardStart, -1);
+  assert.match(rewardRoute, /updatedAt:\s*current\.updatedAt/);
+  assert.match(rewardRoute, /clubReward\.updateMany/);
+  assert.match(rewardRoute, /changed\.count !== 1/);
+  assert.match(rewardRoute, /clubReward\.findUnique/);
+
+  const requestStart = server.indexOf('app.patch("/admin/club/reward-requests/:id"');
+  const requestEnd = server.indexOf('\napp.', requestStart + 1);
+  const requestRoute = server.slice(requestStart, requestEnd);
+  assert.notEqual(requestStart, -1);
+  assert.match(requestRoute, /clubRewardRequest\.updateMany/);
+  assert.match(requestRoute, /status:\s*request\.status/);
+  assert.match(requestRoute, /changed\.count !== 1/);
+});
+
 test("service-case summary never exposes internal part cost to sellers", async () => {
   const adminUi = await readFile(
     new URL("../../Customer-pwa/admin/admin/app.js", import.meta.url),
