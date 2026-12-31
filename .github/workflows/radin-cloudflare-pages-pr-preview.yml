@@ -75,7 +75,7 @@ jobs:
             if curl --silent --show-error --fail "$PREVIEW_URL/?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-index.html &&
                curl --silent --show-error --fail "$PREVIEW_URL/app.js?v=20261231-reference-storefront-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-app.js &&
                curl --silent --show-error --fail "$PREVIEW_URL/radin-2026-experience-layer.css?v=20261231-reference-storefront-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-storefront.css &&
-               curl --silent --show-error --fail "$PREVIEW_URL/radin-smart-search.css?v=163-radin-smart-search&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-smart-search.css &&
+               curl --silent --show-error --fail "$PREVIEW_URL/radin-smart-search.css?v=164-voice-search-results&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-smart-search.css &&
                curl --silent --show-error --fail "$PREVIEW_URL/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-sw.js &&
                curl --silent --show-error --fail "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
                curl --silent --show-error --fail "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
@@ -87,7 +87,7 @@ jobs:
                  grep -Fq 'RADIN REFERENCE STOREFRONT' /tmp/radin-preview-storefront.css &&
                  grep -Fq 'radin-smart-search.css?v=163-radin-smart-search' /tmp/radin-preview-index.html &&
                  grep -Fq '.radin-voice-search.is-fallback' /tmp/radin-preview-smart-search.css &&
-                 grep -Fq 'radin-customer-v163-smart-search-basket-photos' /tmp/radin-preview-sw.js &&
+                 grep -Fq 'radin-customer-v164-voice-search-results' /tmp/radin-preview-sw.js &&
                  grep -Fq 'resolveComboBasketPhoto' /tmp/radin-preview-app.js &&
                  grep -Fq 'میکروفون صفحه‌کلید گوشی' /tmp/radin-preview-app.js &&
                  grep -Fq 'id="app"' /tmp/radin-preview-admin.html &&
