@@ -639,7 +639,8 @@ test("storefront home stays a visual category landing page and products open in 
   assert.ok(app.includes("productsShowcase.hidden=!cat"));
   assert.ok(app.includes("String(p.category?.id)===String(cat)"));
   assert.ok(app.includes("productsHost.innerHTML=''"));
-  assert.ok(story.includes("body.radin-category-view-active main> :not(.category-section):not(.radin-products-showcase)"));
+  assert.ok(readFileSync(resolve(pwaRoot, "index.html"), "utf8").includes('id="radinCategoryDirectory"'));
+  assert.ok(story.includes("body.radin-category-view-active main> :not(#radinCategoryDirectory):not(.radin-products-showcase)"));
   assert.ok(story.includes(".radin-products-showcase[hidden]{display:none!important}"));
 });
 
