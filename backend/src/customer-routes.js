@@ -859,7 +859,7 @@ router.get("/club/content", async (req, res, next) => {
         }
       }),
       prisma.clubNewsItem.findMany({
-        where: { status: "PUBLISHED", source: { enabled: true } },
+        where: { status: "PUBLISHED", source: { is: { enabled: true } } },
         orderBy: [{ publishedAt: "desc" }],
         take: 30,
         select: {
