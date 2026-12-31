@@ -651,6 +651,23 @@ app.get("/auth/me", requireAuth, (req, res) => {
 
 // Public catalogue intentionally never returns wholesale or purchase prices.
 app.use("/customer", customerRouter);
+app.get("/public/live-pulse/settings", asyncRoute(async (_req, res) => {
+  const settings = await prisma.clubAutomationSettings.findUnique({ where: { id: "global" } });
+  res.set("Cache-Control", "public, max-age=60");
+  res.json({
+    enabled: settings?.livePulseEnabled ?? true,
+    intervalSeconds: settings?.livePulseIntervalSeconds ?? 10,
+    quotas: {
+      news: settings?.livePulseNewsPerDay ?? 12,
+      ads: settings?.livePulseAdsPerDay ?? 8,
+      discounts: settings?.livePulseDiscountsPerDay ?? 8,
+      products: settings?.livePulseProductsPerDay ?? 12,
+      baskets: settings?.livePulseBasketsPerDay ?? 8,
+      club: settings?.livePulseClubPerDay ?? 8
+    }
+  });
+}));
+
 app.get("/public/products", asyncRoute(async (_req, res) => {
   const settings = await getPricingSettings(prisma);
   const products = await prisma.product.findMany({
@@ -12759,7 +12776,7 @@ const clubContentSchema = z.object({
   title: z.string().trim().min(3).max(160),
   summary: z.string().trim().max(500).optional().nullable(),
   body: z.string().trim().min(10).max(12000),
-  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER"]),
+  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "ADVERTISEMENT"]),
   status: z.enum(["DRAFT", "SCHEDULED", "PUBLISHED"]),
   imageUrl: z.string().trim().max(1000).optional().nullable(),
   sourceName: z.string().trim().max(120).optional().nullable(),
@@ -12771,7 +12788,7 @@ const clubContentSchema = z.object({
 });
 
 const clubContentUpdateSchema = clubContentSchema.partial().extend({
-  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "AUTO_NEWS", "AUTO_GADGET", "AUTO_TIP"]).optional(),
+  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "ADVERTISEMENT", "AUTO_NEWS", "AUTO_GADGET", "AUTO_TIP"]).optional(),
   status: z.enum(["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"]).optional()
 });
 
@@ -13591,6 +13608,14 @@ app.patch("/admin/club/automation", requireAuth, allowRoles("OWNER"), asyncRoute
     pollsEnabled: z.boolean().optional(),
     contestsEnabled: z.boolean().optional(),
     newsEnabled: z.boolean().optional(),
+    livePulseEnabled: z.boolean().optional(),
+    livePulseIntervalSeconds: z.coerce.number().int().min(10).max(30).optional(),
+    livePulseNewsPerDay: z.coerce.number().int().min(0).max(100).optional(),
+    livePulseAdsPerDay: z.coerce.number().int().min(0).max(100).optional(),
+    livePulseDiscountsPerDay: z.coerce.number().int().min(0).max(100).optional(),
+    livePulseProductsPerDay: z.coerce.number().int().min(0).max(100).optional(),
+    livePulseBasketsPerDay: z.coerce.number().int().min(0).max(100).optional(),
+    livePulseClubPerDay: z.coerce.number().int().min(0).max(100).optional(),
     intervalMinutes: z.coerce.number().int().min(60).max(1440).optional()
   }).strict().refine(x => Object.keys(x).length > 0).parse(req.body);
 
