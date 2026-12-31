@@ -837,3 +837,15 @@ test("customer account displays return-case status and recorded financial outcom
   assert.match(account, /اعتبار خرید ثبت‌شده/);
   assert.doesNotMatch(account, /data-customer-return-submit/);
 });
+
+
+test("customer return tracking does not expose staff-only internal notes", () => {
+  const server = readFileSync(resolve(repoRoot, "backend/src/customer-routes.js"), "utf8");
+  const start = server.indexOf('router.get("/orders", requireCustomerAuth');
+  const end = server.indexOf('router.get("/products"', start);
+  const route = server.slice(start, end);
+  assert.doesNotMatch(route, /note: true/);
+  assert.doesNotMatch(route, /note: row\.note/);
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  assert.doesNotMatch(account, /returnCase\.note/);
+});
