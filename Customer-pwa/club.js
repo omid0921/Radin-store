@@ -21,6 +21,12 @@
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
+  const safeImageUrl = value => {
+    try {
+      const url = new URL(String(value || ""), window.location.origin);
+      return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+    } catch { return ""; }
+  };
   const show = () => {
     page.classList.remove("hidden");
     document.body.classList.add("club-active");
@@ -129,7 +135,7 @@
         ${rewards.length ? rewards.map(r => `
           <article class="club-history-row">
             <div>
-              ${r.imageUrl ? `<img src="${esc(r.imageUrl)}" alt="${esc(r.title)}" loading="lazy" style="width:76px;height:76px;object-fit:contain">` : ""}
+              ${safeImageUrl(r.imageUrl) ? `<img src="${esc(safeImageUrl(r.imageUrl))}" alt="${esc(r.title)}" loading="lazy" style="width:76px;height:76px;object-fit:contain">` : ""}
               <strong>${esc(r.title)}</strong>
               <small>${esc(r.description || "")}</small>
               <small>${esc(r.pointsCost)} امتیاز · موجودی ${esc(r.stockQuantity)}</small>
@@ -211,7 +217,7 @@
     panel.querySelectorAll("[data-mission-submit]").forEach(button => {
       button.addEventListener("click", async () => {
         const id = button.dataset.missionSubmit;
-        const field = panel.querySelector('[data-mission-evidence="' + id + '"]');
+        const field = [...panel.querySelectorAll("[data-mission-evidence]")].find(node => node.dataset.missionEvidence === id);
         const evidence = String(field?.value || "").trim();
         if (evidence.length < 10) {
           message.textContent = "شرح انجام ماموریت باید حداقل ۱۰ نویسه باشد.";
