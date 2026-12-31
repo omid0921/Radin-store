@@ -352,7 +352,7 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(worker.includes("const RUNTIME = 'radin-customer-runtime-v37';"));
   assert.ok(worker.includes("fetchWithTimeout(request, { cache: 'reload' })"));
   assert.ok(worker.includes('...options, signal: controller.signal'));
-  assert.ok(app.includes("productsShowcase.hidden=!cat"));
+  assert.ok(app.includes("productsShowcase.hidden=!showResults"));
   assert.ok(app.includes("document.body.classList.toggle('radin-category-view-active',Boolean(state.categoryViewId))"));
   assert.ok(!app.includes("customBasketSection.parentNode.insertBefore(productsShowcase,customBasketSection)"));
   assert.ok(!app.includes("comboBasketsSection.parentNode.insertBefore(productsShowcase,comboBasketsSection.nextSibling)"));
@@ -531,7 +531,7 @@ test("consolidated editorial CSS retains accessible category shortcuts without t
   assert.ok(html.includes('radin-2026-photo-editorial.css?v=159'));
   assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-reference-storefront-01'));
   assert.ok(html.includes('app.js?v=20261231-category-pages-02'));
-  assert.ok(worker.includes("radin-customer-v162-category-pages"));
+  assert.match(worker, /radin-customer-v165-live-pulse-autopilot/);
   assert.ok(worker.includes("'./app.js?v=20261231-category-pages-02'"));
   assert.ok(html.includes('radin-storefront-story-sections.css?v=20261231-story-02'));
   assert.ok(worker.includes("'./radin-storefront-story-sections.css?v=20261231-story-02'"));
@@ -657,7 +657,7 @@ test("storefront home stays a visual category landing page and products open in 
   const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
   const story = readFileSync(resolve(pwaRoot, "radin-storefront-story-sections.css"), "utf8");
   assert.ok(app.includes("document.body.classList.toggle('radin-category-view-active',Boolean(state.categoryViewId))"));
-  assert.ok(app.includes("productsShowcase.hidden=!cat"));
+  assert.ok(app.includes("productsShowcase.hidden=!showResults"));
   assert.ok(app.includes("String(p.category?.id)===String(cat)"));
   assert.ok(app.includes("productsHost.innerHTML=''"));
   assert.ok(readFileSync(resolve(pwaRoot, "index.html"), "utf8").includes('id="radinCategoryDirectory"'));
@@ -684,4 +684,31 @@ test("six homepage shortcut cards use six distinct photos and club benefit cards
   for (const url of clubImages) assert.ok(story.includes(url));
   assert.ok(html.includes("ماموریت‌های کوتاه و مشخص"));
   assert.ok(html.includes("اعتبار معرفی‌های تأییدشده"));
+});
+
+
+test("Radin live pulse rotates eligible real destinations on a configurable ten-second autonomous schedule", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const live = readFileSync(resolve(pwaRoot, "live-monitor.js"), "utf8");
+  const styles = readFileSync(resolve(pwaRoot, "radin-live-pulse-autopilot.css"), "utf8");
+  const admin = readFileSync(resolve(pwaRoot, "admin/admin/app.js"), "utf8");
+  const server = readFileSync(resolve(pwaRoot, "../backend/src/server.js"), "utf8");
+  const schema = readFileSync(resolve(pwaRoot, "../backend/prisma/schema.prisma"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  assert.ok(html.includes("radin-live-pulse-autopilot.css?v=20261231-live-pulse-01"));
+  assert.ok(html.includes("live-monitor.js?v=20261231-live-pulse-01"));
+  assert.ok(live.includes("setInterval(()=>show(index+1)"));
+  assert.ok(live.includes('get("/public/live-pulse/settings")'));
+  assert.ok(live.includes('data-detail-product='));
+  assert.ok(live.includes("data-pulse-basket"));
+  assert.ok(live.includes("data-pulse-content"));
+  assert.ok(live.includes("86400000"));
+  assert.ok(admin.includes("livePulseIntervalSeconds"));
+  assert.ok(admin.includes("livePulseNewsPerDay"));
+  assert.ok(server.includes("/public/live-pulse/settings"));
+  assert.ok(server.includes("livePulseDiscountsPerDay"));
+  assert.ok(schema.includes("livePulseBasketsPerDay"));
+  assert.ok(styles.includes(".radin-pulse-card"));
+  assert.ok(styles.includes(".radin-pulse-dialog"));
+  assert.ok(worker.includes("radin-customer-v165-live-pulse-autopilot"));
 });
