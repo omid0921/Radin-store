@@ -559,3 +559,24 @@ test("referral acceptance checks first-delivery eligibility and creates the refe
   assert.match(route, /error\.code === "P2034"/);
   assert.match(route, /error\.code === "P2002"/);
 });
+
+test("order down-payment registration and review serialize aggregate caps and map conflicts to 409", () => {
+  const registerStart = server.indexOf('app.post("/admin/orders/:id/payments"');
+  const reviewStart = server.indexOf('app.patch("/admin/orders/:id/payments/:paymentId/review"');
+  const nextRoute = server.indexOf('app.', reviewStart + 1);
+  assert.ok(registerStart >= 0 && reviewStart > registerStart);
+  const register = server.slice(registerStart, reviewStart);
+  const review = server.slice(reviewStart, nextRoute > reviewStart ? nextRoute : server.length);
+
+  assert.match(register, /isolationLevel:\\s*"Serializable"/);
+  assert.match(register, /status:\\s*\\{\\s*in:\\s*\\["PENDING", "CONFIRMED"\\]\\s*\\}/);
+  assert.match(register, /reserved \\+ amount > order\\.downPaymentAmount/);
+  assert.match(review, /isolationLevel:\\s*"Serializable"/);
+  assert.match(review, /status:\\s*"CONFIRMED"/);
+  assert.match(review, /confirmed \\+ payment\\.amount > order\\.downPaymentAmount/);
+  assert.match(review, /changed\\.count !== 1/);
+
+  const errorHandler = server.slice(server.lastIndexOf("app.use((err"), server.length);
+  assert.match(errorHandler, /err\\.code === "P2034"/);
+  assert.match(errorHandler, /status\\(409\\)/);
+});
