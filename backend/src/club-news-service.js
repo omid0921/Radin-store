@@ -9,6 +9,7 @@ export async function collectClubNews(prisma, options = {}) {
     sourcesFailed: 0,
     received: 0,
     inserted: 0,
+    imagesBackfilled: 0,
     errors: []
   };
 
@@ -66,6 +67,14 @@ export async function collectClubNews(prisma, options = {}) {
         });
         report.inserted += result.count;
       }
+
+      const imageUpdates = await Promise.all(items
+        .filter(item => item.imageUrl)
+        .map(item => prisma.clubNewsItem.updateMany({
+          where: { sourceId: record.id, externalUrl: item.url, imageUrl: null },
+          data: { imageUrl: item.imageUrl }
+        })));
+      report.imagesBackfilled += imageUpdates.reduce((sum, result) => sum + result.count, 0);
 
       await prisma.clubNewsSource.update({
         where: { id: record.id },
