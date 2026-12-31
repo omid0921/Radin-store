@@ -600,14 +600,24 @@ router.delete("/addresses/:id", requireCustomerAuth, async (req, res, next) => {
 // Get order history of the authenticated customer
 router.get("/orders", requireCustomerAuth, async (req, res, next) => {
   try {
+    const requestedPage = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const requestedLimit = Number.parseInt(req.query.limit, 10) || 10;
+    const limit = Math.min(50, Math.max(1, requestedLimit));
+    const total = await prisma.order.count({
+      where: { customerId: req.customer.id }
+    });
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const page = Math.min(requestedPage, totalPages);
     const orders = await prisma.order.findMany({
       where: {
         customerId: req.customer.id
       },
-      orderBy: {
-        createdAt: "desc"
-      },
-      take: 50,
+      orderBy: [
+        { createdAt: "desc" },
+        { id: "desc" }
+      ],
+      skip: (page - 1) * limit,
+      take: limit,
       include: {
         items: {
           select: {
@@ -661,7 +671,15 @@ router.get("/orders", requireCustomerAuth, async (req, res, next) => {
     }));
 
     return res.json({
-      orders: formattedOrders
+      orders: formattedOrders,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasPrevious: page > 1,
+        hasNext: page < totalPages
+      }
     });
   } catch (error) {
     next(error);
