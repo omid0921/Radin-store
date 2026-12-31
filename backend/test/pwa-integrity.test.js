@@ -864,3 +864,35 @@ test("customer can submit a return-review intake tied to an order item without c
   assert.match(routes, /data:\{customerId:req\.customer\.id,category,title,body,wantsPublic\}/);
   assert.doesNotMatch(account, /customerReturn\.create|\/customer-returns/);
 });
+
+
+test("admin return workspace reviews customer intake and creates a formal return only after staff item verification", () => {
+  const admin = readFileSync(resolve(pwaRoot, "admin/admin/app.js"), "utf8");
+  const start = admin.indexOf("async function customerReturnsPage()");
+  const end = admin.indexOf("\nlet radinBrandQrLoadPromise", start);
+  assert.ok(start >= 0 && end > start);
+  const page = admin.slice(start, end);
+  assert.match(page, /درخواست‌های مرجوعی مشتریان/);
+  assert.match(page, /currentStaff\?\.role!=="OWNER"/);
+  assert.match(page, /action==="review-intake"/);
+  assert.match(page, /readLine\("شماره سفارش:"\)/);
+  assert.match(page, /loadReturnOrders\(1,orderNumber\)/);
+  assert.match(page, /لطفاً قلم و تعداد را با اقلام واقعی سفارش تطبیق دهید/);
+  assert.match(page, /api\("\/admin\/customer-returns"/);
+  assert.match(page, /status:"ANSWERED"/);
+});
+
+test("customer return intake conversion still uses delivered orders and existing formal return safeguards", () => {
+  const server = readFileSync(resolve(repoRoot, "backend/src/server.js"), "utf8");
+  const ordersStart = server.indexOf('app.get("/admin/orders"');
+  const ordersEnd = server.indexOf('app.post("/admin/orders/:id/payments"', ordersStart);
+  const ordersRoute = server.slice(ordersStart, ordersEnd);
+  assert.match(ordersRoute, /picker \? \{ status: "DELIVERED" \}/);
+  const createStart = server.indexOf('app.post(\n  "/admin/customer-returns"');
+  assert.ok(createStart >= 0);
+  const createEnd = server.indexOf('app.patch(\n  "/admin/customer-returns/:id/receive"', createStart);
+  const createRoute = server.slice(createStart, createEnd);
+  assert.match(createRoute, /allowRoles\("OWNER", "ORDER_MANAGER"\)/);
+  assert.match(createRoute, /orderId: z\.string\(\)\.trim\(\)\.min\(1\)/);
+  assert.match(createRoute, /items: z\.array/);
+});
