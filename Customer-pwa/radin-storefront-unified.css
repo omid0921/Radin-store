@@ -1848,3 +1848,141 @@ main{width:min(100%,1440px);margin-inline:auto;padding-inline:clamp(14px,3vw,42p
 @media(prefers-reduced-motion:reduce){
   #clubPage *,#clubMemberArea *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* RADIN LIVING CANVAS — cohesive page atmosphere and calm editorial surfaces.
+   Keeps all existing sections, IDs, controls and interaction hooks intact. */
+:root{
+  --radin-canvas-cream:#fbfaf5;
+  --radin-canvas-sage:#eaf0e7;
+  --radin-canvas-peach:#f8e9dc;
+  --radin-canvas-gold:#e9d8b8;
+}
+html{background:var(--radin-canvas-cream)}
+body{
+  position:relative;
+  isolation:isolate;
+  overflow-x:clip;
+  background:
+    radial-gradient(ellipse at 8% 18%,rgba(218,160,103,.13),transparent 31rem),
+    radial-gradient(ellipse at 92% 38%,rgba(127,159,129,.15),transparent 34rem),
+    linear-gradient(180deg,#fbfaf6 0%,#f4f6ef 34%,#faf6ef 68%,#f8f8f3 100%)!important;
+}
+body::before{
+  content:"";
+  position:fixed;
+  z-index:-1;
+  inset:-18%;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 18% 22%,rgba(228,173,119,.19),transparent 22%),
+    radial-gradient(ellipse at 78% 34%,rgba(145,177,145,.17),transparent 25%),
+    radial-gradient(ellipse at 52% 82%,rgba(232,202,157,.15),transparent 27%),
+    repeating-linear-gradient(135deg,rgba(102,128,102,.018) 0 1px,transparent 1px 42px);
+  background-size:125% 125%,130% 130%,120% 120%,auto;
+  animation:radinCanvasDrift 34s ease-in-out infinite alternate;
+  transform:translate3d(0,0,0);
+}
+@keyframes radinCanvasDrift{
+  0%{background-position:0% 0%,100% 10%,40% 100%,0 0}
+  100%{background-position:16% 12%,82% 24%,56% 78%,0 0}
+}
+main{position:relative;z-index:0}
+main>section:not(.hero):not(.products):not(.hidden){
+  position:relative;
+}
+.radin-catalog-head,
+.radin-search-panel,
+.category-section,
+.radin-products-showcase,
+.radin-club-discovery,
+.radin-partnership,
+.radin-contact{
+  border-color:rgba(218,224,211,.88)!important;
+  background:
+    linear-gradient(125deg,rgba(255,255,252,.91),rgba(249,250,244,.84) 58%,rgba(244,248,239,.9))!important;
+  box-shadow:0 14px 38px rgba(48,65,48,.065),0 2px 8px rgba(89,104,77,.025)!important;
+  backdrop-filter:blur(13px) saturate(1.06);
+  -webkit-backdrop-filter:blur(13px) saturate(1.06);
+}
+.radin-catalog-head,
+.radin-search-panel,
+.category-section,
+.radin-products-showcase,
+.radin-club-discovery,
+.radin-partnership,
+.radin-contact{
+  isolation:isolate;
+}
+.radin-catalog-head::before,
+.radin-search-panel::before,
+.category-section::before,
+.radin-products-showcase::before,
+.radin-club-discovery::before,
+.radin-partnership::before,
+.radin-contact::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(226,181,133,.105),transparent 38%),
+    radial-gradient(ellipse at 0% 100%,rgba(155,184,151,.10),transparent 40%);
+}
+.radin-catalog-head{margin-top:0!important}
+.radin-club-discovery{overflow:hidden}
+.radin-club-discovery::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:280px;height:280px;
+  left:-105px;top:-145px;
+  border:1px solid rgba(198,154,99,.17);
+  border-radius:50%;
+  box-shadow:0 0 0 22px rgba(198,154,99,.035),0 0 0 48px rgba(130,160,129,.025);
+  pointer-events:none;
+}
+.category-section,
+.radin-products-showcase{transition:border-color .22s ease,box-shadow .22s ease}
+.category-section:hover,
+.radin-products-showcase:hover{
+  border-color:rgba(195,166,126,.62)!important;
+  box-shadow:0 17px 42px rgba(48,65,48,.085),0 2px 8px rgba(89,104,77,.03)!important;
+}
+#products .product{
+  border-color:rgba(224,229,218,.95)!important;
+  background:linear-gradient(155deg,#fff 0%,#fffefa 72%,#f8faf5 100%)!important;
+}
+#products .product:hover{
+  border-color:#d6c3a7!important;
+  box-shadow:0 16px 30px rgba(53,69,51,.10)!important;
+}
+.radin-site-header{
+  background:rgba(255,255,250,.88)!important;
+  backdrop-filter:blur(18px) saturate(1.15)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.15)!important;
+}
+@media(max-width:760px){
+  body::before{
+    inset:-10%;
+    opacity:.8;
+    animation-duration:42s;
+    background-size:150% 150%,150% 150%,140% 140%,auto;
+  }
+  .radin-catalog-head,
+  .radin-search-panel,
+  .category-section,
+  .radin-products-showcase,
+  .radin-club-discovery,
+  .radin-partnership,
+  .radin-contact{
+    backdrop-filter:blur(8px) saturate(1.03);
+    -webkit-backdrop-filter:blur(8px) saturate(1.03);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body::before{animation:none!important}
+  .category-section,.radin-products-showcase{transition:none!important}
+}
