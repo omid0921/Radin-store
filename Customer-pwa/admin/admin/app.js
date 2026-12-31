@@ -296,7 +296,7 @@ async function dashboard(){
  </nav></aside><section class="radin-admin-content"><main id="main">
   <section class="panel"><h2>خوش آمدید</h2><p class="muted">در حال آماده‌سازی گزارش مدیریت فروشگاه...</p></section>
  </main></section></div>`;
- document.getElementById("logout").onclick=()=>{token="";loginPage()};
+ document.getElementById("logout").onclick=()=>{token="";currentStaff=null;loginPage()};
  const navToggle=document.getElementById("adminNavToggle");
  navToggle.onclick=()=>{const opened=app.classList.toggle("radin-nav-open");navToggle.setAttribute("aria-expanded",String(opened));};
  document.getElementById("adminNavigation").addEventListener("click",event=>{const item=event.target.closest("button");if(!item)return;document.querySelectorAll("#adminNavigation button").forEach(button=>button.classList.toggle("active",button===item));app.classList.remove("radin-nav-open");navToggle.setAttribute("aria-expanded","false");});
@@ -333,6 +333,31 @@ document.getElementById("serviceCasesTab").onclick=serviceCasesPage;
  document.getElementById("staffTab").onclick=staffManagementPage;
  const systemGroup=document.getElementById("adminSystemGroup");
  if(systemGroup)systemGroup.hidden=currentStaff?.role!=="OWNER";
+ const role=currentStaff?.role||"";
+ const tabAccess={
+  homeTab:["OWNER","SELLER","WAREHOUSE","ORDER_MANAGER"],
+  productsTab:["OWNER","WAREHOUSE"],categoriesTab:["OWNER","WAREHOUSE"],
+  ordersTab:["OWNER","SELLER","ORDER_MANAGER"],customerReturnsTab:["OWNER","ORDER_MANAGER"],
+  posTab:["OWNER","SELLER"],comboBasketsTab:["OWNER"],pricingTab:["OWNER"],
+  suppliersTab:["OWNER","WAREHOUSE","ORDER_MANAGER"],inventoryCountTab:["OWNER","WAREHOUSE"],
+  inventoryMovementTab:["OWNER"],inventoryValueTab:["OWNER"],
+  chequesTab:["OWNER","SELLER","ORDER_MANAGER"],cashAccountsTab:["OWNER","ORDER_MANAGER"],
+  financeTab:["OWNER","ORDER_MANAGER"],chartOfAccountsTab:["OWNER","ORDER_MANAGER"],
+  financialStatementsTab:["OWNER"],receivablesPayablesTab:["OWNER","ORDER_MANAGER"],
+  customersTab:["OWNER","SELLER","ORDER_MANAGER"],wholesaleTab:["OWNER"],
+  clubContentTab:["OWNER"],clubAutomationTab:["OWNER"],clubNewsTab:["OWNER"],
+  clubReferralSettingsTab:["OWNER"],clubReferralsTab:["OWNER"],clubPollsTab:["OWNER"],
+  clubContestsTab:["OWNER"],clubFeedbackTab:["OWNER"],productReviewsTab:["OWNER"],clubPointsTab:["OWNER"],
+  radinCodesTab:["OWNER","WAREHOUSE"],radinLabelTab:["OWNER","WAREHOUSE"],radinScannerTab:["OWNER","WAREHOUSE"],
+  warrantyCenterTab:["OWNER","WAREHOUSE"],serviceCasesTab:["OWNER","ORDER_MANAGER","WAREHOUSE","SELLER"]
+ };
+ Object.entries(tabAccess).forEach(([id,roles])=>{const item=document.getElementById(id);if(item)item.hidden=!roles.includes(role);});
+ document.querySelectorAll("#adminNavigation .radin-admin-nav-group").forEach(group=>{
+  if(group.id==="adminSystemGroup")return;
+  const items=[...group.querySelectorAll(".radin-admin-nav-items button")];
+  group.hidden=items.length>0&&items.every(item=>item.hidden);
+ });
+
 document.getElementById("radinLabelTab").onclick=radinLabelDesignerPage;
 document.getElementById("radinScannerTab").onclick=radinScannerPage;
 document.getElementById("inventoryCountTab").onclick=inventoryCountsPage;
@@ -411,7 +436,9 @@ document.getElementById("inventoryMovementTab").onclick=inventoryMovementPage;
  bind("quickPos",posPage);
  const statusLabels={PENDING_REVIEW:"در انتظار بررسی",CONFIRMED:"تأییدشده",PREPARING:"در حال آماده‌سازی",SHIPPED:"ارسال‌شده",DELIVERED:"تحویل‌شده",CANCELLED:"لغوشده",EXPIRED:"منقضی‌شده"};
  try{
-  const results=await Promise.allSettled([api("/admin/products"),api("/admin/orders?page=1&pageSize=5")]);
+  const canReadProducts=["OWNER","WAREHOUSE"].includes(currentStaff?.role);
+  const canReadOrders=["OWNER","SELLER","ORDER_MANAGER"].includes(currentStaff?.role);
+  const results=await Promise.allSettled([canReadProducts?api("/admin/products"):Promise.resolve(null),canReadOrders?api("/admin/orders?page=1&pageSize=5"):Promise.resolve(null)]);
   const productData=results[0].status==="fulfilled"?results[0].value:null;
   const orderData=results[1].status==="fulfilled"?results[1].value:null;
   const products=Array.isArray(productData)?productData:(productData?.products||[]);
