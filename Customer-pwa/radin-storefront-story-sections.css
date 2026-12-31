@@ -60,3 +60,59 @@
  .radin-club-discovery-photo{opacity:.95}
 }
 @media(prefers-reduced-motion:reduce){.radin-journey-icon img{transition:none}}
+
+
+/* RADIN CATEGORY PAGES — keep the homepage as a storefront, not a long product dump. */
+.radin-products-showcase[hidden]{display:none!important}
+body.radin-category-view-active main> :not(.category-section):not(.radin-products-showcase){display:none!important}
+body.radin-category-view-active main>.category-section{
+ width:min(1320px,calc(100% - 32px));margin:22px auto 18px;padding:22px;
+ border:1px solid #e8dfd0;border-radius:22px;background:linear-gradient(135deg,#fffdf8,#f6f8f2);
+ box-shadow:0 12px 32px #3445320c
+}
+body.radin-category-view-active main>.radin-products-showcase{
+ width:min(1320px,calc(100% - 32px));margin:0 auto 44px;padding:22px;
+ border:1px solid #e8dfd0;border-radius:22px;background:#fff;box-shadow:0 12px 32px #3445320b
+}
+body.radin-category-view-active .radin-products-heading{margin-bottom:18px}
+body.radin-category-view-active .radin-products-heading h2{font-size:clamp(21px,2.4vw,30px);color:#354c3b}
+body.radin-category-view-active .radin-category-empty{
+ grid-column:1/-1;padding:26px 18px;border:1px dashed #d9cdbd;border-radius:15px;
+ background:#fbfaf6;color:#77766d;text-align:center;font-size:13px;line-height:2
+}
+@media(max-width:640px){
+ body.radin-category-view-active main>.category-section,
+ body.radin-category-view-active main>.radin-products-showcase{
+  width:calc(100% - 18px);padding:14px;margin:12px auto 16px;border-radius:16px
+ }
+}
+
+/* Six homepage shortcuts: six distinct, subject-specific photographs. */
+.radin-journey-item .radin-journey-icon{background:#eee9df}
+.radin-journey-item .radin-journey-icon img{object-fit:cover}
+
+/* Club benefit cards now use editorial photography instead of tiny decorative SVGs. */
+.radin-club-benefit-art{
+ min-height:118px!important;background-size:cover!important;background-position:center!important;
+ border-radius:12px;isolation:isolate
+}
+.radin-club-benefit-art::after{
+ content:"";position:absolute;z-index:0;inset:0;
+ background:linear-gradient(180deg,#17251a12 0%,#17251a22 48%,#17251a70 100%);
+ pointer-events:none
+}
+.radin-club-benefit-art svg{display:none!important}
+.radin-club-benefit-number{z-index:2!important;top:9px!important;inset-inline-start:9px!important;background:#fffefaed!important}
+.radin-club-benefits .radin-club-benefit:nth-child(1) .radin-club-benefit-art{
+ background-image:url("https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=900&q=85")!important
+}
+.radin-club-benefits .radin-club-benefit:nth-child(2) .radin-club-benefit-art{
+ background-image:url("https://shoezero.com/cdn/shop/articles/jinj_che_White_gift_box_golden_ribbon_positive_angle_--v_5.2_9b1b157e-db87-4c24-903e-69716a6a1906.webp?v=1765639148&width=1200")!important
+}
+.radin-club-benefits .radin-club-benefit:nth-child(3) .radin-club-benefit-art{
+ background-image:url("https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=85")!important
+}
+.radin-club-benefits .radin-club-benefit:nth-child(4) .radin-club-benefit-art{
+ background-image:url("https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=85")!important
+}
+@media(max-width:620px){.radin-club-benefit-art{min-height:108px!important}}
