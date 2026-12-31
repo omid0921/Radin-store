@@ -13945,8 +13945,10 @@ app.patch("/admin/club/content/:id", requireAuth, allowRoles("OWNER"), asyncRout
       }
     }
   }
-  if (input.status === "SCHEDULED") {
-    const scheduled = data.scheduledAt ?? current.scheduledAt;
+  if (merged.status === "SCHEDULED") {
+    const scheduled = Object.hasOwn(data, "scheduledAt")
+      ? data.scheduledAt
+      : current.scheduledAt;
     if (!scheduled || new Date(scheduled) <= new Date()) {
       throw Object.assign(new Error("برای زمان‌بندی، تاریخ آینده انتخاب کنید."), { status: 400 });
     }
