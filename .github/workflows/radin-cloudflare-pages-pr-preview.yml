@@ -98,7 +98,7 @@ jobs:
                  grep -Fq 'livePulseNewsPerDay' /tmp/radin-preview-admin.js &&
                  grep -Fq '.radin-pulse-card' /tmp/radin-preview-live-pulse.css &&
                  grep -Fq 'class="radin-journey-nav"' /tmp/radin-preview-index.html &&
-                 grep -Fq 'product-category-grid' /tmp/radin-preview-app.js &&
+                 grep -Fq 'category-tile' /tmp/radin-preview-app.js &&
                  grep -Fq 'RADIN STOREFRONT — consolidated editorial system' /tmp/radin-preview-storefront.css &&
                  grep -Fq 'radin-smart-search.css?v=164-voice-search-results' /tmp/radin-preview-index.html &&
                  grep -Fq '.radin-voice-search.is-fallback' /tmp/radin-preview-smart-search.css &&
