@@ -592,7 +592,7 @@ function renderProducts(){
    const products=group.products;
    products.sort((a,b)=>b._searchScore-a._searchScore);
    const title=group.category?.name||'سایر محصولات';
-   return '<section class="product-category-row" aria-label="محصولات '+escapeHtml(title)+'"><div class="product-category-heading"><h3><button type="button" class="product-category-open" data-product-category-open="'+escapeHtml(categoryId)+'" aria-label="مشاهده همه محصولات دسته '+escapeHtml(title)+'">'+escapeHtml(title)+' <span aria-hidden="true">←</span></button></h3><span>'+moneyCount(products.length)+' کالا</span></div><div class="product-category-track">'+products.map(renderProductCard).join('')+'</div></section>';
+   return '<section class="product-category-row" aria-label="محصولات '+escapeHtml(title)+'"><div class="product-category-heading"><h3><button type="button" class="product-category-open" data-product-category-open="'+escapeHtml(categoryId)+'" aria-label="مشاهده همه محصولات دسته '+escapeHtml(title)+'">'+escapeHtml(title)+' <span aria-hidden="true">←</span></button></h3><span>'+moneyCount(products.length)+' کالا</span></div><div class="product-category-grid">'+products.map(renderProductCard).join('')+'</div></section>';
   }).join('');
  }
  productsHost.querySelectorAll('[data-product-category-open]').forEach(button=>{
