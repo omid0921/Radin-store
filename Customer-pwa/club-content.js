@@ -286,7 +286,7 @@ function bindStaticContentCards(grid) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "club-content-open";
-    button.dataset.staticOpen = "1";
+    button.setAttribute("data-static-open","1");
     button.textContent = "مطالعه راهنما";
     button.addEventListener("click", open);
     card.appendChild(button);
