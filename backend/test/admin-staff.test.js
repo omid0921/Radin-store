@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const routes = await readFile(new URL("../src/admin-staff-routes.js", import.meta.url), "utf8");
+const server = await readFile(new URL("../src/server.js", import.meta.url), "utf8");
+const admin = await readFile(new URL("../../Customer-pwa/admin/admin/app.js", import.meta.url), "utf8");
+const styles = await readFile(new URL("../../Customer-pwa/admin/admin/styles.css", import.meta.url), "utf8");
+
+test("staff management endpoints are mounted behind owner-only authorization", () => {
+  assert.match(server, /createAdminStaffRouter/);
+  assert.match(server, /app\.use\("\/admin\/staff", createAdminStaffRouter/);
+  assert.equal((routes.match(/allowRoles\("OWNER"\)/g) || []).length, 3);
+});
+
+test("staff listing never exposes password hashes", () => {
+  assert.match(routes, /select: staffPublicSelect/);
+  assert.doesNotMatch(routes, /passwordHash:\s*true/);
+  assert.match(routes, /password:\s*z\.string\(\)\.min\(10\)/);
+});
+
+test("staff updates protect the current owner and last active owner", () => {
+  assert.match(routes, /req\.params\.id === req\.staff\.id/);
+  assert.match(routes, /pg_advisory_xact_lock\(74192832\)/);
+  assert.match(routes, /activeOwners <= 1/);
+  assert.match(routes, /حداقل یک مدیر اصلی فعال/);
+});
+
+test("staff management is additive and uses deactivation instead of deletion", () => {
+  assert.match(routes, /router\.patch\("\/:id"/);
+  assert.doesNotMatch(routes, /router\.delete\(/);
+  assert.match(routes, /isActive: z\.boolean\(\)\.optional\(\)/);
+});
+
+test("admin staff workspace is owner-only and wired to the real API", () => {
+  assert.match(admin, /currentStaff=d\.staff\|\|null/);
+  assert.match(admin, /currentStaff\?\.role!=="OWNER"/);
+  assert.match(admin, /api\("\/admin\/staff"/);
+  assert.match(admin, /data-staff-edit/);
+  assert.match(styles, /RADIN FLUENT — STAFF & ACCESS WORKSPACE/);
+});
