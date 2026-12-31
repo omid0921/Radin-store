@@ -211,6 +211,7 @@ test("Radin live monitor uses editorial content imagery with a local visual fall
 test("club news and guide photos fall back to locally cached editorial artwork", () => {
   const source = readFileSync(resolve(pwaRoot, "club-content.js"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   assert.ok(source.includes("const localClubImage"));
   assert.ok(source.includes('"/assets/club/hero-gadgets.svg"'));
   assert.ok(source.includes('"/assets/club/guide-battery.svg"'));
@@ -224,6 +225,8 @@ test("club news and guide photos fall back to locally cached editorial artwork",
   assert.ok(source.includes("if (items.length) grid.querySelectorAll"));
   assert.ok(source.includes("card.addEventListener(\"click\""));
   assert.ok(source.includes("articleImage.getAttribute(\"src\")!==fallback"));
+  assert.ok(html.includes("club-content.js?v=20261231-club-photo-fallback-03"));
+  assert.ok(worker.includes("./club-content.js?v=20261231-club-photo-fallback-03"));
   for (const asset of ["hero-gadgets.svg","guide-battery.svg","guide-cable.svg","guide-audio.svg"]) {
     assert.ok(worker.includes("./assets/club/" + asset));
     assert.ok(existsSync(resolve(pwaRoot, "assets/club", asset)));
