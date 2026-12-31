@@ -13545,10 +13545,13 @@ app.patch("/admin/product-reviews/:id", requireAuth, allowRoles("OWNER"), asyncR
   if (!["APPROVED", "REJECTED", "PENDING"].includes(status))
     throw Object.assign(new Error("وضعیت نظر معتبر نیست."), { status: 400 });
   const adminReply = req.body?.adminReply == null ? null : String(req.body.adminReply).trim().slice(0, 3000);
-  const item = await prisma.productReview.update({
-    where: { id: current.id },
+  const changed = await prisma.productReview.updateMany({
+    where: { id: current.id, updatedAt: current.updatedAt },
     data: { status, adminReply, reviewedAt: new Date() }
   });
+  if (changed.count !== 1)
+    throw Object.assign(new Error("نظر هم‌زمان تغییر کرده است؛ فهرست را تازه‌سازی کنید."), { status: 409 });
+  const item = await prisma.productReview.findUnique({ where: { id: current.id } });
   res.json({ ok: true, item });
 }));
 
@@ -13588,7 +13591,12 @@ app.patch("/admin/club/feedback/:id", requireAuth, allowRoles("OWNER"), asyncRou
       throw Object.assign(new Error("کاربر اجازه انتشار عمومی نداده است."),{status:403});
     data.publicApproved = req.body.publicApproved;
   }
-  const item = await prisma.clubFeedback.update({where:{id:current.id},data});
+  const where = { id: current.id, updatedAt: current.updatedAt };
+  if (req.body.publicApproved === true) where.wantsPublic = true;
+  const changed = await prisma.clubFeedback.updateMany({ where, data });
+  if (changed.count !== 1)
+    throw Object.assign(new Error("پیام یا اجازه انتشار هم‌زمان تغییر کرده است؛ فهرست را تازه‌سازی کنید."), { status: 409 });
+  const item = await prisma.clubFeedback.findUnique({ where: { id: current.id } });
   res.json({message:"پیام به‌روزرسانی شد.",item});
 }));
 
