@@ -896,3 +896,25 @@ test("customer return intake conversion still uses delivered orders and existing
   assert.match(createRoute, /orderId: z\.string\(\)\.trim\(\)\.min\(1\)/);
   assert.match(createRoute, /items: z\.array/);
 });
+
+
+test("admin product image removal detaches only the selected product reference and protects shared or legacy static files", () => {
+  const server = readFileSync(resolve(repoRoot, "backend/src/server.js"), "utf8");
+  const admin = readFileSync(resolve(pwaRoot, "admin/admin/app.js"), "utf8");
+  const start = server.indexOf('app.delete("/admin/products/:id/images"');
+  const end = server.indexOf('app.patch("/admin/products/:id"', start);
+  assert.ok(start >= 0 && end > start, "product image removal route was not found");
+  const route = server.slice(start, end);
+  assert.match(route, /allowRoles\("OWNER", "WAREHOUSE"\)/);
+  assert.match(route, /currentImages\.includes\(url\)/);
+  assert.match(route, /images:\s*\{\s*has:\s*url\s*\}/);
+  assert.match(route, /sharedCount\s*>\s*0/);
+  assert.match(route, /getProductImageObjectKeyFromPublicUrl\(url\)/);
+  assert.match(route, /deleteProductImageObject\(neonStorageKey\)/);
+  assert.match(route, /radin-store\\\\\.pages\\\\\.dev\\\\\\/assets\\\\\\/products/);
+  assert.match(route, /فایل قدیمی در مخزن ثابت سایت باقی می‌ماند/);
+  assert.doesNotMatch(route, /fetch\\(["']https:\\/\\/api\\.github\\.com/);
+  assert.match(admin, /data-delete-image=/);
+  assert.match(admin, /method:"DELETE"/);
+  assert.match(admin, /در صورت استفاده محصول دیگری، فایل اصلی آن محفوظ می‌ماند/);
+});
