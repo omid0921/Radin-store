@@ -12341,3 +12341,180 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
   #main:has(#warrantySearch) *,
   #main:has(#svcSearch) *{transition:none!important}
 }
+
+
+/* RADIN FLUENT — FINAL COMMAND CENTER & EDITOR POLISH */
+#main .radin-fx-market{
+  min-width:0;
+  padding:clamp(14px,2vw,21px);
+  border:1px solid #e5ece2;
+  border-radius:19px;
+  background:linear-gradient(145deg,#fff,#f8faf6);
+  box-shadow:0 7px 22px rgba(45,68,45,.04);
+}
+#main .radin-fx-heading{
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+#main .radin-fx-rates{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));
+  gap:10px;
+}
+#main .radin-fx-rate{
+  min-width:0;
+  padding:13px;
+  border:1px solid #e7ece5;
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 3px 12px rgba(38,53,39,.035);
+}
+#main .radin-fx-rate>b{
+  display:block;
+  margin-top:7px;
+  font-size:clamp(17px,2vw,22px);
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+#main .radin-fx-rate em,
+#main .radin-fx-status,
+#main .radin-fx-notice{
+  overflow-wrap:anywhere;
+}
+#main .radin-import-calculator{
+  border:1px solid #e7ece5;
+  border-radius:14px;
+  background:#fff;
+}
+#main .radin-import-calculator summary{
+  gap:12px;
+  align-items:center;
+  min-height:60px;
+}
+#main .radin-import-calculator summary:focus-visible{
+  outline:3px solid rgba(190,124,69,.35);
+  outline-offset:3px;
+  border-radius:10px;
+}
+#main .radin-import-result{
+  gap:9px;
+}
+#main .radin-import-result-line,
+#main .radin-import-result-total,
+#main .radin-import-unit-cost{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+#main #imageStudioPanel{
+  min-width:0;
+  border:1px solid #e5ece2;
+  border-radius:19px;
+  background:linear-gradient(145deg,#fff,#fafbf8);
+}
+#main #imageStudioPanel>.header{
+  gap:12px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+#main #imageStudioPanel .grid{
+  min-width:0;
+}
+#main #imageStudioPanel canvas{
+  width:100%;
+  height:auto;
+  max-height:420px;
+  object-fit:contain;
+}
+#main #imageStudioPanel input[type=file]{
+  max-width:100%;
+  min-height:44px;
+  padding:8px;
+}
+#main #imageStudioPanel .field{
+  min-width:0;
+}
+#main #imageStudioPanel #studioStatus,
+#main #imageStudioPanel #studioUploadMessage{
+  overflow-wrap:anywhere;
+}
+#main:has(#chartCreateForm) .finance-report-panel{
+  min-width:0;
+}
+#main:has(#chartCreateForm) #chartCreateForm{
+  align-items:end;
+  gap:11px;
+}
+#main:has(#chartCreateForm) #chartCreateForm>*{
+  min-width:0;
+}
+#main:has(#chartCreateForm) .finance-report-filters,
+#main:has(#chartCreateForm) .finance-report-summary{
+  min-width:0;
+}
+#main:has(#chartCreateForm) .admin-table,
+#main:has(#chartCreateForm) table{
+  min-width:620px;
+  width:100%;
+}
+#main:has(#inventoryCountCreateForm) #inventoryCountCreateForm{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:end;
+  gap:12px;
+}
+#main:has(#inventoryCountCreateForm) #inventoryCountCreateForm .field{
+  min-width:0;
+}
+#main:has(#inventoryCountCreateForm) [data-select-count]{
+  margin:4px;
+  border-radius:11px;
+}
+#main:has(#inventoryCountCreateForm) table{
+  min-width:680px;
+  width:100%;
+}
+#main:has(#comboReload) #comboForm{
+  min-width:0;
+  gap:12px;
+}
+#main:has(#comboReload) #comboForm>*{
+  min-width:0;
+}
+#main:has(#comboReload) #comboForm .panel{
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+@media(max-width:680px){
+  #main .radin-fx-heading{
+    align-items:stretch;
+  }
+  #main .radin-fx-heading button{
+    width:100%;
+  }
+  #main .radin-import-form{
+    grid-template-columns:minmax(0,1fr);
+  }
+  #main #imageStudioPanel>.header{
+    align-items:stretch;
+  }
+  #main #imageStudioPanel>.header button{
+    width:100%;
+  }
+  #main:has(#chartCreateForm) #chartCreateForm,
+  #main:has(#inventoryCountCreateForm) #inventoryCountCreateForm{
+    grid-template-columns:minmax(0,1fr);
+  }
+  #main:has(#inventoryCountCreateForm) #inventoryCountCreateForm button{
+    width:100%;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #main .radin-fx-market *,
+  #main #imageStudioPanel *,
+  #main:has(#chartCreateForm) *,
+  #main:has(#inventoryCountCreateForm) *,
+  #main:has(#comboReload) *{
+    transition:none!important;
+    scroll-behavior:auto!important;
+  }
+}
