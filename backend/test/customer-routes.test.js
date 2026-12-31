@@ -339,7 +339,7 @@ test("seller POS sale creation omits device identifiers", () => {
   const end = server.indexOf('\\napp.', start + 1);
   assert.notEqual(start, -1);
   const route = server.slice(start, end === -1 ? server.length : end);
-  assert.match(route, /devices: req\\.staff\\?\\.role === "SELLER" \\? \\[\\] : item\\.inventoryUnits\\.map/);
+  assert.ok(route.includes('devices: req.staff?.role === "SELLER" ? [] : item.inventoryUnits.map'));
 });
 
 test("seller cheque list omits internal cheque notes and staff audit details", () => {
