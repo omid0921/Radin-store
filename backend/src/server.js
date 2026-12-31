@@ -2123,81 +2123,87 @@ app.patch("/admin/categories/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE")
     return res.status(400).json({ message: "هیچ تغییری ارسال نشده است." });
   }
 
-  const current = await prisma.category.findUnique({
-    where: { id: req.params.id }
-  });
+  // Serialize category-tree mutations so concurrent moves cannot create a cycle.
+  const updated = await prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(72831, 44102)`;
 
-  if (!current) {
-    return res.status(404).json({ message: "دسته‌بندی پیدا نشد." });
-  }
-
-  if (body.parentId !== undefined && body.parentId !== null) {
-    const all = await prisma.category.findMany({
-      select: { id: true, parentId: true, isActive: true }
+    const current = await tx.category.findUnique({
+      where: { id: req.params.id }
     });
 
-    const parent = all.find(c => c.id === body.parentId);
-    if (!parent || !parent.isActive) {
-      return res.status(400).json({ message: "دسته مادر معتبر یا فعال نیست." });
+    if (!current) {
+      throw Object.assign(new Error("دسته‌بندی پیدا نشد."), { status: 404 });
     }
 
-    const descendants = new Set();
-    let frontier = [current.id];
+    if (body.parentId !== undefined && body.parentId !== null) {
+      const all = await tx.category.findMany({
+        select: { id: true, parentId: true, isActive: true }
+      });
 
-    while (frontier.length) {
-      const next = all
-        .filter(c => frontier.includes(c.parentId))
-        .map(c => c.id)
-        .filter(id => !descendants.has(id));
-
-      next.forEach(id => descendants.add(id));
-      frontier = next;
-    }
-
-    if (body.parentId === current.id || descendants.has(body.parentId)) {
-      return res.status(400).json({ message: "انتقال به خود دسته یا زیرمجموعه آن مجاز نیست." });
-    }
-  }
-
-  if (body.isActive === false && current.isActive) {
-    const allCategories = await prisma.category.findMany({
-      select: { id: true, parentId: true, isActive: true }
-    });
-
-    const checked = new Set([current.id]);
-    let frontier = [current.id];
-    let hasActiveDescendant = false;
-
-    while (frontier.length) {
-      const children = allCategories.filter(
-        c => frontier.includes(c.parentId) && !checked.has(c.id)
-      );
-
-      for (const child of children) {
-        checked.add(child.id);
-        if (child.isActive) hasActiveDescendant = true;
+      const parent = all.find(c => c.id === body.parentId);
+      if (!parent || !parent.isActive) {
+        throw Object.assign(new Error("دسته مادر معتبر یا فعال نیست."), { status: 400 });
       }
 
-      frontier = children.map(c => c.id);
+      const descendants = new Set();
+      let frontier = [current.id];
+
+      while (frontier.length) {
+        const next = all
+          .filter(c => frontier.includes(c.parentId))
+          .map(c => c.id)
+          .filter(id => !descendants.has(id));
+
+        next.forEach(id => descendants.add(id));
+        frontier = next;
+      }
+
+      if (body.parentId === current.id || descendants.has(body.parentId)) {
+        throw Object.assign(new Error("انتقال به خود دسته یا زیرمجموعه آن مجاز نیست."), { status: 400 });
+      }
     }
 
-    if (hasActiveDescendant) {
-      return res.status(400).json({ message: "ابتدا زیرمجموعه‌های فعال را جابه‌جا یا غیرفعال کنید." });
-    }
-  }
+    if (body.isActive === false && current.isActive) {
+      const allCategories = await tx.category.findMany({
+        select: { id: true, parentId: true, isActive: true }
+      });
 
-  const data = { ...body };
-  if (body.parentId !== undefined && body.parentId !== current.parentId && body.sortOrder === undefined) {
-    const lastSibling = await prisma.category.findFirst({
-      where: { parentId: body.parentId ?? null, id: { not: current.id } },
-      orderBy: { sortOrder: "desc" },
-      select: { sortOrder: true }
+      const checked = new Set([current.id]);
+      let frontier = [current.id];
+      let hasActiveDescendant = false;
+
+      while (frontier.length) {
+        const children = allCategories.filter(
+          c => frontier.includes(c.parentId) && !checked.has(c.id)
+        );
+
+        for (const child of children) {
+          checked.add(child.id);
+          if (child.isActive) hasActiveDescendant = true;
+        }
+
+        frontier = children.map(c => c.id);
+      }
+
+      if (hasActiveDescendant) {
+        throw Object.assign(new Error("ابتدا زیرمجموعه‌های فعال را جابه‌جا یا غیرفعال کنید."), { status: 400 });
+      }
+    }
+
+    const data = { ...body };
+    if (body.parentId !== undefined && body.parentId !== current.parentId && body.sortOrder === undefined) {
+      const lastSibling = await tx.category.findFirst({
+        where: { parentId: body.parentId ?? null, id: { not: current.id } },
+        orderBy: { sortOrder: "desc" },
+        select: { sortOrder: true }
+      });
+      data.sortOrder = (lastSibling?.sortOrder ?? -1) + 1;
+    }
+
+    return tx.category.update({
+      where: { id: current.id },
+      data
     });
-    data.sortOrder = (lastSibling?.sortOrder ?? -1) + 1;
-  }
-  const updated = await prisma.category.update({
-    where: { id: current.id },
-    data
   });
 
   res.json(updated);
