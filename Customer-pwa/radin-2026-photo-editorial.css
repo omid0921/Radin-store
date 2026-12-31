@@ -1503,96 +1503,158 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 
 
-/* Editorial split-campaign composition: a clear product image and a calm copy panel. */
-.radin-carousel {
-  height: clamp(340px, 32vw, 430px) !important;
-  min-height: 0 !important;
-  border: 1px solid #e5e0d7 !important;
-  border-radius: 20px !important;
-  background: #fff !important;
-  box-shadow: 0 12px 32px rgba(36, 35, 33, .09) !important;
+/* RADIN TEMPLATE REBUILD — full-bleed campaign hero.
+   Photo is the canvas; campaign copy stays inside the image at the bottom.
+   No split layout, white copy panel, frame, or image crop-to-half. */
+.radin-carousel{
+  position:relative!important;
+  width:100%!important;
+  height:clamp(360px,42vw,610px)!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:0!important;
+  background:#211b16!important;
+  box-shadow:none!important;
 }
-.radin-slide.radin-photo-slide {
-  position: relative !important;
-  height: 100% !important;
-  min-height: 0 !important;
-  background: #fff !important;
-  color: var(--radin-ink) !important;
+.radin-carousel-track{height:100%!important;align-items:stretch!important}
+.radin-slide.radin-photo-slide{
+  position:relative!important;
+  display:block!important;
+  height:100%!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  background:#211b16!important;
+  color:#fff!important;
 }
-.radin-photo-slide > img {
-  top: 0 !important; right: auto !important; bottom: 0 !important; left: 0 !important;
-  width: 54% !important; height: 100% !important; min-height: 0 !important;
-  object-fit: cover !important; object-position: center 48% !important;
-  border-radius: 0 !important; transform: none !important;
+.radin-photo-slide>img{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  object-fit:cover!important;
+  object-position:center 48%!important;
+  border:0!important;
+  border-radius:0!important;
+  transform:none!important;
 }
-.radin-slide-shade { display: none !important; }
-.radin-slide-copy {
-  top: 0 !important; right: 0 !important; bottom: 0 !important; left: auto !important;
-  width: 46% !important; max-width: none !important;
-  padding: clamp(22px, 3.8vw, 56px) !important; transform: none !important;
-  display: flex !important; flex-direction: column !important; justify-content: center !important;
-  align-items: flex-start !important; gap: 12px !important;
-  background: linear-gradient(90deg, #fff 0%, #fbf8f3 100%) !important;
-  color: var(--radin-ink) !important; text-align: right !important; text-shadow: none !important;
+.radin-slide-shade{
+  position:absolute!important;
+  z-index:1!important;
+  inset:0!important;
+  display:block!important;
+  background:linear-gradient(0deg,rgba(17,14,12,.88) 0%,rgba(17,14,12,.58) 27%,rgba(17,14,12,.12) 62%,rgba(17,14,12,0) 100%)!important;
+  pointer-events:none!important;
 }
-.radin-slide-copy small {
-  padding: 0 0 7px !important; border: 0 !important; border-bottom: 1px solid #e7c7a8 !important;
-  border-radius: 0 !important; background: transparent !important; color: var(--radin-orange-dark) !important;
-  font-size: 10px !important; letter-spacing: 1.2px !important; text-shadow: none !important;
+.radin-slide-copy{
+  position:absolute!important;
+  z-index:2!important;
+  inset:auto 0 0!important;
+  display:flex!important;
+  width:min(100%,980px)!important;
+  max-width:980px!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-end!important;
+  gap:clamp(6px,1vw,12px)!important;
+  padding:clamp(24px,4vw,54px) clamp(20px,5vw,76px) clamp(48px,6vw,78px)!important;
+  background:transparent!important;
+  border:0!important;
+  color:#fff!important;
+  text-align:right!important;
+  text-shadow:0 2px 14px rgba(0,0,0,.32)!important;
 }
-.radin-slide-copy strong {
-  color: var(--radin-ink) !important; font-size: clamp(25px, 3.1vw, 43px) !important;
-  line-height: 1.5 !important; text-shadow: none !important;
+.radin-slide-copy small{
+  display:inline-flex!important;
+  width:max-content!important;
+  max-width:100%!important;
+  padding:6px 10px!important;
+  border:1px solid rgba(255,255,255,.38)!important;
+  border-radius:6px!important;
+  background:rgba(22,18,15,.34)!important;
+  color:#ffe0bd!important;
+  font-size:10px!important;
+  font-weight:900!important;
+  letter-spacing:1px!important;
+  text-shadow:none!important;
 }
-.radin-slide-copy strong em { color: var(--radin-orange-dark) !important; }
-.radin-slide-copy > span {
-  color: var(--radin-muted) !important; font-size: clamp(12px, 1.15vw, 15px) !important;
-  line-height: 1.9 !important; text-shadow: none !important;
+.radin-slide-copy strong{
+  max-width:760px!important;
+  color:#fff!important;
+  font-size:clamp(27px,4.2vw,56px)!important;
+  font-weight:950!important;
+  line-height:1.42!important;
+  text-shadow:0 2px 16px rgba(0,0,0,.42)!important;
 }
-.radin-slide-copy > b {
-  min-height: 43px !important; margin-top: 5px !important; padding: 0 16px !important;
-  border: 0 !important; border-radius: 10px !important; background: var(--radin-orange) !important;
-  color: #fff !important; box-shadow: none !important; font-size: 12px !important;
+.radin-slide-copy strong em{color:#ffd09f!important;font-style:normal!important}
+.radin-slide-copy>span{
+  max-width:650px!important;
+  color:rgba(255,255,255,.92)!important;
+  font-size:clamp(13px,1.3vw,17px)!important;
+  line-height:1.85!important;
+  text-shadow:0 2px 10px rgba(0,0,0,.5)!important;
 }
-.radin-carousel-arrow {
-  width: 38px !important; height: 38px !important; border: 1px solid #e7e1d8 !important;
-  border-radius: 10px !important; background: rgba(255,255,255,.94) !important;
-  color: #4a4741 !important; box-shadow: 0 4px 14px rgba(36,35,33,.1) !important;
+.radin-slide-copy>b{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:12px!important;
+  min-height:44px!important;
+  margin-top:5px!important;
+  padding:0 17px!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  border-radius:9px!important;
+  background:#d56d32!important;
+  color:#fff!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.2)!important;
+  font-size:12px!important;
+  font-weight:900!important;
 }
-.radin-carousel-dots {
-  border: 1px solid rgba(231,225,216,.9) !important;
-  background: rgba(255,255,255,.92) !important; box-shadow: 0 3px 12px rgba(36,35,33,.08) !important;
+.radin-slide-copy>b i{font-style:normal!important}
+.radin-carousel-arrow{
+  z-index:4!important;
+  width:42px!important;height:42px!important;
+  border:1px solid rgba(255,255,255,.35)!important;
+  border-radius:50%!important;
+  background:rgba(25,21,18,.38)!important;
+  color:#fff!important;
+  box-shadow:none!important;
+  backdrop-filter:blur(8px)!important;
 }
-.radin-carousel-dots button { background: #cfc8bd !important; }
-.radin-carousel-dots button.is-active { background: var(--radin-orange) !important; }
-@media (max-width: 700px) {
-  .radin-carousel {
-    height: clamp(430px, 122vw, 500px) !important; min-height: 0 !important; border-radius: 16px !important;
+.radin-carousel-dots{
+  z-index:4!important;
+  border:1px solid rgba(255,255,255,.25)!important;
+  background:rgba(25,21,18,.42)!important;
+  box-shadow:none!important;
+  backdrop-filter:blur(8px)!important;
+}
+.radin-carousel-dots button{background:rgba(255,255,255,.5)!important}
+.radin-carousel-dots button.is-active{background:#fff!important}
+@media(max-width:700px){
+  .radin-carousel{
+    width:100%!important;
+    height:clamp(410px,118vw,540px)!important;
+    border-radius:0!important;
   }
-  .radin-slide.radin-photo-slide { height: 100% !important; min-height: 0 !important; }
-  .radin-photo-slide > img {
-    top: 0 !important; right: 0 !important; bottom: auto !important; left: 0 !important;
-    width: 100% !important; height: 44% !important; min-height: 0 !important; object-position: center 46% !important;
+  .radin-photo-slide>img{object-position:center center!important}
+  .radin-slide-copy{
+    inset:auto 0 0!important;
+    width:100%!important;
+    max-width:none!important;
+    padding:20px 17px 48px!important;
+    gap:7px!important;
   }
-  .radin-slide-copy {
-    top: auto !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
-    width: 100% !important; height: 56% !important; max-width: none !important;
-    padding: 14px 18px 40px !important; justify-content: center !important; gap: 6px !important;
-    border-top: 1px solid var(--radin-line) !important; background: #fff !important;
-  }
-  .radin-slide-copy small { font-size: 9px !important; letter-spacing: 1px !important; }
-  .radin-slide-copy strong { font-size: clamp(22px, 6.2vw, 29px) !important; line-height: 1.45 !important; }
-  .radin-slide-copy > span { font-size: 11px !important; line-height: 1.75 !important; }
-  .radin-slide-copy > b { min-height: 38px !important; margin-top: 2px !important; font-size: 10px !important; }
-  .radin-carousel-arrow { top: 22% !important; width: 32px !important; height: 32px !important; }
-  .radin-carousel-dots {
-    top: calc(44% - 16px) !important; right: auto !important; bottom: auto !important;
-    left: 12px !important; transform: none !important; padding: 5px 8px !important;
-  }
+  .radin-slide-copy small{font-size:9px!important;padding:5px 8px!important}
+  .radin-slide-copy strong{font-size:clamp(23px,6.6vw,34px)!important;line-height:1.48!important}
+  .radin-slide-copy>span{font-size:11px!important;line-height:1.8!important}
+  .radin-slide-copy>b{min-height:39px!important;padding:0 13px!important;font-size:10px!important}
+  .radin-carousel-arrow{width:34px!important;height:34px!important}
+  .radin-carousel-dots{bottom:10px!important;top:auto!important}
 }
-@media (max-width: 380px) {
-  .radin-carousel { height: 430px !important; }
-  .radin-slide-copy { padding: 11px 14px 37px !important; }
-  .radin-slide-copy strong { font-size: 22px !important; }
-  .radin-slide-copy > span { font-size: 10px !important; }
+@media(max-width:380px){
+  .radin-carousel{height:430px!important}
+  .radin-slide-copy{padding:16px 13px 44px!important}
+  .radin-slide-copy strong{font-size:23px!important}
+  .radin-slide-copy>span{font-size:10px!important}
 }
