@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v168-clickable-club-content';
+const CACHE = 'radin-customer-v169-static-club-image-fallback';
 const RUNTIME = 'radin-customer-runtime-v37';
 
 const CORE = [
@@ -58,7 +58,7 @@ const CORE = [
   "./assets/club/guide-cable.svg",
   "./assets/club/guide-battery.svg",
   "./assets/club/guide-audio.svg",
-  "./club-content.js?v=20261231-club-photo-fallback-03"
+  "./club-content.js?v=20261231-club-photo-fallback-04"
 ];
 
 self.addEventListener('install', event => {
