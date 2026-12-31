@@ -699,7 +699,10 @@ test("Radin live pulse rotates eligible real destinations on a configurable ten-
   assert.ok(html.includes("live-monitor.js?v=20261231-live-pulse-01"));
   assert.ok(live.includes("setInterval(()=>show(index+1)"));
   assert.ok(live.includes('get("/public/live-pulse/settings")'));
-  assert.ok(live.includes('data-detail-product='));
+  assert.ok(live.includes('data-pulse-product='));
+  assert.ok(live.includes("input.value=item.title"));
+  assert.ok(live.includes("radin-products-showcase"));
+  assert.ok(live.includes("data-pulse-content="));
   assert.ok(live.includes("data-pulse-basket"));
   assert.ok(live.includes("data-pulse-content"));
   assert.ok(live.includes("86400000"));
