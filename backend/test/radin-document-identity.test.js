@@ -1,0 +1,44 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const server = await readFile(new URL("../src/server.js", import.meta.url), "utf8");
+const admin = await readFile(new URL("../../Customer-pwa/admin/admin/app.js", import.meta.url), "utf8");
+
+test("product identity issues one internal CODE128 barcode and does not issue product QR", () => {
+  const createStart = server.indexOf('app.post("/admin/variants/:id/radin-codes"');
+  const createEnd = server.indexOf('app.get("/admin/variants/:id/inventory-units"', createStart);
+  const createRoute = server.slice(createStart, createEnd);
+  assert.notEqual(createStart, -1);
+  assert.match(createRoute, /data:\s*\{\s*radinCode,\s*radinBarcode\s*\}/);
+  assert.doesNotMatch(createRoute, /createSecureQrToken|qrToken\s*:/);
+
+  const directoryStart = server.indexOf('app.get("/admin/radin-codes"');
+  const directoryEnd = server.indexOf('app.get("/public/radin/:token"', directoryStart);
+  const directoryRoute = server.slice(directoryStart, directoryEnd);
+  assert.doesNotMatch(directoryRoute, /qrToken:|qrUrl:/);
+});
+
+test("admin product labels and identity directory never print per-product QR codes", () => {
+  const labelStart = admin.indexOf("async function radinLabelDesignerPage");
+  const labelEnd = admin.indexOf("END RADIN LABEL DESIGNER", labelStart);
+  const label = admin.slice(labelStart, labelEnd);
+  assert.notEqual(labelStart, -1);
+  assert.match(label, /format:\s*"CODE128"/);
+  assert.doesNotMatch(label, /qrToken|qrUrl|new QRCode|radin-qr/);
+
+  const codesStart = admin.indexOf("async function radinCodesPage");
+  const codesEnd = admin.indexOf("RADIN LABEL DESIGNER", codesStart);
+  const codes = admin.slice(codesStart, codesEnd);
+  assert.doesNotMatch(codes, /qrToken|qrUrl|QR اختصاصی/);
+  assert.match(codes, /بارکد CODE128/);
+});
+
+test("online and POS invoices include the same fixed brand QR, store seal and signature area", () => {
+  assert.match(admin, /text:"https:\/\/radin-store\.pages\.dev\//);
+  assert.equal((admin.match(/<img src="\$\{brandQr\}"/g) || []).length, 2);
+  assert.equal((admin.match(/مهر اختصاصی فروشگاه/g) || []).length >= 2, true);
+  assert.equal((admin.match(/امضای مسئول مجاز فروش/g) || []).length >= 2, true);
+  assert.match(admin, /QR این سند فقط به وب‌سایت رادین هدایت می‌شود/);
+  assert.match(admin, /radinBrandQrDataUrl\(\)/);
+});
