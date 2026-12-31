@@ -2977,7 +2977,40 @@ app.get("/admin/pos/sales/:orderNumber", requireAuth, allowRoles("OWNER", "SELLE
     return res.status(404).json({ message: "فاکتور حضوری پیدا نشد." });
   }
 
-  res.json(JSON.parse(JSON.stringify(order, (_key, value) =>
+  const isSeller = req.staff?.role === "SELLER";
+  const safeOrder = { ...order };
+  if (isSeller) {
+    for (const field of [
+      "idempotencyKey",
+      "customerId",
+      "sourceAddressId",
+      "creditReviewNote",
+      "creditReviewedAt",
+      "creditReviewedById",
+      "shippingActualCost",
+      "chequeReminderSentAt",
+      "chequeDecisionReminderSentAt",
+      "loyaltyDiscountBps",
+      "loyaltyDiscountAmount",
+      "customBasketDiscountAmount",
+      "customBasketProfitShareBps",
+      "loyaltyPurchaseCount",
+      "storeCreditApplied",
+      "referralCreditApplied"
+    ]) delete safeOrder[field];
+    safeOrder.items = order.items.map(item => {
+      const safeItem = { ...item, inventoryUnits: [] };
+      for (const field of [
+        "supplierInvoiceItemId",
+        "unitCostSnapshot",
+        "totalCostSnapshot",
+        "customBasketDiscountAmount",
+        "customBasketProfitShareBps"
+      ]) delete safeItem[field];
+      return safeItem;
+    });
+  }
+  res.json(JSON.parse(JSON.stringify(safeOrder, (_key, value) =>
     typeof value === "bigint" ? value.toString() : value
   )));
 }));
