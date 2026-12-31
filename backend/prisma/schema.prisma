@@ -2091,6 +2091,14 @@ model ClubAutomationSettings {
   pollsEnabled      Boolean  @default(true)
   contestsEnabled   Boolean  @default(true)
   newsEnabled Boolean @default(true)
+  livePulseEnabled Boolean @default(true)
+  livePulseIntervalSeconds Int @default(10)
+  livePulseNewsPerDay Int @default(12)
+  livePulseAdsPerDay Int @default(8)
+  livePulseDiscountsPerDay Int @default(8)
+  livePulseProductsPerDay Int @default(12)
+  livePulseBasketsPerDay Int @default(8)
+  livePulseClubPerDay Int @default(8)
   intervalMinutes   Int      @default(1)
   lastRunAt         DateTime?
   updatedAt         DateTime @updatedAt
