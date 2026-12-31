@@ -10381,7 +10381,7 @@ async function clubContentPage() {
   let page = 1;
   const pageSize = 25;
   const types = {
-    NEWS:"خبر فناوری", ARTICLE:"مقاله", GUIDE:"راهنمای خرید", WEEKLY_SPOTLIGHT:"قهرمانان و منتخب‌های هفته",
+    NEWS:"خبر فناوری", ARTICLE:"مقاله", GUIDE:"راهنمای خرید", ADVERTISEMENT:"تبلیغات", WEEKLY_SPOTLIGHT:"قهرمانان و منتخب‌های هفته",
     TIP:"نکته کاربردی", GADGET:"معرفی گجت", OFFER:"پیشنهاد ویژه",
     AUTO_NEWS:"خبر فناوری خودکار", AUTO_GADGET:"معرفی محصول خودکار", AUTO_TIP:"نکته روزانه خودکار"
   };
@@ -11251,6 +11251,20 @@ async function clubAutomationPage() {
         <label><input type="checkbox" name="contentEnabled" ${x.contentEnabled ? "checked" : ""}> انتشار و آرشیو محتوا</label><br>
         <label><input type="checkbox" name="pollsEnabled" ${x.pollsEnabled ? "checked" : ""}> زمان‌بندی نظرسنجی‌ها</label><br>
         <label><input type="checkbox" name="contestsEnabled" ${x.contestsEnabled ? "checked" : ""}> زمان‌بندی مسابقه‌ها</label><br>
+        <hr><h3>نبض تازه رادین · پخش خودکار شبانه‌روزی</h3>
+        <label><input type="checkbox" name="livePulseEnabled" ${x.livePulseEnabled !== false ? "checked" : ""}> فعال‌بودن نبض تازه</label>
+        <label>مدت نمایش هر کارت (ثانیه)
+          <input type="number" name="livePulseIntervalSeconds" min="10" max="30" value="${Math.max(10, Math.min(30, Number(x.livePulseIntervalSeconds) || 10))}">
+        </label>
+        <div class="grid">
+          <label>سهمیه خبر در ۲۴ ساعت<input type="number" name="livePulseNewsPerDay" min="0" max="100" value="${x.livePulseNewsPerDay ?? 12}"></label>
+          <label>سهمیه تبلیغ در ۲۴ ساعت<input type="number" name="livePulseAdsPerDay" min="0" max="100" value="${x.livePulseAdsPerDay ?? 8}"></label>
+          <label>سهمیه تخفیف در ۲۴ ساعت<input type="number" name="livePulseDiscountsPerDay" min="0" max="100" value="${x.livePulseDiscountsPerDay ?? 8}"></label>
+          <label>سهمیه محصول در ۲۴ ساعت<input type="number" name="livePulseProductsPerDay" min="0" max="100" value="${x.livePulseProductsPerDay ?? 12}"></label>
+          <label>سهمیه سبد ترکیبی در ۲۴ ساعت<input type="number" name="livePulseBasketsPerDay" min="0" max="100" value="${x.livePulseBasketsPerDay ?? 8}"></label>
+          <label>سهمیه مطالب باشگاه در ۲۴ ساعت<input type="number" name="livePulseClubPerDay" min="0" max="100" value="${x.livePulseClubPerDay ?? 8}"></label>
+        </div>
+        <p class="muted">انتخاب و ترتیب محتوا خودکار است؛ سهمیه صفر یعنی آن گروه در نبض پخش نشود. محتوا فقط در صورت داشتن مقصد واقعی منتشر می‌شود.</p>
         <label>فاصله بررسی زمان‌بندی (دقیقه)
           <input type="number" name="intervalMinutes" min="60" max="1440" value="${Math.max(60, Number(x.intervalMinutes) || 60)}">
         </label>
@@ -11265,7 +11279,15 @@ async function clubAutomationPage() {
         contentEnabled: f.contentEnabled.checked,
         pollsEnabled: f.pollsEnabled.checked,
         contestsEnabled: f.contestsEnabled.checked,
-        intervalMinutes: Number(f.intervalMinutes.value)
+        intervalMinutes: Number(f.intervalMinutes.value),
+        livePulseEnabled: f.livePulseEnabled.checked,
+        livePulseIntervalSeconds: Number(f.livePulseIntervalSeconds.value),
+        livePulseNewsPerDay: Number(f.livePulseNewsPerDay.value),
+        livePulseAdsPerDay: Number(f.livePulseAdsPerDay.value),
+        livePulseDiscountsPerDay: Number(f.livePulseDiscountsPerDay.value),
+        livePulseProductsPerDay: Number(f.livePulseProductsPerDay.value),
+        livePulseBasketsPerDay: Number(f.livePulseBasketsPerDay.value),
+        livePulseClubPerDay: Number(f.livePulseClubPerDay.value)
       };
       try {
         await api("/admin/club/automation", { method: "PATCH", body: JSON.stringify(body) });
