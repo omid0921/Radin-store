@@ -251,3 +251,16 @@ test("seller order responses omit sold device identifiers while other roles reta
   assert.match(ordersRoute, /imei1:\s*true/);
   assert.match(ordersRoute, /imei2:\s*true/);
 });
+
+test("seller cheque list omits internal cheque notes and staff audit details", () => {
+  const start = server.indexOf('app.get("/admin/cheques"');
+  const end = server.indexOf('\napp.post("/admin/cheques"', start + 1);
+  const route = server.slice(start, end);
+
+  assert.notEqual(start, -1);
+  assert.match(route, /allowRoles\("OWNER", "SELLER", "ORDER_MANAGER"\)/);
+  assert.match(route, /const isSeller = req\.staff\?\.role === "SELLER"/);
+  assert.match(route, /\.\.\.\(isSeller \? \{\} : \{ note, recordedById, reviewedById \}\)/);
+  assert.match(route, /return \{ \.\.\.safeHistory, note: null, changedBy: null \}/);
+  assert.match(route, /amount: c\.amount\.toString\(\)/);
+});
