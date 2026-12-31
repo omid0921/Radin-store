@@ -33,7 +33,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Run storefront integrity tests
-        run: node --test backend/test/pwa-integrity.test.js backend/test/admin-staff.test.js backend/test/club-rss.test.js
+        run: node --test backend/test/pwa-integrity.test.js backend/test/admin-staff.test.js backend/test/club-rss.test.js backend/test/club-news-service.test.js
 
       - name: Check live pulse and storefront JavaScript syntax
         run: |
@@ -41,6 +41,7 @@ jobs:
           node --check backend/src/customer-routes.js
           node --check backend/src/admin-staff-routes.js
           node --check backend/src/club-rss.js
+          node --check backend/src/club-news-service.js
           node --check backend/src/server.js
           node --check Customer-pwa/admin/admin/app.js
           node --check Customer-pwa/app.js
