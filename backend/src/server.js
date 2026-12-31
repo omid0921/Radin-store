@@ -11156,7 +11156,7 @@ app.get("/admin/service-cases/:id/summary", requireAuth,
 
     res.json({
       caseNumber:item.caseNumber,
-      partsCost:financials.partsCost.toString(),
+      ...(req.staff?.role === "SELLER" ? {} : { partsCost:financials.partsCost.toString() }),
       partsCharge:financials.partsCharge.toString(),
       extraCharge:financials.extraCharge.toString(),
       nonBillableCosts:financials.nonBillableCosts.toString(),
