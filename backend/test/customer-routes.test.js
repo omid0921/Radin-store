@@ -250,6 +250,11 @@ test("seller order responses omit sold device identifiers while other roles reta
   );
   assert.match(ordersRoute, /imei1:\s*true/);
   assert.match(ordersRoute, /imei2:\s*true/);
+  assert.match(ordersRoute, /if \(req\.staff\?\.role !== "SELLER"\)/);
+  assert.match(ordersRoute, /id: payment\.id,[\s\S]*type: payment\.type,[\s\S]*status: payment\.status/);
+  assert.doesNotMatch(ordersRoute, /return \{[\s\S]{0,300}idempotencyKey: payment\.idempotencyKey/);
+  assert.match(ordersRoute, /reference: payment\.reference/);
+  assert.match(ordersRoute, /amount: payment\.amount\.toString\(\)/);
 });
 
 test("seller cheque list omits internal cheque notes and staff audit details", () => {
