@@ -35,7 +35,7 @@ test("admin product labels and identity directory never print per-product QR cod
 });
 
 test("online and POS invoices include the same fixed brand QR, store seal and signature area", () => {
-  assert.match(admin, /text:"https:\/\/radin-store\.pages\.dev\//);
+  assert.match(admin, /qr\.addData\("https:\/\/radin-store\.pages\.dev\/",\s*"Byte"\)/);
   assert.equal((admin.match(/<img src="\$\{brandQr\}"/g) || []).length, 2);
   assert.equal((admin.match(/مهر اختصاصی فروشگاه/g) || []).length >= 2, true);
   assert.equal((admin.match(/امضای مسئول مجاز فروش/g) || []).length >= 2, true);
