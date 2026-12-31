@@ -2226,6 +2226,8 @@ async function customerReturnsPage(){
  let returnSummary={};
  let creating=false;
  let selectedOrderId="";
+ let intakeRequests=[];
+ let intakeDraft=null;
  const statusLabels={
   REQUESTED:"درخواست ثبت‌شده",RECEIVED:"کالا دریافت‌شده",
   INSPECTING:"در حال کارشناسی",REVIEWED:"کارشناسی‌شده",
@@ -2257,6 +2259,12 @@ async function customerReturnsPage(){
   returns=Array.isArray(r.returns)?r.returns:[];
   returnPagination=r.pagination||returnPagination;
   returnSummary=r.summary||{};
+ }
+ async function loadIntakes(){
+  intakeRequests=[];
+  if(currentStaff?.role!=="OWNER")return;
+  const result=await api("/admin/club/feedback?feedbackPage=1&feedbackPageSize=100");
+  intakeRequests=(result.items||[]).filter(x=>String(x.title||"").startsWith("[RETURN-REQUEST] "));
  }
  async function loadReturnOrders(page=returnOrderPage,search=returnOrderSearch){
   returnOrderPage=Number.isSafeInteger(page)&&page>0?page:1;
@@ -2298,7 +2306,8 @@ async function customerReturnsPage(){
         </option>`).join("")}
        </select>`)}
      </div>
-     ${field("علت کلی مرجوعی",'<textarea name="reason" required minlength="2" maxlength="500" rows="2" placeholder="علت درخواست مشتری"></textarea>')}
+     ${intakeDraft?`<p class="radin-return-warning">درخواست مشتری: ${esc(intakeDraft.product||"کالا")} · تعداد درخواستی: ${esc(intakeDraft.quantity||"ثبت‌نشده")}؛ لطفاً قلم و تعداد را با اقلام واقعی سفارش تطبیق دهید.</p>`:""}
+     ${field("علت کلی مرجوعی",`<textarea name="reason" required minlength="2" maxlength="500" rows="2" placeholder="علت درخواست مشتری">${esc(intakeDraft?.reason||"")}</textarea>`)}
      ${field("توضیحات تکمیلی (اختیاری)",'<textarea name="note" maxlength="2000" rows="2" placeholder="توضیحات پرونده"></textarea>')}
      <div class="radin-return-items">
       <strong>اقلام سفارش</strong>
@@ -2452,6 +2461,20 @@ async function customerReturnsPage(){
      <span class="muted">صفحه ${returnPagination.page.toLocaleString("fa-IR")} از ${returnPagination.totalPages.toLocaleString("fa-IR")}</span>
     </div>
    </section>
+   ${currentStaff?.role==="OWNER"?`
+   <section class="panel radin-return-intakes">
+    <div class="radin-return-heading"><div><h3>درخواست‌های مرجوعی مشتریان</h3><p>درخواست‌ها ابتدا بررسی می‌شوند؛ تبدیل به پرونده رسمی فقط با اقدام مدیر انجام می‌شود.</p></div><button class="btn alt" data-return-action="refresh-intakes">به‌روزرسانی درخواست‌ها</button></div>
+    ${intakeRequests.length?intakeRequests.map(x=>{
+      const lines=String(x.body||"").split("\n");
+      const line=key=>lines.find(v=>v.startsWith(key))||"";
+      return `<article class="radin-return-item"><strong>${esc(String(x.title||"").replace("[RETURN-REQUEST] ",""))}</strong>
+       <p>${esc(x.customer?.fullName||"مشتری")} · ${esc(x.customer?.mobile||"")} · ${esc(x.status||"NEW")}</p>
+       <p>${esc(line("کالا: "))} · ${esc(line("تعداد درخواستی: "))}</p>
+       <p style="white-space:pre-wrap">${esc(line("علت درخواست: ").replace("علت درخواست: ",""))}</p>
+       <button class="btn" data-return-action="review-intake" data-id="${esc(x.id)}">بررسی و تطبیق با سفارش</button>
+      </article>`;
+    }).join(""):'<p class="muted">درخواست مرجوعی مشتری ثبت نشده است.</p>'}
+   </section>`: ""}
    ${creating?createForm():""}
    <section class="panel">
     <h3>پرونده‌های مرجوعی</h3>
@@ -2467,7 +2490,7 @@ async function customerReturnsPage(){
  }
 
  async function refresh(){
-  try{await load();render();}
+  try{await load();await loadIntakes();render();}
   catch(e){main.innerHTML=`<section class="panel"><p class="error">${esc(e.message)}</p><button class="btn" data-return-action="refresh">تلاش دوباره</button></section>`;}
  }
 
@@ -2482,6 +2505,21 @@ async function customerReturnsPage(){
    if(action==="next-order-page"){await loadReturnOrders(returnOrderPage+1);render();return;}
    if(action==="close-create"){creating=false;render();return;}
    if(action==="refresh"){await refresh();return;}
+   if(action==="refresh-intakes"){await loadIntakes();render();return;}
+   if(action==="review-intake"){
+    const intake=intakeRequests.find(x=>x.id===id);
+    if(!intake)throw Error("درخواست پیدا نشد؛ فهرست را به‌روزرسانی کنید.");
+    const body=String(intake.body||"");
+    const readLine=key=>(body.split("\n").find(line=>line.startsWith(key))||"").slice(key.length).trim();
+    const orderId=readLine("شناسه سفارش:");
+    if(!orderId)throw Error("شناسه سفارش در درخواست پیدا نشد.");
+    await loadReturnOrders(1,orderId);
+    const order=orders.find(x=>String(x.id)===orderId);
+    if(!order)throw Error("سفارش مرتبط در فهرست سفارش‌های قابل بررسی پیدا نشد؛ شماره سفارش را دستی جست‌وجو کنید.");
+    selectedOrderId=order.id;
+    intakeDraft={id:intake.id,product:readLine("کالا:"),quantity:readLine("تعداد درخواستی:"),reason:readLine("علت درخواست:")};
+    creating=true;render();return;
+   }
    if(action==="cancel"){
     if(!confirm("درخواست مرجوعی لغو شود؟ سوابق آن حفظ خواهد شد."))return;
     await api(`/admin/customer-returns/${encodeURIComponent(id)}/cancel`,{method:"PATCH",body:JSON.stringify({note:"لغو توسط مدیر"})});
@@ -2540,14 +2578,18 @@ async function customerReturnsPage(){
      }
     }
     if(!items.length)throw Error("حداقل یک قلم یا دستگاه را انتخاب کنید.");
-    await api("/admin/customer-returns",{
+    const created=await api("/admin/customer-returns",{
      method:"POST",
      body:JSON.stringify({
       orderId:fd.get("orderId"),reason:fd.get("reason"),
       note:fd.get("note")||null,items
      })
     });
-    creating=false;selectedOrderId="";
+    if(intakeDraft?.id){
+     try{await api(`/admin/club/feedback/${encodeURIComponent(intakeDraft.id)}`,{method:"PATCH",body:JSON.stringify({status:"ANSWERED",adminReply:"درخواست شما بررسی و پرونده رسمی مرجوعی "+(created.return?.returnNumber||"")+" ثبت شد. ادامه بررسی از مسیر پرونده مرجوعی انجام می‌شود."})});}
+     catch(_){alert("پرونده مرجوعی ثبت شد، اما به‌روزرسانی وضعیت پیام مشتری انجام نشد؛ آن را جداگانه در پیام‌های کاربران اصلاح کنید.");}
+    }
+    creating=false;selectedOrderId="";intakeDraft=null;
    }else if(form.matches("[data-return-inspect]")){
     const id=form.dataset.returnInspect;
     const r=returns.find(x=>x.id===id);
