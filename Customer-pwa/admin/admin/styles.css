@@ -11191,3 +11191,85 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
   #main:has(#pollList) #pollList article .row button,
   #main:has(#ctList) #ctList article .row button{flex:1 1 100%;width:100%}
 }
+
+
+/* RADIN FLUENT — PRICING POLICY CONTROL CENTER */
+#main:has(#pricingSettingsForm) .radin-settings-intro{
+  position:relative;isolation:isolate;overflow:hidden;padding:clamp(18px,2.5vw,28px);
+  border:1px solid #e2ebdf;border-radius:21px;
+  background:linear-gradient(120deg,#fff 0%,#f8fbf5 66%,#eef5e9 100%);
+  box-shadow:0 10px 30px rgba(42,66,43,.045)
+}
+#main:has(#pricingSettingsForm) .radin-settings-intro:after{
+  content:"";position:absolute;z-index:-1;inset:auto -42px -78px auto;width:210px;height:210px;
+  border:1px solid rgba(92,132,88,.12);border-radius:50%;
+  box-shadow:0 0 0 22px rgba(92,132,88,.035),0 0 0 46px rgba(92,132,88,.025)
+}
+#main:has(#pricingSettingsForm) .radin-settings-intro>.header{align-items:center;gap:14px;flex-wrap:wrap}
+#main:has(#pricingSettingsForm) .radin-settings-intro h2{margin:0;color:#29432e;letter-spacing:-.025em}
+#main:has(#pricingSettingsForm) .radin-settings-mark{
+  display:inline-flex;align-items:center;min-height:32px;padding:6px 11px;
+  border:1px solid #dce8d7;border-radius:99px;background:#fff;color:#527451;
+  font-size:10px;font-weight:850;letter-spacing:.12em
+}
+#main:has(#pricingSettingsForm) .radin-settings-intro>p{max-width:850px;margin:13px 0 0;line-height:1.95;color:#687969}
+#main #pricingSettingsForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}
+#main #pricingSettingsForm>.radin-settings-card{
+  min-width:0;padding:clamp(15px,2vw,22px);border:1px solid #e4ebe1;border-radius:18px;
+  background:linear-gradient(155deg,#fff,#fbfdf9);box-shadow:0 7px 22px rgba(45,68,45,.035)
+}
+#main #pricingSettingsForm>.radin-settings-card:nth-of-type(3){grid-column:1/-1}
+#main #pricingSettingsForm .radin-settings-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:17px}
+#main #pricingSettingsForm .radin-settings-number{
+  display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;
+  border:1px solid #dce8d7;border-radius:12px;background:#f2f7ef;color:#527451;
+  font-size:12px;font-weight:850;font-variant-numeric:tabular-nums
+}
+#main #pricingSettingsForm .radin-settings-heading h3{margin:0;color:#304936;font-size:15px}
+#main #pricingSettingsForm .radin-settings-heading p{margin:5px 0 0;color:#788578;font-size:12px;line-height:1.85}
+#main #pricingSettingsForm .field{display:grid;gap:7px;min-width:0;color:#566958;font-size:12px;font-weight:750;line-height:1.85}
+#main #pricingSettingsForm input:not([type=checkbox]),
+#main #pricingSettingsForm select{
+  width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #dfe8dc;
+  border-radius:11px;background:#fff;color:#293b2e;font-variant-numeric:tabular-nums
+}
+#main #pricingSettingsForm input:focus-visible,
+#main #pricingSettingsForm select:focus-visible{outline:3px solid rgba(82,124,85,.2);outline-offset:2px;border-color:#83a47e}
+#main #pricingSettingsForm .radin-settings-hint{
+  margin-top:11px;padding:10px 12px;border:1px solid #e8eee5;border-radius:11px;
+  background:#f7faf5;color:#718071;font-size:11px;line-height:1.9
+}
+#main #pricingSettingsForm .radin-settings-toggle{
+  display:flex;align-items:center;gap:10px;min-height:43px;margin:0 0 13px;
+  padding:9px 12px;border:1px solid #e5ece2;border-radius:11px;background:#f8faf6;
+  color:#415943;font-size:12px;font-weight:750
+}
+#main #pricingSettingsForm .radin-settings-toggle input{width:18px;height:18px;accent-color:#527c55}
+#main #pricingSettingsForm #tierPreviewOutput{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;
+  margin-top:14px;min-width:0
+}
+#main #pricingSettingsForm #tierPreviewOutput>div{
+  min-width:0;padding:13px;border:1px solid #e4ebe1;border-radius:13px;background:#fff;
+  overflow-wrap:anywhere
+}
+#main #pricingSettingsForm #tierPreviewOutput strong,
+#main #pricingSettingsForm #tierPreviewOutput b{font-variant-numeric:tabular-nums}
+#main #pricingSettingsForm>.radin-settings-actions{
+  grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:15px 17px;border:1px solid #e2eade;border-radius:16px;background:#f8fbf6
+}
+#main #pricingSettingsForm>.radin-settings-actions button{min-height:45px}
+#main #pricingSettingsForm #pricingSettingsMessage{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+@media(max-width:720px){
+  #main #pricingSettingsForm{grid-template-columns:minmax(0,1fr)}
+  #main #pricingSettingsForm>.radin-settings-card:nth-of-type(3),
+  #main #pricingSettingsForm>.radin-settings-actions{grid-column:auto}
+}
+@media(max-width:480px){
+  #main:has(#pricingSettingsForm) .radin-settings-intro{padding:16px;border-radius:16px}
+  #main #pricingSettingsForm>.radin-settings-card{padding:14px;border-radius:15px}
+  #main #pricingSettingsForm>.radin-settings-actions{align-items:stretch}
+  #main #pricingSettingsForm>.radin-settings-actions button{width:100%}
+  #main #pricingSettingsForm #pricingSettingsMessage{flex-basis:100%}
+}
