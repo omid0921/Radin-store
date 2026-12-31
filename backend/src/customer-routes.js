@@ -843,21 +843,45 @@ router.get("/club/content", async (req, res, next) => {
     const now = new Date();
     // Public GET requests must remain read-only. Scheduled publishing and expiry
     // transitions are handled by the Club automation worker.
-    const items = await prisma.clubContent.findMany({
-      where: {
-        status: "PUBLISHED",
-        audience: { in: ["ALL", "RETAIL", "WHOLESALE"] },
-        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }]
-      },
-      orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
-      take: 30,
-      select: {
-        id: true, title: true, summary: true, body: true, type: true,
-        imageUrl: true, sourceName: true, sourceUrl: true,
-        featured: true, publishedAt: true
-      }
-    });
-    res.json({ items });
+    const [items, newsItems] = await Promise.all([
+      prisma.clubContent.findMany({
+        where: {
+          status: "PUBLISHED",
+          audience: { in: ["ALL", "RETAIL", "WHOLESALE"] },
+          OR: [{ expiresAt: null }, { expiresAt: { gt: now } }]
+        },
+        orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
+        take: 30,
+        select: {
+          id: true, title: true, summary: true, body: true, type: true,
+          imageUrl: true, sourceName: true, sourceUrl: true,
+          featured: true, publishedAt: true
+        }
+      }),
+      prisma.clubNewsItem.findMany({
+        where: { status: "PUBLISHED", source: { enabled: true } },
+        orderBy: [{ publishedAt: "desc" }],
+        take: 30,
+        select: {
+          id: true, title: true, translatedTitle: true, excerpt: true,
+          translatedSummary: true, translatedBody: true, imageUrl: true,
+          externalUrl: true, publishedAt: true,
+          source: { select: { name: true } }
+        }
+      })
+    ]);
+    const publishedNews = newsItems.map(item => ({
+      id: "news:" + item.id,
+      title: item.translatedTitle || item.title,
+      summary: item.translatedSummary || item.excerpt,
+      body: item.translatedBody || item.excerpt,
+      type: "NEWS",
+      imageUrl: item.imageUrl,
+      sourceName: item.source?.name || "منبع خبری",
+      sourceUrl: item.externalUrl,
+      publishedAt: item.publishedAt
+    }));
+    res.json({ items: [...publishedNews, ...items] });
   } catch (error) { next(error); }
 });
 
