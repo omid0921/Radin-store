@@ -189,10 +189,12 @@ test("storefront declares a canonical URL and baseline browser security headers"
 
 test("mobile header brand and quick actions keep a visible, touch-friendly identity", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
-  assert.ok(html.includes("RADIN HEADER — expressive quick actions"));
-  assert.ok(html.includes("min-height:82px!important"));
-  assert.ok(html.includes("display:block!important;font-size:11.5px!important"));
+  const header = readFileSync(resolve(pwaRoot, "radin-header-refinement.css"), "utf8");
+  assert.ok(html.includes('href="radin-header-refinement.css"'));
   assert.ok(html.includes("انتخاب هوشمندانه، خرید مطمئن"));
+  assert.ok(header.includes("min-height:82px"));
+  assert.ok(header.includes(".radin-site-header .topbar-actions"));
+  assert.ok(header.includes(".radin-site-header .account-button"));
 });
 
 test("Radin live monitor assigns topic images and has a local image fallback", () => {
@@ -485,22 +487,21 @@ test("customer-built basket selection is enabled for every in-stock product vari
 });
 
 
-test("mobile action grid children must be auto-placed and cable photos fill their frame", () => {
+test("mobile action grid uses the consolidated header styles and cable photos fill their frame", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const header = readFileSync(resolve(pwaRoot, "radin-header-refinement.css"), "utf8");
   const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  assert.ok(!html.includes("RADIN MOBILE HEADER GRID RECOVERY v132"));
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=155'));
-  assert.ok(html.includes('grid-template-areas:"install account cart" "brand brand brand" "partner partner partner"!important'));
-  assert.ok(html.includes('id="radin-mobile-header-final-recovery"'));
-  assert.ok(html.includes('#accountOpen{grid-area:account!important'));
-  assert.ok(html.includes('header.radin-site-header #accountOpen svg'));
+  assert.ok(html.includes('href="radin-header-refinement.css"'));
+  assert.ok(!html.includes('grid-template-areas:"install account cart"'));
+  assert.ok(!html.includes('id="radin-mobile-header-final-recovery"'));
+  assert.ok(header.includes('grid-template-areas:"brand partner actions"'));
+  assert.ok(header.includes(".radin-site-header .topbar-actions"));
   assert.ok(editorial.includes("RADIN STOREFRONT — consolidated editorial system"));
   assert.ok(editorial.includes("object-fit: cover !important") && editorial.includes("object-position: center 42% !important"));
   assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
   assert.ok(worker.includes("radin-customer-runtime-v34"));
 });
-
 
 test("cable image framing targets each product rather than its parent category row", () => {
   const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
