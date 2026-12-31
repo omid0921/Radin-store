@@ -10867,7 +10867,30 @@ app.get("/admin/service-cases", requireAuth,
         orderBy:{createdAt:"desc"}, skip, take
       })
     ]);
-    res.json({total,take,skip,items});
+    const responseItems = req.staff?.role === "SELLER"
+      ? items.map(item => ({
+          ...item,
+          inventoryUnit: item.inventoryUnit ? {
+            id: item.inventoryUnit.id,
+            radinUnitCode: item.inventoryUnit.radinUnitCode,
+            warrantyStartAt: item.inventoryUnit.warrantyStartAt,
+            warrantyEndAt: item.inventoryUnit.warrantyEndAt
+          } : null,
+          assignedTo: item.assignedTo ? { fullName: item.assignedTo.fullName } : null,
+          createdBy: undefined,
+          parts: item.parts.map(part => ({
+            id: part.id, quantity: part.quantity,
+            customerUnitPrice: part.customerUnitPrice,
+            variant: part.variant, createdAt: part.createdAt
+          })),
+          costs: item.costs.map(cost => ({
+            id: cost.id, type: cost.type, description: cost.description,
+            amount: cost.amount, customerCharge: cost.customerCharge,
+            createdAt: cost.createdAt
+          }))
+        }))
+      : items;
+    res.json({total,take,skip,items:responseItems});
   })
 );
 
@@ -10983,6 +11006,36 @@ app.get("/admin/service-cases/:id", requireAuth,
     });
     if (!item)
       throw Object.assign(new Error("پرونده خدمات پیدا نشد."),{status:404});
+    if (req.staff?.role === "SELLER") {
+      res.json({
+        ...item,
+        inventoryUnit: item.inventoryUnit ? {
+          id: item.inventoryUnit.id,
+          radinUnitCode: item.inventoryUnit.radinUnitCode,
+          warrantyStartAt: item.inventoryUnit.warrantyStartAt,
+          warrantyEndAt: item.inventoryUnit.warrantyEndAt
+        } : null,
+        assignedTo: item.assignedTo ? { fullName: item.assignedTo.fullName } : null,
+        assignedToId: undefined,
+        createdBy: undefined,
+        parts: item.parts.map(part => ({
+          id: part.id, quantity: part.quantity,
+          customerUnitPrice: part.customerUnitPrice,
+          variant: part.variant, createdAt: part.createdAt
+        })),
+        costs: item.costs.map(cost => ({
+          id: cost.id, type: cost.type, description: cost.description,
+          amount: cost.amount, customerCharge: cost.customerCharge,
+          createdAt: cost.createdAt
+        })),
+        events: item.events.map(event => ({
+          id: event.id, type: event.type, title: event.title,
+          details: event.details, fromStatus: event.fromStatus,
+          toStatus: event.toStatus, createdAt: event.createdAt
+        }))
+      });
+      return;
+    }
     res.json(item);
   })
 );
