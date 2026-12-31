@@ -11315,9 +11315,11 @@ app.get("/admin/service-cases/:id/summary", requireAuth,
       ...(req.staff?.role === "SELLER" ? {} : { partsCost:financials.partsCost.toString() }),
       partsCharge:financials.partsCharge.toString(),
       extraCharge:financials.extraCharge.toString(),
-      nonBillableCosts:financials.nonBillableCosts.toString(),
+      ...(req.staff?.role === "SELLER" ? {} : {
+        nonBillableCosts:financials.nonBillableCosts.toString(),
+        waivedCustomerCharge:financials.waivedCustomerCharge.toString()
+      }),
       warrantyCovered:item.warrantyCovered === true,
-      waivedCustomerCharge:financials.waivedCustomerCharge.toString(),
       customerTotal:financials.customerTotal.toString(),
       paidTotal:financials.paidTotal.toString(),
       balance:financials.balance.toString(),
