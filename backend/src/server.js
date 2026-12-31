@@ -10879,6 +10879,7 @@ app.get("/admin/service-cases", requireAuth,
             warrantyEndAt: item.inventoryUnit.warrantyEndAt
           } : null,
           assignedTo: item.assignedTo ? { fullName: item.assignedTo.fullName } : null,
+          assignedToId: undefined,
           createdBy: undefined,
           createdById: undefined,
           diagnosis: undefined,
