@@ -326,6 +326,7 @@ test("seller POS sale details omit device identifiers and internal order costs",
   assert.match(route, /const isSeller = req\.staff\?\.role === "SELLER"/);
   assert.match(route, /safeOrder\.items = order\.items\.map/);
   assert.match(route, /inventoryUnits: \[\]/);
+  assert.match(route, /devices: req\\.staff\\?\\.role === "SELLER" \\? \\[\\] : item\\.inventoryUnits\\.map/);
   for (const field of [
     "idempotencyKey", "customerId", "creditReviewNote",
     "shippingActualCost", "loyaltyDiscountAmount",
@@ -421,5 +422,8 @@ test("seller customer statements omit internal notes and cheque expense recovery
   assert.ok(route.includes('...(isSeller ? {} : { note: item.note || null })'));
   assert.ok(route.includes('chequeExpense: !isSeller && item.chequeExpense ?'));
   assert.ok(route.includes('recoveredExpenses: isSeller ? [] :'));
-  assert.ok(route.includes('...(isSeller ? { sourceId: undefined } : {})'));
+  assert.ok(route.includes('const { note, ...sellerSafeReturn } = item;'));
+  assert.ok(route.includes('...(isSeller ? sellerSafeReturn : item)'));
+  assert.ok(route.includes('const { sourceId, sourceType, ...sellerSafeEntry } = item;'));
+  assert.ok(route.includes('...(isSeller ? sellerSafeEntry : item)'));
 });
