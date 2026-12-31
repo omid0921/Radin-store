@@ -510,8 +510,10 @@ test("consolidated editorial CSS retains accessible category shortcuts without t
   assert.ok(html.includes('radin-2026-photo-editorial.css?v=159'));
   assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-reference-storefront-01'));
   assert.ok(html.includes('app.js?v=20261231-reference-storefront-01'));
-  assert.ok(worker.includes("radin-customer-v160-reference-storefront"));
+  assert.ok(worker.includes("radin-customer-v161-story-sections"));
   assert.ok(worker.includes("'./app.js?v=20261231-reference-storefront-01'"));
+  assert.ok(html.includes('radin-storefront-story-sections.css?v=20261231-story-01'));
+  assert.ok(worker.includes("'./radin-storefront-story-sections.css?v=20261231-story-01'"));
   assert.ok(editorial.includes('.product-category-open'));
   assert.ok(editorial.includes('.category-home'));
 });
