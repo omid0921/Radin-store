@@ -11380,3 +11380,86 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
   #app:has(#prList) .toolbar{display:grid;grid-template-columns:minmax(0,1fr)}
   #app:has(#prList) .toolbar>*{width:100%}
 }
+
+
+/* RADIN FLUENT — INVENTORY VALUE, MOVEMENT & BALANCE REPORTS */
+#main:has(#inventoryValueRefresh)>.panel,
+#main:has(#movementLoad)>.panel,
+#main:has(#rpRefresh)>.panel{
+  min-width:0;padding:clamp(16px,2.3vw,25px);border:1px solid #e4ebe1;border-radius:20px;
+  background:linear-gradient(155deg,#fff,#fbfdf9);box-shadow:0 8px 26px rgba(45,68,45,.04)
+}
+#main:has(#inventoryValueRefresh)>.panel h2,
+#main:has(#movementLoad)>.panel h2,
+#main:has(#rpRefresh)>.panel h2{margin-top:0;color:#2d4432;letter-spacing:-.02em}
+#main:has(#inventoryValueRefresh) .radin-summary-grid,
+#main:has(#movementLoad) #movementSummary,
+#main:has(#rpRefresh) .radin-supplier-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:11px;margin:16px 0
+}
+#main:has(#inventoryValueRefresh) .radin-summary-grid>div,
+#main:has(#movementLoad) #movementSummary>.card,
+#main:has(#movementLoad) #movementDetails>.card,
+#main:has(#rpRefresh) .radin-supplier-card{
+  min-width:0;padding:14px;border:1px solid #e5ece2;border-radius:14px;
+  background:linear-gradient(145deg,#fff,#f9fbf7);box-shadow:0 4px 14px rgba(45,68,45,.03)
+}
+#main:has(#inventoryValueRefresh) .radin-summary-grid small,
+#main:has(#rpRefresh) .radin-supplier-card>small{display:block;color:#718071;line-height:1.8}
+#main:has(#inventoryValueRefresh) .radin-summary-grid strong,
+#main:has(#rpRefresh) .radin-supplier-card h3{
+  display:block;margin:7px 0 0;color:#304936;font-size:18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}
+#main:has(#inventoryValueRefresh)>.panel>p[style*="color"],
+#main:has(#movementLoad) .error{padding:11px 13px;border:1px solid #f0e5ce;border-radius:11px;background:#fff9ed;line-height:1.9}
+#main:has(#inventoryValueRefresh)>.panel:has(table),
+#main:has(#inventoryValueRefresh)>.panel:has(.table-wrap){margin-top:14px}
+#main:has(#inventoryValueRefresh)>.panel>div[style*="overflow-x:auto"]{
+  max-width:100%;overflow:auto;border:1px solid #e7ede4;border-radius:13px;background:#fff
+}
+#main:has(#inventoryValueRefresh) table,
+#main:has(#rpRefresh) table{width:100%;border-collapse:separate;border-spacing:0}
+#main:has(#inventoryValueRefresh) th,
+#main:has(#rpRefresh) th{background:#f5f8f2;color:#536854;font-size:11px;font-weight:800;white-space:nowrap}
+#main:has(#inventoryValueRefresh) td,
+#main:has(#inventoryValueRefresh) th,
+#main:has(#rpRefresh) td,
+#main:has(#rpRefresh) th{padding:11px 12px;border-bottom:1px solid #edf1ea;text-align:right}
+#main:has(#inventoryValueRefresh) td small{display:block;color:#788578;line-height:1.8}
+#main:has(#movementLoad) .form-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0
+}
+#main:has(#movementLoad) .form-grid label{display:grid;gap:7px;min-width:0;color:#596b5b;font-size:12px;font-weight:750}
+#main:has(#movementLoad) .form-grid input{
+  width:100%;min-width:0;min-height:44px;padding:9px 11px;border:1px solid #dfe8dc;border-radius:11px;background:#fff
+}
+#main:has(#movementLoad) #movementLoad,
+#main:has(#rpRefresh) #rpRefresh{min-height:43px}
+#main:has(#movementLoad) #movementSummary>.card strong{display:block;color:#304936;line-height:1.8}
+#main:has(#movementLoad) #movementSummary>.card p,
+#main:has(#movementLoad) #movementDetails>.card p{margin:7px 0;color:#687969;line-height:1.9;overflow-wrap:anywhere}
+#main:has(#movementLoad) #movementSummary>.card p strong,
+#main:has(#movementLoad) #movementDetails>.card p strong{color:#304936;font-variant-numeric:tabular-nums}
+#main:has(#movementLoad) #movementDetails{min-width:0;margin-top:17px}
+#main:has(#movementLoad) #movementDetails h3,
+#main:has(#rpRefresh) #rpContent h3{margin:18px 0 10px;color:#3a533e}
+#main:has(#rpRefresh) #rpMessage{margin:12px 0;padding:10px 12px;border-radius:11px;background:#f6faf3;line-height:1.9}
+#main:has(#rpRefresh) #rpContent>p{line-height:1.9;color:#718071}
+#main:has(#rpRefresh) #rpContent .table-wrap{max-width:100%;overflow:auto;border:1px solid #e7ede4;border-radius:13px;background:#fff}
+#main:has(#rpRefresh) #rpContent .radin-supplier-grid{grid-template-columns:repeat(auto-fit,minmax(185px,1fr))}
+@media(max-width:620px){
+  #main:has(#movementLoad) .form-grid{grid-template-columns:minmax(0,1fr)}
+  #main:has(#movementLoad) #movementLoad,
+  #main:has(#rpRefresh) #rpRefresh{width:100%}
+  #main:has(#inventoryValueRefresh)>.panel,
+  #main:has(#movementLoad)>.panel,
+  #main:has(#rpRefresh)>.panel{padding:14px;border-radius:16px}
+  #main:has(#inventoryValueRefresh) .radin-summary-grid,
+  #main:has(#movementLoad) #movementSummary,
+  #main:has(#rpRefresh) .radin-supplier-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:390px){
+  #main:has(#inventoryValueRefresh) .radin-summary-grid,
+  #main:has(#movementLoad) #movementSummary,
+  #main:has(#rpRefresh) .radin-supplier-grid{grid-template-columns:minmax(0,1fr)}
+}
