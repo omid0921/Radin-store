@@ -41,6 +41,7 @@
   };
 
   let pendingWholesaleType = null;
+  let accountOrdersPage = 1;
 
   window.RadinCustomerAuth = {
     getToken: () => localStorage.getItem('radin-customer-token'),
@@ -207,15 +208,16 @@
     }
   }
 
-  async function loadOrders() {
+  async function loadOrders(page = 1) {
     $('accountOrderList').textContent = 'در حال دریافت سفارش‌ها…';
     try {
-      const response = await api('/orders');
+      const response = await api(`/orders?page=${Math.max(1, Number(page) || 1)}&limit=10`);
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'دریافت سفارش‌ها انجام نشد.');
 
       const list = $('accountOrderList');
       list.replaceChildren();
+      accountOrdersPage = data.pagination?.page || 1;
 
       if (!data.orders?.length) {
         list.textContent = 'هنوز سفارشی ثبت نکرده‌ای.';
@@ -329,6 +331,27 @@
 
         list.append(card);
       });
+
+      if (data.pagination && data.pagination.totalPages > 1) {
+        const navigation = document.createElement('div');
+        navigation.className = 'account-order-pagination';
+        navigation.setAttribute('aria-label', 'صفحه‌بندی سفارش‌ها');
+        const previous = document.createElement('button');
+        previous.type = 'button';
+        previous.textContent = 'سفارش‌های جدیدتر';
+        previous.disabled = !data.pagination.hasPrevious;
+        previous.dataset.accountOrderPage = String(accountOrdersPage - 1);
+        const pageLabel = document.createElement('span');
+        pageLabel.textContent = `صفحه ${accountOrdersPage} از ${data.pagination.totalPages} · ${data.pagination.total} سفارش`;
+        pageLabel.setAttribute('aria-live', 'polite');
+        const next = document.createElement('button');
+        next.type = 'button';
+        next.textContent = 'سفارش‌های قدیمی‌تر';
+        next.disabled = !data.pagination.hasNext;
+        next.dataset.accountOrderPage = String(accountOrdersPage + 1);
+        navigation.append(previous, pageLabel, next);
+        list.append(navigation);
+      }
     } catch (error) {
       $('accountOrderList').textContent = error.message;
     }
@@ -735,7 +758,12 @@
     }
   });
   $('verifyOtp').addEventListener('click', verifyOtp);
-  $('accountOrders').addEventListener('click', loadOrders);
+  $('accountOrders').addEventListener('click', () => loadOrders(1));
+  $('accountOrderList').addEventListener('click', event => {
+    const button = event.target.closest('[data-account-order-page]');
+    if (!button || button.disabled) return;
+    loadOrders(Number(button.dataset.accountOrderPage));
+  });
   $('accountAddresses').addEventListener('click', loadAddresses);
   $("accountWholesale").addEventListener("click", openWholesaleForm);
   $('accountLogout').addEventListener('click', logout);
