@@ -19,7 +19,18 @@
   const writeHistory=x=>{try{localStorage.setItem(historyKey,JSON.stringify(x.slice(-500)));}catch{}};
   async function get(path){try{const r=await fetch(api+path,{cache:"no-store",headers:{Accept:"application/json"}});return r.ok?await r.json():null;}catch{return null;}}
   const shuffle=a=>{const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;};
-  function image(v,alt){const src=safeUrl(v);return src?'<img src="'+esc(src)+'" alt="'+esc(alt)+'" loading="lazy" decoding="async">':'<div class="radin-pulse-image-fallback" aria-hidden="true">ر</div>';}
+  function fallbackImage(kind,alt){
+    const title=String(alt||"");
+    if(kind==="news")return "/assets/club/hero-gadgets.svg";
+    if(kind==="club"&&/باتری|شارژ|مصرف|ظرفیت/.test(title))return "/assets/club/guide-battery.svg";
+    if(kind==="club"&&/کابل|سیم|انتقال داده/.test(title))return "/assets/club/guide-cable.svg";
+    if(kind==="club"&&/صدا|هندزفری|هدفون|میکروفون/.test(title))return "/assets/club/guide-audio.svg";
+    return "/assets/club/hero-gadgets.svg";
+  }
+  function image(v,alt,kind){
+    const fallback=fallbackImage(kind,alt),src=safeUrl(v)||fallback;
+    return '<img src="'+esc(src)+'" data-fallback="'+esc(fallback)+'" alt="'+esc(alt)+'" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=this.dataset.fallback">';
+  }
   function productItem(p){const v=(p.variants||[]).find(x=>Number(x.stockQuantity)>0);if(!p.id||!v)return null;return {id:"product:"+p.id,kind:"products",title:p.name,image:p.imageUrl||(p.images||[])[0],summary:[p.brand,p.category?.name].filter(Boolean).join(" · ")||"موجود در فروشگاه رادین",price:v.retailPrice||v.displayPrice,action:"مشاهده محصول",html:'<button type="button" class="radin-pulse-cta" data-pulse-product="'+esc(p.id)+'">مشاهده و انتخاب محصول</button>'};}
   function basketItem(b){if(!b.id||Number(b.availableQuantity)<=0||Number(b.finalPrice)<=0)return null;const discounted=Number(b.discountAmount)>0;return {id:"basket:"+b.id,kind:discounted?"discounts":"baskets",title:b.title,image:b.imageUrl,summary:b.description||"سبد آماده با چند کالای کاربردی",price:b.finalPrice,oldPrice:b.subtotal,action:"جزئیات سبد",html:'<button type="button" class="radin-pulse-cta" data-pulse-basket="'+esc(b.id)+'">جزئیات و سفارش سبد</button>',basket:b};}
   function contentItem(c){if(!c.id||!c.title)return null;const type=String(c.type||"").toUpperCase();const kind=type==="NEWS"||type==="AUTO_NEWS"?"news":type==="ADVERTISEMENT"||type==="GADGET"||type==="AUTO_GADGET"?"ads":type==="OFFER"?"discounts":"club";const source=safeUrl(c.sourceUrl);return {id:"content:"+c.id,kind,title:c.title,image:c.imageUrl,summary:c.summary||c.body||"برای مطالعه جزئیات باز کن",action:"مطالعه جزئیات",html:'<button type="button" class="radin-pulse-cta" data-pulse-content="'+esc(c.id)+'">مطالعه کامل</button>',content:c,source};}
@@ -58,7 +69,7 @@
   function render(plan){
     slides=plan;
     if(!settings.enabled||!slides.length){root.classList.add("hidden");status.textContent=settings.enabled?"محتوای تازهٔ واجد شرایط در دسترس نیست":"پخش خودکار غیرفعال است";stop();return;}
-    track.innerHTML=slides.map((x,i)=>'<div class="radin-monitor-slide" aria-hidden="'+(i!==0)+'"><article class="radin-pulse-card" tabindex="0" role="link" aria-label="بازکردن '+esc(x.title)+'" data-kind="'+esc(x.kind)+'"><div class="radin-pulse-art">'+image(x.image,x.title)+'<span class="radin-pulse-art-label">'+label[x.kind]+'</span></div><div class="radin-pulse-copy"><span class="radin-pulse-kicker">RADIN · LIVE</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.summary)+'</p><div class="radin-pulse-prices">'+(x.oldPrice?'<del>'+money(x.oldPrice)+'</del>':"")+(x.price?'<strong>'+money(x.price)+'</strong>':"")+'</div>'+x.html+'</div></article></div>').join("");
+    track.innerHTML=slides.map((x,i)=>'<div class="radin-monitor-slide" aria-hidden="'+(i!==0)+'"><article class="radin-pulse-card" tabindex="0" role="link" aria-label="بازکردن '+esc(x.title)+'" data-kind="'+esc(x.kind)+'"><div class="radin-pulse-art">'+image(x.image,x.title,x.kind)+'<span class="radin-pulse-art-label">'+label[x.kind]+'</span></div><div class="radin-pulse-copy"><span class="radin-pulse-kicker">RADIN · LIVE</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.summary)+'</p><div class="radin-pulse-prices">'+(x.oldPrice?'<del>'+money(x.oldPrice)+'</del>':"")+(x.price?'<strong>'+money(x.price)+'</strong>':"")+'</div>'+x.html+'</div></article></div>').join("");
     dots.innerHTML=slides.map((x,i)=>'<button type="button" data-pulse-dot="'+i+'" aria-label="نمایش '+esc(x.title)+'" '+(i===0?'aria-current="true"':'')+'></button>').join("");
     index=0;root.classList.remove("hidden");show(0);start();
   }
