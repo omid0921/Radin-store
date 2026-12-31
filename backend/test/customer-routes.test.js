@@ -379,25 +379,25 @@ test("seller cheque alerts and follow-up endpoints omit internal notes and staff
   assert.match(tasks, /const isSeller = req\.staff\?\.role === "SELLER"/);
   assert.match(tasks, /\.\.\.\(isSeller \? \{\} : \{ note, recordedById, reviewedById \}\)/);
   assert.match(tasks, /recordedBy: !isSeller && row\.recordedBy/);
-  assert.match(tasks, /const \\{ recordedById, completedById, \.\.\.safeRow \\} = row/);
-  assert.match(tasks, /\.\.\.\(!isSeller \? \{ recordedById \} : \{\}\)/);
+  assert.ok(tasks.includes('const { recordedById, completedById, ...safeRow } = row;'));
+  assert.ok(tasks.includes('...(!isSeller ? { recordedById, completedById } : {})'));
 
   const history = route(
     'app.get("/admin/cheques/:id/follow-ups"',
     'app.post("/admin/cheques/:id/follow-ups"'
   );
   assert.match(history, /recordedBy: !isSeller && row\.recordedBy/);
-  assert.match(history, /const \\{ recordedById, completedById, \.\.\.safeRow \\} = row/);
-  assert.match(history, /\.\.\.\(!isSeller \? \{ recordedById \} : \{\}\)/);
+  assert.ok(history.includes('const { recordedById, completedById, ...safeRow } = row;'));
+  assert.ok(history.includes('...(!isSeller ? { recordedById, completedById } : {})'));
 
   const createFollowUp = route(
     'app.post("/admin/cheques/:id/follow-ups"',
     '// Unified customer account activity'
   );
   assert.match(createFollowUp, /const isSeller = req\.staff\?\.role === "SELLER"/);
-  assert.match(createFollowUp, /\.\.\.\(!isSeller \? \{ recordedById \} : \{\}\)/);
+  assert.ok(createFollowUp.includes('...(!isSeller ? { recordedById, completedById } : {})'));
   assert.match(createFollowUp, /recordedBy: !isSeller && row\.recordedBy/);
-  assert.match(createFollowUp, /const \\{ recordedById, completedById, \.\.\.safeRow \\} = row/);
+  assert.ok(createFollowUp.includes('const { recordedById, completedById, ...safeRow } = row;'));
 
   const completion = route(
     'app.patch("/admin/cheques/follow-ups/:id/complete"',
