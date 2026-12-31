@@ -14,6 +14,10 @@ const server = await readFile(
   new URL("../src/server.js", import.meta.url),
   "utf8"
 );
+const adminUi = await readFile(
+  new URL("../../Customer-pwa/admin/admin/app.js", import.meta.url),
+  "utf8"
+);
 
 test("customer checkout does not run the global unpaid-order expiry sweep inline", () => {
   const start = server.indexOf('app.post("/public/orders"');
