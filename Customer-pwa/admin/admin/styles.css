@@ -12191,3 +12191,153 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
   #main:has(.radin-cash-page) *,
   #main:has(#rpRefresh) *{transition:none!important}
 }
+
+
+/* RADIN FLUENT — WARRANTY & AFTER-SALES CASE WORKSPACES */
+#main:has(#warrantySearch)>.radin-suppliers{
+  display:grid;
+  gap:14px;
+  min-width:0;
+}
+#main:has(#warrantySearch) .radin-supplier-head{
+  align-items:center;
+  gap:12px;
+  padding:clamp(14px,2vw,21px);
+  border:1px solid #e6ece4;
+  border-radius:18px;
+  background:linear-gradient(120deg,#fffdf9,#f5f8f2);
+}
+#main:has(#warrantySearch) .radin-supplier-card{
+  min-width:0;
+  padding:clamp(13px,2vw,19px);
+  border:1px solid #e6ece4;
+  border-radius:16px;
+  background:#fff;
+  box-shadow:0 5px 18px rgba(42,58,46,.035);
+}
+#main:has(#warrantySearch) #warrantySearch,
+#main:has(#warrantySearch) #warrantyFilter{
+  min-height:44px;
+  margin:5px 5px 12px 0;
+}
+#main:has(#warrantySearch) #warrantyAlerts{
+  margin-bottom:14px;
+}
+#main:has(#warrantySearch) .radin-supplier-table-wrap{
+  max-width:100%;
+  overflow-x:auto;
+  border:1px solid #e8ede7;
+  border-radius:13px;
+}
+#main:has(#warrantySearch) table{
+  min-width:760px;
+  width:100%;
+}
+#main:has(#warrantySearch) #warrantyHistory{
+  overflow-wrap:anywhere;
+}
+#main:has(#svcSearch)>section.panel{
+  max-width:none!important;
+  min-width:0;
+  padding:clamp(14px,2vw,22px);
+  border:1px solid #e6ece4;
+  border-radius:19px;
+  background:#fff;
+  box-shadow:0 6px 22px rgba(42,58,46,.04);
+}
+#main:has(#svcSearch) #svcSearch,
+#main:has(#svcSearch) #svcStatus{
+  min-width:0;
+  min-height:44px;
+}
+#main:has(#svcSearch) #svcList{
+  display:grid;
+  gap:10px;
+  min-width:0;
+}
+#main:has(#svcSearch) #svcList article{
+  min-width:0;
+  margin:0!important;
+  padding:15px;
+  border:1px solid #e6ece4!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,#fff,#fafbf8);
+  box-shadow:0 4px 14px rgba(42,58,46,.035);
+  overflow-wrap:anywhere;
+}
+#main:has(#svcSearch) #svcCreate,
+#main:has(#svcSearch) #svcDetail{
+  min-width:0;
+  margin-top:14px;
+}
+#main:has(#svcSearch) #svcCreate>div,
+#main:has(#svcSearch) #svcDetail>div{
+  padding:clamp(13px,2vw,20px)!important;
+  border:1px solid #e6ece4;
+  border-radius:16px;
+  background:#fbfcfa;
+}
+#main:has(#svcSearch) #svcCreate form,
+#main:has(#svcSearch) #svcDetail form{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  min-width:0;
+}
+#main:has(#svcSearch) #svcCreate label,
+#main:has(#svcSearch) #svcDetail label{
+  min-width:0;
+}
+#main:has(#svcSearch) #svcCreate input,
+#main:has(#svcSearch) #svcCreate select,
+#main:has(#svcSearch) #svcCreate textarea,
+#main:has(#svcSearch) #svcDetail input,
+#main:has(#svcSearch) #svcDetail select,
+#main:has(#svcSearch) #svcDetail textarea{
+  width:100%;
+  max-width:100%;
+  min-height:43px;
+  box-sizing:border-box;
+}
+#main:has(#svcSearch) #svcCreate textarea,
+#main:has(#svcSearch) #svcDetail textarea{
+  min-height:86px;
+}
+#main:has(#svcSearch) #svcDetail button,
+#main:has(#svcSearch) #svcCreate button{
+  min-height:42px;
+}
+#main:has(#svcSearch) #svcDetail table{
+  min-width:620px;
+  width:100%;
+}
+#main:has(#svcSearch) #svcDetail [style*="overflow"]{
+  max-width:100%;
+  overflow-x:auto;
+}
+@media(max-width:680px){
+  #main:has(#warrantySearch) .radin-supplier-head{
+    align-items:stretch;
+  }
+  #main:has(#warrantySearch) .radin-supplier-head button,
+  #main:has(#warrantySearch) #warrantySearch,
+  #main:has(#warrantySearch) #warrantyFilter{
+    width:100%;
+    margin:5px 0 10px;
+  }
+  #main:has(#svcSearch)>section.panel>div:first-child{
+    align-items:stretch!important;
+  }
+  #main:has(#svcSearch) #svcNew,
+  #main:has(#svcSearch) #svcRefresh{
+    width:100%;
+  }
+  #main:has(#svcSearch) #svcCreate form,
+  #main:has(#svcSearch) #svcDetail form{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #main:has(#warrantySearch) *,
+  #main:has(#svcSearch) *{transition:none!important}
+}
