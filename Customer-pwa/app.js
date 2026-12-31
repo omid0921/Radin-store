@@ -533,7 +533,6 @@ function productGalleryImages(product){
 function renderProducts(){
  const q=normalizeSearchText($('#search').value);
  const cat=state.categoryViewId;
- const branch=getCategoryBranchIds(cat);
  const list=state.products
   .filter(p=>Array.isArray(p.variants)&&p.variants.length>0)
   .filter(p=>!cat||String(p.category?.id)===String(cat))
@@ -1016,6 +1015,8 @@ $('#categoryFilter').addEventListener('change',e=>openCategory(e.target.value));
 $('#categoryBreadcrumb').addEventListener('click',e=>{if(e.target.closest('[data-category-root]'))openCategory(null);const p=e.target.closest('[data-category-path]');if(p)openCategory(p.dataset.categoryPath);});
 $('#categoryBack').addEventListener('click',()=>{const c=getCategory(state.categoryViewId);openCategory(c?.parentId||null);});
 $('#categoryHome').addEventListener('click',()=>{openCategory(null);document.querySelector('.category-section')?.scrollIntoView({behavior:'smooth',block:'start'});});
+document.querySelector('.radin-products-back')?.addEventListener('click',event=>{event.preventDefault();openCategory(null);document.querySelector('.category-section')?.scrollIntoView({behavior:'smooth',block:'start'});});
+document.querySelector('a.brand[href="#home"]')?.addEventListener('click',()=>{if(state.categoryViewId)openCategory(null);});
 $('#cartOpen').onclick=()=>{openCart(true);loadCheckoutAddresses();loadCustomerStoreCredit();};$('#cartClose').onclick=$('#overlay').onclick=()=>openCart(false);
 
 
