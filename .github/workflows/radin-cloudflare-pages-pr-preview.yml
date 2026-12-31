@@ -133,7 +133,7 @@ jobs:
                  grep -Fq 'TEAM & ACCESS' /tmp/radin-preview-admin.js &&
                  grep -Fq 'data-staff-edit' /tmp/radin-preview-admin.js &&
                  grep -Fq '/assets/club/hero-gadgets.svg' /tmp/radin-preview-club-content.js &&
-                 grep -Fq 'club-photo-fallbacks' /tmp/radin-preview-sw.js; then
+                 grep -Fq 'club-content.js?v=20261231-club-photo-fallback-02' /tmp/radin-preview-sw.js; then
                 echo "PR preview verified: customer homepage, category/product grid, smart search, live pulse assets, ten-second rotation, admin settings, and storefront shell are all served."
                 exit 0
               fi
