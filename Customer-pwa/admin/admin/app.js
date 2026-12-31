@@ -1,6 +1,7 @@
 
 const API = (window.RADIN_CONFIG?.API_BASE_URL || "/api").replace(/\/+$/, "");
 let token = "";
+let currentStaff = null;
 let categories = [];
 const app = document.getElementById("app");
 function normalizeSearchText(value){
@@ -288,6 +289,10 @@ async function dashboard(){
     <button class="btn alt" id="warrantyCenterTab"><span class="radin-nav-item-icon">${adminIcon('warranty')}</span><span class="radin-nav-item-label">مرکز ضمانت</span></button><button class="btn alt" id="serviceCasesTab"><span class="radin-nav-item-icon">${adminIcon('service')}</span><span class="radin-nav-item-label">خدمات پس از فروش</span></button>
    </div>
   </section>
+   <section class="radin-admin-nav-group radin-nav-system" id="adminSystemGroup" hidden>
+    <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('customers')}</span><div><strong>مدیریت سامانه</strong><small>کاربران و دسترسی کارکنان</small></div></div>
+    <div class="radin-admin-nav-items"><button class="btn alt" id="staffTab"><span class="radin-nav-item-icon">${adminIcon('customers')}</span><span class="radin-nav-item-label">کاربران مدیریت</span></button></div>
+   </section>
  </nav></aside><section class="radin-admin-content"><main id="main">
   <section class="panel"><h2>خوش آمدید</h2><p class="muted">در حال آماده‌سازی گزارش مدیریت فروشگاه...</p></section>
  </main></section></div>`;
@@ -325,6 +330,9 @@ document.getElementById("suppliersTab").onclick=suppliersManagementPage;
 document.getElementById("radinCodesTab").onclick=radinCodesPage;
 document.getElementById("warrantyCenterTab").onclick=warrantyCenterPage;
 document.getElementById("serviceCasesTab").onclick=serviceCasesPage;
+ document.getElementById("staffTab").onclick=staffManagementPage;
+ const systemGroup=document.getElementById("adminSystemGroup");
+ if(systemGroup)systemGroup.hidden=currentStaff?.role!=="OWNER";
 document.getElementById("radinLabelTab").onclick=radinLabelDesignerPage;
 document.getElementById("radinScannerTab").onclick=radinScannerPage;
 document.getElementById("inventoryCountTab").onclick=inventoryCountsPage;
@@ -452,6 +460,41 @@ document.getElementById("inventoryMovementTab").onclick=inventoryMovementPage;
   bind("retryDashboardData",dashboard);
   recentHost.innerHTML='<div class="radin-command-empty">اطلاعات سفارش‌ها در دسترس نیست.</div>';
  }
+}
+
+async function staffManagementPage(){
+ const main=document.getElementById("main");
+ if(!main)return;
+ if(currentStaff?.role!=="OWNER"){main.innerHTML='<section class="panel"><h2>دسترسی محدود است</h2><p>مدیریت کاربران فقط در اختیار مدیر اصلی رادین است.</p></section>';return;}
+ const roles={OWNER:"مدیر اصلی",SELLER:"فروشنده",WAREHOUSE:"انباردار",ORDER_MANAGER:"مدیر سفارش‌ها"};
+ main.innerHTML='<section class="panel radin-staff-workspace"><div class="radin-staff-heading"><div><span class="radin-command-eyebrow">TEAM & ACCESS</span><h2>کاربران مدیریت رادین</h2><p class="muted">ساخت و مدیریت حساب کارکنان با سطح دسترسی مشخص؛ رمز عبور هرگز نمایش داده نمی‌شود.</p></div><button class="btn alt" id="staffRefresh" type="button">↻ تازه‌سازی</button></div><form id="staffForm" class="radin-staff-form"><h3 id="staffFormTitle">افزودن کاربر مدیریت</h3><div class="radin-staff-fields"><label class="field">نام و نام خانوادگی<input id="staffFullName" required minlength="2" maxlength="120" autocomplete="name"></label><label class="field">شماره موبایل<input id="staffMobile" required minlength="8" maxlength="20" type="tel" autocomplete="tel"></label><label class="field">سطح دسترسی<select id="staffRole" required><option value="SELLER">فروشنده</option><option value="WAREHOUSE">انباردار</option><option value="ORDER_MANAGER">مدیر سفارش‌ها</option><option value="OWNER">مدیر اصلی</option></select></label><label class="field">رمز عبور <small id="staffPasswordHint">حداقل ۱۰ کاراکتر</small><input id="staffPassword" type="password" minlength="10" maxlength="100" autocomplete="new-password" required></label></div><label class="radin-staff-active" id="staffActiveWrap" hidden><input id="staffActive" type="checkbox" checked> حساب فعال باشد</label><div class="radin-staff-form-actions"><button class="btn" type="submit" id="staffSave">ثبت کاربر</button><button class="btn alt" type="button" id="staffCancel" hidden>لغو ویرایش</button><span id="staffMessage" role="status" aria-live="polite"></span></div></form><div class="radin-staff-list-head"><h3>فهرست کارکنان</h3><span id="staffCount" class="muted">در حال دریافت...</span></div><div id="staffList" class="radin-staff-list"><p class="muted">در حال دریافت کاربران...</p></div></section>';
+ const el=id=>document.getElementById(id),form=el("staffForm"),list=el("staffList"),message=el("staffMessage");
+ let editingId=null,staffRows=[];
+ const reset=()=>{editingId=null;form.reset();el("staffRole").value="SELLER";el("staffPassword").required=true;el("staffFormTitle").textContent="افزودن کاربر مدیریت";el("staffSave").textContent="ثبت کاربر";el("staffPasswordHint").textContent="حداقل ۱۰ کاراکتر";el("staffActiveWrap").hidden=true;el("staffCancel").hidden=true;};
+ async function load(){
+  list.innerHTML='<p class="muted">در حال دریافت کاربران...</p>';
+  try{
+   const data=await api("/admin/staff");staffRows=Array.isArray(data.staff)?data.staff:[];
+   el("staffCount").textContent=quantity(staffRows.length)+" حساب";
+   list.innerHTML=staffRows.length?staffRows.map(staff=>'<article class="radin-staff-row"><div class="radin-staff-person"><strong>'+esc(staff.fullName)+'</strong><small>'+esc(staff.mobile)+'</small></div><span class="radin-staff-role">'+(roles[staff.role]||esc(staff.role))+'</span><span class="radin-staff-status '+(staff.isActive?"is-active":"is-inactive")+'">'+(staff.isActive?"فعال":"غیرفعال")+'</span><button class="btn alt" type="button" data-staff-edit="'+esc(staff.id)+'">ویرایش</button></article>').join(""):'<div class="radin-command-empty">هنوز کاربر دیگری برای مدیریت ثبت نشده است.</div>';
+  }catch(error){list.innerHTML='<p class="radin-command-error">'+esc(error.message)+'</p><button class="btn alt" id="staffRetry" type="button">تلاش دوباره</button>';el("staffRetry")?.addEventListener("click",load);}
+ }
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();message.textContent="در حال ذخیره...";
+  const body={fullName:el("staffFullName").value.trim(),mobile:el("staffMobile").value.trim(),role:el("staffRole").value};
+  if(el("staffPassword").value)body.password=el("staffPassword").value;
+  if(editingId)body.isActive=el("staffActive").checked;
+  try{await api(editingId?"/admin/staff/"+encodeURIComponent(editingId):"/admin/staff",{method:editingId?"PATCH":"POST",body:JSON.stringify(body)});message.textContent=editingId?"تغییرات کاربر ذخیره شد.":"کاربر مدیریت ساخته شد.";reset();await load();}
+  catch(error){message.textContent=error.message||"ذخیره‌سازی ناموفق بود.";}
+ });
+ list.addEventListener("click",event=>{
+  const button=event.target.closest("[data-staff-edit]");if(!button)return;
+  const staff=staffRows.find(item=>item.id===button.dataset.staffEdit);if(!staff)return;
+  editingId=staff.id;el("staffFullName").value=staff.fullName;el("staffMobile").value=staff.mobile;el("staffRole").value=staff.role;el("staffPassword").value="";el("staffPassword").required=false;el("staffPasswordHint").textContent="برای حفظ رمز فعلی خالی بگذارید؛ برای تغییر، رمز جدید وارد کنید.";el("staffActive").checked=staff.isActive;el("staffActiveWrap").hidden=false;el("staffFormTitle").textContent="ویرایش حساب مدیریت";el("staffSave").textContent="ذخیره تغییرات";el("staffCancel").hidden=false;message.textContent="";form.scrollIntoView({behavior:"smooth",block:"start"});
+ });
+ el("staffCancel").onclick=()=>{reset();message.textContent="ویرایش لغو شد.";};
+ el("staffRefresh").onclick=load;
+ await load();
 }
 
 async function loadCategories(){
