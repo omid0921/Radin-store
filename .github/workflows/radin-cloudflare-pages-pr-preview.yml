@@ -111,7 +111,7 @@ jobs:
               if grep -Fq 'app.js?v=20261231-category-pages-02' /tmp/radin-preview-index.html &&
                  grep -Fq 'radin-2026-photo-editorial.css?v=159' /tmp/radin-preview-index.html &&
                  grep -Fq 'id="categoryTiles"' /tmp/radin-preview-index.html &&
-                 grep -Fq 'live-monitor.js?v=20261231-live-pulse-01' /tmp/radin-preview-index.html &&
+                 grep -Fq 'live-monitor.js?v=20261231-live-pulse-02' /tmp/radin-preview-index.html &&
                  grep -Fq 'radin-live-pulse-autopilot.css?v=20261231-live-pulse-01' /tmp/radin-preview-index.html &&
                  grep -Fq 'setInterval(()=>show(index+1)' /tmp/radin-preview-live-monitor.js &&
                  grep -Fq 'data-pulse-basket' /tmp/radin-preview-live-monitor.js &&
@@ -125,7 +125,7 @@ jobs:
                  grep -Fq 'RADIN STOREFRONT — consolidated editorial system' /tmp/radin-preview-storefront.css &&
                  grep -Fq 'radin-smart-search.css?v=164-voice-search-results' /tmp/radin-preview-index.html &&
                  grep -Fq '.radin-voice-search.is-fallback' /tmp/radin-preview-smart-search.css &&
-                 grep -Fq 'radin-customer-v166-club-photo-fallbacks' /tmp/radin-preview-sw.js &&
+                 grep -Fq 'radin-customer-v167-live-pulse-product-detail' /tmp/radin-preview-sw.js &&
                  grep -Fq 'resolveComboBasketPhoto' /tmp/radin-preview-app.js &&
                  grep -Fq 'میکروفون صفحه‌کلید گوشی' /tmp/radin-preview-app.js &&
                  grep -Fq 'id="app"' /tmp/radin-preview-admin.html &&
