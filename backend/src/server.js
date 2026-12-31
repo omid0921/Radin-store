@@ -4938,7 +4938,10 @@ app.get("/admin/cheques",
         } : null,
         statusHistory: c.statusHistory.map(h => {
           if (isSeller) {
-            const { note: internalNote, changedById, changedBy, ...safeHistory } = h;
+            const safeHistory = { ...h };
+            delete safeHistory.note;
+            delete safeHistory.changedById;
+            delete safeHistory.changedBy;
             return { ...safeHistory, note: null, changedBy: null };
           }
           return {
