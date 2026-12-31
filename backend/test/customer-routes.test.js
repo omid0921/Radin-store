@@ -452,8 +452,8 @@ test("club poll edits and votes share a PostgreSQL transaction lock", () => {
   assert.ok(voteStart >= 0 && voteEnd > voteStart);
   assert.match(adminPoll, lock);
   assert.match(voteRoute, lock);
-  assert.match(adminPoll, /SELECT "id" FROM "ClubPoll" WHERE "id" = \\$\\{req\\.params\\.id\\} FOR UPDATE/);
-  assert.match(voteRoute, /SELECT "id" FROM "ClubPoll" WHERE "id" = \\$\\{req\\.params\\.id\\} FOR UPDATE/);
+  assert.ok(adminPoll.includes('SELECT "id" FROM "ClubPoll" WHERE "id" = ${req.params.id} FOR UPDATE'));
+  assert.ok(voteRoute.includes('SELECT "id" FROM "ClubPoll" WHERE "id" = ${req.params.id} FOR UPDATE'));
   assert.ok(adminPoll.indexOf("tx.clubPollVote.count") > adminPoll.indexOf("pg_advisory_xact_lock"));
   assert.ok(adminPoll.indexOf("tx.clubPoll.update") > adminPoll.indexOf("tx.clubPollVote.count"));
   assert.ok(voteRoute.indexOf("pg_advisory_xact_lock") < voteRoute.indexOf("tx.clubPoll.findFirst"));
