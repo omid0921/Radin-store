@@ -6,7 +6,7 @@ const routes = await readFile(new URL("../src/admin-staff-routes.js", import.met
 const server = await readFile(new URL("../src/server.js", import.meta.url), "utf8");
 const admin = await readFile(new URL("../../Customer-pwa/admin/admin/app.js", import.meta.url), "utf8");
 const styles = await readFile(new URL("../../Customer-pwa/admin/admin/styles.css", import.meta.url), "utf8");
-const server = await readFile(new URL("../src/server.js", import.meta.url), "utf8");
+
 
 test("staff management endpoints are mounted behind owner-only authorization", () => {
   assert.match(server, /createAdminStaffRouter/);
