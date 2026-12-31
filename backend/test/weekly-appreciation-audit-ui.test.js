@@ -36,8 +36,13 @@ test("weekly appreciation admin can inspect who confirmed consent and gift check
 
 
 test("weekly moderation audit records cannot be detached by deleting content or staff", () => {
-  assert.match(migration, /ClubModerationAudit_contentId_fkey[\\s\\S]*?ON DELETE RESTRICT/);
-  assert.match(migration, /ClubModerationAudit_staffId_fkey[\\s\\S]*?ON DELETE RESTRICT/);
+  const contentConstraintStart = migration.indexOf('ADD CONSTRAINT "ClubModerationAudit_contentId_fkey"');
+  const contentConstraintEnd = migration.indexOf(";", contentConstraintStart);
+  const staffConstraintStart = migration.indexOf('ADD CONSTRAINT "ClubModerationAudit_staffId_fkey"');
+  const staffConstraintEnd = migration.indexOf(";", staffConstraintStart);
+  assert.ok(contentConstraintStart >= 0 && staffConstraintStart > contentConstraintStart);
+  assert.match(migration.slice(contentConstraintStart, contentConstraintEnd), /ON DELETE RESTRICT/);
+  assert.match(migration.slice(staffConstraintStart, staffConstraintEnd), /ON DELETE RESTRICT/);
 });
 
 test("weekly moderation audit is owner-only and is not exposed by public club content", () => {
