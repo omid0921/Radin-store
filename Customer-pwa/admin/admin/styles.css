@@ -12025,3 +12025,169 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
   #main:has(#inventoryCountCreateForm) *,
   #main:has(#posSearch) *{scroll-behavior:auto!important;transition:none!important}
 }
+
+
+/* RADIN FLUENT — FINANCIAL REPORTS & INVENTORY VALUE */
+#main:has(#movementFrom)>section.panel,
+#main:has(#statementsRun)>.finance-report-panel,
+#main:has(#financeReportPanel) #financeReportPanel,
+#main:has(.radin-cash-page) .radin-cash-header,
+#main:has(#rpRefresh)>section.panel{
+  min-width:0;
+  border-radius:20px;
+}
+#main:has(#movementFrom) .form-grid,
+#main:has(#statementsRun) .finance-report-filters,
+#main:has(#financeReportPanel) .finance-report-filters{
+  align-items:end;
+  gap:12px;
+}
+#main:has(#movementFrom) #movementSummary{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:16px;
+}
+#main:has(#movementFrom) #movementSummary>.card,
+#main:has(#movementFrom) #movementDetails>.card{
+  min-width:0;
+  padding:16px;
+  border:1px solid #e5ebe3;
+  border-radius:15px;
+  background:linear-gradient(145deg,#fff,#f8faf6);
+  box-shadow:0 5px 18px rgba(42,58,46,.04);
+}
+#main:has(#movementFrom) #movementDetails{
+  min-width:0;
+  margin-top:15px;
+  overflow-wrap:anywhere;
+}
+#main:has(#movementFrom) #movementFrom,
+#main:has(#movementFrom) #movementTo{
+  min-height:44px;
+}
+#main:has(#statementsRun) .finance-report-head,
+#main:has(#financeReportPanel) .finance-report-head{
+  gap:14px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+#main:has(#statementsRun) .finance-report-summary,
+#main:has(#financeReportPanel) .finance-report-summary{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));
+  gap:11px;
+  min-width:0;
+}
+#main:has(#statementsRun) .finance-report-summary>*,
+#main:has(#financeReportPanel) .finance-report-summary>*{
+  min-width:0;
+  overflow-wrap:anywhere;
+  border-radius:13px;
+}
+#main:has(#statementsRun) .radin-statement-analytics,
+#main:has(#financeReportPanel) .radin-finance-analytics{
+  gap:13px;
+  min-width:0;
+}
+#main:has(#statementsRun) .radin-statement-chart,
+#main:has(#financeReportPanel) .radin-finance-chart-card{
+  min-width:0;
+  padding:clamp(13px,2vw,19px);
+  border:1px solid #e6ece4;
+  border-radius:17px;
+  background:#fff;
+}
+#main:has(#statementsRun) .radin-statement-bars,
+#main:has(#financeReportPanel) .radin-finance-monthly-chart,
+#main:has(#financeReportPanel) .radin-finance-category-chart{
+  min-width:0;
+  overflow-x:auto;
+}
+#main:has(#statementsRun) table,
+#main:has(#financeReportPanel) table,
+#main:has(#movementFrom) table,
+#main:has(#rpRefresh) table{
+  min-width:620px;
+  width:100%;
+}
+#main:has(#statementsRun) .panel,
+#main:has(#financeReportPanel) .panel,
+#main:has(#rpRefresh) .panel{
+  min-width:0;
+  border:1px solid #e7ece5;
+  border-radius:16px;
+  box-shadow:0 5px 18px rgba(42,58,46,.035);
+}
+#main:has(.radin-cash-page) .radin-cash-page{
+  min-width:0;
+}
+#main:has(.radin-cash-page) .radin-cash-header{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:12px;
+  padding:clamp(15px,2vw,22px);
+  background:linear-gradient(120deg,#fffdf9,#f5f8f2);
+  border:1px solid #e6ece4;
+}
+#main:has(.radin-cash-page) .radin-cash-summary,
+#main:has(.radin-cash-page) .radin-cash-layout{
+  min-width:0;
+  gap:13px;
+}
+#main:has(.radin-cash-page) .radin-cash-panel{
+  min-width:0;
+  padding:clamp(13px,2vw,19px);
+  border:1px solid #e6ece4;
+  border-radius:16px;
+  background:#fff;
+}
+#main:has(.radin-cash-page) .radin-cash-form{
+  gap:11px;
+}
+#main:has(#rpRefresh) #rpContent{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+#main:has(#rpRefresh) .radin-supplier-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));
+  gap:11px;
+}
+#main:has(#rpRefresh) .radin-supplier-card{
+  min-width:0;
+  padding:14px;
+  border:1px solid #e6ece4;
+  border-radius:14px;
+  background:#fff;
+}
+@media(max-width:680px){
+  #main:has(#movementFrom) #movementSummary{
+    grid-template-columns:minmax(0,1fr);
+  }
+  #main:has(#statementsRun) .finance-report-filters,
+  #main:has(#financeReportPanel) .finance-report-filters{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+  }
+  #main:has(#statementsRun) .finance-report-filters>*,
+  #main:has(#financeReportPanel) .finance-report-filters>*,
+  #main:has(.radin-cash-page) .radin-cash-header>button{
+    width:100%;
+  }
+  #main:has(#statementsRun) .radin-statement-analytics,
+  #main:has(#financeReportPanel) .radin-finance-analytics{
+    grid-template-columns:minmax(0,1fr);
+  }
+  #main:has(.radin-cash-page) .radin-cash-layout{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #main:has(#movementFrom) *,
+  #main:has(#statementsRun) *,
+  #main:has(#financeReportPanel) *,
+  #main:has(.radin-cash-page) *,
+  #main:has(#rpRefresh) *{transition:none!important}
+}
