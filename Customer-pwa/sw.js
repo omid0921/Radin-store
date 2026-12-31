@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v161-story-sections';
+const CACHE = 'radin-customer-v162-category-pages';
 const RUNTIME = 'radin-customer-runtime-v37';
 
 const CORE = [
@@ -13,7 +13,7 @@ const CORE = [
   './radin-club-world.css?v=20261231-club-world-01',
   './radin-2026-experience-layer.css?v=20261231-storefront-grid-01',
   './radin-2026-experience-layer.css?v=20261231-reference-storefront-01',
-  './radin-storefront-story-sections.css?v=20261231-story-01',
+  './radin-storefront-story-sections.css?v=20261231-story-02',
   './radin-club-world.js?v=20261231-club-world-01',
   './radin-storefront-unified.css?v=20261231-radin-unified-02',
   './radin-homepage-journey.css',
@@ -37,7 +37,7 @@ const CORE = [
   './locale.js',
   './search.js',
   './app.js',
-  './app.js?v=20261231-reference-storefront-01',
+  './app.js?v=20261231-category-pages-02',
   './radin-bottom-navigation.js',
   './account.js',
   './partnership.js',
