@@ -267,11 +267,60 @@ async function openContentSection(item) {
   }
 }
 
+function bindStaticContentCards(grid) {
+  if (!grid) return;
+  const details = {
+    "قبل از خرید لوازم جانبی چه چیزهایی مهم است؟": "قبل از انتخاب، مدل دقیق دستگاه و نوع درگاه آن را بررسی کن. کیفیت سوکت و کابل، توان پشتیبانی‌شده، سازگاری و ضمانت معتبر از قیمت پایین مهم‌ترند. اگر برای تماس، بازی یا استفاده روزانه خرید می‌کنی، نیاز اصلی‌ات را مشخص کن تا کالای مناسب همان کاربرد را انتخاب کنی.",
+    "چطور از باتری گوشی بهتر مراقبت کنیم؟": "گرمای زیاد مهم‌ترین دشمن سلامت باتری است. گوشی را در آفتاب یا محیط بسیار گرم رها نکن، هنگام داغ‌شدن به آن فشار نیاور و از شارژر و کابل سالم و سازگار استفاده کن. اگر شارژر یا کابل بیش از حد داغ می‌شود یا اتصال ناپایدار دارد، استفاده را متوقف و آن را بررسی کن.",
+    "برای انتخاب هندزفری به چه نکاتی دقت کنیم؟": "برای تماس، کیفیت میکروفون و حذف نویز محیط مهم است؛ برای موسیقی، کیفیت صدا و راحتی قرارگیری را بسنج. نسخه اتصال، دوام باتری، کنترل‌های لمسی یا فیزیکی و سازگاری با گوشی را هم بررسی کن. اگر امکانش هست، اندازه سری و راحتی آن را قبل از خرید امتحان کن."
+  };
+  grid.querySelectorAll(".club-content-card:not([data-radinDynamicContent])").forEach(card => {
+    if (card.dataset.radinStaticBound) return;
+    card.dataset.radinStaticBound = "1";
+    const title = card.querySelector("h3")?.textContent?.trim() || "راهنمای رادین";
+    const summary = card.querySelector("p")?.textContent?.trim() || "";
+    const open = () => modal(title, details[title] || summary);
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "article");
+    card.setAttribute("aria-label", "مطالعه راهنما: " + title);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "club-content-open";
+    button.dataset.staticOpen = "1";
+    button.textContent = "مطالعه راهنما";
+    button.addEventListener("click", open);
+    card.appendChild(button);
+    card.addEventListener("click", event => {
+      if (event.target.closest("button,a")) return;
+      open();
+    });
+    card.addEventListener("keydown", event => {
+      if (event.target === card && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        open();
+      }
+    });
+    const image = card.querySelector("img");
+    image?.addEventListener("error", () => {
+      const fallback = localClubImage("", title);
+      if (!image.dataset.fallbackAttempted && image.getAttribute("src") !== fallback) {
+        image.dataset.fallbackAttempted = "1";
+        image.src = fallback;
+        return;
+      }
+      image.hidden = true;
+      image.closest(".club-content-visual")?.classList.add("club-image-unavailable");
+    });
+  });
+}
+
 function renderContent(items) {
   const track = document.querySelector(".club-magazine-track");
   const grid = track || document.querySelector(".club-content-grid");
   if (!grid || !Array.isArray(items)) return;
   grid.querySelectorAll("[data-radin-dynamic-content]").forEach(x => x.remove());
+  if (items.length) grid.querySelectorAll(".club-content-card:not([data-radinDynamicContent])").forEach(x => x.remove());
+  else bindStaticContentCards(grid);
 
   items.forEach(item => {
     const card = document.createElement("article");
@@ -298,12 +347,26 @@ function renderContent(items) {
       articleImage.hidden = true;
       articleImage.closest(".club-content-visual")?.classList.add("club-image-unavailable");
     });
-    card.querySelector("[data-open-radin-content]").addEventListener("click", () => {
+    const open = () => {
       const extra = source
         ? `<p style="margin-top:20px">منبع: <a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.sourceName || "مشاهده منبع")}</a></p>`
         : "";
       modal(item.title, item.body || item.summary || "توضیحات این مطلب ثبت نشده است.", extra);
+    };
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "article");
+    card.setAttribute("aria-label", "مطالعه مطلب: " + item.title);
+    card.addEventListener("click", event => {
+      if (event.target.closest("button,a")) return;
+      open();
     });
+    card.addEventListener("keydown", event => {
+      if (event.target === card && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        open();
+      }
+    });
+    card.querySelector("[data-open-radin-content]").addEventListener("click", open);
     grid.appendChild(card);
   });
 }
@@ -471,6 +534,7 @@ async function loadContent() {
 
  function init() {
   addNavigation();
+  bindStaticContentCards(document.querySelector(".club-content-grid"));
   loadContent();
 }
 
