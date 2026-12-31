@@ -85,7 +85,7 @@ jobs:
                  grep -Fq 'class="radin-journey-nav"' /tmp/radin-preview-index.html &&
                  grep -Fq 'product-category-grid' /tmp/radin-preview-app.js &&
                  grep -Fq 'RADIN REFERENCE STOREFRONT' /tmp/radin-preview-storefront.css &&
-                 grep -Fq 'radin-smart-search.css?v=163-radin-smart-search' /tmp/radin-preview-index.html &&
+                 grep -Fq 'radin-smart-search.css?v=164-voice-search-results' /tmp/radin-preview-index.html &&
                  grep -Fq '.radin-voice-search.is-fallback' /tmp/radin-preview-smart-search.css &&
                  grep -Fq 'radin-customer-v164-voice-search-results' /tmp/radin-preview-sw.js &&
                  grep -Fq 'resolveComboBasketPhoto' /tmp/radin-preview-app.js &&
