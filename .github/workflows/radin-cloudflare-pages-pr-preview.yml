@@ -99,6 +99,7 @@ jobs:
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-smart-search.css?v=164-voice-search-results&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-smart-search.css &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-live-pulse-autopilot.css?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-pulse.css &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/live-monitor.js?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-monitor.js &&
+             curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/club-content.js?v=20261231-club-photo-fallback-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-content.js &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-sw.js &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
@@ -124,7 +125,9 @@ jobs:
                  grep -Fq 'id="app"' /tmp/radin-preview-admin.html &&
                  grep -Fq 'id="main"' /tmp/radin-preview-admin.js &&
                  grep -Fq 'TEAM & ACCESS' /tmp/radin-preview-admin.js &&
-                 grep -Fq 'data-staff-edit' /tmp/radin-preview-admin.js; then
+                 grep -Fq 'data-staff-edit' /tmp/radin-preview-admin.js &&
+                 grep -Fq '/assets/club/hero-gadgets.svg' /tmp/radin-preview-club-content.js &&
+                 grep -Fq 'club-photo-fallbacks' /tmp/radin-preview-sw.js; then
                 echo "PR preview verified: customer homepage, category/product grid, smart search, live pulse assets, ten-second rotation, admin settings, and storefront shell are all served."
                 exit 0
               fi
