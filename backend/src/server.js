@@ -10883,7 +10883,7 @@ app.get("/admin/service-cases", requireAuth,
             customerUnitPrice: part.customerUnitPrice,
             variant: part.variant, createdAt: part.createdAt
           })),
-          costs: item.costs.map(cost => ({
+          costs: item.costs.filter(cost => cost.customerCharge).map(cost => ({
             id: cost.id, type: cost.type, description: cost.description,
             amount: cost.amount, customerCharge: cost.customerCharge,
             createdAt: cost.createdAt
@@ -11030,7 +11030,7 @@ app.get("/admin/service-cases/:id", requireAuth,
         })),
         events: item.events.map(event => ({
           id: event.id, type: event.type, title: event.title,
-          details: event.details, fromStatus: event.fromStatus,
+          fromStatus: event.fromStatus,
           toStatus: event.toStatus, createdAt: event.createdAt
         }))
       });
