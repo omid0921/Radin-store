@@ -2512,8 +2512,9 @@ async function customerReturnsPage(){
     const body=String(intake.body||"");
     const readLine=key=>(body.split("\n").find(line=>line.startsWith(key))||"").slice(key.length).trim();
     const orderId=readLine("شناسه سفارش:");
-    if(!orderId)throw Error("شناسه سفارش در درخواست پیدا نشد.");
-    await loadReturnOrders(1,orderId);
+    const orderNumber=readLine("شماره سفارش:");
+    if(!orderId||!orderNumber)throw Error("شناسه یا شماره سفارش در درخواست پیدا نشد.");
+    await loadReturnOrders(1,orderNumber);
     const order=orders.find(x=>String(x.id)===orderId);
     if(!order)throw Error("سفارش مرتبط در فهرست سفارش‌های قابل بررسی پیدا نشد؛ شماره سفارش را دستی جست‌وجو کنید.");
     selectedOrderId=order.id;
