@@ -1760,6 +1760,7 @@ router.post("/club/polls/:id/vote", requireCustomerAuth, async (req, res, next) 
     const result = await prisma.$transaction(async tx => {
       // Match the admin edit lock so voting always validates against the committed option set.
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${req.params.id}), hashtext('radin-club-poll')) IS NULL AS lock_result_is_null`;
+      await tx.$queryRaw`SELECT "id" FROM "ClubPoll" WHERE "id" = ${req.params.id} FOR UPDATE`;
       const now = new Date();
       const poll = await tx.clubPoll.findFirst({
         where: {
