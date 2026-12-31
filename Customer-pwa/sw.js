@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v167-live-pulse-product-detail';
+const CACHE = 'radin-customer-v168-clickable-club-content';
 const RUNTIME = 'radin-customer-runtime-v37';
 
 const CORE = [
@@ -58,7 +58,7 @@ const CORE = [
   "./assets/club/guide-cable.svg",
   "./assets/club/guide-battery.svg",
   "./assets/club/guide-audio.svg",
-  "./club-content.js?v=20261231-club-photo-fallback-02"
+  "./club-content.js?v=20261231-club-photo-fallback-03"
 ];
 
 self.addEventListener('install', event => {
