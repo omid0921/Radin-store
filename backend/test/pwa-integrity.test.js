@@ -551,7 +551,7 @@ test("consolidated editorial CSS retains accessible category shortcuts without t
   assert.ok(html.includes('radin-2026-photo-editorial.css?v=159'));
   assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-reference-storefront-01'));
   assert.ok(html.includes('app.js?v=20261231-category-pages-02'));
-  assert.match(worker, /radin-customer-v166-club-photo-fallbacks/);
+  assert.match(worker, /radin-customer-v167-live-pulse-product-detail/);
   assert.ok(worker.includes("'./app.js?v=20261231-category-pages-02'"));
   assert.ok(html.includes('radin-storefront-story-sections.css?v=20261231-story-02'));
   assert.ok(worker.includes("'./radin-storefront-story-sections.css?v=20261231-story-02'"));
@@ -710,6 +710,7 @@ test("six homepage shortcut cards use six distinct photos and club benefit cards
 test("Radin live pulse rotates eligible real destinations on a configurable ten-second autonomous schedule", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const live = readFileSync(resolve(pwaRoot, "live-monitor.js"), "utf8");
+  const detail = readFileSync(resolve(pwaRoot, "detail.js"), "utf8");
   const styles = readFileSync(resolve(pwaRoot, "radin-live-pulse-autopilot.css"), "utf8");
   const admin = readFileSync(resolve(pwaRoot, "admin/admin/app.js"), "utf8");
   const server = readFileSync(resolve(pwaRoot, "../backend/src/server.js"), "utf8");
@@ -717,12 +718,14 @@ test("Radin live pulse rotates eligible real destinations on a configurable ten-
   const schema = readFileSync(resolve(pwaRoot, "../backend/prisma/schema.prisma"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   assert.ok(html.includes("radin-live-pulse-autopilot.css?v=20261231-live-pulse-01"));
-  assert.ok(html.includes("live-monitor.js?v=20261231-live-pulse-01"));
+  assert.ok(html.includes("live-monitor.js?v=20261231-live-pulse-02"));
   assert.ok(live.includes("setInterval(()=>show(index+1)"));
   assert.ok(live.includes('get("/public/live-pulse/settings")'));
   assert.ok(live.includes('data-pulse-product='));
-  assert.ok(live.includes("input.value=item.title"));
-  assert.ok(live.includes("radin-products-showcase"));
+  assert.ok(live.includes("RadinOpenProductDetail"));
+  assert.ok(!live.includes("input.value=item.title"));
+  assert.ok(detail.includes("window.RadinOpenProductDetail"));
+  assert.ok(detail.includes("state.products.push(productData)"));
   assert.ok(live.includes("data-pulse-content="));
   assert.ok(live.includes("data-pulse-basket"));
   assert.ok(live.includes("data-pulse-content"));
