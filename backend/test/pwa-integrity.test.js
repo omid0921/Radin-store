@@ -693,6 +693,7 @@ test("Radin live pulse rotates eligible real destinations on a configurable ten-
   const styles = readFileSync(resolve(pwaRoot, "radin-live-pulse-autopilot.css"), "utf8");
   const admin = readFileSync(resolve(pwaRoot, "admin/admin/app.js"), "utf8");
   const server = readFileSync(resolve(pwaRoot, "../backend/src/server.js"), "utf8");
+  const customerRoutes = readFileSync(resolve(pwaRoot, "../backend/src/customer-routes.js"), "utf8");
   const schema = readFileSync(resolve(pwaRoot, "../backend/prisma/schema.prisma"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   assert.ok(html.includes("radin-live-pulse-autopilot.css?v=20261231-live-pulse-01"));
@@ -710,6 +711,9 @@ test("Radin live pulse rotates eligible real destinations on a configurable ten-
   assert.ok(admin.includes("livePulseNewsPerDay"));
   assert.ok(server.includes("/public/live-pulse/settings"));
   assert.ok(server.includes("livePulseDiscountsPerDay"));
+  assert.ok(customerRoutes.includes("prisma.clubNewsItem.findMany"));
+  assert.ok(customerRoutes.includes('status: "PUBLISHED", source: { is: { enabled: true } }'));
+  assert.ok(customerRoutes.includes("translatedTitle || item.title"));
   assert.ok(schema.includes("livePulseBasketsPerDay"));
   assert.ok(styles.includes(".radin-pulse-card"));
   assert.ok(styles.includes(".radin-pulse-dialog"));
