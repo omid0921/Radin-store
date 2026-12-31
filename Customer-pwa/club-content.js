@@ -14,9 +14,9 @@ const safeUrl = value => {
 
 const localClubImage = (key = "", title = "") => {
   const value = String(key + " " + title).replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLowerCase();
-  if (/باتری|شارژ|ظرفیت|مصرف/.test(value)) return "/assets/club/guide-battery.svg";
-  if (/کابل|سیم|انتقال داده/.test(value)) return "/assets/club/guide-cable.svg";
-  if (/صدا|هندزفری|هدفون|میکروفون|گجت/.test(value)) return "/assets/club/guide-audio.svg";
+  if (/club-guides|راهنما|باتری|شارژ|ظرفیت|مصرف/.test(value)) return "/assets/club/guide-battery.svg";
+  if (/club-tips|کابل|سیم|انتقال داده/.test(value)) return "/assets/club/guide-cable.svg";
+  if (/club-gadgets|صدا|هندزفری|هدفون|میکروفون|گجت/.test(value)) return "/assets/club/guide-audio.svg";
   return "/assets/club/hero-gadgets.svg";
 };
 
