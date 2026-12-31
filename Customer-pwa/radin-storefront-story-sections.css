@@ -39,7 +39,7 @@
 .radin-club-benefit-art:after{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#fff3,#d5b08b22)}
 .radin-club-benefit-art svg{display:none}
 .radin-club-benefit:nth-child(1) .radin-club-benefit-art{background-image:url("https://images.pexels.com/photos/6802042/pexels-photo-6802042.jpeg?auto=compress&cs=tinysrgb&w=500")}
-.radin-club-benefit:nth-child(2) .radin-club-benefit-art{background-image:url("https://images.pexels.com/photos/ gifts/")}
+.radin-club-benefit:nth-child(2) .radin-club-benefit-art{background-image:url("https://images.pexels.com/photos/5709665/pexels-photo-5709665.jpeg?auto=compress&cs=tinysrgb&w=500")}
 .radin-club-benefit:nth-child(3) .radin-club-benefit-art{background-image:url("https://images.pexels.com/photos/6322654/pexels-photo-6322654.jpeg?auto=compress&cs=tinysrgb&w=500")}
 .radin-club-benefit:nth-child(4) .radin-club-benefit-art{background-image:url("https://images.pexels.com/photos/590022/pexels-photo-590022.jpeg?auto=compress&cs=tinysrgb&w=500")}
 @media(max-width:900px){
