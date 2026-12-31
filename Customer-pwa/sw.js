@@ -8,7 +8,7 @@ const CORE = [
   './radin-photo-banners.css',
   './radin-visual-redesign.css',
   './radin-2026-photo-editorial.css',
-  './radin-2026-photo-editorial.css?v=159',
+  './radin-2026-photo-editorial.css?v=160',
   './radin-club-discovery.css?v=20261231-club-discovery-01',
   './radin-club-world.css?v=20261231-club-world-01',
   './radin-2026-experience-layer.css?v=20261231-storefront-grid-01',
