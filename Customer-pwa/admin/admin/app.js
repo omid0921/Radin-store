@@ -8613,7 +8613,7 @@ async function radinLabelDesignerPage() {
       <div class="radin-supplier-head">
         <div>
           <h2>طراحی و چاپ لیبل رادین</h2>
-          <p>ساخت لیبل اختصاصی با بارکد و QR برای کالاهای فروشگاه</p>
+          <p>ساخت لیبل اختصاصی با یک بارکد داخلی CODE128 برای هر تنوع کالا</p>
         </div>
         <button class="btn alt" id="labelRefresh">به‌روزرسانی کالاها</button>
       </div>
@@ -8714,7 +8714,7 @@ async function radinLabelDesignerPage() {
                 </td>
                 <td>${safe(p.productName)}<br><small>${safe(p.variantName)}</small></td>
                 <td dir="ltr">${safe(p.radinCode || "بدون شناسه")}</td>
-                <td>${p.radinCode && p.qrToken && p.radinBarcode
+                <td>${p.radinCode && p.radinBarcode
                   ? "کدگذاری شده" : "نیازمند تولید کد"}</td>
                 <td>${Number(p.stockQuantity || 0).toLocaleString("fa-IR")}</td>
               </tr>
