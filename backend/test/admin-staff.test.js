@@ -42,3 +42,19 @@ test("admin staff workspace is owner-only and wired to the real API", () => {
   assert.match(admin, /canReadOrders=/);
   assert.match(styles, /RADIN FLUENT — STAFF & ACCESS WORKSPACE/);
 });
+
+test("every admin navigation tab has an explicit role policy and shortcuts respect the same role scope", () => {
+  const navStart = admin.indexOf('<nav id="adminNavigation"');
+  const navEnd = admin.indexOf("</nav>", navStart);
+  const nav = admin.slice(navStart, navEnd);
+  const ids = [...nav.matchAll(/id="([^"]+Tab)"/g)].map(match => match[1]);
+  const accessStart = admin.indexOf("const tabAccess=");
+  const accessEnd = admin.indexOf("Object.entries(tabAccess)", accessStart);
+  const access = admin.slice(accessStart, accessEnd);
+  const mapped = new Set([...access.matchAll(/([A-Za-z0-9]+Tab):/g)].map(match => match[1]));
+  assert.deepEqual(ids.filter(id => id !== "staffTab" && !mapped.has(id)), []);
+  assert.match(admin, /adminSystemGroup[\s\S]{0,500}staffTab/);
+  assert.match(admin, /quickProducts","quickCategories/);
+  assert.match(admin, /quickOrders","allOrders/);
+  assert.match(admin, /recentSection\.hidden=true/);
+});
