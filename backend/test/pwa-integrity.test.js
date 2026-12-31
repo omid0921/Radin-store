@@ -653,10 +653,10 @@ test("six homepage shortcut cards use six distinct photos and club benefit cards
   assert.equal(images.length, 6);
   assert.equal(new Set(images).size, 6);
   const clubImages = [
-    "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=900&q=85",
-    "https://shoezero.com/cdn/shop/articles/jinj_che_White_gift_box_golden_ribbon_positive_angle_--v_5.2_9b1b157e-db87-4c24-903e-69716a6a1906.webp?v=1765639148&width=1200",
-    "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=85",
-    "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=85"
+    "https://images.pexels.com/photos/5685890/pexels-photo-5685890.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "https://images.pexels.com/photos/7561034/pexels-photo-7561034.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "https://images.pexels.com/photos/6140959/pexels-photo-6140959.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "https://images.pexels.com/photos/5717258/pexels-photo-5717258.jpeg?auto=compress&cs=tinysrgb&w=900"
   ];
   assert.equal(new Set(clubImages).size, 4);
   for (const url of clubImages) assert.ok(story.includes(url));
