@@ -36,10 +36,26 @@ function attribute(block, name) {
 function safeArticleUrl(value, allowedHost) {
   try {
     const url = new URL(decode(value).trim());
-    if (url.protocol !== "https:") return null;
+    if (url.protocol !== "https:" || url.username || url.password) return null;
     const host = url.hostname.toLowerCase();
     const allowed = allowedHost.toLowerCase();
     if (host !== allowed && !host.endsWith("." + allowed)) return null;
+    url.hash = "";
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+function safeArticleImageUrl(value, source) {
+  try {
+    const url = new URL(decode(value).trim());
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    const host = url.hostname.toLowerCase();
+    const allowedHosts = [source.host, ...(source.imageHosts || [])]
+      .filter(Boolean)
+      .map(value => String(value).toLowerCase());
+    if (!allowedHosts.some(allowed => host === allowed || host.endsWith("." + allowed))) return null;
     url.hash = "";
     return url.toString();
   } catch {
@@ -133,12 +149,12 @@ export function parseClubRss(xml, source, options = {}) {
     ) continue;
 
     const imageBlock = body.match(
-      /<(?:enclosure|media:content)\b[^>]*>/i
+      /<(?:enclosure|media:content|media:thumbnail|itunes:image)\b[^>]*>/i
     )?.[0] || "";
 
-    const imageUrl = safeArticleUrl(
-      attribute(imageBlock, "url"),
-      source.host
+    const imageUrl = safeArticleImageUrl(
+      attribute(imageBlock, "url") || attribute(imageBlock, "href"),
+      source
     );
 
     seen.add(url);
