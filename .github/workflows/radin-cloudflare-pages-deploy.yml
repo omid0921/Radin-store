@@ -108,7 +108,7 @@ jobs:
                  grep -Eiq '^referrer-policy: *strict-origin-when-cross-origin' /tmp/radin-production-index.headers &&
                  grep -Eiq '^x-frame-options: *DENY' /tmp/radin-production-index.headers &&
                  grep -Eiq '^permissions-policy:.*microphone=\(self\)' /tmp/radin-production-index.headers &&
-                 grep -Fq 'radin-2026-photo-editorial.css?v=159' /tmp/radin-production-index.html &&
+                 grep -Fq 'radin-2026-photo-editorial.css?v=160' /tmp/radin-production-index.html &&
                  grep -Fq 'radin-search-refinement.css?v=137' /tmp/radin-production-index.html &&
                  grep -Fq 'radin-club-discovery.css?v=20261231-club-discovery-01' /tmp/radin-production-index.html &&
                  grep -Fq 'باشگاه رادین؛' /tmp/radin-production-index.html &&
