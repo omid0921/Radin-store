@@ -10,6 +10,8 @@ const CORE = [
   './radin-2026-photo-editorial.css',
   './radin-2026-photo-editorial.css?v=158',
   './radin-club-discovery.css?v=20261231-club-discovery-01',
+  './radin-club-world.css?v=20261231-club-world-01',
+  './radin-club-world.js?v=20261231-club-world-01',
   './radin-storefront-unified.css?v=20261231-radin-unified-01',
   './radin-homepage-journey.css',
   './radin-search-refinement.css',
