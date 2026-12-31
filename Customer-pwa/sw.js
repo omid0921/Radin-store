@@ -58,7 +58,7 @@ const CORE = [
   "./assets/club/guide-cable.svg",
   "./assets/club/guide-battery.svg",
   "./assets/club/guide-audio.svg",
-  "./club-content.js"
+  "./club-content.js?v=20261231-club-photo-fallback-02"
 ];
 
 self.addEventListener('install', event => {
