@@ -248,12 +248,13 @@ test("seller service case responses omit internal costs, device serials, and sta
   assert.notEqual(listStart, -1);
   assert.notEqual(detailStart, -1);
   assert.match(listRoute, /req\.staff\?\.role === "SELLER"/);
-  assert.match(listRoute, /totalCost/);
   assert.match(listRoute, /customerUnitPrice/);
   assert.match(detailRoute, /req\.staff\?\.role === "SELLER"/);
   assert.match(detailRoute, /events: item\.events\.map/);
-  assert.match(detailRoute, /serialNumber/);
-  assert.match(detailRoute, /actorId: undefined/);
+  assert.match(detailRoute, /radinUnitCode/);
+  assert.doesNotMatch(detailRoute, /imei1: item\.inventoryUnit\.imei1|serialNumber: item\.inventoryUnit\.serialNumber/);
+  assert.match(detailRoute, /createdBy: undefined/);
+  assert.match(detailRoute, /events: item\.events\.map\(event => \(\{/);
   assert.match(adminUi, /role!=="SELLER" && p\.totalCost!=null/);
   assert.ok(paymentStart > summaryStart);
 });
