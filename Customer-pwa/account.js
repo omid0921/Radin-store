@@ -422,6 +422,13 @@
           }
         });
         card.append(intakeForm);
+        if (existingIntakes.some(item => ['NEW', 'IN_REVIEW'].includes(item.status))) {
+          itemSelect.disabled = true;
+          quantityInput.disabled = true;
+          reasonInput.disabled = true;
+          submit.disabled = true;
+          intakeMessage.textContent = 'برای این سفارش یک درخواست در حال بررسی داری؛ تا دریافت پاسخ، درخواست تکراری ثبت نمی‌شود.';
+        }
 
         if (Array.isArray(order.customerReturns) && order.customerReturns.length) {
           const returnHeading = document.createElement('strong');
