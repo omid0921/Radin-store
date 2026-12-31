@@ -30,22 +30,49 @@ const sections = [
 
 function modal(title, body, extra = "") {
   document.getElementById("radinClubDetail")?.remove();
+  const previouslyFocused = document.activeElement;
   const el = document.createElement("div");
   el.id = "radinClubDetail";
   el.setAttribute("role","dialog");
   el.setAttribute("aria-modal","true");
+  el.setAttribute("aria-labelledby","radinClubDetailTitle");
   el.innerHTML = `
     <div data-club-close style="position:fixed;inset:0;background:#111a;z-index:9998"></div>
-    <section style="position:fixed;z-index:9999;inset:5% 4%;max-width:680px;margin:auto;background:#fffaf3;color:#242424;border-radius:18px;padding:22px;overflow:auto;box-shadow:0 12px 45px #0003">
+    <section tabindex="-1" style="position:fixed;z-index:9999;inset:5% 4%;max-width:680px;margin:auto;background:#fffaf3;color:#242424;border-radius:18px;padding:22px;overflow:auto;box-shadow:0 12px 45px #0003">
       <button type="button" data-club-close style="float:left;padding:8px 14px">بستن ✕</button>
-      <h2 style="margin:36px 0 18px">${escapeHtml(title)}</h2>
+      <h2 id="radinClubDetailTitle" style="margin:36px 0 18px">${escapeHtml(title)}</h2>
       <div style="white-space:pre-wrap;line-height:2">${escapeHtml(body)}</div>
       ${extra}
     </section>`;
+  const close = () => {
+    el.remove();
+    if (previouslyFocused && typeof previouslyFocused.focus === "function") previouslyFocused.focus();
+  };
+  el.querySelectorAll("[data-club-close]").forEach(b => b.addEventListener("click", close));
+  el.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusable = [...el.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')];
+    if (!focusable.length) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
   document.body.appendChild(el);
-  el.querySelectorAll("[data-club-close]").forEach(b =>
-    b.addEventListener("click", () => el.remove())
-  );
+  el.querySelector("[data-club-close]")?.focus();
 }
 
 
@@ -284,21 +311,51 @@ async function loadContent() {
    if (!api) return modal("نظرسنجی‌های رادین", "ارتباط با سرویس باشگاه برقرار نشد.");
    const old = document.getElementById("radinPollDialog");
    if (old) old.remove();
+   const previouslyFocused = document.activeElement;
    const overlay = document.createElement("div");
    overlay.id = "radinPollDialog";
+   overlay.setAttribute("role","dialog");
+   overlay.setAttribute("aria-modal","true");
+   overlay.setAttribute("aria-labelledby","radinPollTitle");
    overlay.style.cssText = "position:fixed;inset:0;z-index:10020;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
-   overlay.innerHTML = `<section dir="rtl" style="background:#fff;color:#252525;border-radius:18px;padding:20px;width:min(680px,100%);max-height:90vh;overflow:auto">
+   overlay.innerHTML = `<section dir="rtl" tabindex="-1" style="background:#fff;color:#252525;border-radius:18px;padding:20px;width:min(680px,100%);max-height:90vh;overflow:auto">
      <header style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-       <h2 style="margin:0">نظرسنجی‌های رادین 📊</h2>
+       <h2 id="radinPollTitle" style="margin:0">نظرسنجی‌های رادین 📊</h2>
        <button type="button" data-poll-close style="border:0;background:#f2eee8;border-radius:10px;padding:8px 13px">بستن ✕</button>
      </header>
      <p>نظر تو برای بهتر شدن رادین مهم است؛ شرکت در نظرسنجی‌ها برای همه آزاد است.</p>
-     <div data-poll-list>در حال دریافت نظرسنجی‌ها…</div>
+     <div data-poll-list aria-live="polite">در حال دریافت نظرسنجی‌ها…</div>
    </section>`;
    document.body.appendChild(overlay);
-   const close = () => overlay.remove();
+   const close = () => {
+     overlay.remove();
+     if (previouslyFocused && typeof previouslyFocused.focus === "function") previouslyFocused.focus();
+   };
    overlay.querySelector("[data-poll-close]").addEventListener("click", close);
    overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
+   overlay.addEventListener("keydown", event => {
+     if (event.key === "Escape") {
+       event.preventDefault();
+       close();
+       return;
+     }
+     if (event.key !== "Tab") return;
+     const focusable = [...overlay.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')];
+     if (!focusable.length) {
+       event.preventDefault();
+       return;
+     }
+     const first = focusable[0];
+     const last = focusable[focusable.length - 1];
+     if (event.shiftKey && document.activeElement === first) {
+       event.preventDefault();
+       last.focus();
+     } else if (!event.shiftKey && document.activeElement === last) {
+       event.preventDefault();
+       first.focus();
+     }
+   });
+   overlay.querySelector("[data-poll-close]")?.focus();
 
    const token = window.RadinCustomerAuth?.getToken?.();
    const headers = token ? { Authorization: "Bearer " + token } : {};
