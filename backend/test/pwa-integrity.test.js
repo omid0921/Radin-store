@@ -75,7 +75,7 @@ test("corrupt or malformed saved carts cannot stop storefront startup", () => {
 test("customer account sessions survive temporary API failures", () => {
   const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
   const start = account.indexOf("  async function loadProfile()");
-  const end = account.indexOf("  async function loadOrders()", start);
+  const end = account.indexOf("  async function loadOrders(", start);
   const profile = account.slice(start, end);
   assert.ok(profile.includes("response.status === 401"));
   assert.ok(profile.includes("Keep the saved session on network/server failures"));
