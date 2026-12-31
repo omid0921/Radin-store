@@ -73,21 +73,21 @@ jobs:
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
             if curl --silent --show-error --fail "$PREVIEW_URL/?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-index.html &&
-               curl --silent --show-error --fail "$PREVIEW_URL/app.js?v=20261231-reference-storefront-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-app.js &&
-               curl --silent --show-error --fail "$PREVIEW_URL/radin-2026-experience-layer.css?v=20261231-reference-storefront-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-storefront.css &&
-               curl --silent --show-error --fail "$PREVIEW_URL/radin-smart-search.css?v=164-voice-search-results&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-smart-search.css &&
+               curl --silent --show-error --fail "$PREVIEW_URL/app.js?v=20261231-category-pages-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-app.js &&
+               curl --silent --show-error --fail "$PREVIEW_URL/radin-2026-photo-editorial.css?v=159&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-storefront.css &&
+               curl --silent --show-error --fail "$PREVIEW_URL/radin-smart-search.css?v=164-voice-search-results&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-smart-search.css &&\n             curl --silent --show-error --fail "$PREVIEW_URL/radin-live-pulse-autopilot.css?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-pulse.css &&\n             curl --silent --show-error --fail "$PREVIEW_URL/live-monitor.js?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-monitor.js &&
                curl --silent --show-error --fail "$PREVIEW_URL/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-sw.js &&
                curl --silent --show-error --fail "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
                curl --silent --show-error --fail "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
-              if grep -Fq 'app.js?v=20261231-reference-storefront-01' /tmp/radin-preview-index.html &&
-                 grep -Fq 'radin-2026-experience-layer.css?v=20261231-reference-storefront-01' /tmp/radin-preview-index.html &&
-                 grep -Fq 'id="categoryTiles"' /tmp/radin-preview-index.html &&
+              if grep -Fq 'app.js?v=20261231-category-pages-02' /tmp/radin-preview-index.html &&
+                 grep -Fq 'radin-2026-photo-editorial.css?v=159' /tmp/radin-preview-index.html &&
+                 grep -Fq 'id="categoryTiles"' /tmp/radin-preview-index.html &&\n             grep -Fq 'live-monitor.js?v=20261231-live-pulse-01' /tmp/radin-preview-index.html &&\n             grep -Fq 'radin-live-pulse-autopilot.css?v=20261231-live-pulse-01' /tmp/radin-preview-index.html &&\n             grep -Fq 'setInterval(()=>show(index+1)' /tmp/radin-preview-live-monitor.js &&\n             grep -Fq 'data-pulse-basket' /tmp/radin-preview-live-monitor.js &&\n             grep -Fq 'livePulseNewsPerDay' /tmp/radin-preview-admin.js &&\n             grep -Fq '.radin-pulse-card' /tmp/radin-preview-live-pulse.css &&
                  grep -Fq 'class="radin-journey-nav"' /tmp/radin-preview-index.html &&
                  grep -Fq 'product-category-grid' /tmp/radin-preview-app.js &&
-                 grep -Fq 'RADIN REFERENCE STOREFRONT' /tmp/radin-preview-storefront.css &&
+                 grep -Fq 'RADIN PHOTO EDITORIAL' /tmp/radin-preview-storefront.css &&
                  grep -Fq 'radin-smart-search.css?v=164-voice-search-results' /tmp/radin-preview-index.html &&
                  grep -Fq '.radin-voice-search.is-fallback' /tmp/radin-preview-smart-search.css &&
-                 grep -Fq 'radin-customer-v164-voice-search-results' /tmp/radin-preview-sw.js &&
+                 grep -Fq 'radin-customer-v165-live-pulse-autopilot' /tmp/radin-preview-sw.js &&
                  grep -Fq 'resolveComboBasketPhoto' /tmp/radin-preview-app.js &&
                  grep -Fq 'میکروفون صفحه‌کلید گوشی' /tmp/radin-preview-app.js &&
                  grep -Fq 'id="app"' /tmp/radin-preview-admin.html &&
