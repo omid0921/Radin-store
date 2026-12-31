@@ -2499,11 +2499,11 @@ async function customerReturnsPage(){
   if(!b)return;
   const action=b.dataset.returnAction,id=b.dataset.id;
   try{
-   if(action==="new"){creating=true;await loadReturnOrders(1,"");render();return;}
+   if(action==="new"){intakeDraft=null;creating=true;await loadReturnOrders(1,"");render();return;}
    if(action==="search-orders"){await loadReturnOrders(1,main.querySelector("#returnOrderSearch")?.value||"");render();return;}
    if(action==="previous-order-page"){await loadReturnOrders(returnOrderPage-1);render();return;}
    if(action==="next-order-page"){await loadReturnOrders(returnOrderPage+1);render();return;}
-   if(action==="close-create"){creating=false;render();return;}
+   if(action==="close-create"){creating=false;intakeDraft=null;render();return;}
    if(action==="refresh"){await refresh();return;}
    if(action==="refresh-intakes"){await loadIntakes();render();return;}
    if(action==="review-intake"){
