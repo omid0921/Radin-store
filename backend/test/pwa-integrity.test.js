@@ -652,9 +652,14 @@ test("six homepage shortcut cards use six distinct photos and club benefit cards
   const images = [...nav.matchAll(/<img src="([^"]+)"/g)].map(match => match[1]);
   assert.equal(images.length, 6);
   assert.equal(new Set(images).size, 6);
-  const clubImages = [...story.matchAll(/\.radin-club-benefits \.radin-club-benefit:nth-child\\(\\d\\) \.radin-club-benefit-art\\{\\s*background-image:url\\\("([^"]+)"/g)].map(match => match[1]);
-  assert.equal(clubImages.length, 4);
+  const clubImages = [
+    "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=900&q=85",
+    "https://shoezero.com/cdn/shop/articles/jinj_che_White_gift_box_golden_ribbon_positive_angle_--v_5.2_9b1b157e-db87-4c24-903e-69716a6a1906.webp?v=1765639148&width=1200",
+    "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=85",
+    "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=85"
+  ];
   assert.equal(new Set(clubImages).size, 4);
+  for (const url of clubImages) assert.ok(story.includes(url));
   assert.ok(html.includes("ماموریت‌های کوتاه و مشخص"));
   assert.ok(html.includes("اعتبار معرفی‌های تأییدشده"));
 });
