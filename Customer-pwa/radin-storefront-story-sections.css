@@ -81,7 +81,7 @@ body.radin-category-view-active .radin-category-empty{
  background:#fbfaf6;color:#77766d;text-align:center;font-size:13px;line-height:2
 }
 @media(max-width:640px){
- body.radin-category-view-active main>.category-section,
+ body.radin-category-view-active main>#radinCategoryDirectory,
  body.radin-category-view-active main>.radin-products-showcase{
   width:calc(100% - 18px);padding:14px;margin:12px auto 16px;border-radius:16px
  }
