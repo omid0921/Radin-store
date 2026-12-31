@@ -60,6 +60,7 @@ async function login(){
   const d=await r.json().catch(()=>({}));
   if(!r.ok)throw Error(d.message||"ورود ناموفق بود.");
   token=d.token;
+  currentStaff=d.staff||null;
   await dashboard();
  }catch(e){
   msg.textContent=e.message||"ارتباط با سرور برقرار نشد.";
