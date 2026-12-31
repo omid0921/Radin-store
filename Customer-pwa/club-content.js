@@ -74,6 +74,13 @@ function modal(title, body, extra = "") {
   document.body.appendChild(el);
   el.querySelector("[data-club-close]")?.focus();
 }
+window.RadinOpenClubContent = item => {
+  if (!item || !item.title) return;
+  const source = safeUrl(item.sourceUrl);
+  const extra = source ? '<p style="margin-top:20px">منبع: <a href="' + escapeHtml(source) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(item.sourceName || "مشاهده منبع") + '</a></p>' : "";
+  modal(item.title, item.body || item.summary || "توضیحات این مطلب ثبت نشده است.", extra);
+};
+
 
 
 function openLocalGuide() {
