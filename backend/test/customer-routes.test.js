@@ -326,13 +326,20 @@ test("seller POS sale details omit device identifiers and internal order costs",
   assert.match(route, /const isSeller = req\.staff\?\.role === "SELLER"/);
   assert.match(route, /safeOrder\.items = order\.items\.map/);
   assert.match(route, /inventoryUnits: \[\]/);
-  assert.match(route, /devices: req\\.staff\\?\\.role === "SELLER" \\? \\[\\] : item\\.inventoryUnits\\.map/);
   for (const field of [
     "idempotencyKey", "customerId", "creditReviewNote",
     "shippingActualCost", "loyaltyDiscountAmount",
     "supplierInvoiceItemId", "unitCostSnapshot", "totalCostSnapshot",
     "customBasketDiscountAmount", "customBasketProfitShareBps"
   ]) assert.ok(route.includes('"'+field+'"'), "seller POS response must omit "+field);
+});
+
+test("seller POS sale creation omits device identifiers", () => {
+  const start = server.indexOf('app.post("/admin/pos/sales"');
+  const end = server.indexOf('\\napp.', start + 1);
+  assert.notEqual(start, -1);
+  const route = server.slice(start, end === -1 ? server.length : end);
+  assert.match(route, /devices: req\\.staff\\?\\.role === "SELLER" \\? \\[\\] : item\\.inventoryUnits\\.map/);
 });
 
 test("seller cheque list omits internal cheque notes and staff audit details", () => {
