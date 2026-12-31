@@ -38,6 +38,7 @@ jobs:
       - name: Check live pulse and storefront JavaScript syntax
         run: |
           node --check Customer-pwa/live-monitor.js
+          node --check Customer-pwa/detail.js
           node --check Customer-pwa/club-content.js
           node --check backend/src/customer-routes.js
           node --check backend/src/admin-staff-routes.js
@@ -101,7 +102,8 @@ jobs:
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-2026-photo-editorial.css?v=159&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-storefront.css &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-smart-search.css?v=164-voice-search-results&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-smart-search.css &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-live-pulse-autopilot.css?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-pulse.css &&
-               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/live-monitor.js?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-monitor.js &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/live-monitor.js?v=20261231-live-pulse-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-monitor.js &&
+             curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/detail.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-detail.js &&
              curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/club-content.js?v=20261231-club-photo-fallback-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-content.js &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-sw.js &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
@@ -114,7 +116,8 @@ jobs:
                  grep -Fq 'setInterval(()=>show(index+1)' /tmp/radin-preview-live-monitor.js &&
                  grep -Fq 'data-pulse-basket' /tmp/radin-preview-live-monitor.js &&
                  grep -Fq 'data-pulse-product' /tmp/radin-preview-live-monitor.js &&
-                 grep -Fq 'input.value=item.title' /tmp/radin-preview-live-monitor.js &&
+                 grep -Fq 'RadinOpenProductDetail' /tmp/radin-preview-live-monitor.js &&
+                 grep -Fq 'window.RadinOpenProductDetail' /tmp/radin-preview-detail.js &&
                  grep -Fq 'livePulseNewsPerDay' /tmp/radin-preview-admin.js &&
                  grep -Fq '.radin-pulse-card' /tmp/radin-preview-live-pulse.css &&
                  grep -Fq 'class="radin-journey-nav"' /tmp/radin-preview-index.html &&
