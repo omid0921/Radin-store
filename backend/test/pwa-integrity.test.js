@@ -507,7 +507,7 @@ test("consolidated editorial CSS retains accessible category shortcuts without t
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
   assert.ok(html.includes('radin-2026-photo-editorial.css?v=159'));
-  assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-experience-02'));
+  assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-storefront-grid-01'));
   assert.ok(editorial.includes('.product-category-open'));
   assert.ok(editorial.includes('.category-home'));
 });
