@@ -244,14 +244,26 @@ test("service-case summary never exposes internal part cost to sellers", async (
 
 test("seller service case responses omit internal costs, device serials, and staff identifiers", () => {
   const listStart = server.indexOf('app.get("/admin/service-cases"');
+  const createStart = server.indexOf('app.post("/admin/service-cases"');
   const detailStart = server.indexOf('app.get("/admin/service-cases/:id"');
   const summaryStart = server.indexOf('app.get("/admin/service-cases/:id/summary"');
   const paymentStart = server.indexOf('app.post("/admin/service-cases/:id/payments"');
-  const listRoute = server.slice(listStart, detailStart);
+  const listRoute = server.slice(listStart, createStart);
+  const createRoute = server.slice(createStart, detailStart);
   const detailRoute = server.slice(detailStart, summaryStart);
 
   assert.notEqual(listStart, -1);
+  assert.notEqual(createStart, -1);
   assert.notEqual(detailStart, -1);
+  assert.match(createRoute, /req\.staff\?\.role === "SELLER"/);
+  assert.match(createRoute, /inventoryUnit: result\.inventoryUnit/);
+  assert.match(createRoute, /assignedToId: undefined/);
+  assert.match(createRoute, /createdById: undefined/);
+  assert.match(createRoute, /diagnosis: undefined/);
+  assert.match(createRoute, /warrantyDecisionNote: undefined/);
+  assert.match(createRoute, /costs: result\.costs\.filter\(cost => cost\.customerCharge\)/);
+  assert.match(createRoute, /events: result\.events\.map/);
+  assert.doesNotMatch(createRoute, /details: event\.details/);
   assert.match(listRoute, /req\.staff\?\.role === "SELLER"/);
   assert.match(listRoute, /customerUnitPrice/);
   assert.match(listRoute, /assignedToId: undefined/);
