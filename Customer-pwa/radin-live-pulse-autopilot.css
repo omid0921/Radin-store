@@ -44,3 +44,5 @@
 @media(prefers-reduced-motion:reduce){.radin-monitor-track,.radin-pulse-art img,.radin-pulse-cta,.radin-pulse-dots button{transition:none!important}}
 
 .radin-pulse-card{cursor:pointer}.radin-pulse-card:focus-visible{outline:3px solid #d9864b;outline-offset:3px}
+
+/* PR preview asset-verification checkpoint: 2026-12-31 */
