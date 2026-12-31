@@ -916,5 +916,5 @@ test("admin product image removal detaches only the selected product reference a
   assert.doesNotMatch(route, /api\.github\.com/);
   assert.match(admin, /data-delete-image=/);
   assert.match(admin, /method:"DELETE"/);
-  assert.match(admin, /در صورت استفاده محصول دیگری، فایل اصلی آن محفوظ می‌ماند/);
+  assert.match(admin, /اگر محصول دیگری از آن استفاده کند، فایل اصلی محفوظ می‌ماند/);
 });
