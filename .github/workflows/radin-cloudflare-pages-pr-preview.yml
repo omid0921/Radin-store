@@ -94,7 +94,7 @@ jobs:
                  grep -Fq 'live-monitor.js?v=20261231-live-pulse-01' /tmp/radin-preview-index.html &&
                  grep -Fq 'radin-live-pulse-autopilot.css?v=20261231-live-pulse-01' /tmp/radin-preview-index.html &&
                  grep -Fq 'setInterval(()=>show(index+1)' /tmp/radin-preview-live-monitor.js &&
-                 grep -Fq 'data-pulse-basket' /tmp/radin-preview-live-monitor.js &&
+                 grep -Fq 'data-pulse-basket' /tmp/radin-preview-live-monitor.js &&\n                 grep -Fq 'data-pulse-product' /tmp/radin-preview-live-monitor.js &&\n                 grep -Fq 'input.value=item.title' /tmp/radin-preview-live-monitor.js &&
                  grep -Fq 'livePulseNewsPerDay' /tmp/radin-preview-admin.js &&
                  grep -Fq '.radin-pulse-card' /tmp/radin-preview-live-pulse.css &&
                  grep -Fq 'class="radin-journey-nav"' /tmp/radin-preview-index.html &&
