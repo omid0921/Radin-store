@@ -10,7 +10,6 @@ import multer from "multer";
 import { inspectProductImage } from "./product-image-validation.js";
 import { optimizeProductImage, uploadProductImageObject, deleteProductImageObject, getProductImagePublicUrl, getProductImageObjectKeyFromPublicUrl } from "./product-image-storage.js";
 import { randomUUID } from "node:crypto";
-import { createSecureQrToken } from "./radin-identity.js";
 import { buildCashLedgerReversalInput, recordCashLedgerOnce, requireCashLedgerSource, resolveCashLedgerReversalSource } from "./cash-ledger.js";
 import { createJournalEntry, requirePostedJournalEntry } from "./journal-ledger.js";
 import { resolveFinanceCategoryAccountCode } from "./finance-category-account.js";
@@ -9360,7 +9359,6 @@ app.post("/admin/variants/:id/radin-codes", requireAuth, allowRoles("OWNER", "WA
 
     let radinCode = variant.radinCode;
     let radinBarcode = variant.radinBarcode;
-    let qrToken = variant.qrToken;
 
     if (!radinCode) {
       const sequence = await tx.radinCodeSequence.upsert({
@@ -9374,32 +9372,11 @@ app.post("/admin/variants/:id/radin-codes", requireAuth, allowRoles("OWNER", "WA
 
     if (!radinBarcode) radinBarcode = radinCode;
 
-    if (!qrToken) {
-      const candidateToken = createSecureQrToken();
-
-      await tx.productVariant.updateMany({
-        where: {
-          id: variant.id,
-          qrToken: null
-        },
-        data: { qrToken: candidateToken }
-      });
-
-      const latestVariant = await tx.productVariant.findUnique({
-        where: { id: variant.id },
-        select: { qrToken: true }
-      });
-
-      qrToken = latestVariant?.qrToken;
-
-      if (!qrToken) {
-        throw new Error("ثبت امن توکن QR انجام نشد.");
-      }
-    }
-
+    // Product identity uses one internal CODE128 barcode only.
+    // Existing legacy qrToken values are intentionally preserved but never issued or printed.
     const updated = await tx.productVariant.update({
       where: { id: variant.id },
-      data: { radinCode, radinBarcode, qrToken },
+      data: { radinCode, radinBarcode },
       include: { product: true }
     });
 
@@ -9408,21 +9385,17 @@ app.post("/admin/variants/:id/radin-codes", requireAuth, allowRoles("OWNER", "WA
 
   res.json({
     ok: true,
-    message: "شناسه و کدهای رادین آماده شدند.",
+    message: "شناسه داخلی و بارکد CODE128 رادین آماده شدند.",
     item: {
       variantId: result.id,
       productName: result.product?.name || "",
       variantName: result.title,
       radinCode: result.radinCode,
-      radinBarcode: result.radinBarcode,
-      qrToken: result.qrToken,
-      qrUrl: "https://radin-store.onrender.com/public/radin/" + result.qrToken
+      radinBarcode: result.radinBarcode
     }
   });
 }));
 
-
-// فهرست دستگاه‌های فیزیکی هر تنوع کالا با جست‌وجو و صفحه‌بندی
 app.get("/admin/variants/:id/inventory-units", requireAuth,
   allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
     const variantId = String(req.params.id || "").trim();
@@ -9614,10 +9587,6 @@ app.get("/admin/radin-codes", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asy
       variantName: v.title,
       radinCode: v.radinCode,
       radinBarcode: v.radinBarcode,
-      qrToken: v.qrToken,
-      qrUrl: v.qrToken
-        ? "https://radin-store.onrender.com/public/radin/" + v.qrToken
-        : null,
       factorySku: v.sku,
       factoryBarcode: v.barcode,
       retailPrice: String(v.retailPrice),
