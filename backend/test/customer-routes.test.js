@@ -246,7 +246,7 @@ test("seller order responses omit sold device identifiers while other roles reta
   assert.match(ordersRoute, /allowRoles\("OWNER", "SELLER", "ORDER_MANAGER"\)/);
   assert.match(
     ordersRoute,
-    /req\.staff\?\.role === "SELLER" \? \{ inventoryUnits: \[\] \} : \{\}/
+    /\.\.\.\(req\.staff\?\.role === "SELLER" \? \{ inventoryUnits: \[\] \} : \{\}\)/
   );
   assert.match(ordersRoute, /imei1:\s*true/);
   assert.match(ordersRoute, /imei2:\s*true/);
