@@ -523,3 +523,25 @@ test("club product review and feedback updates reject stale writes and require c
   assert.ok(feedback.includes('status: 409'));
   assert.ok(feedback.includes('findUnique({ where: { id: current.id } })'));
 });
+
+test("customer address mutations share a per-customer lock before changing the default address", () => {
+  const route = (startMarker, endMarker) => {
+    const start = routes.indexOf(startMarker);
+    const end = routes.indexOf(endMarker, start + 1);
+    assert.ok(start >= 0 && end > start);
+    return routes.slice(start, end);
+  };
+  const lock = "pg_advisory_xact_lock(hashtext(${req.customer.id}), hashtext('radin-customer-addresses'))";
+  const create = route('router.post("/addresses"', 'router.put("/addresses/:id"');
+  const update = route('router.put("/addresses/:id"', 'router.delete("/addresses/:id"');
+  const remove = route('router.delete("/addresses/:id"', '// Get order history');
+  for (const block of [create, update, remove]) {
+    assert.ok(block.includes(lock));
+    assert.ok(block.indexOf("pg_advisory_xact_lock") < block.indexOf("customerAddress."));
+    assert.match(block, /prisma\.\$transaction\(async tx/);
+  }
+  assert.ok(create.indexOf("pg_advisory_xact_lock") < create.indexOf("tx.customerAddress.count"));
+  assert.ok(update.indexOf("pg_advisory_xact_lock") < update.indexOf("tx.customerAddress.findFirst"));
+  assert.ok(remove.indexOf("pg_advisory_xact_lock") < remove.indexOf("tx.customerAddress.findFirst"));
+  assert.ok(remove.includes("if (result.notFound)"));
+});
