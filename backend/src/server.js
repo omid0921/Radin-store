@@ -4676,9 +4676,12 @@ app.post("/admin/cheques/:id/follow-ups",
       }
     });
 
+    const isSeller = req.staff?.role === "SELLER";
+    const { recordedById, ...safeRow } = row;
     res.status(201).json({
-      ...row,
-      recordedBy: row.recordedBy
+      ...safeRow,
+      ...(!isSeller ? { recordedById } : {}),
+      recordedBy: !isSeller && row.recordedBy
         ? { id: row.recordedBy.id, name: row.recordedBy.name }
         : null
     });
