@@ -72,24 +72,25 @@ jobs:
           PREVIEW_URL: https://pr-${{ github.event.pull_request.number }}-preview.radin-store.pages.dev
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
-            if curl --silent --show-error --fail "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
+            if curl --silent --show-error --fail "$PREVIEW_URL/?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-index.html &&
+               curl --silent --show-error --fail "$PREVIEW_URL/app.js?v=20261231-reference-storefront-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-app.js &&
+               curl --silent --show-error --fail "$PREVIEW_URL/radin-2026-experience-layer.css?v=20261231-reference-storefront-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-storefront.css &&
+               curl --silent --show-error --fail "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
                curl --silent --show-error --fail "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
-              if ! grep -Fq 'id="app"' /tmp/radin-preview-admin.html; then
-                echo "Preview admin shell is missing the app mount point."
-              elif grep -Fq 'data-order-invoice' /tmp/radin-preview-admin.js; then
-                if curl --silent --show-error --fail "$PREVIEW_URL/admin/admin/assets/radin-qrcode.min.js" --output /tmp/radin-preview-qrcode.js &&
-                   grep -Fq 'QRCode' /tmp/radin-preview-qrcode.js; then
-                  echo "PR preview admin shell and invoice QR library are available at $PREVIEW_URL"
-                  exit 0
-                fi
-                echo "Invoice-enabled preview is missing its local QR library."
-              else
-                echo "PR preview admin shell and application script are available at $PREVIEW_URL"
+              if grep -Fq 'app.js?v=20261231-reference-storefront-01' /tmp/radin-preview-index.html &&
+                 grep -Fq 'radin-2026-experience-layer.css?v=20261231-reference-storefront-01' /tmp/radin-preview-index.html &&
+                 grep -Fq 'id="categoryTiles"' /tmp/radin-preview-index.html &&
+                 grep -Fq 'class="radin-journey-nav"' /tmp/radin-preview-index.html &&
+                 grep -Fq 'product-category-grid' /tmp/radin-preview-app.js &&
+                 grep -Fq 'RADIN REFERENCE STOREFRONT' /tmp/radin-preview-storefront.css &&
+                 grep -Fq 'id="app"' /tmp/radin-preview-admin.html &&
+                 grep -Fq 'id="main"' /tmp/radin-preview-admin.js; then
+                echo "PR preview verified: customer homepage, versioned app.js, reference storefront CSS, category/product grid, and admin shell are all served."
                 exit 0
               fi
             fi
-            echo "Preview assets are not ready yet (attempt $attempt/8)."
+            echo "Customer storefront or admin preview assets are not ready/matching yet (attempt $attempt/8)."
             sleep 10
           done
-          echo "::error::Cloudflare Pages preview assets failed verification."
+          echo "::error::Cloudflare preview did not serve the expected customer storefront and admin assets."
           exit 1
