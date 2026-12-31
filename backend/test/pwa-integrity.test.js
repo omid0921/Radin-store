@@ -869,7 +869,7 @@ test("customer can submit a return-review intake tied to an order item without c
 test("admin return workspace reviews customer intake and creates a formal return only after staff item verification", () => {
   const admin = readFileSync(resolve(pwaRoot, "admin/admin/app.js"), "utf8");
   const start = admin.indexOf("async function customerReturnsPage()");
-  const end = admin.indexOf("\nlet radinBrandQrLoadPromise", start);
+  const end = admin.indexOf("\nfunction radinBrandQrDataUrl(", start);
   assert.ok(start >= 0 && end > start);
   const page = admin.slice(start, end);
   assert.match(page, /درخواست‌های مرجوعی مشتریان/);
