@@ -30,6 +30,16 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
 
+      - name: Run storefront integrity tests
+        run: node --test backend/test/pwa-integrity.test.js
+
+      - name: Check live pulse and storefront JavaScript syntax
+        run: |
+          node --check Customer-pwa/live-monitor.js
+          node --check backend/src/customer-routes.js
+          node --check Customer-pwa/admin/admin/app.js
+          node --check Customer-pwa/app.js
+
       - name: Check Cloudflare preview credentials
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
