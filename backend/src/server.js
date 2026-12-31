@@ -44,6 +44,7 @@ import helmet from "helmet";
 import { z } from "zod";
 import { prisma } from "./db.js";
 import { hashPassword, verifyPassword, signToken, requireAuth, allowRoles } from "./auth.js";
+import { createAdminStaffRouter } from "./admin-staff-routes.js";
 import customerRouter from "./customer-routes.js";
 import { requireCustomerAuth } from "./customer-auth.js";
 import { sendSms } from "./sms-gateway.js";
@@ -648,6 +649,8 @@ app.get("/auth/me", requireAuth, (req, res) => {
   const { id, mobile, fullName, role } = req.staff;
   res.json({ id, mobile, fullName, role });
 });
+
+app.use("/admin/staff", createAdminStaffRouter({ prisma, hashPassword, requireAuth, allowRoles }));
 
 // Public catalogue intentionally never returns wholesale or purchase prices.
 app.use("/customer", customerRouter);
