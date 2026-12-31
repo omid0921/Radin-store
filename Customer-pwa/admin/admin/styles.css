@@ -11463,3 +11463,157 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
   #main:has(#movementLoad) #movementSummary,
   #main:has(#rpRefresh) .radin-supplier-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* RADIN FLUENT — POINT OF SALE, STOCKTAKE, SCANNER & LABEL STUDIO */
+#main:has(#posSearch)>section.panel,
+#main:has(#inventoryCountCreateForm)>section.panel{
+  min-width:0;padding:clamp(16px,2.2vw,24px);border:1px solid #e4ebe1;border-radius:19px;
+  background:linear-gradient(155deg,#fff,#fbfdf9);box-shadow:0 8px 25px rgba(45,68,45,.04)
+}
+#main:has(#posSearch)>section.panel h2,
+#main:has(#inventoryCountCreateForm)>section.panel h2{margin-top:0;color:#2d4432;letter-spacing:-.02em}
+#main:has(#posSearch)>section.panel:first-child>input,
+#main:has(#posSearch) #posSearch,
+#main:has(#posSearch) #posInvoiceNumber{
+  width:100%;min-width:0;min-height:46px;margin:9px 0 13px;padding:11px 13px;
+  border:1px solid #dfe8dc;border-radius:12px;background:#fff
+}
+#main:has(#posSearch) #posProducts,
+#main:has(#posSearch) #posComboProducts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:11px;margin-top:12px}
+#main:has(#posSearch) #posProducts>.card,
+#main:has(#posSearch) #posComboProducts>.card{
+  min-width:0;padding:13px;border:1px solid #e5ece2;border-radius:14px;background:#fff;
+  box-shadow:0 4px 15px rgba(45,68,45,.035);overflow-wrap:anywhere
+}
+#main:has(#posSearch) #posProducts .row,
+#main:has(#posSearch) #posComboProducts .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#main:has(#posSearch) #posProducts button,
+#main:has(#posSearch) #posComboProducts button{min-height:39px}
+#main:has(#posSearch) #posCart{display:grid;gap:9px;margin:12px 0}
+#main:has(#posSearch) #posCart>.row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  min-width:0;padding:12px;border:1px solid #e7ede4;border-radius:12px;background:#fff
+}
+#main:has(#posSearch) #posCart>.row>*{min-width:0;overflow-wrap:anywhere}
+#main:has(#posSearch) #posCart input,
+#main:has(#posSearch) #posCart select{min-height:39px;max-width:130px;border:1px solid #dfe8dc;border-radius:9px;padding:7px;background:#fff}
+#main:has(#posSearch) #posMethod,
+#main:has(#posSearch) #posChequeFields input{
+  width:100%;min-width:0;min-height:44px;margin:7px 0;padding:10px 12px;
+  border:1px solid #dfe8dc;border-radius:11px;background:#fff
+}
+#main:has(#posSearch) #posChequeFields{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  margin:12px 0;padding:13px;border:1px solid #e8e5d9;border-radius:13px;background:#fffaf0
+}
+#main:has(#posSearch) #posChequeFields[hidden]{display:none}
+#main:has(#posSearch) #posTotal{
+  margin:16px 0;padding:14px;border:1px solid #dce9d8;border-radius:13px;
+  background:#f3f8f0;color:#304936;font-size:19px;font-variant-numeric:tabular-nums
+}
+#main:has(#posSearch) #posSubmit{width:100%;min-height:48px;font-weight:850}
+#main:has(#posSearch) #posMessage,
+#main:has(#posSearch) #posInvoiceResult{margin-top:12px;line-height:1.9;overflow-wrap:anywhere}
+#main:has(#posSearch) #posInvoiceResult .sheet{
+  max-width:760px;margin:12px auto;padding:clamp(14px,2vw,22px);border:1px solid #e5ece2;
+  border-radius:14px;background:#fff;box-shadow:0 6px 18px rgba(45,68,45,.04)
+}
+#main:has(#inventoryCountCreateForm) #inventoryCountCreateForm{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:11px;
+  padding:14px;border:1px solid #e7ede4;border-radius:13px;background:#f8faf6
+}
+#main:has(#inventoryCountCreateForm) #inventoryCountCreateForm .field{display:grid;gap:7px;min-width:0}
+#main:has(#inventoryCountCreateForm) #inventoryCountCreateForm input,
+#main:has(#inventoryCountCreateForm) #inventoryCountSearch{
+  width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #dfe8dc;border-radius:11px;background:#fff
+}
+#main:has(#inventoryCountCreateForm) [data-select-count]{
+  min-height:41px;margin:5px;padding:9px 12px;border:1px solid #e1e9dd;border-radius:11px;
+  background:#f7faf4;color:#456149;white-space:normal
+}
+#main:has(#inventoryCountCreateForm) [data-select-count]:hover{border-color:#bfd5b9;background:#f0f7ed}
+#main:has(#inventoryCountCreateForm) .radin-summary-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0
+}
+#main:has(#inventoryCountCreateForm) .radin-summary-grid>div{
+  min-width:0;padding:12px;border:1px solid #e5ece2;border-radius:12px;background:#fff
+}
+#main:has(#inventoryCountCreateForm) .radin-summary-grid small{display:block;color:#718071;line-height:1.8}
+#main:has(#inventoryCountCreateForm) .radin-summary-grid strong{
+  display:block;margin-top:5px;color:#304936;font-size:17px;font-variant-numeric:tabular-nums
+}
+#main:has(#inventoryCountCreateForm) table{width:100%;border-collapse:separate;border-spacing:0}
+#main:has(#inventoryCountCreateForm) th{background:#f5f8f2;color:#536854;font-size:11px;white-space:nowrap}
+#main:has(#inventoryCountCreateForm) td,
+#main:has(#inventoryCountCreateForm) th{padding:10px 11px;border-bottom:1px solid #edf1ea;text-align:right}
+#main:has(#inventoryCountCreateForm) input[type="number"]{
+  width:100%;min-width:75px;min-height:39px;padding:7px;border:1px solid #dfe8dc;border-radius:9px;background:#fff
+}
+#main:has(#inventoryCountCreateForm) button:disabled{opacity:.5;cursor:not-allowed}
+#main:has(.radin-label-designer) .radin-label-controls{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px
+}
+#main:has(.radin-label-designer) .radin-label-controls>div{display:grid;gap:7px;min-width:0}
+#main:has(.radin-label-designer) .radin-label-controls input,
+#main:has(.radin-label-designer) .radin-label-controls select{
+  width:100%;min-width:0;min-height:43px;padding:9px 11px;border:1px solid #dfe8dc;border-radius:10px;background:#fff
+}
+#main:has(.radin-label-designer) .radin-label-list-head,
+#main:has(.radin-label-designer) .radin-label-actions{
+  display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap
+}
+#main:has(.radin-label-designer) .radin-label-actions{justify-content:flex-start;margin-top:14px}
+#main:has(.radin-label-designer) .radin-label-actions button{min-height:41px}
+#main:has(.radin-label-designer) .radin-label-sheet{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;
+  min-height:120px;padding:14px;border:1px dashed #d8e3d3;border-radius:13px;background:#f9fbf7
+}
+#main:has(.radin-label-designer) .radin-print-label{
+  min-width:0;padding:10px;border:1px solid #dfe6da;border-radius:9px;background:#fff;
+  overflow-wrap:anywhere;box-shadow:0 3px 10px rgba(45,68,45,.035)
+}
+#main:has(.radin-label-designer) .radin-label-product{font-weight:850;line-height:1.7}
+#main:has(.radin-label-designer) .radin-barcode{max-width:100%;overflow:hidden}
+#main:has(.radin-label-designer) .radin-label-qr-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#main:has(.radin-label-designer) .radin-qr{flex:0 0 auto}
+#main:has(#radinStartScan) .radin-scanner-actions{display:flex;gap:9px;flex-wrap:wrap}
+#main:has(#radinStartScan) .radin-scanner-actions button{min-height:42px}
+#main:has(#radinStartScan) #radinScannerVideo{
+  display:block;width:100%;max-width:620px;max-height:390px;min-height:180px;margin:12px auto;
+  border:1px solid #dce7d8;border-radius:15px;background:#18251b;object-fit:contain
+}
+#main:has(#radinStartScan) #radinScannerStatus{
+  padding:10px 12px;border:1px solid #e5ece2;border-radius:11px;background:#f7faf4;line-height:1.9
+}
+#main:has(#radinStartScan) .radin-scanner-manual{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin:12px 0
+}
+#main:has(#radinStartScan) .radin-scanner-manual input{
+  width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #dfe8dc;border-radius:11px;background:#fff
+}
+#main:has(#radinStartScan) .radin-brand-qr-wrap{
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:16px;border:1px solid #e5ece2;
+  border-radius:14px;background:#f9fbf7
+}
+#main:has(#radinStartScan) #radinBrandQr{padding:10px;border-radius:10px;background:#fff}
+@media(max-width:620px){
+  #main:has(#posSearch) #posProducts,
+  #main:has(#posSearch) #posComboProducts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #main:has(#posSearch) #posChequeFields{grid-template-columns:minmax(0,1fr)}
+  #main:has(#posSearch) #posCart>.row{align-items:stretch}
+  #main:has(#posSearch) #posCart>.row button{flex:1 1 100%}
+  #main:has(#inventoryCountCreateForm) #inventoryCountCreateForm{grid-template-columns:minmax(0,1fr)}
+  #main:has(#inventoryCountCreateForm) #inventoryCountCreateForm button{width:100%}
+  #main:has(.radin-label-designer) .radin-label-actions button{flex:1 1 100%;width:100%}
+  #main:has(#radinStartScan) .radin-scanner-manual{grid-template-columns:minmax(0,1fr)}
+  #main:has(#radinStartScan) .radin-scanner-manual button{width:100%}
+}
+@media(max-width:380px){
+  #main:has(#posSearch) #posProducts,
+  #main:has(#posSearch) #posComboProducts{grid-template-columns:minmax(0,1fr)}
+}
+@media print{
+  #main:has(.radin-label-designer) .radin-label-sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;padding:0;border:0;background:#fff}
+  #main:has(.radin-label-designer) .radin-print-label{break-inside:avoid;box-shadow:none}
+}
