@@ -437,3 +437,24 @@ test("seller customer statements omit internal notes and cheque expense recovery
   assert.ok(route.includes('const { sourceId, sourceType, ...sellerSafeEntry } = item;'));
   assert.ok(route.includes('...(isSeller ? sellerSafeEntry : item)'));
 });
+
+
+test("club poll edits and votes share a PostgreSQL transaction lock", () => {
+  const adminStart = server.indexOf('app.patch("/admin/club/polls/:id"');
+  const adminEnd = server.indexOf('app.get("/admin/club/news"', adminStart);
+  const adminPoll = server.slice(adminStart, adminEnd);
+  const voteStart = routes.indexOf('router.post("/club/polls/:id/vote"');
+  const voteEnd = routes.indexOf("// Verified product reviews", voteStart);
+  const voteRoute = routes.slice(voteStart, voteEnd);
+  const lock = /pg_advisory_xact_lock\\(hashtext\\(\\$\\{req\\.params\\.id\\}\\), hashtext\\('radin-club-poll'\\)\\) IS NULL AS lock_result_is_null/;
+
+  assert.ok(adminStart >= 0 && adminEnd > adminStart);
+  assert.ok(voteStart >= 0 && voteEnd > voteStart);
+  assert.match(adminPoll, lock);
+  assert.match(voteRoute, lock);
+  assert.ok(adminPoll.indexOf("tx.clubPollVote.count") > adminPoll.indexOf("pg_advisory_xact_lock"));
+  assert.ok(adminPoll.indexOf("tx.clubPoll.update") > adminPoll.indexOf("tx.clubPollVote.count"));
+  assert.ok(voteRoute.indexOf("pg_advisory_xact_lock") < voteRoute.indexOf("tx.clubPoll.findFirst"));
+  assert.match(adminPoll, /isolationLevel:\\s*"Serializable"/);
+  assert.match(voteRoute, /isolationLevel:\\s*"Serializable"/);
+});
