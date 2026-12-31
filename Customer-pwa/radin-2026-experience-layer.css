@@ -135,3 +135,12 @@ main{width:min(1360px,100%)!important;max-width:1360px!important;padding-inline:
 .radin-products-showcase .product-category-open:hover{color:#47764a!important}
 .radin-products-showcase .product-category-open:hover span{transform:translateX(-3px);background:#dcebd8}
 .radin-products-showcase .product-category-open:focus-visible{outline:3px solid #8dbb86!important;outline-offset:4px;border-radius:7px}
+
+
+/* Clear, always predictable route back to the storefront root while browsing a category. */
+.category-navigation-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.category-home{min-height:42px;padding:9px 15px;border:1px solid #d9e5d5;border-radius:12px;background:#edf4e9;color:#3f6848;font:inherit;font-size:12px;font-weight:900;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.category-home:hover{background:#dfeedd;transform:translateY(-1px)}
+.category-home:focus-visible{outline:3px solid #8dbb86;outline-offset:3px}
+.category-home.hidden{display:none!important}
+@media(max-width:520px){.category-navigation-actions{width:100%;justify-content:stretch}.category-navigation-actions button{flex:1;min-width:0}}
