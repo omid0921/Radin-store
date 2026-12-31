@@ -4638,10 +4638,10 @@ app.get("/admin/cheques/follow-ups/tasks",
     const todayTasks = [];
 
     for (const row of rows) {
-      const { recordedById, ...safeRow } = row;
+      const { recordedById, completedById, ...safeRow } = row;
       const item = {
         ...safeRow,
-        ...(!isSeller ? { recordedById } : {}),
+        ...(!isSeller ? { recordedById, completedById } : {}),
         cheque: row.cheque ? (() => {
           const {
             note,
@@ -4698,10 +4698,10 @@ app.get("/admin/cheques/:id/follow-ups",
 
     const isSeller = req.staff?.role === "SELLER";
     res.json(rows.map(row => {
-      const { recordedById, ...safeRow } = row;
+      const { recordedById, completedById, ...safeRow } = row;
       return {
         ...safeRow,
-        ...(!isSeller ? { recordedById } : {}),
+        ...(!isSeller ? { recordedById, completedById } : {}),
         recordedBy: !isSeller && row.recordedBy
         ? { id: row.recordedBy.id, name: row.recordedBy.name }
         : null
@@ -4765,10 +4765,10 @@ app.post("/admin/cheques/:id/follow-ups",
     });
 
     const isSeller = req.staff?.role === "SELLER";
-    const { recordedById, ...safeRow } = row;
+    const { recordedById, completedById, ...safeRow } = row;
     res.status(201).json({
       ...safeRow,
-      ...(!isSeller ? { recordedById } : {}),
+      ...(!isSeller ? { recordedById, completedById } : {}),
       recordedBy: !isSeller && row.recordedBy
         ? { id: row.recordedBy.id, name: row.recordedBy.name }
         : null
