@@ -4423,8 +4423,10 @@ app.patch("/admin/cheques/follow-ups/:id/complete",
     });
 
     const isSeller = req.staff?.role === "SELLER";
+    const { completedById, ...safeRow } = row;
     res.json({
-      ...row,
+      ...safeRow,
+      ...(!isSeller ? { completedById } : {}),
       completedBy: !isSeller && row.completedBy
         ? { id: row.completedBy.id, name: row.completedBy.name }
         : null
@@ -4548,8 +4550,10 @@ app.get("/admin/cheques/follow-ups/tasks",
     const todayTasks = [];
 
     for (const row of rows) {
+      const { recordedById, ...safeRow } = row;
       const item = {
-        ...row,
+        ...safeRow,
+        ...(!isSeller ? { recordedById } : {}),
         cheque: row.cheque ? (() => {
           const {
             note,
@@ -4605,12 +4609,16 @@ app.get("/admin/cheques/:id/follow-ups",
     });
 
     const isSeller = req.staff?.role === "SELLER";
-    res.json(rows.map(row => ({
-      ...row,
-      recordedBy: !isSeller && row.recordedBy
+    res.json(rows.map(row => {
+      const { recordedById, ...safeRow } = row;
+      return {
+        ...safeRow,
+        ...(!isSeller ? { recordedById } : {}),
+        recordedBy: !isSeller && row.recordedBy
         ? { id: row.recordedBy.id, name: row.recordedBy.name }
         : null
-    })));
+      };
+    }));
   })
 );
 
