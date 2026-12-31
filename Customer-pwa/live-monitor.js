@@ -6,7 +6,7 @@
   const status=document.getElementById("radinMonitorStatus");
   const prev=document.getElementById("radinMonitorPrev");
   const next=document.getElementById("radinMonitorNext");
-  const api=String(window.RADIN_CONFIG?.API_BASE_URL||"").replace(/\\/+$/,"");
+  const api=String(window.RADIN_CONFIG?.API_BASE_URL||"").replace(/\/+$/,"");
   if(!root||!track||!dots||!api)return;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const safeUrl=v=>{try{const u=new URL(String(v||""),location.origin);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}};
