@@ -58,18 +58,25 @@ jobs:
           JS
 
       - name: Deploy isolated Cloudflare Pages preview
+        id: deploy-preview
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PREVIEW_BRANCH: pr-${{ github.event.pull_request.number }}-preview
         run: |
-          npx --yes wrangler@4 pages deploy Customer-pwa \
-            --project-name=radin-store \
-            --branch="$PREVIEW_BRANCH"
+          set -o pipefail
+          DEPLOY_OUTPUT="$(npx --yes wrangler@4 pages deploy Customer-pwa --project-name=radin-store --branch="$PREVIEW_BRANCH" 2>&1)"
+          echo "$DEPLOY_OUTPUT"
+          PREVIEW_URL="$(printf '%s' "$DEPLOY_OUTPUT" | grep -Eo 'https://[a-z0-9-]+\.radin-store\.pages\.dev' | head -n 1)"
+          if [ -z "$PREVIEW_URL" ]; then
+            echo "::error::Could not extract the unique Cloudflare Pages deployment URL."
+            exit 1
+          fi
+          echo "preview_url=$PREVIEW_URL" >> "$GITHUB_OUTPUT"
 
       - name: Verify preview assets
         env:
-          PREVIEW_URL: https://pr-${{ github.event.pull_request.number }}-preview.radin-store.pages.dev
+          PREVIEW_URL: ${{ steps.deploy-preview.outputs.preview_url }}
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
             if curl --silent --show-error --fail "$PREVIEW_URL/?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-index.html &&
