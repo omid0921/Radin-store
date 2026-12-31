@@ -118,12 +118,12 @@ test("service case controls and options endpoint match each staff role", () => {
 });
 
 test("every direct admin API route requires authentication and an explicit role policy", () => {
-  const routes = [...server.matchAll(/app\\.(?:get|post|put|patch|delete)\\(\\s*["'`]([^"'`]+)["'`]/g)]
+  const routes = [...server.matchAll(/app\.(?:get|post|put|patch|delete)\(\s*"([^"]+)"/g)]
     .filter(match => match[1].startsWith("/admin"));
   assert.ok(routes.length >= 150, "expected the full admin API surface to be covered");
   for (const route of routes) {
     const middleware = server.slice(route.index, route.index + 320);
     assert.match(middleware, /requireAuth/, "missing authentication on " + route[1]);
-    assert.match(middleware, /allowRoles\\(/, "missing role policy on " + route[1]);
+    assert.match(middleware, /allowRoles\(/, "missing role policy on " + route[1]);
   }
 });
