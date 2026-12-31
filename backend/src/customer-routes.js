@@ -458,13 +458,13 @@ router.post("/addresses", requireCustomerAuth, async (req, res, next) => {
       });
     }
 
-    const addressCount = await prisma.customerAddress.count({
-      where: { customerId: req.customer.id }
-    });
-
-    const makeDefault = body.isDefault === true || addressCount === 0;
-
     const address = await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${req.customer.id}), hashtext('radin-customer-addresses')) IS NULL AS lock_result_is_null`;
+      const addressCount = await tx.customerAddress.count({
+        where: { customerId: req.customer.id }
+      });
+      const makeDefault = body.isDefault === true || addressCount === 0;
+
       if (makeDefault) {
         await tx.customerAddress.updateMany({
           where: { customerId: req.customer.id },
@@ -520,6 +520,7 @@ router.put("/addresses/:id", requireCustomerAuth, async (req, res, next) => {
     }
 
     const address = await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${req.customer.id}), hashtext('radin-customer-addresses')) IS NULL AS lock_result_is_null`;
       const existing = await tx.customerAddress.findFirst({
         where: { id: req.params.id, customerId: req.customer.id }
       });
@@ -564,15 +565,13 @@ router.put("/addresses/:id", requireCustomerAuth, async (req, res, next) => {
 // Delete an address owned by the authenticated customer
 router.delete("/addresses/:id", requireCustomerAuth, async (req, res, next) => {
   try {
-    const address = await prisma.customerAddress.findFirst({
-      where: { id: req.params.id, customerId: req.customer.id }
-    });
+    const result = await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${req.customer.id}), hashtext('radin-customer-addresses')) IS NULL AS lock_result_is_null`;
+      const address = await tx.customerAddress.findFirst({
+        where: { id: req.params.id, customerId: req.customer.id }
+      });
+      if (!address) return { notFound: true };
 
-    if (!address) {
-      return res.status(404).json({ message: "آدرس پیدا نشد." });
-    }
-
-    await prisma.$transaction(async tx => {
       await tx.customerAddress.delete({
         where: { id: address.id }
       });
@@ -590,7 +589,12 @@ router.delete("/addresses/:id", requireCustomerAuth, async (req, res, next) => {
           });
         }
       }
+      return { notFound: false };
     });
+
+    if (result.notFound) {
+      return res.status(404).json({ message: "آدرس پیدا نشد." });
+    }
 
     return res.json({ message: "آدرس حذف شد." });
   } catch (error) {
