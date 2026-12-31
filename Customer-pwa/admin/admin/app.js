@@ -6756,6 +6756,8 @@ async function financePage() {
 async function suppliersManagementPage() {
   const root = document.getElementById("main");
   if (!root) return;
+  const canManageSupplierDocs=["OWNER","WAREHOUSE"].includes(currentStaff?.role);
+  const isOwner=currentStaff?.role==="OWNER";
 
   root.innerHTML = `
     <section class="radin-suppliers">
@@ -6768,7 +6770,7 @@ async function suppliersManagementPage() {
       </div>
 
       <div class="radin-supplier-grid">
-        <section class="radin-supplier-card">
+        <section class="radin-supplier-card" ${canManageSupplierDocs?"":"hidden"}>
           <h3>ثبت تأمین‌کننده جدید</h3>
           <form id="supplierCreateForm" class="radin-supplier-form">
             <input name="name" placeholder="نام تأمین‌کننده *" required>
@@ -6783,7 +6785,7 @@ async function suppliersManagementPage() {
           </form>
         </section>
 
-        <section class="radin-supplier-card">
+        <section class="radin-supplier-card" ${canManageSupplierDocs?"":"hidden"}>
           <h3>ساخت پیش‌نویس فاکتور خرید</h3>
           <form id="supplierInvoiceForm" class="radin-supplier-form">
             <select name="supplierId" id="supplierInvoiceSupplier" required>
@@ -6850,7 +6852,7 @@ async function suppliersManagementPage() {
     <button class="btn alt" type="button" id="supplierReturnsRefresh">به‌روزرسانی</button>
   </div>
 
-  <form id="supplierReturnForm" class="radin-supplier-form">
+  <form id="supplierReturnForm" class="radin-supplier-form" ${canManageSupplierDocs?"":"hidden"}>
     <h4 id="supplierReturnFormTitle">ثبت برگشت جدید</h4>
     <label>فاکتور خرید قطعی</label>
     <select id="supplierReturnInvoice" required>
@@ -7199,9 +7201,7 @@ const statementPanel = root.querySelector("#supplierStatementPanel");
             <td>${money(inv.totalAmount)} تومان</td>
             <td>${inv.status === "POSTED" ? "قطعی‌شده" : inv.status === "VOIDED" ? "باطل‌شده" : "پیش‌نویس"}</td>
             <td>
-              <button class="btn alt" data-view-supplier-invoice="${safe(inv.id)}">مشاهده</button> <button class="btn alt" data-edit-supplier-invoice="${safe(inv.id)}">ویرایش</button> ${inv.status === "DRAFT"
-                ? `<button class="btn" data-post-invoice="${safe(inv.id)}">قطعی‌کردن و ورود کالا</button>`
-                : ""}
+              <button class="btn alt" data-view-supplier-invoice="${safe(inv.id)}">مشاهده</button> ${canManageSupplierDocs ? `<button class="btn alt" data-edit-supplier-invoice="${safe(inv.id)}">ویرایش</button> ${inv.status === "DRAFT" ? `<button class="btn" data-post-invoice="${safe(inv.id)}">قطعی‌کردن و ورود کالا</button>` : ""}` : ""}
             </td>
           </tr>`).join("")}
         </tbody>
@@ -7344,12 +7344,12 @@ invoiceList.addEventListener("click", async event => {
           <tbody>${itemRows || "<tr><td colspan='10'>بدون کالا</td></tr>"}</tbody>
         </table></div>
         <p>${safe(invoice.note || "")}</p>
-        ${invoice.status === "DRAFT"
+        ${invoice.status === "DRAFT" && canManageSupplierDocs
           ? `<div class="radin-supplier-actions">
               <button class="btn alt" data-edit-supplier-invoice="${safe(invoice.id)}">ویرایش پیش‌نویس</button>
-              <button class="btn danger" data-void-supplier-invoice="${safe(invoice.id)}">ابطال پیش‌نویس</button>
+              ${isOwner ? `<button class="btn danger" data-void-supplier-invoice="${safe(invoice.id)}">ابطال پیش‌نویس</button>` : ""}
             </div>`
-          : "<p class='radin-supplier-hint'>این فاکتور قطعی یا باطل شده و قابل ویرایش نیست.</p>"}
+          : "<p class='radin-supplier-hint'>این فاکتور فقط در سطح دسترسی مجاز قابل ویرایش است.</p>"}
       `;
 
       supplierInvoiceDetailPanel.querySelector("#supplierPrintInvoice")
@@ -7634,7 +7634,7 @@ supplierList.addEventListener("click", async event => {
             <button class="btn alt" type="button" data-supplier-statement-page="${supplierStatementPage + 1}" ${!pagination.hasNext ? "disabled" : ""}>بعدی</button>
           </div>
         </div>
-        <form id="supplierPaymentForm" class="radin-supplier-form">
+        <form id="supplierPaymentForm" class="radin-supplier-form" ${isOwner?"":"hidden"}>
           <h4>ثبت پرداخت تأمین‌کننده</h4>
           <select name="invoiceId" required>
             <option value="">انتخاب فاکتور قطعی</option>
