@@ -500,7 +500,7 @@ function renderCategories(){
    img.closest('.category-icon')?.classList.add('category-photo-unavailable');
   },{once:true});
  });
- if(!items.length)host.innerHTML='<div class="category-empty">در این بخش زیر‌دسته دیگری ثبت نشده است.</div>';
+ if(!items.length)host.innerHTML='<div class="category-empty">این دسته زیر‌دسته دیگری ندارد؛ محصولات همین بخش را در پایین ببین.</div>';
 }
 function openCategory(id){
  state.categoryViewId=id||null;
