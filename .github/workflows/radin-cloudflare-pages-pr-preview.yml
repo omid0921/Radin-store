@@ -38,6 +38,7 @@ jobs:
       - name: Check live pulse and storefront JavaScript syntax
         run: |
           node --check Customer-pwa/live-monitor.js
+          node --check Customer-pwa/club-content.js
           node --check backend/src/customer-routes.js
           node --check backend/src/admin-staff-routes.js
           node --check backend/src/club-rss.js
