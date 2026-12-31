@@ -752,3 +752,30 @@ test("Radin live pulse rotates eligible real destinations on a configurable ten-
   assert.ok(styles.includes(".radin-pulse-dialog"));
   assert.ok(worker.includes("radin-customer-v169-static-club-image-fallback"));
 });
+
+test("live pulse product, basket, and club actions open their real destinations", () => {
+  const live = readFileSync(resolve(pwaRoot, "live-monitor.js"), "utf8");
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const detail = readFileSync(resolve(pwaRoot, "detail.js"), "utf8");
+  const club = readFileSync(resolve(pwaRoot, "club-content.js"), "utf8");
+
+  // Product cards open the actual product detail view, including product data
+  // when the product is not already present in the storefront's loaded list.
+  assert.match(live, /window\.RadinOpenProductDetail\(item\.product\?\.id\|\|item\.id\.slice\(8\),item\.product\)/);
+  assert.match(detail, /window\.RadinOpenProductDetail = \(id, productData\) => openProduct\(id, productData\)/);
+  assert.match(detail, /state\.products\.push\(productData\)/);
+
+  // Ready-basket details and the add-to-cart action must reach the same real
+  // basket/cart handlers used by the storefront product listing.
+  assert.match(live, /function openBasket\(id\)/);
+  assert.match(live, /data-pulse-add=/);
+  assert.match(live, /querySelector\('\[data-add-combo=/);
+  assert.match(app, /data-add-combo=/);
+  assert.match(app, /function addComboToCart\(id\)/);
+
+  // Both static and dynamic club content cards expose a working detail action.
+  assert.match(live, /window\.RadinOpenClubContent/);
+  assert.match(club, /data-open-radin-content/);
+  assert.match(club, /card\.querySelector\("\[data-open-radin-content\]"\)\.addEventListener\("click", open\)/);
+  assert.match(club, /card\.addEventListener\("keydown"/);
+});
