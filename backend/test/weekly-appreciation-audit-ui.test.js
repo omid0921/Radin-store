@@ -41,8 +41,10 @@ test("weekly moderation audit records cannot be detached by deleting content or 
 });
 
 test("weekly moderation audit is owner-only and is not exposed by public club content", () => {
-  assert.match(server, /app\\.get\\("\\/admin\\/club\\/content\\/:id\\/audit", requireAuth, allowRoles\\("OWNER"\\)/);
-  assert.doesNotMatch(server, /app\\.(?:post|put|patch|delete)\\("\\/admin\\/club\\/content\\/:id\\/audit/);
+  assert.ok(server.includes('app.get("/admin/club/content/:id/audit", requireAuth, allowRoles("OWNER")'));
+  for (const method of ["post", "put", "patch", "delete"]) {
+    assert.equal(server.includes(`app.${method}("/admin/club/content/:id/audit`), false);
+  }
   const publicStart = customerRoutes.indexOf('router.get("/club/content"');
   const publicEnd = customerRoutes.indexOf('router.get("/club/referrals/me"', publicStart);
   const publicRoute = customerRoutes.slice(publicStart, publicEnd);
