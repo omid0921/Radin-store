@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v158-club-discovery';
+const CACHE = 'radin-customer-v159-storefront-grid';
 const RUNTIME = 'radin-customer-runtime-v37';
 
 const CORE = [
@@ -8,11 +8,12 @@ const CORE = [
   './radin-photo-banners.css',
   './radin-visual-redesign.css',
   './radin-2026-photo-editorial.css',
-  './radin-2026-photo-editorial.css?v=158',
+  './radin-2026-photo-editorial.css?v=159',
   './radin-club-discovery.css?v=20261231-club-discovery-01',
   './radin-club-world.css?v=20261231-club-world-01',
+  './radin-2026-experience-layer.css?v=20261231-storefront-grid-01',
   './radin-club-world.js?v=20261231-club-world-01',
-  './radin-storefront-unified.css?v=20261231-radin-unified-01',
+  './radin-storefront-unified.css?v=20261231-radin-unified-02',
   './radin-homepage-journey.css',
   './radin-search-refinement.css',
   './radin-search-refinement.css?v=137',
