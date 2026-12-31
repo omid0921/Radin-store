@@ -37,5 +37,8 @@ test("admin staff workspace is owner-only and wired to the real API", () => {
   assert.match(admin, /currentStaff\?\.role!=="OWNER"/);
   assert.match(admin, /api\("\/admin\/staff"/);
   assert.match(admin, /data-staff-edit/);
+  assert.match(admin, /const tabAccess=/);
+  assert.match(admin, /canReadProducts=/);
+  assert.match(admin, /canReadOrders=/);
   assert.match(styles, /RADIN FLUENT — STAFF & ACCESS WORKSPACE/);
 });
