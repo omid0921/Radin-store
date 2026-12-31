@@ -11896,3 +11896,132 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
 @media(prefers-reduced-motion:reduce){
   .radin-mobile-nav-toggle,.radin-admin-nav-items>.btn{transition:none!important}
 }
+
+
+/* RADIN FLUENT — IDENTIFIERS, STOCKTAKE & COUNTER WORKSPACES */
+#main:has(#radinCodesSearch) .radin-supplier-head,
+#main:has(#radinCodesSearch) .radin-supplier-card,
+#main:has(#inventoryCountCreateForm)>.panel,
+#main:has(#posSearch)>.panel{
+  min-width:0;
+  border:1px solid #e4ebe3;
+  border-radius:20px;
+  box-shadow:0 8px 24px rgba(42,58,46,.045);
+}
+#main:has(#radinCodesSearch) .radin-supplier-head{
+  align-items:center;
+  gap:14px;
+  padding:clamp(15px,2.2vw,23px);
+  background:linear-gradient(120deg,#fffdf9,#f5f8f2);
+}
+#main:has(#radinCodesSearch) .radin-supplier-card{
+  padding:clamp(13px,2vw,20px);
+  margin-top:13px;
+  background:#fff;
+}
+#main:has(#radinCodesSearch) #radinCodesSearch,
+#main:has(#radinCodesSearch) #radinUnitsSearch{
+  width:100%;
+  min-height:45px;
+  margin:5px 0 12px;
+}
+#main:has(#radinCodesSearch) #radinUnitsHistory{
+  margin-top:15px;
+  padding-top:14px;
+  border-top:1px solid #e8eee7;
+}
+#main:has(#inventoryCountCreateForm) #inventoryCountCreateForm{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:end;
+  gap:12px;
+}
+#main:has(#inventoryCountCreateForm) #inventoryCountCreateForm .field{min-width:0}
+#main:has(#inventoryCountCreateForm) [data-select-count]{
+  margin:4px;
+  min-height:40px;
+  border-radius:11px;
+}
+#main:has(#inventoryCountCreateForm) #inventoryCountSearch{
+  width:100%;
+  min-height:44px;
+  margin:8px 0 12px;
+}
+#main:has(#inventoryCountCreateForm) .radin-summary-grid{
+  gap:10px;
+}
+#main:has(#inventoryCountCreateForm) .radin-summary-grid>div{
+  min-width:0;
+  padding:13px;
+  border:1px solid #e8eee7;
+  border-radius:13px;
+  background:#f8faf7;
+}
+#main:has(#inventoryCountCreateForm) table td,
+#main:has(#inventoryCountCreateForm) table th,
+#main:has(#radinCodesSearch) table td,
+#main:has(#radinCodesSearch) table th{
+  vertical-align:middle;
+}
+#main:has(#posSearch) #posSearch{
+  width:100%;
+  min-height:48px;
+  margin:8px 0 14px;
+}
+#main:has(#posSearch) #posProducts,
+#main:has(#posSearch) #posComboProducts{
+  gap:12px;
+}
+#main:has(#posSearch) #posCart{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+#main:has(#posSearch) #posMethod,
+#main:has(#posSearch) #posChequeFields input,
+#main:has(#posSearch) #posInvoiceNumber{
+  width:100%;
+  min-height:44px;
+  margin:5px 0;
+}
+#main:has(#posSearch) #posTotal{
+  padding:12px 14px;
+  border:1px solid #f0dfcf;
+  border-radius:13px;
+  background:#fff8f1;
+  color:#7b4b2d;
+}
+#main:has(#posSearch) #posSubmit{
+  min-height:48px;
+  width:100%;
+  font-weight:800;
+}
+#main:has(#posSearch) #posMessage,
+#main:has(#posSearch) #posInvoiceResult{
+  overflow-wrap:anywhere;
+}
+@media(max-width:680px){
+  #main:has(#inventoryCountCreateForm) #inventoryCountCreateForm{
+    grid-template-columns:minmax(0,1fr);
+  }
+  #main:has(#inventoryCountCreateForm) #inventoryCountCreateForm button,
+  #main:has(#posSearch) #posFindInvoice{
+    width:100%;
+  }
+  #main:has(#radinCodesSearch) .radin-supplier-head{
+    align-items:stretch;
+    flex-direction:column;
+  }
+  #main:has(#radinCodesSearch) .radin-supplier-head button{
+    width:100%;
+  }
+  #main:has(#posSearch) #posChequeFields{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:7px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #main:has(#radinCodesSearch) *,
+  #main:has(#inventoryCountCreateForm) *,
+  #main:has(#posSearch) *{scroll-behavior:auto!important;transition:none!important}
+}
