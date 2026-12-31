@@ -367,3 +367,16 @@ test("seller cheque expense details omit internal notes and staff audit metadata
   assert.match(route, /note: null, changedBy: null/);
   assert.match(route, /amount: item\.amount\.toString\(\)/);
 });
+
+
+test("seller customer statements omit internal notes and cheque expense recovery details", () => {
+  const start = server.indexOf('app.get("/admin/customers/:id/statement"');
+  const end = server.indexOf('\napp.', start + 1);
+  assert.notEqual(start, -1);
+  const route = server.slice(start, end === -1 ? server.length : end);
+  assert.match(route, /const isSeller = req\.staff\?\.role === "SELLER"/);
+  assert.match(route, /\.\.\.(isSeller \? \{\} : \{ note: item\.note \|\| null \}\)/);
+  assert.match(route, /chequeExpense: !isSeller && item\.chequeExpense \?/);
+  assert.match(route, /recoveredExpenses: isSeller \? \[\] :/);
+  assert.match(route, /\.\.\.(isSeller \? \{ sourceId: undefined \} : \{\}\)/);
+});
