@@ -13083,6 +13083,12 @@ const clubContentData = input => {
   if (data.status === "SCHEDULED" && (!data.scheduledAt || data.scheduledAt <= new Date())) {
     throw Object.assign(new Error("برای انتشار زمان‌بندی‌شده، تاریخ آینده انتخاب کنید."), { status: 400 });
   }
+  if (data.status === "SCHEDULED" && data.expiresAt && data.expiresAt <= data.scheduledAt) {
+    throw Object.assign(new Error("تاریخ انقضا باید بعد از زمان انتشار زمان‌بندی‌شده باشد."), { status: 400 });
+  }
+  if (data.status === "PUBLISHED" && data.expiresAt && data.expiresAt <= new Date()) {
+    throw Object.assign(new Error("تاریخ انقضای محتوای منتشرشده باید در آینده باشد."), { status: 400 });
+  }
   if (data.status === "PUBLISHED") {
     data.publishedAt = new Date();
     data.scheduledAt = null;
@@ -13949,14 +13955,19 @@ app.patch("/admin/club/content/:id", requireAuth, allowRoles("OWNER"), asyncRout
       }
     }
   }
+  const scheduled = Object.hasOwn(data, "scheduledAt") ? data.scheduledAt : current.scheduledAt;
+  const expires = Object.hasOwn(data, "expiresAt") ? data.expiresAt : current.expiresAt;
   if (merged.status === "SCHEDULED") {
-    const scheduled = Object.hasOwn(data, "scheduledAt")
-      ? data.scheduledAt
-      : current.scheduledAt;
-    if (!scheduled || new Date(scheduled) <= new Date()) {
+    if (!scheduled || scheduled <= new Date()) {
       throw Object.assign(new Error("برای زمان‌بندی، تاریخ آینده انتخاب کنید."), { status: 400 });
     }
+    if (expires && expires <= scheduled) {
+      throw Object.assign(new Error("تاریخ انقضا باید بعد از زمان انتشار زمان‌بندی‌شده باشد."), { status: 400 });
+    }
     data.publishedAt = null;
+  }
+  if (merged.status === "PUBLISHED" && expires && expires <= new Date()) {
+    throw Object.assign(new Error("تاریخ انقضای محتوای منتشرشده باید در آینده باشد."), { status: 400 });
   }
   if (input.status === "PUBLISHED") {
     data.publishedAt = new Date();
@@ -13966,7 +13977,14 @@ app.patch("/admin/club/content/:id", requireAuth, allowRoles("OWNER"), asyncRout
     data.publishedAt = null;
     data.scheduledAt = null;
   }
-  const item = await prisma.clubContent.update({ where: { id: req.params.id }, data });
+  const changed = await prisma.clubContent.updateMany({
+    where: { id: req.params.id, updatedAt: current.updatedAt },
+    data
+  });
+  if (changed.count !== 1) {
+    throw Object.assign(new Error("این محتوا هم‌زمان تغییر کرده است؛ صفحه را تازه‌سازی و دوباره تلاش کنید."), { status: 409 });
+  }
+  const item = await prisma.clubContent.findUnique({ where: { id: req.params.id } });
   res.json({ message: "محتوا به‌روزرسانی شد.", item });
 }));
 
