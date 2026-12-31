@@ -2091,7 +2091,7 @@ async function serviceCasesPage(){
     </form>`:""}
 
     <h4>خلاصه مالی</h4>
-    <p>بهای تمام‌شده قطعات: ${svcMoney(summary.partsCost)}</p>
+    ${summary.partsCost != null ? `<p>بهای تمام‌شده قطعات: ${svcMoney(summary.partsCost)}</p>` : ""}
     <p>مبلغ قطعات برای مشتری: ${svcMoney(summary.partsCharge)}</p>
     <p>هزینه‌های قابل دریافت: ${svcMoney(summary.extraCharge)}</p>
     <strong>جمع قابل دریافت: ${svcMoney(summary.customerTotal)}</strong>
