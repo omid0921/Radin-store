@@ -48,18 +48,18 @@ test("service-worker core files all exist", () => {
 test("service-worker precaches the exact versioned stylesheet URLs used by the storefront", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const source = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=158'));
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=159'));
   assert.ok(html.includes('radin-search-refinement.css?v=137'));
-  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=158'"));
+  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=159'"));
   assert.ok(source.includes("'./radin-search-refinement.css?v=137'"));
 });
 
 test("versioned storefront styles are included in the offline shell cache", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const source = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=158'));
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=159'));
   assert.ok(html.includes('radin-search-refinement.css?v=137'));
-  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=158'"));
+  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=159'"));
   assert.ok(source.includes("'./radin-search-refinement.css?v=137'"));
 });
 
@@ -506,8 +506,8 @@ test("mobile action grid uses the consolidated header styles and cable photos fi
 test("consolidated editorial CSS retains accessible category shortcuts without the conflicting overlay", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=158'));
-  assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-experience-01'));
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=159'));
+  assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-experience-02'));
   assert.ok(editorial.includes('.product-category-open'));
   assert.ok(editorial.includes('.category-home'));
 });
@@ -530,7 +530,7 @@ test("homepage explains real customer-club benefits instead of presenting the cl
 test("final storefront styles load after search refinements so later CSS cannot silently override the visual release", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const search = html.indexOf('radin-search-refinement.css?v=137');
-  const editorial = html.indexOf('radin-2026-photo-editorial.css?v=158');
+  const editorial = html.indexOf('radin-2026-photo-editorial.css?v=159');
   const club = html.indexOf('radin-club-discovery.css?v=20261231-club-discovery-01');
   assert.ok(search >= 0 && editorial > search && club > editorial);
 });
@@ -577,9 +577,9 @@ test("production deploy verification matches the current PWA cache and editorial
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   const workflow = readFileSync(resolve(pwaRoot, "../.github/workflows/radin-cloudflare-pages-deploy.yml"), "utf8");
   assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
-  assert.ok(html.includes("radin-2026-photo-editorial.css?v=158"));
+  assert.ok(html.includes("radin-2026-photo-editorial.css?v=159"));
   assert.ok(workflow.includes('EXPECTED_CACHE="$(sed -n'));
-  assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=158"));
+  assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=159"));
   assert.ok(workflow.includes("x-content-type-options: *nosniff"));
   assert.ok(workflow.includes("referrer-policy: *strict-origin-when-cross-origin"));
   assert.ok(workflow.includes("permissions-policy:.*microphone="));
