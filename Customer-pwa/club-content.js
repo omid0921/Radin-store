@@ -274,7 +274,7 @@ function bindStaticContentCards(grid) {
     "چطور از باتری گوشی بهتر مراقبت کنیم؟": "گرمای زیاد مهم‌ترین دشمن سلامت باتری است. گوشی را در آفتاب یا محیط بسیار گرم رها نکن، هنگام داغ‌شدن به آن فشار نیاور و از شارژر و کابل سالم و سازگار استفاده کن. اگر شارژر یا کابل بیش از حد داغ می‌شود یا اتصال ناپایدار دارد، استفاده را متوقف و آن را بررسی کن.",
     "برای انتخاب هندزفری به چه نکاتی دقت کنیم؟": "برای تماس، کیفیت میکروفون و حذف نویز محیط مهم است؛ برای موسیقی، کیفیت صدا و راحتی قرارگیری را بسنج. نسخه اتصال، دوام باتری، کنترل‌های لمسی یا فیزیکی و سازگاری با گوشی را هم بررسی کن. اگر امکانش هست، اندازه سری و راحتی آن را قبل از خرید امتحان کن."
   };
-  grid.querySelectorAll(".club-content-card:not([data-radinDynamicContent])").forEach(card => {
+  grid.querySelectorAll(".club-content-card:not([data-radin-dynamic-content])").forEach(card => {
     if (card.dataset.radinStaticBound) return;
     card.dataset.radinStaticBound = "1";
     const title = card.querySelector("h3")?.textContent?.trim() || "راهنمای رادین";
@@ -319,7 +319,7 @@ function renderContent(items) {
   const grid = track || document.querySelector(".club-content-grid");
   if (!grid || !Array.isArray(items)) return;
   grid.querySelectorAll("[data-radin-dynamic-content]").forEach(x => x.remove());
-  if (items.length) grid.querySelectorAll(".club-content-card:not([data-radinDynamicContent])").forEach(x => x.remove());
+  if (items.length) grid.querySelectorAll(".club-content-card:not([data-radin-dynamic-content])").forEach(x => x.remove());
   else bindStaticContentCards(grid);
 
   items.forEach(item => {
