@@ -85,3 +85,14 @@ test("order-manager and seller workspaces do not expose owner-only mutations", (
   assert.match(server, /app\.post\("\/admin\/cash-ledger\/transfers",[\s\S]{0,100}allowRoles\("OWNER"\)/);
   assert.match(server, /app\.post\("\/admin\/cash-ledger",[\s\S]{0,100}allowRoles\("OWNER", "ORDER_MANAGER"\)/);
 });
+
+
+test("supplier workspace separates owner, warehouse, and read-only order-manager controls", () => {
+  assert.match(admin, /const canManageSupplierDocs=\["OWNER","WAREHOUSE"\]/);
+  assert.match(admin, /supplierPaymentForm[^\n]*isOwner/);
+  assert.match(admin, /if \(isOwner && \(!item\.chequeNumber/);
+  assert.match(admin, /canManageSupplierDocs \? `<button class="btn alt" data-return-edit/);
+  assert.match(admin, /isOwner \? `<button class="btn alt" data-return-void/);
+  assert.match(server, /app\.post\("\/admin\/supplier-invoices\/:id\/payments",[\s\S]{0,100}allowRoles\("OWNER"\)/);
+  assert.match(server, /app\.patch\("\/admin\/supplier-payments\/:paymentId\/cheque-status",[\s\S]{0,100}allowRoles\("OWNER"\)/);
+});
