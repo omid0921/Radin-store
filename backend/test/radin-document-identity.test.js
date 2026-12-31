@@ -42,3 +42,30 @@ test("online and POS invoices include the same fixed brand QR, store seal and si
   assert.match(admin, /QR این سند فقط به وب‌سایت رادین هدایت می‌شود/);
   assert.match(admin, /radinBrandQrDataUrl\(\)/);
 });
+
+
+test("admin exposes working brand QR download and print controls without product QR issuance", () => {
+  const scannerStart = admin.indexOf("async function radinScannerPage()");
+  const scannerEnd = admin.indexOf("// ================= END RADIN SCANNER", scannerStart);
+  const scanner = admin.slice(scannerStart, scannerEnd);
+  assert.notEqual(scannerStart, -1);
+  assert.match(scanner, /id="radinBrandQrDownload"/);
+  assert.match(scanner, /id="radinBrandQrPrint"/);
+  assert.match(scanner, /radin-brand-qr\.png/);
+  assert.match(scanner, /window\.print\(\)/);
+  assert.match(scanner, /const brandUrl = "https:\/\/radin-store\.pages\.dev\/";/);
+  assert.match(admin, /radinScannerTab:\["OWNER","WAREHOUSE"\]/);
+});
+
+test("owner role retains access to every registered admin navigation section", () => {
+  const accessStart = admin.indexOf("const tabAccess=");
+  const accessEnd = admin.indexOf("Object.entries(tabAccess)", accessStart);
+  const access = admin.slice(accessStart, accessEnd);
+  assert.notEqual(accessStart, -1);
+  assert.match(access, /homeTab:\["OWNER"/);
+  const roleLists = [...access.matchAll(/:\[([^\]]+)\]/g)];
+  assert.ok(roleLists.length >= 30, "expected the full admin navigation permission map");
+  for (const match of roleLists) {
+    assert.match(match[1], /"OWNER"/, "OWNER missing from one admin section: " + match[0]);
+  }
+});
