@@ -225,7 +225,7 @@ test("service-case summary never exposes internal part cost to sellers", async (
     "utf8"
   );
   const start = server.indexOf('app.get("/admin/service-cases/:id/summary"');
-  const end = server.indexOf("\\napp.", start + 1);
+  const end = server.indexOf("\napp.", start + 1);
   const summaryRoute = server.slice(start, end === -1 ? server.length : end);
 
   assert.notEqual(start, -1);
