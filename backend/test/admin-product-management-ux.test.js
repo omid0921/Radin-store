@@ -72,23 +72,23 @@ test("admin list text uses stronger contrast and product rows have clear visual 
 test("variant editor cannot bypass the stock movement ledger", async () => {
   const server = await read("backend/src/server.js");
   const start = server.indexOf('app.patch("/admin/variants/:id"');
-  const end = server.indexOf('\\n// تخصیص اتمی تعداد', start);
+  const end = server.indexOf("// تخصیص اتمی تعداد", start);
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
   const route = server.slice(start, end);
-  assert.match(route, /variantSchema\\.omit\\(\\{ stockQuantity: true \\}\\)\\.partial\\(\\)/);
-  assert.match(route, /\\.strict\\(\\)/);
-  assert.doesNotMatch(route, /data\\.stockQuantity/);
+  assert.ok(route.includes("variantSchema.omit({ stockQuantity: true }).partial()"));
+  assert.ok(route.includes(".strict()"));
+  assert.equal(route.includes("data.stockQuantity"), false);
 });
 
 test("absolute stock adjustments use an optimistic concurrency guard", async () => {
   const server = await read("backend/src/server.js");
   const start = server.indexOf('app.post("/admin/variants/:id/stock-movements"');
-  const end = server.indexOf('\\n// گزارش ارزش موجودی', start);
+  const end = server.indexOf("// گزارش ارزش موجودی", start);
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
   const route = server.slice(start, end);
-  assert.match(route, /where: \\{ id: variant\\.id, stockQuantity: variant\\.stockQuantity \\}/);
-  assert.match(route, /if \\(changed\\.count !== 1\\)/);
-  assert.match(route, /status: 409/);
+  assert.ok(route.includes("where: { id: variant.id, stockQuantity: variant.stockQuantity }"));
+  assert.ok(route.includes("if (changed.count !== 1)"));
+  assert.ok(route.includes("status: 409"));
 });
