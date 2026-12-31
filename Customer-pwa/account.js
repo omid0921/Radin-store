@@ -329,6 +329,30 @@
           }
         });
 
+        if (Array.isArray(order.customerReturns) && order.customerReturns.length) {
+          const returnHeading = document.createElement('strong');
+          returnHeading.textContent = 'پیگیری مرجوعی‌های این سفارش';
+          card.append(returnHeading);
+          const returnStatusLabels = { REQUESTED: 'درخواست ثبت شده و در انتظار بررسی', RECEIVED: 'کالا دریافت شده', INSPECTING: 'در حال بررسی کالا', REVIEWED: 'بررسی انجام شده؛ نتیجه در پرونده ثبت شده', COMPLETED: 'پرونده تکمیل شده', REJECTED: 'درخواست پذیرفته نشده', CANCELLED: 'پرونده لغو شده' };
+          const decisionLabels = { REFUND: 'بازپرداخت', STORE_CREDIT: 'اعتبار خرید', EXCHANGE: 'تعویض کالا', NO_REFUND: 'بدون بازپرداخت' };
+          order.customerReturns.forEach(returnCase => {
+            const panel = document.createElement('section');
+            panel.className = 'account-order-return';
+            const title = document.createElement('p');
+            title.textContent = 'پرونده ' + returnCase.returnNumber + ' · ' + (returnStatusLabels[returnCase.status] || 'وضعیت ثبت‌شده');
+            panel.append(title);
+            const reason = document.createElement('p');
+            reason.textContent = 'علت ثبت‌شده: ' + (returnCase.reason || 'ثبت نشده');
+            panel.append(reason);
+            if (returnCase.decision) { const decision = document.createElement('p'); decision.textContent = 'نتیجه بررسی: ' + (decisionLabels[returnCase.decision] || 'ثبت‌شده'); panel.append(decision); }
+            if (Number(returnCase.refundAmount) > 0) { const refund = document.createElement('p'); refund.textContent = 'مبلغ بازپرداخت ثبت‌شده: ' + window.RadinLocale.formatMoney(returnCase.refundAmount); panel.append(refund); }
+            if (Number(returnCase.storeCreditAmount) > 0) { const credit = document.createElement('p'); credit.textContent = 'اعتبار خرید ثبت‌شده: ' + window.RadinLocale.formatMoney(returnCase.storeCreditAmount); panel.append(credit); }
+            if (returnCase.note) { const note = document.createElement('p'); note.textContent = 'توضیحات پرونده: ' + returnCase.note; panel.append(note); }
+            (returnCase.items || []).forEach(item => { const line = document.createElement('p'); line.textContent = 'کالای مرتبط: ' + item.productTitle + (item.variantTitle ? ' · ' + item.variantTitle : '') + ' · تعداد ' + item.quantity; panel.append(line); });
+            card.append(panel);
+          });
+        }
+
         list.append(card);
       });
 
