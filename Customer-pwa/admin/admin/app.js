@@ -2590,6 +2590,31 @@ async function customerReturnsPage(){
  await refresh();
 }
 
+let radinBrandQrLoadPromise = null;
+async function radinBrandQrDataUrl() {
+  if (typeof QRCode !== "function") {
+    if (!radinBrandQrLoadPromise) {
+      radinBrandQrLoadPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js";
+        script.async = true;
+        script.dataset.radinBrandQr = "true";
+        script.onload = () => typeof QRCode === "function" ? resolve() : reject(new Error("کتابخانه QR در دسترس نیست."));
+        script.onerror = () => reject(new Error("بارگذاری QR برند ناموفق بود."));
+        document.head.appendChild(script);
+      });
+    }
+    await radinBrandQrLoadPromise;
+  }
+  const holder = document.createElement("div");
+  new QRCode(holder, {text:"https://radin-store.pages.dev/",width:180,height:180,colorDark:"#24211e",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+  const canvas = holder.querySelector("canvas");
+  if (canvas) return canvas.toDataURL("image/png");
+  const image = holder.querySelector("img");
+  if (image?.src) return image.src;
+  throw new Error("تصویر QR برند ساخته نشد.");
+}
+
 async function ordersPage(page=1){
  page=Number.isSafeInteger(page)&&page>0?page:1;
  const main=document.getElementById("main");
@@ -2809,76 +2834,45 @@ async function ordersPage(page=1){
    </nav>`;
   host.querySelector("#orders-prev")?.addEventListener("click",()=>ordersPage(page-1));
   host.querySelector("#orders-next")?.addEventListener("click",()=>ordersPage(page+1));
-  function printOrderInvoice(order) {
+  async function printOrderInvoice(order) {
    const w = window.open("", "_blank");
-   if (!w) {
-     alert("مرورگر اجازه بازشدن پنجره چاپ را نداد.");
-     return;
-   }
-
-   const dateText = value => value
-     ? new Date(value).toLocaleDateString("fa-IR")
-     : "ثبت نشده";
-
+   if (!w) { alert("مرورگر اجازه بازشدن پنجره چاپ را نداد."); return; }
+   let brandQr;
+   try { brandQr = await radinBrandQrDataUrl(); }
+   catch (error) { w.close(); alert(error.message || "ساخت QR رسمی رادین ناموفق بود."); return; }
+   const dateText = value => value ? new Date(value).toLocaleDateString("fa-IR") : "ثبت نشده";
    const rows = (order.items || []).map((it, i) => {
      const warranty = it.warrantyEnabled
-       ? `دارای ضمانت - ${quantity(it.warrantyMonths || 0)} ماه<br>
-          شروع: ${it.warrantyStartAt ? dateText(it.warrantyStartAt) : "پس از تحویل فعال می‌شود"}<br>
-          پایان: ${it.warrantyEndAt ? dateText(it.warrantyEndAt) : "پس از فعال‌سازی مشخص می‌شود"}<br>
-          شرایط: ${esc(it.warrantyTerms || "طبق شرایط ضمانت رادین")}`
+       ? `دارای ضمانت - ${quantity(it.warrantyMonths || 0)} ماه<br>شروع: ${it.warrantyStartAt ? dateText(it.warrantyStartAt) : "پس از تحویل فعال می‌شود"}<br>پایان: ${it.warrantyEndAt ? dateText(it.warrantyEndAt) : "پس از فعال‌سازی مشخص می‌شود"}<br>شرایط: ${esc(it.warrantyTerms || "طبق شرایط ضمانت رادین")}`
        : "فاقد ضمانت";
-
-     return `<tr>
-       <td>${quantity(i + 1)}</td>
-       <td>${esc(it.productTitle || "کالا")}<br>${esc(it.variantTitle || "—")}</td>
-       <td>${quantity(it.quantity)}</td>
-       <td>${money(it.unitPrice)}</td>
-       <td>${money(it.lineTotal)}</td>
-       <td>${warranty}</td>
-     </tr>`;
+     return `<tr><td>${quantity(i + 1)}</td><td>${esc(it.productTitle || "کالا")}<br>${esc(it.variantTitle || "—")}</td><td>${quantity(it.quantity)}</td><td>${money(it.unitPrice)}</td><td>${money(it.lineTotal)}</td><td>${warranty}</td></tr>`;
    }).join("");
-
-   w.document.write(`<!doctype html>
-   <html lang="fa" dir="rtl">
-   <head>
-   <meta charset="utf-8">
-   <title>فاکتور فروش رادین</title>
+   w.document.write(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>فاکتور فروش رادین</title>
    <style>
-   body{font-family:Tahoma,Arial;padding:24px;color:#222;line-height:2}
-   h2{text-align:center}
-   .sub{text-align:center;color:#777}
-   .info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
-   table{width:100%;border-collapse:collapse;margin-top:18px}
-   th,td{border:1px solid #bbb;padding:8px;text-align:right;vertical-align:top}
-   th{background:#f5eee4}
-   .total{font-size:18px;font-weight:bold;margin-top:20px}
-   .note{margin-top:24px;border-top:1px solid #ddd;padding-top:12px}
-   @media print{body{padding:8px}}
-   </style>
-   </head>
-   <body>
-   <h2>فروشگاه رادین</h2>
-   <div class="sub">انتخاب هوشمندانه، خرید مطمئن</div>
-   <h3 style="text-align:center">فاکتور فروش / سفارش</h3>
-   <div class="info">
-   <div>شماره سفارش: ${esc(order.orderNumber || order.id)}</div>
-   <div>تاریخ ثبت: ${dateText(order.createdAt)}</div>
-   <div>نام مشتری: ${esc(order.customerName || "—")}</div>
-   <div>شماره همراه: ${esc(order.mobile || "—")}</div>
-   <div>وضعیت سفارش: ${esc(order.status || "—")}</div>
-   <div>وضعیت پرداخت: ${esc(order.paymentStatus || "—")}</div>
-   </div>
-   <table>
-   <thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th>
-   <th>قیمت واحد</th><th>جمع</th><th>ضمانت</th></tr></thead>
-   <tbody>${rows || '<tr><td colspan="6">اقلامی ثبت نشده است.</td></tr>'}</tbody>
-   </table>
+   body{font-family:Tahoma,Arial;padding:24px;color:#222;line-height:2}h2{text-align:center}.sub{text-align:center;color:#777}
+   .info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}table{width:100%;border-collapse:collapse;margin-top:18px}
+   th,td{border:1px solid #bbb;padding:8px;text-align:right;vertical-align:top}th{background:#f5eee4}
+   .total{font-size:18px;font-weight:bold;margin-top:20px}.note{margin-top:24px;border-top:1px solid #ddd;padding-top:12px}
+   .identity{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:14px;margin-top:24px;padding:14px;border:1px solid #e5d8c9;border-radius:12px}
+   .seal,.signature,.brand-qr{text-align:center}.seal{color:#a85b2b}.seal svg{width:108px;height:108px;display:block;margin:auto}
+   .sign-line{display:block;border-bottom:1px solid #555;height:44px;margin:8px}.brand-qr img{width:90px;height:90px;object-fit:contain}
+   .identity small{display:block;color:#777;font-size:10px;line-height:1.8}.identity-note{font-size:10px;color:#777;text-align:center;margin-top:7px}
+   @media print{body{padding:8px}.identity{break-inside:avoid}}
+   </style></head><body>
+   <h2>فروشگاه رادین</h2><div class="sub">انتخاب هوشمندانه، خرید مطمئن</div><h3 style="text-align:center">فاکتور فروش / سفارش</h3>
+   <div class="info"><div>شماره سفارش: ${esc(order.orderNumber || order.id)}</div><div>تاریخ ثبت: ${dateText(order.createdAt)}</div>
+   <div>نام مشتری: ${esc(order.customerName || "—")}</div><div>شماره همراه: ${esc(order.mobile || "—")}</div>
+   <div>وضعیت سفارش: ${esc(order.status || "—")}</div><div>وضعیت پرداخت: ${esc(order.paymentStatus || "—")}</div></div>
+   <table><thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th><th>ضمانت</th></tr></thead>
+   <tbody>${rows || '<tr><td colspan="6">اقلامی ثبت نشده است.</td></tr>'}</tbody></table>
    <div class="total">مبلغ کل سفارش: ${money(order.totalAmount)} تومان</div>
-   <div class="note">
-   <strong>توضیحات:</strong> ${esc(order.notes || "—")}<br>
-   تاریخ شروع ضمانت، در صورت داشتن ضمانت، مطابق زمان تحویل سفارش محاسبه می‌شود.
-   </div>
-   <script>window.onload=()=>window.print();<\/script>
+   <div class="note"><strong>توضیحات:</strong> ${esc(order.notes || "—")}<br>تاریخ شروع ضمانت، در صورت داشتن ضمانت، مطابق زمان تحویل سفارش محاسبه می‌شود.</div>
+   <section class="identity">
+     <div class="seal"><svg viewBox="0 0 160 160" role="img" aria-label="مهر اختصاصی رادین"><circle cx="80" cy="80" r="70" fill="none" stroke="#a85b2b" stroke-width="3"/><circle cx="80" cy="80" r="61" fill="none" stroke="#a85b2b" stroke-width="1.5" stroke-dasharray="3 3"/><text x="80" y="69" text-anchor="middle" font-size="27" font-weight="bold" fill="#a85b2b">رادین</text><path d="M42 82H118" stroke="#a85b2b" stroke-width="1.5"/><text x="80" y="101" text-anchor="middle" font-size="10" fill="#a85b2b">انتخاب هوشمندانه</text><text x="80" y="115" text-anchor="middle" font-size="10" fill="#a85b2b">خرید مطمئن</text></svg><small>مهر اختصاصی فروشگاه</small></div>
+     <div class="signature"><strong>امضای مسئول مجاز فروش</strong><span class="sign-line"></span><small>محل تأیید صادرکننده فاکتور</small></div>
+     <div class="brand-qr"><img src="${brandQr}" alt="QR وب‌سایت رسمی رادین"><small>ورود به وب‌سایت رسمی رادین</small></div>
+   </section>
+   <div class="identity-note">QR این سند فقط به وب‌سایت رادین هدایت می‌شود؛ مهر گرافیکی به‌تنهایی امضای الکترونیکی معتبر قانونی محسوب نمی‌شود.</div>
    </body></html>`);
    w.document.close();
   }
@@ -2932,7 +2926,7 @@ async function ordersPage(page=1){
    const printBtn = event.target.closest("[data-order-print]");
    if (printBtn) {
      const order = a.find(item => item.id === printBtn.dataset.orderPrint);
-     if (order) printOrderInvoice(order);
+     if (order) void printOrderInvoice(order);
      return;
    }
 
@@ -8359,7 +8353,7 @@ async function radinCodesPage() {
       <div class="radin-supplier-head">
         <div>
           <h2>مرکز شناسه و کدهای رادین</h2>
-          <p>مدیریت شناسه داخلی، بارکد و QR اختصاصی هر تنوع کالا</p>
+          <p>مدیریت شناسه داخلی و یک بارکد CODE128 برای هر تنوع کالا</p>
         </div>
         <button class="btn alt" id="radinCodesRefresh">به‌روزرسانی</button>
       </div>
@@ -8379,7 +8373,7 @@ async function radinCodesPage() {
         <h3>راهنمای کدهای رادین</h3>
         <p>شناسه RD برای شناسایی داخلی کالا استفاده می‌شود.</p>
         <p>بارکد کارخانه و SKU اصلی کالا حفظ می‌شوند و با شناسه رادین جایگزین نمی‌شوند.</p>
-        <p>QR اختصاصی هر تنوع، صفحه عمومی همان کالا را باز می‌کند.</p>
+        <p>روی کالا فقط یک بارکد داخلی CODE128 چاپ می‌شود؛ QR کالا نداریم. QR ثابت برند فقط روی اسناد فروش و رسیدها قرار می‌گیرد و به وب‌سایت رادین می‌رود.</p>
       </section>
     </section>
   `;
@@ -8522,7 +8516,6 @@ async function radinCodesPage() {
             <th>بارکد رادین</th>
             <th>بارکد کارخانه</th>
             <th>موجودی</th>
-            <th>QR</th>
             <th>عملیات</th>
           </tr>
         </thead>
@@ -8535,15 +8528,10 @@ async function radinCodesPage() {
               <td dir="ltr">${safe(item.factoryBarcode || item.factorySku || "—")}</td>
               <td>${Number(item.stockQuantity || 0).toLocaleString("fa-IR")}</td>
               <td>
-                ${item.qrUrl
-                  ? `<a href="${safe(item.qrUrl)}" target="_blank" rel="noopener">مشاهده صفحه QR</a>`
-                  : "تولید نشده"}
-              </td>
-              <td>
                 <button class="btn alt" data-show-units="${safe(item.variantId)}">دستگاه‌ها</button>
-                ${item.radinCode && item.radinBarcode && item.qrToken
+                ${item.radinCode && item.radinBarcode
                   ? `<button class="btn alt" data-copy-code="${safe(item.radinCode)}">کپی شناسه</button>`
-                  : `<button class="btn" data-generate-code="${safe(item.variantId)}">تولید کدها</button>`}
+                  : `<button class="btn" data-generate-code="${safe(item.variantId)}">تولید شناسه و بارکد</button>`}
               </td>
             </tr>
           `).join("")}
@@ -8581,7 +8569,7 @@ async function radinCodesPage() {
     }
 
     if (!generate) return;
-    if (!confirm("برای این تنوع کالا شناسه، بارکد و QR اختصاصی ساخته شود؟")) return;
+    if (!confirm("برای این تنوع کالا شناسه داخلی و بارکد CODE128 ساخته شود؟")) return;
 
     generate.disabled = true;
     try {
@@ -8589,7 +8577,7 @@ async function radinCodesPage() {
         method: "POST",
         body: JSON.stringify({})
       });
-      alert("کدهای اختصاصی رادین ساخته شدند.");
+      alert("شناسه داخلی و بارکد رادین ساخته شدند.");
       await load(search.value.trim(),radinCodesPage);
     } catch (error) {
       alert(error.message || "ساخت کدها انجام نشد.");
@@ -8780,18 +8768,14 @@ async function radinLabelDesignerPage() {
       return;
     }
 
-    status.textContent = "در حال آماده‌سازی بارکد و QR...";
+    status.textContent = "در حال آماده‌سازی بارکد داخلی...";
 
     try {
       await loadLibrary(
         "https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"
       );
-      await loadLibrary(
-        "https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"
-      );
-
-      if (typeof JsBarcode !== "function" || typeof QRCode !== "function") {
-        throw new Error("کتابخانه بارکد یا QR در دسترس نیست.");
+      if (typeof JsBarcode !== "function") {
+        throw new Error("کتابخانه بارکد در دسترس نیست.");
       }
 
       const chosen = products.filter(p => selected.has(p.variantId));
@@ -8812,9 +8796,7 @@ async function radinLabelDesignerPage() {
           <div class="radin-label-variant">${safe(p.variantName)}</div>
           <div class="radin-label-code" dir="ltr">${safe(p.radinCode)}</div>
           <svg class="radin-barcode"></svg>
-          <div class="radin-label-qr-row">
-            <div class="radin-qr"></div>
-            <div class="radin-label-details">
+          <div class="radin-label-details">
               ${priceMode === "yes"
                 ? `<strong>${Number(p.retailPrice || 0).toLocaleString("fa-IR")} تومان</strong>`
                 : ""}
@@ -8827,8 +8809,6 @@ async function radinLabelDesignerPage() {
       chosen.forEach((p, index) => {
         const label = sheet.querySelector(`[data-label-index="${index}"]`);
         const barcode = label.querySelector(".radin-barcode");
-        const qr = label.querySelector(".radin-qr");
-
         JsBarcode(barcode, p.radinBarcode, {
           format: "CODE128",
           lineColor: "#111111",
@@ -8839,17 +8819,6 @@ async function radinLabelDesignerPage() {
           margin: 2
         });
 
-        const qrUrl = p.qrUrl ||
-          ("https://radin-store.onrender.com/public/radin/" + p.qrToken);
-
-        new QRCode(qr, {
-          text: qrUrl,
-          width: 64,
-          height: 64,
-          colorDark: "#111111",
-          colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.M
-        });
       });
 
       status.textContent = chosen.length.toLocaleString("fa-IR") +
@@ -8865,7 +8834,7 @@ async function radinLabelDesignerPage() {
 
     const missing = products.filter(p =>
       selected.has(p.variantId) &&
-      (!p.radinCode || !p.radinBarcode || !p.qrToken)
+      (!p.radinCode || !p.radinBarcode)
     );
 
     if (!missing.length) {
@@ -8873,7 +8842,7 @@ async function radinLabelDesignerPage() {
     }
 
     if (!confirm("برای " + missing.length +
-      " تنوع کالا شناسه، بارکد و QR تولید شود؟")) return;
+      " تنوع کالا شناسه داخلی و بارکد CODE128 تولید شود؟")) return;
 
     let done = 0;
     for (const p of missing) {
@@ -8962,7 +8931,7 @@ async function radinScannerPage() {
         <video id="radinScannerVideo" playsinline muted></video>
         <p id="radinScannerStatus">دوربین را فعال کن یا کد را دستی وارد کن.</p>
         <div class="radin-scanner-manual">
-          <input id="radinManualCode" placeholder="شناسه RD، بارکد یا QR">
+          <input id="radinManualCode" placeholder="شناسه RD یا بارکد داخلی / کارخانه">
           <button class="btn alt" id="radinManualSearch">جست‌وجو</button>
         </div>
         <div id="radinScannerResult"></div>
@@ -8995,7 +8964,7 @@ async function radinScannerPage() {
       "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
     }[ch]));
 
-  const brandUrl = "https://radin-store.onrender.com/public/radin-brand";
+  const brandUrl = "https://radin-store.pages.dev/";
   let stream = null;
   let detector = null;
   let scanning = false;
@@ -9089,7 +9058,7 @@ async function radinScannerPage() {
     }
     try {
       const supported = await BarcodeDetector.getSupportedFormats();
-      const formats = ["qr_code","code_128","ean_13","ean_8","code_39","itf"]
+      const formats = ["code_128","ean_13","ean_8","code_39","itf"]
         .filter(format => supported.includes(format));
       detector = new BarcodeDetector({formats});
       stream = await navigator.mediaDevices.getUserMedia({
@@ -9801,10 +9770,13 @@ async function posPage() {
   let lastInvoice = null;
   let posPendingRequest = null;
 
-  function printPosInvoice(invoice) {
+  async function printPosInvoice(invoice) {
     if (!invoice) return;
     const w = window.open("", "_blank");
     if (!w) return alert("مرورگر اجازه بازشدن پنجره چاپ را نداد.");
+    let brandQr;
+    try { brandQr = await radinBrandQrDataUrl(); }
+    catch (error) { w.close(); return alert(error.message || "ساخت QR رسمی رادین ناموفق بود."); }
 
     const safe = v => escapeHtml(String(v ?? "—"));
     const dateText = v => v ? new Date(v).toLocaleString("fa-IR") : "—";
@@ -9862,6 +9834,9 @@ async function posPage() {
       .cheque,.note{margin-top:15px;padding:13px;border-radius:8px;background:#faf6f0}
       .cheque{border:1px dashed #d7a477}.note{text-align:center;border-right:4px solid #e87524}
       .note p{font-size:12px;margin:5px}.note strong{font-size:16px}
+      .identity{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:14px;margin-top:22px;padding:14px;border:1px solid #e8d9c8;border-radius:10px;text-align:center}
+      .seal svg{width:104px;height:104px}.seal small,.signature small,.brand-qr small{display:block;color:#887b70;font-size:10px}
+      .sign-line{display:block;height:42px;border-bottom:1px solid #555;margin:8px}.brand-qr img{width:88px;height:88px}.identity-note{font-size:10px;color:#887b70;text-align:center;margin-top:7px}
       footer{text-align:center;margin-top:18px;color:#806d5d;font-size:12px}
       footer b{color:#e87524;font-size:15px}
       @media print{body{padding:0}.sheet{border-radius:0}}
@@ -9885,6 +9860,12 @@ async function posPage() {
       <p>در باشگاه مشتریان رادین، خریدهای شما بی‌تأثیر نمی‌مانند.
       با ادامه خرید، تخفیف‌های وفاداری برایتان فعال می‌شود.</p>
       <p>شاید خرید بعدی شما، شروع یک مزیت ویژه باشد!</p></section>
+      <section class="identity">
+        <div class="seal"><svg viewBox="0 0 160 160" role="img" aria-label="مهر اختصاصی رادین"><circle cx="80" cy="80" r="70" fill="none" stroke="#a85b2b" stroke-width="3"/><circle cx="80" cy="80" r="61" fill="none" stroke="#a85b2b" stroke-width="1.5" stroke-dasharray="3 3"/><text x="80" y="69" text-anchor="middle" font-size="27" font-weight="bold" fill="#a85b2b">رادین</text><path d="M42 82H118" stroke="#a85b2b" stroke-width="1.5"/><text x="80" y="101" text-anchor="middle" font-size="10" fill="#a85b2b">انتخاب هوشمندانه</text><text x="80" y="115" text-anchor="middle" font-size="10" fill="#a85b2b">خرید مطمئن</text></svg><small>مهر اختصاصی فروشگاه</small></div>
+        <div class="signature"><b>امضای مسئول مجاز فروش</b><span class="sign-line"></span><small>محل تأیید صادرکننده فاکتور</small></div>
+        <div class="brand-qr"><img src="${brandQr}" alt="QR وب‌سایت رسمی رادین"><small>وب‌سایت رسمی رادین</small></div>
+      </section>
+      <div class="identity-note">QR این سند فقط به وب‌سایت رادین هدایت می‌شود؛ مهر گرافیکی به‌تنهایی امضای الکترونیکی معتبر قانونی محسوب نمی‌شود.</div>
       <footer><b>رادین؛ انتخاب هوشمندانه، خرید مطمئن</b>
       <div>ممنون که ما را برای خریدتان انتخاب کردید.</div></footer>
       </div><script>window.onload=()=>window.print();<\/script></body></html>`);
@@ -10047,7 +10028,7 @@ async function posPage() {
       message.innerHTML = "فاکتور " + escapeHtml(result.orderNumber) +
         " ثبت شد. مبلغ: " + moneyText(result.totalAmount) +
         ' <button type="button" class="btn" id="posPrintLast">چاپ فاکتور / ذخیره PDF</button>';
-      document.getElementById("posPrintLast").onclick = () => printPosInvoice(lastInvoice);
+      document.getElementById("posPrintLast").onclick = () => void printPosInvoice(lastInvoice);
     } catch (_) {
       message.textContent = "فروش ثبت شد؛ برای چاپ، شماره فاکتور را در بخش بازیابی جست‌وجو کن.";
     }
