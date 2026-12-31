@@ -636,7 +636,7 @@ router.get("/orders", requireCustomerAuth, async (req, res, next) => {
         customerReturns: {
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           select: {
-            id: true, returnNumber: true, status: true, reason: true, note: true,
+            id: true, returnNumber: true, status: true, reason: true,
             decision: true, refundAmount: true, storeCreditAmount: true,
             createdAt: true, completedAt: true,
             items: {
@@ -684,7 +684,7 @@ router.get("/orders", requireCustomerAuth, async (req, res, next) => {
       })),
       customerReturns: (order.customerReturns || []).map(row => ({
         id: row.id, returnNumber: row.returnNumber, status: row.status,
-        reason: row.reason, note: row.note, decision: row.decision,
+        reason: row.reason, decision: row.decision,
         refundAmount: String(row.refundAmount ?? 0),
         storeCreditAmount: String(row.storeCreditAmount ?? 0),
         createdAt: row.createdAt, completedAt: row.completedAt,
