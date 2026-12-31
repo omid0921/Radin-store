@@ -279,10 +279,11 @@ test("seller order responses omit sold device identifiers while other roles reta
 
   assert.notEqual(start, -1);
   assert.match(ordersRoute, /allowRoles\("OWNER", "SELLER", "ORDER_MANAGER"\)/);
-  assert.match(
-    ordersRoute,
-    /\.\.\.\(req\.staff\?\.role === "SELLER" \? \{ inventoryUnits: \[\] \} : \{\}\)/
-  );
+  assert.match(ordersRoute, /if \(isSeller\) \{[\s\S]*safeItem\.inventoryUnits = \[\]/);
+  for (const field of [
+    "supplierInvoiceItemId", "unitCostSnapshot", "totalCostSnapshot",
+    "customBasketDiscountAmount", "customBasketProfitShareBps"
+  ]) assert.ok(ordersRoute.includes('"'+field+'"'), "seller order items must omit "+field);
   assert.match(ordersRoute, /imei1:\s*true/);
   assert.match(ordersRoute, /imei2:\s*true/);
   assert.match(ordersRoute, /const safeOrder = \{ \.\.\.o \}/);
