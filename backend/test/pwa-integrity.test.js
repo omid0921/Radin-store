@@ -849,3 +849,18 @@ test("customer return tracking does not expose staff-only internal notes", () =>
   const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
   assert.doesNotMatch(account, /returnCase\.note/);
 });
+
+
+test("customer can submit a return-review intake tied to an order item without creating a formal return or refund", () => {
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  const routes = readFileSync(resolve(repoRoot, "backend/src/customer-routes.js"), "utf8");
+  assert.match(account, /account-order-return-request/);
+  assert.match(account, /\/club\/feedback\/mine/);
+  assert.match(account, /\/club\/feedback/);
+  assert.match(account, /شناسه سفارش:/);
+  assert.match(account, /تعداد درخواستی:/);
+  assert.match(account, /این ثبت به معنی تأیید مرجوعی یا بازپرداخت نیست/);
+  assert.match(routes, /router\.post\("\/club\/feedback", requireCustomerAuth/);
+  assert.match(routes, /data:\{customerId:req\.customer\.id,category,title,body,wantsPublic\}/);
+  assert.doesNotMatch(account, /customerReturn\.create|\/customer-returns/);
+});
