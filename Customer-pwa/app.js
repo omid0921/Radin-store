@@ -556,25 +556,24 @@ function renderProducts(){
 
  const productsHost=$('#products');
  const productsShowcase=productsHost.closest('.radin-products-showcase');
+ const hasQuery=Boolean(normalizeSearchText($('#search').value));
+ const showResults=Boolean(cat||hasQuery);
  productsHost.classList.toggle('category-products-grid',Boolean(cat));
- productsShowcase.hidden=!cat;
- if(cat){
-  // Show only products assigned to this exact category. Child categories stay as
-  // separate category tiles and are never flattened into one long product list.
+ productsShowcase.hidden=!showResults;
+ if(showResults){
+  // Search results are available from the homepage; category browsing stays scoped.
   list.sort((a,b)=>b._searchScore-a._searchScore);
   productsHost.innerHTML=list.length
    ?list.map(renderProductCard).join('')
-   :(getChildren(cat).length
+   :(cat&&getChildren(cat).length
      ?'<div class="radin-category-empty">برای دیدن کالاها، یکی از زیر‌دسته‌های بالا را انتخاب کن.</div>'
-     :'<div class="radin-category-empty">هنوز کالایی در این دسته ثبت نشده است.</div>');
-  const categoryName=getCategory(cat)?.name||'محصولات';
+     :'<div class="radin-category-empty">'+(hasQuery?'محصولی با این عبارت پیدا نشد؛ نام یا مدل دیگری را امتحان کن.':'هنوز کالایی در این دسته ثبت نشده است.')+'</div>');
+  const categoryName=getCategory(cat)?.name||'';
   const heading=productsShowcase.querySelector('.radin-products-heading h2');
   const subtitle=productsShowcase.querySelector('.radin-products-heading p');
-  if(heading)heading.textContent='محصولات '+categoryName;
-  if(subtitle)subtitle.textContent='فقط کالاهای همین دسته؛ برای انتخاب دقیق‌تر، رنگ و موجودی هر مدل را ببین.';
+  if(heading)heading.textContent=cat?'محصولات '+categoryName:'نتایج جست‌وجو';
+  if(subtitle)subtitle.textContent=cat?'فقط کالاهای همین دسته؛ برای انتخاب دقیق‌تر، رنگ و موجودی هر مدل را ببین.':'نتایج مرتبط با عبارت جست‌وجوی تو در ویترین رادین.';
  }else{
-  // The homepage is a visual storefront. Products appear only after a customer
-  // opens their own category page, instead of dumping dozens of cards below it.
   productsHost.innerHTML='';
  }
  productsHost.querySelectorAll('[data-product-category-open]').forEach(button=>{
@@ -966,7 +965,18 @@ $('#manageCheckoutAddresses').addEventListener('click',async()=>{
 });
 
 document.addEventListener('click',e=>{const customSelect=e.target.closest('[data-custom-select]');if(customSelect){const id=customSelect.dataset.customSelect;const exists=state.customBasketSelections.some(x=>x.variantId===id);if(exists)state.customBasketSelections=state.customBasketSelections.filter(x=>x.variantId!==id);else{const used=state.cart.flatMap(x=>x.type==='custom'?(x.items||[]).map(i=>i.variantId):x.type==='combo'?(state.comboBaskets.find(b=>b.id===x.basketId)?.items||[]).map(i=>i.variantId):[x.id]);if(used.includes(id)){setMessage('این کالا در سبد خرید دیگری قرار دارد. ابتدا آن را از سبد قبلی حذف کن.');return;}state.customBasketSelections.push({variantId:id,quantity:1});}renderProducts();renderCustomBasketBuilder();return;}const customInc=e.target.closest('[data-custom-inc]');if(customInc){const item=state.customBasketSelections.find(x=>x.variantId===customInc.dataset.customInc);if(item){const stock=getCartStock(item.variantId);if(item.quantity<Math.min(10,stock))item.quantity++;}renderCustomBasketBuilder();return;}const customDec=e.target.closest('[data-custom-dec]');if(customDec){const item=state.customBasketSelections.find(x=>x.variantId===customDec.dataset.customDec);if(item&&item.quantity>1)item.quantity--;renderCustomBasketBuilder();return;}const customRemove=e.target.closest('[data-custom-remove]');if(customRemove){state.customBasketSelections=state.customBasketSelections.filter(x=>x.variantId!==customRemove.dataset.customRemove);renderCustomBasketBuilder();renderProducts();return;}const customAdd=e.target.closest('[data-custom-add-cart]');if(customAdd){if(state.customBasketSelections.length<5)return;const used=state.cart.flatMap(x=>x.type==='custom'?(x.items||[]).map(i=>i.variantId):x.type==='combo'?(state.comboBaskets.find(b=>b.id===x.basketId)?.items||[]).map(i=>i.variantId):[x.id]);if(state.cart.some(x=>x.type==='custom')||state.customBasketSelections.some(i=>used.includes(i.variantId))){setMessage('سبد انتخابی با اقلام فعلی سبد خرید هم‌پوشانی دارد یا قبلاً ساخته شده است.');return;}const id='custom:'+Date.now().toString(36);state.cart.push({id,type:'custom',title:'سبد انتخابی مشتری',qty:1,items:state.customBasketSelections.map(x=>({...x}))});state.customBasketSelections=[];saveCart();renderCustomBasketBuilder();renderProducts();setMessage('سبد انتخابی به سبد خرید اضافه شد. تخفیف سود واقعی هنگام ثبت سفارش محاسبه می‌شود.');return;}const addCombo=e.target.closest('[data-add-combo]');if(addCombo)addComboToCart(addCombo.dataset.addCombo);const add=e.target.closest('[data-add]');if(add)addToCart(add.dataset.add);const inc=e.target.closest('[data-inc]');if(inc){const x=state.cart.find(i=>i.id===inc.dataset.inc);if(x&&x.type!=='custom'&&x.qty<getCartStock(x.id))x.qty++;saveCart();}const dec=e.target.closest('[data-dec]');if(dec){const x=state.cart.find(i=>i.id===dec.dataset.dec);if(x)x.qty--;state.cart=state.cart.filter(i=>i.qty>0);saveCart();}const remove=e.target.closest('[data-remove]');if(remove){state.cart=state.cart.filter(i=>i.id!==remove.dataset.remove);saveCart();}});
-$('#search').addEventListener('input',renderProducts);
+const searchResultsJump=$('#searchResultsJump');
+function scrollToSearchResults(){
+ const showcase=$('.radin-products-showcase');
+ if(!showcase||showcase.hidden)return;
+ showcase.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function updateSearchResultsJump(){
+ if(!searchResultsJump)return;
+ searchResultsJump.hidden=!Boolean(normalizeSearchText($('#search').value));
+}
+$('#search').addEventListener('input',()=>{renderProducts();updateSearchResultsJump();});
+if(searchResultsJump)searchResultsJump.addEventListener('click',scrollToSearchResults);
 
 const voiceSearchButton=$('#voiceSearch');
 if(voiceSearchButton){
@@ -995,7 +1005,10 @@ if(voiceSearchButton){
   if(!clean)return;
   searchInput.value=clean;
   searchInput.dispatchEvent(new Event('input',{bubbles:true}));
-  setVoiceState('listening',isFinal?'عبارت کامل شد؛ نتایج جست‌وجو به‌روز شد.':'در حال تشخیص گفتار و جست‌وجوی زنده…');
+  renderProducts();
+  updateSearchResultsJump();
+  setVoiceState('listening',isFinal?'عبارت کامل شد؛ نتایج پایین صفحه آماده است.':'در حال تشخیص گفتار و جست‌وجوی زنده…');
+  if(isFinal)requestAnimationFrame(()=>setTimeout(scrollToSearchResults,120));
  };
  if(!SpeechRecognition){
   voiceSearchButton.addEventListener('click',focusKeyboardVoice);
