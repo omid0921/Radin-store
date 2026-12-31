@@ -237,6 +237,27 @@ test("service-case summary never exposes internal part cost to sellers", async (
   assert.match(adminUi, /summary\.partsCost != null \? \`<p>بهای تمام‌شده قطعات:/);
 });
 
+test("seller service case responses omit internal costs, device serials, and staff identifiers", () => {
+  const listStart = server.indexOf('app.get("/admin/service-cases"');
+  const detailStart = server.indexOf('app.get("/admin/service-cases/:id"');
+  const summaryStart = server.indexOf('app.get("/admin/service-cases/:id/summary"');
+  const paymentStart = server.indexOf('app.post("/admin/service-cases/:id/payments"');
+  const listRoute = server.slice(listStart, detailStart);
+  const detailRoute = server.slice(detailStart, summaryStart);
+
+  assert.notEqual(listStart, -1);
+  assert.notEqual(detailStart, -1);
+  assert.match(listRoute, /req\.staff\?\.role === "SELLER"/);
+  assert.match(listRoute, /totalCost/);
+  assert.match(listRoute, /customerUnitPrice/);
+  assert.match(detailRoute, /req\.staff\?\.role === "SELLER"/);
+  assert.match(detailRoute, /events: item\.events\.map/);
+  assert.match(detailRoute, /serialNumber/);
+  assert.match(detailRoute, /actorId: undefined/);
+  assert.match(adminUi, /role!=="SELLER" && p\.totalCost!=null/);
+  assert.ok(paymentStart > summaryStart);
+});
+
 test("seller order responses omit sold device identifiers while other roles retain them", () => {
   const start = server.indexOf('app.get("/admin/orders"');
   const end = server.indexOf('\napp.post("/admin/orders/:id/payments"', start + 1);
