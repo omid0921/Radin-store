@@ -632,6 +632,20 @@ router.get("/orders", requireCustomerAuth, async (req, res, next) => {
             warrantyStartAt: true,
             warrantyEndAt: true
           }
+        },
+        customerReturns: {
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          select: {
+            id: true, returnNumber: true, status: true, reason: true, note: true,
+            decision: true, refundAmount: true, storeCreditAmount: true,
+            createdAt: true, completedAt: true,
+            items: {
+              select: {
+                quantity: true, lineTotal: true, reason: true,
+                orderItem: { select: { productTitle: true, variantTitle: true } }
+              }
+            }
+          }
         }
       }
     });
@@ -667,6 +681,18 @@ router.get("/orders", requireCustomerAuth, async (req, res, next) => {
         warrantyTerms: item.warrantyTerms ?? null,
         warrantyStartAt: item.warrantyStartAt,
         warrantyEndAt: item.warrantyEndAt
+      })),
+      customerReturns: (order.customerReturns || []).map(row => ({
+        id: row.id, returnNumber: row.returnNumber, status: row.status,
+        reason: row.reason, note: row.note, decision: row.decision,
+        refundAmount: String(row.refundAmount ?? 0),
+        storeCreditAmount: String(row.storeCreditAmount ?? 0),
+        createdAt: row.createdAt, completedAt: row.completedAt,
+        items: row.items.map(item => ({
+          productTitle: item.orderItem?.productTitle || "",
+          variantTitle: item.orderItem?.variantTitle || "",
+          quantity: item.quantity, lineTotal: String(item.lineTotal), reason: item.reason
+        }))
       }))
     }));
 
