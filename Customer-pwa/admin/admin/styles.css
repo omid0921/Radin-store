@@ -11617,3 +11617,76 @@ body:has(.radin-admin-shell) #app{isolation:isolate}
   #main:has(.radin-label-designer) .radin-label-sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;padding:0;border:0;background:#fff}
   #main:has(.radin-label-designer) .radin-print-label{break-inside:avoid;box-shadow:none}
 }
+
+
+/* RADIN FLUENT — AFTER-SALES SERVICE & WARRANTY DESK */
+#main:has(#svcList)>.panel,
+#main:has(#warrantyList)>.radin-suppliers{
+  min-width:0;padding:clamp(16px,2.2vw,24px);border:1px solid #e4ebe1;border-radius:20px;
+  background:linear-gradient(155deg,#fff,#fbfdf9);box-shadow:0 8px 25px rgba(45,68,45,.04)
+}
+#main:has(#svcList) #svcSearch,
+#main:has(#svcList) #svcStatus,
+#main:has(#warrantyList) #warrantySearch,
+#main:has(#warrantyList) #warrantyFilter{
+  width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #dfe8dc;
+  border-radius:11px;background:#fff
+}
+#main:has(#svcList) #svcList{display:grid;gap:10px;margin-top:14px;min-width:0}
+#main:has(#svcList) #svcList>article{
+  min-width:0!important;margin:0!important;padding:15px!important;border:1px solid #e5ece2!important;
+  border-radius:14px!important;background:#fff;box-shadow:0 4px 15px rgba(45,68,45,.035)
+}
+#main:has(#svcList) #svcList>article>div:first-child{align-items:center;flex-wrap:wrap;gap:10px}
+#main:has(#svcList) #svcList>article>div:first-child>span{
+  display:inline-flex;padding:5px 10px;border:1px solid #e3eadd;border-radius:99px;
+  background:#f4f8f1;color:#58705a;font-size:11px;font-weight:800
+}
+#main:has(#svcList) #svcList>article p{line-height:1.9;overflow-wrap:anywhere}
+#main:has(#svcList) #svcCreate,
+#main:has(#svcList) #svcDetail{min-width:0;margin-top:14px}
+#main:has(#svcList) #svcCreate>.panel,
+#main:has(#svcList) #svcDetail>.panel,
+#main:has(#svcList) #svcCreate>form,
+#main:has(#svcList) #svcDetail>form{
+  min-width:0;padding:15px;border:1px solid #e5ece2;border-radius:14px;background:#f9fbf7
+}
+#main:has(#svcList) .field{display:grid;gap:7px;min-width:0;color:#596b5b;font-size:12px;font-weight:750}
+#main:has(#svcList) .field input,
+#main:has(#svcList) .field select,
+#main:has(#svcList) .field textarea,
+#main:has(#svcList) #svcCreate input,
+#main:has(#svcList) #svcDetail input,
+#main:has(#svcList) #svcCreate select,
+#main:has(#svcList) #svcDetail select,
+#main:has(#svcList) #svcCreate textarea,
+#main:has(#svcList) #svcDetail textarea{
+  width:100%;min-width:0;min-height:42px;padding:9px 11px;border:1px solid #dfe8dc;border-radius:10px;background:#fff
+}
+#main:has(#svcList) textarea{min-height:82px;resize:vertical}
+#main:has(#svcList) #svcCreate button,
+#main:has(#svcList) #svcDetail button{min-height:40px}
+#main:has(#warrantyList) .radin-supplier-head{align-items:center;gap:12px;flex-wrap:wrap}
+#main:has(#warrantyList) .radin-supplier-head h2{margin:0;color:#2d4432;letter-spacing:-.02em}
+#main:has(#warrantyList) .radin-supplier-card{
+  min-width:0;padding:clamp(13px,2vw,18px);border:1px solid #e5ece2;border-radius:15px;
+  background:linear-gradient(150deg,#fff,#fbfdf9);box-shadow:0 4px 15px rgba(45,68,45,.03)
+}
+#main:has(#warrantyList) #warrantyAlerts{margin-bottom:12px}
+#main:has(#warrantyList) #warrantyAlerts .radin-supplier-table-wrap,
+#main:has(#warrantyList) #warrantyList .radin-supplier-table-wrap,
+#main:has(#warrantyList) #warrantyHistory .radin-supplier-table-wrap{
+  max-width:100%;overflow:auto;border:1px solid #e7ede4;border-radius:12px;background:#fff
+}
+#main:has(#warrantyList) table{width:100%;border-collapse:separate;border-spacing:0}
+#main:has(#warrantyList) th{background:#f5f8f2;color:#536854;font-size:11px;font-weight:800;white-space:nowrap}
+#main:has(#warrantyList) td,
+#main:has(#warrantyList) th{padding:10px 11px;border-bottom:1px solid #edf1ea;text-align:right}
+#main:has(#warrantyList) #warrantyList>p{color:#718071;line-height:1.9}
+#main:has(#warrantyList) #warrantyHistory{margin-top:14px}
+@media(max-width:620px){
+  #main:has(#svcList)>.panel,
+  #main:has(#warrantyList)>.radin-suppliers{padding:14px;border-radius:16px}
+  #main:has(#svcList) #svcList>article button{width:100%}
+  #main:has(#warrantyList) .radin-supplier-head button{width:100%}
+}
