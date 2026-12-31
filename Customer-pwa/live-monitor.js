@@ -58,7 +58,7 @@
   function render(plan){
     slides=plan;
     if(!settings.enabled||!slides.length){root.classList.add("hidden");status.textContent=settings.enabled?"محتوای تازهٔ واجد شرایط در دسترس نیست":"پخش خودکار غیرفعال است";stop();return;}
-    track.innerHTML=slides.map((x,i)=>'<div class="radin-monitor-slide" aria-hidden="'+(i!==0)+'"><article class="radin-pulse-card" data-kind="'+esc(x.kind)+'"><div class="radin-pulse-art">'+image(x.image,x.title)+'<span class="radin-pulse-art-label">'+label[x.kind]+'</span></div><div class="radin-pulse-copy"><span class="radin-pulse-kicker">RADIN · LIVE</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.summary)+'</p><div class="radin-pulse-prices">'+(x.oldPrice?'<del>'+money(x.oldPrice)+'</del>':"")+(x.price?'<strong>'+money(x.price)+'</strong>':"")+'</div>'+x.html+'</div></article></div>').join("");
+    track.innerHTML=slides.map((x,i)=>'<div class="radin-monitor-slide" aria-hidden="'+(i!==0)+'"><article class="radin-pulse-card" tabindex="0" role="link" aria-label="بازکردن '+esc(x.title)+'" data-kind="'+esc(x.kind)+'"><div class="radin-pulse-art">'+image(x.image,x.title)+'<span class="radin-pulse-art-label">'+label[x.kind]+'</span></div><div class="radin-pulse-copy"><span class="radin-pulse-kicker">RADIN · LIVE</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.summary)+'</p><div class="radin-pulse-prices">'+(x.oldPrice?'<del>'+money(x.oldPrice)+'</del>':"")+(x.price?'<strong>'+money(x.price)+'</strong>':"")+'</div>'+x.html+'</div></article></div>').join("");
     dots.innerHTML=slides.map((x,i)=>'<button type="button" data-pulse-dot="'+i+'" aria-label="نمایش '+esc(x.title)+'" '+(i===0?'aria-current="true"':'')+'></button>').join("");
     index=0;root.classList.remove("hidden");show(0);start();
   }
