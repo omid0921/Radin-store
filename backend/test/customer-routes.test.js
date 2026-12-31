@@ -545,3 +545,17 @@ test("customer address mutations share a per-customer lock before changing the d
   assert.ok(remove.indexOf("pg_advisory_xact_lock") < remove.indexOf("tx.customerAddress.findFirst"));
   assert.ok(remove.includes("if (result.notFound)"));
 });
+
+test("referral acceptance checks first-delivery eligibility and creates the referral in one serializable transaction", () => {
+  const start = routes.indexOf('router.post("/club/referrals/accept"');
+  const end = routes.indexOf("// موجودی امتیاز فعالیت", start);
+  assert.ok(start >= 0 && end > start);
+  const route = routes.slice(start, end);
+  assert.match(route, /prisma\.\$transaction\(async tx/);
+  assert.match(route, /isolationLevel:\s*"Serializable"/);
+  assert.match(route, /tx\.order\.count\(\{\s*where:\s*\{\s*customerId,\s*status:\s*"DELIVERED"/);
+  assert.match(route, /tx\.clubReferral\.create/);
+  assert.ok(route.indexOf("tx.order.count") < route.indexOf("tx.clubReferral.create"));
+  assert.match(route, /error\.code === "P2034"/);
+  assert.match(route, /error\.code === "P2002"/);
+});
