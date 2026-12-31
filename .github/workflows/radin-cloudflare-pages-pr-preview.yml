@@ -75,13 +75,21 @@ jobs:
             if curl --silent --show-error --fail "$PREVIEW_URL/?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-index.html &&
                curl --silent --show-error --fail "$PREVIEW_URL/app.js?v=20261231-category-pages-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-app.js &&
                curl --silent --show-error --fail "$PREVIEW_URL/radin-2026-photo-editorial.css?v=159&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-storefront.css &&
-               curl --silent --show-error --fail "$PREVIEW_URL/radin-smart-search.css?v=164-voice-search-results&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-smart-search.css &&\n             curl --silent --show-error --fail "$PREVIEW_URL/radin-live-pulse-autopilot.css?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-pulse.css &&\n             curl --silent --show-error --fail "$PREVIEW_URL/live-monitor.js?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-monitor.js &&
+               curl --silent --show-error --fail "$PREVIEW_URL/radin-smart-search.css?v=164-voice-search-results&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-smart-search.css &&
+               curl --silent --show-error --fail "$PREVIEW_URL/radin-live-pulse-autopilot.css?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-pulse.css &&
+               curl --silent --show-error --fail "$PREVIEW_URL/live-monitor.js?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-monitor.js &&
                curl --silent --show-error --fail "$PREVIEW_URL/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-sw.js &&
                curl --silent --show-error --fail "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
                curl --silent --show-error --fail "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
               if grep -Fq 'app.js?v=20261231-category-pages-02' /tmp/radin-preview-index.html &&
                  grep -Fq 'radin-2026-photo-editorial.css?v=159' /tmp/radin-preview-index.html &&
-                 grep -Fq 'id="categoryTiles"' /tmp/radin-preview-index.html &&\n             grep -Fq 'live-monitor.js?v=20261231-live-pulse-01' /tmp/radin-preview-index.html &&\n             grep -Fq 'radin-live-pulse-autopilot.css?v=20261231-live-pulse-01' /tmp/radin-preview-index.html &&\n             grep -Fq 'setInterval(()=>show(index+1)' /tmp/radin-preview-live-monitor.js &&\n             grep -Fq 'data-pulse-basket' /tmp/radin-preview-live-monitor.js &&\n             grep -Fq 'livePulseNewsPerDay' /tmp/radin-preview-admin.js &&\n             grep -Fq '.radin-pulse-card' /tmp/radin-preview-live-pulse.css &&
+                 grep -Fq 'id="categoryTiles"' /tmp/radin-preview-index.html &&
+                 grep -Fq 'live-monitor.js?v=20261231-live-pulse-01' /tmp/radin-preview-index.html &&
+                 grep -Fq 'radin-live-pulse-autopilot.css?v=20261231-live-pulse-01' /tmp/radin-preview-index.html &&
+                 grep -Fq 'setInterval(()=>show(index+1)' /tmp/radin-preview-live-monitor.js &&
+                 grep -Fq 'data-pulse-basket' /tmp/radin-preview-live-monitor.js &&
+                 grep -Fq 'livePulseNewsPerDay' /tmp/radin-preview-admin.js &&
+                 grep -Fq '.radin-pulse-card' /tmp/radin-preview-live-pulse.css &&
                  grep -Fq 'class="radin-journey-nav"' /tmp/radin-preview-index.html &&
                  grep -Fq 'product-category-grid' /tmp/radin-preview-app.js &&
                  grep -Fq 'RADIN STOREFRONT — consolidated editorial system' /tmp/radin-preview-storefront.css &&
@@ -92,7 +100,7 @@ jobs:
                  grep -Fq 'میکروفون صفحه‌کلید گوشی' /tmp/radin-preview-app.js &&
                  grep -Fq 'id="app"' /tmp/radin-preview-admin.html &&
                  grep -Fq 'id="main"' /tmp/radin-preview-admin.js; then
-                echo "PR preview verified: customer homepage, versioned app.js, reference storefront CSS, category/product grid, and admin shell are all served."
+                echo "PR preview verified: customer homepage, category/product grid, smart search, live pulse assets, ten-second rotation, admin settings, and storefront shell are all served."
                 exit 0
               fi
             fi
