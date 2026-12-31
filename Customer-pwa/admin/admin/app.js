@@ -2113,7 +2113,7 @@ async function serviceCasesPage(){
      <p class="muted">چک در این فرم ثبت نمی‌شود؛ دریافت فقط پس از وصول واقعی در صندوق یا بانک ثبت خواهد شد.</p>
     </form>`:""}
     <h4>قطعات مصرفی</h4>
-    ${(x.parts||[]).map(p=>`<p>${esc(p.variant?.title||"قطعه")} · ${quantity(p.quantity)} · بهای تمام‌شده ${svcMoney(p.totalCost)}</p>`).join("")||'<p class="muted">قطعه‌ای ثبت نشده.</p>'}
+    ${(x.parts||[]).map(p=>`<p>${esc(p.variant?.title||"قطعه")} · ${quantity(p.quantity)}${role!=="SELLER" && p.totalCost!=null ? ` · بهای تمام‌شده ${svcMoney(p.totalCost)}` : ""}</p>`).join("")||'<p class="muted">قطعه‌ای ثبت نشده.</p>'}
     <h4>هزینه‌ها</h4>
     ${(x.costs||[]).map(c=>`<p>${esc(c.description)} · ${svcMoney(c.amount)} · ${c.customerCharge?"قابل دریافت":"غیرقابل دریافت از مشتری"}</p>`).join("")||'<p class="muted">هزینه‌ای ثبت نشده.</p>'}
     <h4>رسید تحویل</h4>
