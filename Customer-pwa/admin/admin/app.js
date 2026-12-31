@@ -5926,6 +5926,7 @@ async function cashAccountsPage() {
 
 async function financePageBase() {
   const main = document.getElementById("main");
+  const isFinanceOwner = currentStaff?.role === "OWNER";
   main.innerHTML = `
   <section class="radin-finance-page">
     <div class="radin-finance-heading">
@@ -5972,7 +5973,7 @@ async function financePageBase() {
 
       <section class="panel radin-finance-card">
         <h3>تعریف دسته‌بندی مالی</h3>
-        <form id="financeCategoryForm" class="radin-finance-form">
+        <form id="financeCategoryForm" class="radin-finance-form" ${isFinanceOwner?"":"hidden"}>
           <label>نوع دسته
             <select name="kind">
               <option value="EXPENSE">هزینه</option>
@@ -6077,13 +6078,10 @@ async function financePageBase() {
         ${list.map(c => `<div class="radin-finance-category-row">
           <div>
             <span>${esc(c.name)}${c.isActive ? "" : " (غیرفعال)"}</span>
-            <select data-gl-account="${esc(c.id)}">${glOptions(kind,c.chartAccountCode || "")}</select>
+            <select data-gl-account="${esc(c.id)}" ${isFinanceOwner?"":"disabled"}>${glOptions(kind,c.chartAccountCode || "")}</select>
             <small>${c.chartAccount ? "حساب فعلی: " + esc(c.chartAccount.code + " - " + c.chartAccount.name) : "حساب پیش‌فرض سیستم"}</small>
           </div>
-          <button class="btn alt" data-save-gl="${esc(c.id)}">ذخیره حساب</button>
-          <button class="btn alt" data-cat="${esc(c.id)}" data-active="${c.isActive}">
-            ${c.isActive ? "غیرفعال‌کردن" : "فعال‌کردن"}
-          </button>
+          ${isFinanceOwner ? `<button class="btn alt" data-save-gl="${esc(c.id)}">ذخیره حساب</button><button class="btn alt" data-cat="${esc(c.id)}" data-active="${c.isActive}">${c.isActive ? "غیرفعال‌کردن" : "فعال‌کردن"}</button>` : ""}
         </div>`).join("") || '<p class="muted">دسته‌ای ثبت نشده است.</p>'}
       </div>`;
     }).join("");
@@ -6269,8 +6267,7 @@ async function financePageBase() {
             ).join("")}</details>` : "—";
         let actions = "—";
         if (x.status === "DRAFT") {
-          actions = `<button class="btn alt" data-income-post="${esc(x.id)}">تأیید درآمد</button>
-            <button class="btn" data-income-void="${esc(x.id)}">ابطال</button>`;
+          actions = isFinanceOwner ? `<button class="btn alt" data-income-post="${esc(x.id)}">تأیید درآمد</button><button class="btn" data-income-void="${esc(x.id)}">ابطال</button>` : "پیش‌نویس؛ تأیید با مدیر اصلی";
         } else if (x.status === "POSTED" && b.remaining !== "0") {
           actions = `<div class="radin-finance-form">
             <select data-income-account="${esc(x.id)}"><option value="">انتخاب حساب</option>
@@ -6278,7 +6275,7 @@ async function financePageBase() {
             <input data-income-amount="${esc(x.id)}" inputmode="numeric" placeholder="مبلغ دریافتی">
             <input data-income-date="${esc(x.id)}" type="date" aria-label="تاریخ دریافت">
             <button class="btn" data-income-receive="${esc(x.id)}">ثبت دریافت</button>
-          </div><button class="btn" data-income-void="${esc(x.id)}">ابطال بدون دریافت</button>`;
+          </div>${isFinanceOwner ? `<button class="btn" data-income-void="${esc(x.id)}">ابطال بدون دریافت</button>` : ""}`;
         } else if (x.status === "POSTED") actions = "وصول کامل";
         return `<tr>
           <td>${esc(x.title)}</td><td>${esc(x.category?.name || "-")}</td>
@@ -6367,7 +6364,7 @@ async function financePageBase() {
           <td>${e.status === "VOIDED"
             ? "—"
             : e.status === "DRAFT"
-              ? `<button class="btn alt" data-expense-post="${esc(e.id)}">تأیید هزینه</button><button class="btn" data-expense-void="${esc(e.id)}">ابطال</button>`
+              ? (isFinanceOwner ? `<button class="btn alt" data-expense-post="${esc(e.id)}">تأیید هزینه</button><button class="btn" data-expense-void="${esc(e.id)}">ابطال</button>` : "پیش‌نویس؛ تأیید با مدیر اصلی")
               : b.remaining !== "0"
                 ? `<div class="radin-finance-form">
                   <select data-expense-account="${esc(e.id)}">
@@ -6377,7 +6374,7 @@ async function financePageBase() {
                   <input data-expense-amount="${esc(e.id)}" inputmode="numeric" placeholder="مبلغ پرداخت">
                   <input data-expense-date="${esc(e.id)}" type="date" aria-label="تاریخ پرداخت">
                   <button class="btn" data-expense-pay="${esc(e.id)}">ثبت پرداخت</button>
-                </div><button class="btn" data-expense-void="${esc(e.id)}">ابطال</button>` : "تسویه کامل"}
+                </div>${isFinanceOwner ? `<button class="btn" data-expense-void="${esc(e.id)}">ابطال</button>` : ""}` : "تسویه کامل"}
           </td>
         </tr>`;
       }).join("")}</tbody></table></div>` + '<div class="radin-cash-pagination"><button class="btn alt" data-expense-prev ' + (pagination.hasPrevious ? "" : "disabled") + '>قبلی</button><span>صفحه ' + pagination.page + ' از ' + pagination.totalPages + ' · ' + pagination.totalCount + ' سند</span><button class="btn alt" data-expense-next ' + (pagination.hasNext ? "" : "disabled") + '>بعدی</button></div>';
