@@ -33,7 +33,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Run storefront integrity tests
-        run: node --test backend/test/pwa-integrity.test.js backend/test/admin-staff.test.js backend/test/club-rss.test.js backend/test/club-news-service.test.js
+        run: node --test backend/test/pwa-integrity.test.js backend/test/admin-staff.test.js backend/test/club-rss.test.js backend/test/club-news-service.test.js backend/test/radin-code-pagination.test.js backend/test/radin-document-identity.test.js
 
       - name: Check live pulse and storefront JavaScript syntax
         run: |
@@ -46,6 +46,7 @@ jobs:
           node --check backend/src/club-news-service.js
           node --check backend/src/server.js
           node --check Customer-pwa/admin/admin/app.js
+          node --check backend/test/radin-document-identity.test.js
           node --check Customer-pwa/app.js
 
       - name: Check Cloudflare preview credentials
@@ -132,6 +133,9 @@ jobs:
                  grep -Fq 'id="main"' /tmp/radin-preview-admin.js &&
                  grep -Fq 'TEAM & ACCESS' /tmp/radin-preview-admin.js &&
                  grep -Fq 'data-staff-edit' /tmp/radin-preview-admin.js &&
+                 grep -Fq 'radinBrandQrDataUrl' /tmp/radin-preview-admin.js &&
+                 grep -Fq 'امضای مسئول مجاز فروش' /tmp/radin-preview-admin.js &&
+                 grep -Fq 'format: "CODE128"' /tmp/radin-preview-admin.js &&
                  grep -Fq '/assets/club/hero-gadgets.svg' /tmp/radin-preview-club-content.js &&
                  grep -Fq 'data-static-open' /tmp/radin-preview-club-content.js &&
                  grep -Fq 'data-open-radin-content' /tmp/radin-preview-club-content.js &&
