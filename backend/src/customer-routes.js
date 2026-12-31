@@ -1549,6 +1549,9 @@ router.post("/club/contests/:id/answer", requireCustomerAuth, async (req, res, n
   try {
     const customerId = req.customer.id;
     const result = await prisma.$transaction(async tx => {
+      // Match admin contest edits so submissions cannot race question changes or closure.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${req.params.id}), hashtext('radin-club-contest')) IS NULL AS lock_result_is_null`;
+      await tx.$queryRaw`SELECT "id" FROM "ClubContest" WHERE "id" = ${req.params.id} FOR UPDATE`;
       const now = new Date();
       const contest = await tx.clubContest.findFirst({
         where: {
