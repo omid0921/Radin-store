@@ -40,7 +40,7 @@ test("ویرایش محتوای زمان‌بندی‌شده، تاریخ نها
   assert.ok(route.includes('if (merged.status === "SCHEDULED")'));
   assert.ok(route.includes('Object.hasOwn(data, "scheduledAt")'));
   assert.match(route, /\?\s*data\.scheduledAt\s*:\s*current\.scheduledAt/);
-  assert.ok(route.includes('new Date(scheduled) <= new Date()'));
+  assert.ok(route.includes('scheduled <= new Date()'));
 });
 
 test("محتوای خودکار باشگاه قابل ویرایش و بایگانی است", () => {
