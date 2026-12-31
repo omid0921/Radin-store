@@ -2606,6 +2606,7 @@ async function ordersPage(page=1){
   </section>`;
  document.getElementById("refreshOrders").onclick=ordersPage;
  const host=document.getElementById("ordersList");
+ const canManageOrders=["OWNER","ORDER_MANAGER"].includes(currentStaff?.role);
  const statusLabels={PENDING_REVIEW:"در انتظار بررسی",CONFIRMED:"تأییدشده",PREPARING:"در حال آماده‌سازی",SHIPPED:"ارسال‌شده",DELIVERED:"تحویل‌شده",CANCELLED:"لغوشده",EXPIRED:"منقضی‌شده"};
  const paymentLabels={UNPAID:"پرداخت‌نشده",PAID:"پرداخت‌شده",REFUNDED:"بازپرداخت‌شده"};
  const methodLabels={STANDARD:"عادی",CHEQUE:"چکی"};
@@ -2618,17 +2619,17 @@ async function ordersPage(page=1){
   host.innerHTML=(a.length?a.map(o=>{
    const items=Array.isArray(o.items)?o.items:[];
    const date=o.createdAt?new Date(o.createdAt).toLocaleString("fa-IR"):"ثبت نشده";
-   const canCancel=o.paymentStatus==="UNPAID"&&["PENDING_REVIEW","CONFIRMED","PREPARING"].includes(o.status);
-   const nextOrderStep={
+   const canCancel=canManageOrders&&o.paymentStatus==="UNPAID"&&["PENDING_REVIEW","CONFIRMED","PREPARING"].includes(o.status);
+   const nextOrderStep=canManageOrders?({
     PENDING_REVIEW:{status:"CONFIRMED",label:"تأیید سفارش"},
     CONFIRMED:{status:"PREPARING",label:"شروع آماده‌سازی"},
     PREPARING:{status:"SHIPPED",label:"ثبت ارسال"},
     SHIPPED:{status:"DELIVERED",label:"تأیید تحویل"}
-   }[o.status]||null;
+   }[o.status]||null):null;
    const chequeNeedsReview=o.paymentMethod==="CHEQUE"&&(!o.chequeDueDate||BigInt(o.chequeAmount||0)<=0n||o.creditStatus!=="APPROVED");
    const confirmationBlocked=nextOrderStep?.status==="CONFIRMED"&&(o.creditStatus==="PENDING_REVIEW"||chequeNeedsReview);
    const retailCreditPending=o.pricingType==="RETAIL_CREDIT"&&o.creditStatus==="PENDING_REVIEW";
-      const creditReviewCard=retailCreditPending?`
+      const creditReviewCard=retailCreditPending?(canManageOrders?`
         <section class="radin-order-credit">
           <strong>بررسی اعتبار خرده‌فروشی</strong>
           <div>پیش‌پرداخت موردنیاز: <b>${money(o.downPaymentAmount||"0")}</b> تومان</div>
@@ -2643,7 +2644,7 @@ async function ordersPage(page=1){
             <button class="btn" type="button" data-credit-review="APPROVED" data-order-id="${esc(o.id)}">تأیید اعتبار</button>
             <button class="btn alt" type="button" data-credit-review="REJECTED" data-order-id="${esc(o.id)}">رد درخواست</button>
           </div>
-        </section>`:"";
+        </section>`:`<section class="radin-order-credit"><strong>در انتظار بررسی مدیر</strong><div>درخواست اعتبار خرده‌فروشی ثبت شده و پس از بررسی مدیر، نتیجه در همین سفارش نمایش داده می‌شود.</div><div>مبلغ چک: <b>${money(o.chequeAmount||"0")}</b> تومان</div></section>`):"";
       const downRequired = BigInt(o.downPaymentAmount || "0");
       const downPayments = (Array.isArray(o.payments) ? o.payments : [])
         .filter(p => p.type === "DOWN_PAYMENT");
@@ -2672,7 +2673,7 @@ async function ordersPage(page=1){
             <div>وضعیت: ${esc(paymentStatusLabels[payment.status] || payment.status || "نامشخص")}</div>
             <div>شناسه پیگیری: ${esc(payment.reference || "ثبت نشده")}</div>
             <div>توضیحات: ${esc(payment.note || "بدون توضیحات")}</div>
-            ${payment.status === "PENDING" && retailCreditPending ? `
+            ${payment.status === "PENDING" && retailCreditPending && canManageOrders ? `
               <div class="radin-credit-actions">
                 <button class="btn" type="button" data-payment-review="CONFIRMED"
                   data-order-id="${esc(o.id)}" data-payment-id="${esc(payment.id)}">تأیید دریافت</button>
@@ -2684,7 +2685,7 @@ async function ordersPage(page=1){
 
       const paymentCard = o.pricingType === "RETAIL_CREDIT" ? `
         <section class="radin-order-credit radin-order-payments">
-          <strong>ثبت و مدیریت پیش‌پرداخت</strong>
+          <strong>${canManageOrders?"ثبت و مدیریت پیش‌پرداخت":"ثبت پیش‌پرداخت"}</strong>
           <div>مبلغ موردنیاز: <b>${money(downRequired.toString())}</b> تومان</div>
           <div>مبلغ تأییدشده: <b>${money(confirmedTotal.toString())}</b> تومان</div>
           <div>مبلغ در انتظار تأیید: <b>${money(pendingTotal.toString())}</b> تومان</div>
@@ -2731,7 +2732,7 @@ async function ordersPage(page=1){
      <strong>اطلاعات ارسال و کد رهگیری</strong>
      <div>روش انتخابی مشتری: <b>${esc(shippingMethodLabels[o.shippingMethod]||o.shippingMethod)}</b></div>
      <div>هزینه حمل: مستقیماً توسط شرکت حمل از گیرنده دریافت می‌شود و در حسابداری رادین ثبت نمی‌شود.</div>
-     ${["PREPARING","SHIPPED"].includes(o.status) ? `
+     ${canManageOrders && ["PREPARING","SHIPPED"].includes(o.status) ? `
       <form data-shipping-form="${esc(o.id)}">
        <label>کد رهگیری شرکت حمل
         <input name="trackingCode" required minlength="3" maxlength="120" value="${esc(o.shippingTrackingCode||"")}" placeholder="کد دریافتی از شرکت حمل">
