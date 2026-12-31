@@ -122,7 +122,9 @@ jobs:
                  grep -Fq 'resolveComboBasketPhoto' /tmp/radin-preview-app.js &&
                  grep -Fq 'میکروفون صفحه‌کلید گوشی' /tmp/radin-preview-app.js &&
                  grep -Fq 'id="app"' /tmp/radin-preview-admin.html &&
-                 grep -Fq 'id="main"' /tmp/radin-preview-admin.js; then
+                 grep -Fq 'id="main"' /tmp/radin-preview-admin.js &&
+                 grep -Fq 'TEAM & ACCESS' /tmp/radin-preview-admin.js &&
+                 grep -Fq 'data-staff-edit' /tmp/radin-preview-admin.js; then
                 echo "PR preview verified: customer homepage, category/product grid, smart search, live pulse assets, ten-second rotation, admin settings, and storefront shell are all served."
                 exit 0
               fi
