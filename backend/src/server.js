@@ -3906,20 +3906,53 @@ app.get("/admin/cheques/:id/expenses",
       orderBy: { createdAt: "desc" }
     });
 
+    const isSeller = req.staff?.role === "SELLER";
     return res.json({
-      expenses: expenses.map(item => ({
-        ...item,
-        amount: item.amount.toString(),
-            recoveryPayment: item.recoveryPayment ? {
-              id: item.recoveryPayment.id,
-              amount: item.recoveryPayment.amount.toString(),
-              method: item.recoveryPayment.method,
-              status: item.recoveryPayment.status,
-              reference: item.recoveryPayment.reference,
-              receivedAt: item.recoveryPayment.receivedAt,
-              confirmedAt: item.recoveryPayment.confirmedAt
-            } : null
-      }))
+      expenses: expenses.map(item => {
+        const {
+          note,
+          recordedById,
+          reviewedById,
+          recordedBy,
+          reviewedBy,
+          statusHistory,
+          ...safeExpense
+        } = item;
+        return {
+          ...safeExpense,
+          ...(isSeller ? {} : {
+            note,
+            recordedById,
+            reviewedById,
+            recordedBy,
+            reviewedBy
+          }),
+          amount: item.amount.toString(),
+          recoveryPayment: item.recoveryPayment ? {
+            id: item.recoveryPayment.id,
+            amount: item.recoveryPayment.amount.toString(),
+            method: item.recoveryPayment.method,
+            status: item.recoveryPayment.status,
+            reference: item.recoveryPayment.reference,
+            receivedAt: item.recoveryPayment.receivedAt,
+            confirmedAt: item.recoveryPayment.confirmedAt
+          } : null,
+          statusHistory: (statusHistory || []).map(history => {
+            if (!isSeller) return {
+              ...history,
+              changedBy: history.changedBy ? {
+                id: history.changedBy.id,
+                name: history.changedBy.name
+              } : null
+            };
+            const safeHistory = { ...history };
+            delete safeHistory.note;
+            delete safeHistory.changedById;
+            delete safeHistory.changedBy;
+            return { ...safeHistory, note: null, changedBy: null };
+          })
+        };
+      })
     });
   })
 );
