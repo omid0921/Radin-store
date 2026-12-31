@@ -3508,7 +3508,7 @@ async function chequesPage() {
       <p class="muted">تا پیش از وصول قطعی، چک دریافت مالی محسوب نمی‌شود؛ با ثبت وضعیت وصول‌شده، دریافت تأییدشده در دفتر مالی ثبت خواهد شد.</p>
     </section>
 
-    <section class="panel radin-cheque-summary-panel">
+    <section class="panel radin-cheque-summary-panel" ${currentStaff?.role==="SELLER"?"hidden":""}>
       <div class="radin-cheque-heading">
         <div>
           <h3>خلاصه وضعیت دفتر چک</h3>
@@ -3989,7 +3989,7 @@ main.insertAdjacentHTML("afterbegin", `
 
 
 main.insertAdjacentHTML("afterbegin", `
-  <section class="panel radin-expense-report" id="radinChequeExpenseReport">
+  <section class="panel radin-expense-report" id="radinChequeExpenseReport" ${currentStaff?.role==="SELLER"?"hidden":""}>
     <div class="radin-cheque-heading">
       <div>
         <h3>گزارش مدیریتی هزینه‌های چک</h3>
@@ -4471,6 +4471,7 @@ const list = document.getElementById("chequesList");
 
 
   const loadChequeSummary = async () => {
+    if (currentStaff?.role === "SELLER") return;
     try {
       const result = await api("/admin/cheques/summary");
       const data = result?.summary || {};
@@ -4539,15 +4540,17 @@ rows = rows.filter(c => {
 
       list.innerHTML = rows.map(c => {
         const actions = [];
-        if (c.status === "REGISTERED") {
-          actions.push('<button class="btn alt" data-cheque-action="PRESENTED" data-id="' + esc(c.id) + '">تحویل به بانک</button>');
-          actions.push('<button class="btn alt" data-cheque-action="CANCELLED" data-id="' + esc(c.id) + '">ابطال</button>');
-        } else if (c.status === "PRESENTED") {
-          actions.push('<button class="btn" data-cheque-action="CLEARED" data-id="' + esc(c.id) + '">ثبت وصول</button>');
-          actions.push('<button class="btn alt" data-cheque-action="BOUNCED" data-id="' + esc(c.id) + '">ثبت برگشت</button>');
-          actions.push('<button class="btn alt" data-cheque-action="CANCELLED" data-id="' + esc(c.id) + '">ابطال</button>');
-        } else if (c.status === "BOUNCED") {
-          actions.push('<button class="btn alt" data-cheque-action="CANCELLED" data-id="' + esc(c.id) + '">ابطال</button>');
+        if (currentStaff?.role !== "SELLER") {
+          if (c.status === "REGISTERED") {
+            actions.push('<button class="btn alt" data-cheque-action="PRESENTED" data-id="' + esc(c.id) + '">تحویل به بانک</button>');
+            actions.push('<button class="btn alt" data-cheque-action="CANCELLED" data-id="' + esc(c.id) + '">ابطال</button>');
+          } else if (c.status === "PRESENTED") {
+            actions.push('<button class="btn" data-cheque-action="CLEARED" data-id="' + esc(c.id) + '">ثبت وصول</button>');
+            actions.push('<button class="btn alt" data-cheque-action="BOUNCED" data-id="' + esc(c.id) + '">ثبت برگشت</button>');
+            actions.push('<button class="btn alt" data-cheque-action="CANCELLED" data-id="' + esc(c.id) + '">ابطال</button>');
+          } else if (c.status === "BOUNCED") {
+            actions.push('<button class="btn alt" data-cheque-action="CANCELLED" data-id="' + esc(c.id) + '">ابطال</button>');
+          }
         }
 
         const history = (c.statusHistory || []).map(h =>
@@ -4580,13 +4583,13 @@ rows = rows.filter(c => {
 
             <section class="radin-cheque-expenses">
               <button type="button" class="btn alt" data-load-cheque-expenses="${esc(c.id)}">
-                نمایش و مدیریت هزینه‌های جانبی
+                ${currentStaff?.role==="SELLER"?"نمایش هزینه‌های جانبی":"نمایش و مدیریت هزینه‌های جانبی"}
               </button>
               <div class="radin-cheque-expense-panel" data-expense-panel="${esc(c.id)}" hidden>
                 <div data-expense-list="${esc(c.id)}">
                   <p class="muted">برای مشاهده هزینه‌ها دکمه بالا را بزنید.</p>
                 </div>
-                <form class="radin-cheque-expense-form" data-cheque-expense-form="${esc(c.id)}">
+                <form class="radin-cheque-expense-form" data-cheque-expense-form="${esc(c.id)}" ${currentStaff?.role==="SELLER"?"hidden":""}>
                   <h4>ثبت هزینه جدید</h4>
                   <label>عنوان هزینه
                     <input name="title" required maxlength="160" placeholder="مثلاً کارمزد برگشت چک">
@@ -4777,7 +4780,7 @@ rows = rows.filter(c => {
               ? '<p class="message">هزینه دریافت‌شده علامت خورده، اما سند مالی متصل در پاسخ API وجود ندارد؛ نیازمند بررسی است.</p>'
               : "");
 
-        const actions = item.status === "PENDING"
+        const actions = currentStaff?.role !== "SELLER" && item.status === "PENDING"
             ? '<div class="radin-expense-actions">' +
               '<button type="button" class="btn" data-expense-action="PAID" data-expense-payer="' + esc(item.payer) + '" data-cheque-id="' +
               esc(chequeId) + '" data-expense-id="' + esc(item.id) + '">پرداخت شد</button>' +
