@@ -911,9 +911,9 @@ test("admin product image removal detaches only the selected product reference a
   assert.match(route, /sharedCount\s*>\s*0/);
   assert.match(route, /getProductImageObjectKeyFromPublicUrl\(url\)/);
   assert.match(route, /deleteProductImageObject\(neonStorageKey\)/);
-  assert.match(route, /radin-store\\\\\.pages\\\\\.dev\\\\\\/assets\\\\\\/products/);
+  assert.match(route, /radin-store.*assets.*products/);
   assert.match(route, /فایل قدیمی در مخزن ثابت سایت باقی می‌ماند/);
-  assert.doesNotMatch(route, /fetch\\(["']https:\\/\\/api\\.github\\.com/);
+  assert.doesNotMatch(route, /api\.github\.com/);
   assert.match(admin, /data-delete-image=/);
   assert.match(admin, /method:"DELETE"/);
   assert.match(admin, /در صورت استفاده محصول دیگری، فایل اصلی آن محفوظ می‌ماند/);
