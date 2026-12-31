@@ -385,6 +385,12 @@ test("homepage voice search performs live Persian product search with clear perm
   assert.ok(app.includes("recognition.lang='fa-IR'"));
   assert.ok(app.includes("recognition.interimResults=true"));
   assert.ok(app.includes("searchInput.dispatchEvent(new Event('input',{bubbles:true}))"));
+  assert.ok(app.includes("const hasQuery=Boolean(normalizeSearchText($('#search').value))"));
+  assert.ok(app.includes("productsShowcase.hidden=!showResults"));
+  assert.ok(app.includes("if(isFinal)requestAnimationFrame(()=>setTimeout(scrollToSearchResults,120))"));
+  assert.ok(app.includes("function scrollToSearchResults()"));
+  assert.ok(html.includes('id="searchResultsJump"'));
+  assert.ok(app.includes("searchResultsJump.addEventListener('click',scrollToSearchResults)"));
   assert.ok(app.includes("'not-allowed':'اجازهٔ میکروفون داده نشد"));
   assert.ok(app.includes("recognition.continuous=false"));
   assert.ok(app.includes("let voiceFallbackMode=!SpeechRecognition"));
