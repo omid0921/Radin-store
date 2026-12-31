@@ -13632,6 +13632,7 @@ app.patch("/admin/club/polls/:id", requireAuth, allowRoles("OWNER"), asyncRoute(
   const poll=await prisma.$transaction(async tx => {
     // Share the same transaction lock with customer voting so option edits cannot race a vote.
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${req.params.id}), hashtext('radin-club-poll')) IS NULL AS lock_result_is_null`;
+    await tx.$queryRaw`SELECT "id" FROM "ClubPoll" WHERE "id" = ${req.params.id} FOR UPDATE`;
     const current=await tx.clubPoll.findUnique({where:{id:req.params.id}});
     if(!current) throw Object.assign(new Error("نظرسنجی پیدا نشد."),{status:404});
     const start=("startsAt" in input)?(input.startsAt?new Date(input.startsAt):null):current.startsAt;
