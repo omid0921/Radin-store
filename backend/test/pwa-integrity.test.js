@@ -199,11 +199,13 @@ test("mobile header brand and quick actions keep a visible, touch-friendly ident
 
 test("Radin live monitor uses editorial content imagery with a local visual fallback", () => {
   const source = readFileSync(resolve(pwaRoot, "live-monitor.js"), "utf8");
-  assert.ok(source.includes("function image(v,alt)"));
-  assert.ok(source.includes("radin-pulse-image-fallback"));
-  assert.ok(source.includes("radin-pulse-art"));
-  assert.ok(source.includes("radin-pulse-card"));
+  assert.ok(source.includes("function fallbackImage(kind,alt)"));
+  assert.ok(source.includes("function image(v,alt,kind)"));
+  assert.ok(source.includes('return "/assets/club/hero-gadgets.svg"'));
+  assert.ok(source.includes('data-fallback='));
+  assert.ok(source.includes('onerror="this.onerror=null;this.src=this.dataset.fallback"'));
   assert.ok(source.includes('loading="lazy"'));
+  assert.ok(source.includes('decoding="async"'));
 });
 
 
