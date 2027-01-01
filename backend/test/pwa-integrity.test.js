@@ -564,6 +564,22 @@ test("admin pricing settings expose the approved 17 percent real-profit share", 
   assert.ok(pricing.includes("customBasketProfitShareBps: 1700"));
 });
 
+test("custom basket live preview is calculated server-side from current FIFO landed cost", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const server = readFileSync(resolve(repoRoot, "backend/src/server.js"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  assert.ok(app.includes("/public/custom-basket-preview"));
+  assert.ok(app.includes("data-custom-basket-preview"));
+  assert.ok(server.includes('app.post("/public/custom-basket-preview"'));
+  assert.ok(server.includes("estimateCustomBasketFifoCost(lots, item.quantity, variant.purchasePrice)"));
+  assert.ok(server.includes("profitShareBps"));
+  assert.ok(html.includes("app.js?v=20270101-custom-basket-live-01"));
+  assert.ok(worker.includes("./app.js?v=20270101-custom-basket-live-01"));
+  assert.ok(worker.includes("radin-customer-v171-custom-basket-live"));
+});
+
+
 test("mobile action grid uses the consolidated header styles and cable photos fill their frame", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const header = readFileSync(resolve(pwaRoot, "radin-header-refinement.css"), "utf8");
