@@ -203,6 +203,7 @@ clubPointEntries ClubPointEntry[]
  referralReceived ClubReferral? @relation("ReferralInvitee")
  referralCode String? @unique
   productReviews ProductReview[]
+  productReactions ProductReaction[]
 
   referralCreditEntries ClubReferralCreditEntry[]
   referralCreditUsages ClubReferralCreditUsage[]
@@ -472,6 +473,7 @@ model Staff {
   createdJournalEntries JournalEntry[] @relation("JournalEntryCreator")
   voidedJournalEntries JournalEntry[] @relation("JournalEntryVoider")
   clubContents ClubContent[] @relation("ClubContentCreator")
+  clubModerationAudits ClubModerationAudit[]
 clubPointRules ClubPointRule[] @relation("ClubPointRuleCreator")
   createdClubRewards ClubReward[] @relation("ClubRewardCreator")
   clubPointActions ClubPointEntry[] @relation("ClubPointEntryActor")
@@ -668,6 +670,8 @@ model Product {
   updatedAt   DateTime         @updatedAt
   variants    ProductVariant[]
   reviews ProductReview[]
+  reactions ProductReaction[]
+  pageViews AnalyticsPageView[]
 
   @@index([categoryId, sortOrder, updatedAt])
 }
@@ -1743,6 +1747,7 @@ model ClubContent {
   expiresAt   DateTime?
   createdById String
   createdBy   Staff    @relation("ClubContentCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  moderationAudits ClubModerationAudit[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -1751,6 +1756,24 @@ model ClubContent {
   @@index([type, status])
 }
 
+
+
+model ClubModerationAudit {
+  id               String      @id @default(cuid())
+  contentId        String
+  staffId          String
+  action           String
+  consentConfirmed Boolean     @default(false)
+  giftConfirmed    Boolean     @default(false)
+  giftDescription  String?
+  createdAt        DateTime    @default(now())
+
+  content ClubContent @relation(fields: [contentId], references: [id], onDelete: Restrict)
+  staff   Staff       @relation(fields: [staffId], references: [id], onDelete: Restrict)
+
+  @@index([contentId, createdAt])
+  @@index([staffId, createdAt])
+}
 
 enum ClubReferralStatus {
  PENDING
@@ -2083,6 +2106,54 @@ model ProductReview {
   @@index([customerId, createdAt])
 }
 
+
+enum AnalyticsEventType {
+  PAGE_VIEW
+  PRODUCT_VIEW
+}
+
+enum ProductReactionValue {
+  LIKE
+  DISLIKE
+}
+
+model ProductReaction {
+  id         String               @id @default(cuid())
+  customerId String
+  productId  String
+  value      ProductReactionValue
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+  customer   Customer             @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product    Product              @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([customerId, productId])
+  @@index([productId, value])
+  @@index([customerId, updatedAt])
+}
+
+model AnalyticsPageView {
+  id          String   @id @default(cuid())
+  visitorHash String
+  sessionHash String
+  path        String
+  eventKey    String   @unique
+  eventType   AnalyticsEventType @default(PAGE_VIEW)
+  productId   String?
+  countryCode String?
+  city        String?
+  dayBucket   DateTime @db.Date
+  createdAt   DateTime @default(now())
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@unique([sessionHash, eventType, path, dayBucket])
+  @@index([createdAt])
+  @@index([dayBucket])
+  @@index([visitorHash, dayBucket])
+  @@index([countryCode, dayBucket])
+  @@index([city, dayBucket])
+  @@index([productId, dayBucket])
+}
 
 model ClubAutomationSettings {
   id                String   @id @default("global")
