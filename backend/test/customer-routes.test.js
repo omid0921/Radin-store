@@ -725,3 +725,40 @@ test("public order creation reserves store and referral credits atomically witho
   assert.match(route, /paymentStatus:\s*payableTotal === 0n \? "PAID" : "UNPAID"/);
   assert.match(route, /isolationLevel:\s*"Serializable"/);
 });
+
+
+test("reserved referral credit is spent on delivery, released on cancellation or expiry, and restored on completed returns", () => {
+  const statusStart = server.indexOf('app.patch("/admin/orders/:id/status"');
+  const statusEnd = server.indexOf("\\napp.", statusStart + 1);
+  assert.ok(statusStart >= 0 && statusEnd > statusStart);
+  const statusRoute = server.slice(statusStart, statusEnd);
+
+  const delivery = statusRoute.indexOf('if (body.status === "DELIVERED")');
+  const spend = statusRoute.indexOf("await spendReservedReferralCredit(tx, order)");
+  const cancellation = statusRoute.indexOf('if (body.status === "CANCELLED")');
+  const release = statusRoute.indexOf('await releaseReservedReferralCredit(tx,order,"لغو سفارش")');
+  assert.ok(delivery >= 0 && spend > delivery);
+  assert.ok(cancellation > spend && release > cancellation);
+
+  const expiryStart = server.indexOf("async function expireUnpaidOrders()");
+  const expiryEnd = server.indexOf("let unpaidOrderExpiryRunning", expiryStart);
+  assert.ok(expiryStart >= 0 && expiryEnd > expiryStart);
+  const expiry = server.slice(expiryStart, expiryEnd);
+  assert.match(expiry, /data:\s*\{\s*status:\s*"EXPIRED"\s*\}/);
+  assert.match(expiry, /await releaseReservedReferralCredit\(tx, candidate, "انقضای سفارش"\)/);
+  assert.match(expiry, /if \(changed\.count !== 1\) return false/);
+  assert.match(expiry, /isolationLevel:\s*"Serializable"/);
+
+  const returnStart = server.indexOf('app.patch(\\n  "/admin/customer-returns/:id/complete"');
+  const returnEnd = server.indexOf('app.patch(\\n  "/admin/customer-returns/:id/confirm-refund"', returnStart);
+  assert.ok(returnStart >= 0 && returnEnd > returnStart);
+  const returnRoute = server.slice(returnStart, returnEnd);
+  assert.match(returnRoute, /referralUsage\?\.status === "SPENT"/);
+  assert.match(returnRoute, /calculateReferralCreditRefund\(/);
+  assert.match(returnRoute, /cumulativeRefundAmount:cumulativeRefund/);
+  assert.match(returnRoute, /alreadyReturned:referralUsage\.returnedAmount/);
+  assert.match(returnRoute, /where:\s*\{id:referralUsage\.id,status:"SPENT",returnedAmount:referralUsage\.returnedAmount\}/);
+  assert.match(returnRoute, /data:\s*\{returnedAmount:\{increment:referralCreditRestored\}\}/);
+  assert.match(returnRoute, /referralCreditRestored/);
+  assert.match(returnRoute, /isolationLevel:\s*"Serializable"/);
+});
