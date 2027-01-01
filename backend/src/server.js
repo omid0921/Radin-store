@@ -49,7 +49,7 @@ import { requireCustomerAuth } from "./customer-auth.js";
 import { sendSms } from "./sms-gateway.js";
 import { createWholesaleReviewSmsWorker } from "./wholesale-review-sms.js";
 import { calculateVariantPrices, resolveUnitPrice } from "./pricing-engine.js";
-import { calculateCustomBasketProfitDiscount, estimateCustomBasketFifoCost } from "./custom-basket-pricing.js";
+import { calculateCustomBasketLinePricing } from "./custom-basket-pricing.js";
 import {
   DEFAULT_SETTINGS,
   getPricingSettings,
@@ -1028,12 +1028,11 @@ app.post("/public/custom-basket-preview", asyncRoute(async (req, res) => {
       where: { variantId: item.variantId, remainingQuantity: { gt: 0 }, invoice: { status: "POSTED" } },
       orderBy: [{ invoice: { postedAt: "asc" } }, { createdAt: "asc" }]
     });
-    const totalCost = estimateCustomBasketFifoCost(lots, item.quantity, variant.purchasePrice);
-    const salesTotal = unitPrice * BigInt(item.quantity);
-    const calculation = calculateCustomBasketProfitDiscount({
+    const calculation = calculateCustomBasketLinePricing({
       unitPrice,
       quantity: item.quantity,
-      totalCost: totalCost ?? salesTotal,
+      lots,
+      fallbackUnitCost: variant.purchasePrice,
       profitShareBps
     });
     return {
@@ -1041,10 +1040,7 @@ app.post("/public/custom-basket-preview", asyncRoute(async (req, res) => {
       title: `${variant.product.name} - ${variant.title}`,
       quantity: item.quantity,
       unitPrice,
-      salesTotal,
-      discountAmount: totalCost == null ? 0n : calculation.discountAmount,
-      lineTotal: salesTotal - (totalCost == null ? 0n : calculation.discountAmount),
-      costAvailable: totalCost != null
+      ...calculation
     };
   }));
 
@@ -2624,13 +2620,15 @@ app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (
             where: { variantId, remainingQuantity: { gt: 0 }, invoice: { status: "POSTED" } },
             orderBy: [{ invoice: { postedAt: "asc" } }, { createdAt: "asc" }]
           });
-          const totalCost = estimateCustomBasketFifoCost(lots, quantity, v.purchasePrice);
-          const calculation = calculateCustomBasketProfitDiscount({
-            unitPrice: baseUnitPrice, quantity, totalCost: totalCost ?? (baseUnitPrice * BigInt(quantity)),
+          const calculation = calculateCustomBasketLinePricing({
+            unitPrice: baseUnitPrice,
+            quantity,
+            lots,
+            fallbackUnitCost: v.purchasePrice,
             profitShareBps: customBasketProfitShareBps
           });
-          customBasketDiscountAmount = totalCost == null ? 0n : calculation.discountAmount;
-          lineTotal = calculation.salesTotal - customBasketDiscountAmount;
+          customBasketDiscountAmount = calculation.discountAmount;
+          lineTotal = calculation.lineTotal;
         }
         total += lineTotal;
 
