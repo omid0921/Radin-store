@@ -547,6 +547,23 @@ test("customer-built baskets enforce 5 to 15 distinct models and at most 10 unit
   assert.ok(server.includes("maxDistinctProducts: 15"));
 });
 
+test("custom basket model cap is enforced in the storefront and checkout API", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const server = readFileSync(resolve(repoRoot, "backend/src/server.js"), "utf8");
+  assert.ok(app.includes("state.customBasketSelections.length>=15"));
+  assert.ok(app.includes("حداقل ۵ و حداکثر ۱۵ مدل متفاوت"));
+  assert.ok(server.includes(".max(15).default([])"));
+  assert.ok(server.includes("maxDistinctProducts: 15"));
+});
+
+test("admin pricing settings expose the approved 17 percent real-profit share", () => {
+  const admin = readFileSync(resolve(pwaRoot, "admin/admin/app.js"), "utf8");
+  const pricing = readFileSync(resolve(repoRoot, "backend/src/pricing-service.js"), "utf8");
+  assert.ok(admin.includes('name="customBasketProfitShare"'));
+  assert.ok(admin.includes("customBasketProfitShareBps:percentToBps(\"customBasketProfitShare\")"));
+  assert.ok(pricing.includes("customBasketProfitShareBps: 1700"));
+});
+
 test("mobile action grid uses the consolidated header styles and cable photos fill their frame", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const header = readFileSync(resolve(pwaRoot, "radin-header-refinement.css"), "utf8");
