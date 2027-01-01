@@ -612,3 +612,21 @@ test("Radin Club contests, polls and feedback cards use existing customer intera
   assert.ok(html.includes("data-radin-feedback-open"));
   assert.ok(feedback.includes('button[data-radin-feedback-open]'));
 });
+
+
+test("wholesale partnership editorial cards retain real photo frames, approved rates and scoped styles", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const styles = readFileSync(resolve(pwaRoot, "radin-wholesale-editorial.css"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  assert.ok(html.includes("radin-wholesale-editorial.css?v=20270101-editorial-03"));
+  assert.ok(html.includes("assets.gadgetandgear.com/upload/media/mirpur-11-1465.jpeg"));
+  assert.ok(html.includes("shivasglobal.com/images/wholesale-mobile-accessories-market-dhaka.jpg"));
+  assert.ok(html.includes("۴٪ تخفیف"));
+  assert.ok(html.includes("۷٪ تخفیف"));
+  assert.ok(html.includes("۱۰٪ تخفیف"));
+  assert.ok(html.includes("data-partnership-page=\"cash\""));
+  assert.ok(html.includes("data-partnership-page=\"credit\""));
+  assert.ok(styles.includes("#radinPartnership .radin-partnership-card.cash"));
+  assert.ok(styles.includes("#radinPartnership .radin-partnership-card.credit"));
+  assert.ok(worker.includes("radin-wholesale-editorial.css?v=20270101-editorial-03"));
+});
