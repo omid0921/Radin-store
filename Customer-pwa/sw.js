@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v173-full-editorial-analytics';
+const CACHE = 'radin-customer-v174-playground-visual-refresh';
 const RUNTIME = 'radin-customer-runtime-v37';
 
 const CORE = [
@@ -16,12 +16,22 @@ const CORE = [
   './radin-storefront-story-sections.css?v=20261231-story-02',
   './radin-club-world.js?v=20270102-playground-02',
   './radin-storefront-unified.css?v=20261231-radin-unified-02',
-  './radin-homepage-journey.css?v=20270102-journey-02',
+  './radin-homepage-journey.css?v=20270102-journey-03',
   './radin-search-refinement.css',
   './radin-search-refinement.css?v=137',
   './radin-smart-search.css',
   './radin-smart-search.css?v=164-voice-search-results',
   './assets/radin-homepage-atmosphere.svg',
+  './assets/radin-categories-art.svg',
+  './assets/radin-search-art.svg',
+  './assets/radin-products-art.svg',
+  './assets/radin-baskets-art.svg',
+  './assets/radin-club-art.svg',
+  './assets/radin-partners-art.svg',
+  './assets/radin-memory-art.svg',
+  './assets/radin-reaction-art.svg',
+  './assets/radin-quiz-art.svg',
+  './assets/radin-guess-art.svg',
   './mobile-layout-correction.css',
   './radin-brand-identity.css',
   './radin-bottom-navigation.css',
