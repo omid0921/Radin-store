@@ -670,3 +670,23 @@ test("public order creation enforces approved wholesale and retail credit permis
   assert.match(route, /status:\s*403/);
   assert.match(route, /status:\s*400/);
 });
+
+test("public order creation validates stock and price, scopes delivery address, and keeps carrier charges postpaid", () => {
+  const start = server.indexOf('app.post("/public/orders"');
+  const end = server.indexOf('app.', start + 1);
+  assert.ok(start >= 0 && end > start);
+  const route = server.slice(start, end);
+
+  assert.match(route, /v\.stockQuantity < quantity/);
+  assert.match(route, /resolveUnitPrice\(/);
+  assert.match(route, /typeof unitPrice !== "bigint" \|\| unitPrice <= 0n/);
+  assert.match(route, /where:\s*\{\s*id:\s*body\.addressId,\s*customerId:\s*req\.customer\.id/);
+  assert.match(route, /if \(body\.addressId && !deliveryAddress\)/);
+  assert.match(route, /shippingPaymentType:\s*"POSTPAID"/);
+  assert.match(route, /shippingActualCost:\s*null/);
+  assert.match(route, /paymentStatus:\s*payableTotal === 0n \? "PAID" : "UNPAID"/);
+  assert.match(route, /stockQuantity:\s*\{\s*gte:\s*line\.quantity\s*\}/);
+  assert.match(route, /changed\.count !== 1/);
+  assert.match(route, /type:\s*"OUT"/);
+  assert.match(route, /isolationLevel:\s*"Serializable"/);
+});
