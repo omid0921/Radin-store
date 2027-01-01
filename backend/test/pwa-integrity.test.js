@@ -602,9 +602,9 @@ test("consolidated editorial CSS retains accessible category shortcuts without t
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   assert.ok(html.includes('radin-2026-photo-editorial.css?v=160'));
   assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-reference-storefront-01'));
-  assert.ok(html.includes('app.js?v=20261231-category-pages-02'));
+  assert.ok(html.includes('app.js?v=20270101-custom-basket-live-01'));
   assert.match(worker, /radin-customer-v171-custom-basket-live/);
-  assert.ok(worker.includes("'./app.js?v=20261231-category-pages-02'"));
+  assert.ok(worker.includes("'./app.js?v=20270101-custom-basket-live-01'"));
   assert.ok(html.includes('radin-storefront-story-sections.css?v=20261231-story-02'));
   assert.ok(worker.includes("'./radin-storefront-story-sections.css?v=20261231-story-02'"));
   assert.ok(editorial.includes('.product-category-open'));
