@@ -690,3 +690,38 @@ test("public order creation validates stock and price, scopes delivery address, 
   assert.match(route, /type:\s*"OUT"/);
   assert.match(route, /isolationLevel:\s*"Serializable"/);
 });
+
+
+test("public order creation reserves store and referral credits atomically without exceeding payable balance", () => {
+  const start = server.indexOf('app.post("/public/orders"');
+  const end = server.indexOf('app.', start + 1);
+  assert.ok(start >= 0 && end > start);
+  const route = server.slice(start, end);
+
+  const lock = route.indexOf('if (body.useStoreCredit || body.useReferralCredit) await lockCustomerStoreCredit');
+  const storeBalance = route.indexOf('calculateStoreCreditApplication({');
+  const referralBalance = route.indexOf('calculateReferralCreditBalance({');
+  const referralReservation = route.indexOf('calculateReferralCreditReservation(');
+  const payable = route.indexOf('const payableTotal = total - storeCreditApplied - referralCreditApplied;');
+  const orderCreate = route.indexOf('const created = await tx.order.create({');
+  const storeDebit = route.indexOf('entryType:"DEBIT"');
+  const referralUsage = route.indexOf('tx.clubReferralCreditUsage.create({');
+
+  assert.ok(lock >= 0 && storeBalance > lock);
+  assert.ok(referralBalance > storeBalance);
+  assert.ok(referralReservation > referralBalance);
+  assert.ok(payable > referralReservation);
+  assert.ok(orderCreate > payable);
+  assert.ok(storeDebit > orderCreate);
+  assert.ok(referralUsage > storeDebit);
+
+  assert.match(route, /where:\s*\{\s*customerId:req\.customer\.id\s*\},select:\{entryType:true,amount:true\}/);
+  assert.match(route, /orderTotal:total,useStoreCredit:body\.useStoreCredit/);
+  assert.match(route, /reservedAmount:true,spentAmount:true,returnedAmount:true,status:true/);
+  assert.match(route, /referralBalance\.available, total - storeCreditApplied, body\.useReferralCredit/);
+  assert.match(route, /customerId:req\.customer\.id,entryType:"DEBIT",amount:storeCreditApplied/);
+  assert.match(route, /sourceType:"ORDER_CREDIT_RESERVATION",sourceId:created\.id/);
+  assert.match(route, /customerId:req\.customer\.id,orderId:created\.id,reservedAmount:referralCreditApplied,status:"RESERVED"/);
+  assert.match(route, /paymentStatus:\s*payableTotal === 0n \? "PAID" : "UNPAID"/);
+  assert.match(route, /isolationLevel:\s*"Serializable"/);
+});
