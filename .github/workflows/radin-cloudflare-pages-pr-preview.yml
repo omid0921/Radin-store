@@ -110,6 +110,8 @@ jobs:
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/live-monitor.js?v=20261231-live-pulse-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-monitor.js &&
              curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/detail.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-detail.js &&
              curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/club-content.js?v=20261231-club-photo-fallback-04&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-content.js &&
+             curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-club-editorial.css?v=20270101-eleven-experiences-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-editorial.css &&
+             curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-wholesale-editorial.css?v=20270101-editorial-03&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-wholesale-editorial.css &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-sw.js &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
@@ -130,7 +132,7 @@ jobs:
                  grep -Fq 'RADIN STOREFRONT — consolidated editorial system' /tmp/radin-preview-storefront.css &&
                  grep -Fq 'radin-smart-search.css?v=164-voice-search-results' /tmp/radin-preview-index.html &&
                  grep -Fq '.radin-voice-search.is-fallback' /tmp/radin-preview-smart-search.css &&
-                 grep -Fq 'radin-customer-v171-custom-basket-live' /tmp/radin-preview-sw.js &&
+                 grep -Fq 'radin-customer-v172-full-editorial-preview' /tmp/radin-preview-sw.js &&
                  grep -Fq 'resolveComboBasketPhoto' /tmp/radin-preview-app.js &&
                  grep -Fq 'میکروفون صفحه‌کلید گوشی' /tmp/radin-preview-app.js &&
                  grep -Fq 'id="app"' /tmp/radin-preview-admin.html &&
@@ -144,7 +146,14 @@ jobs:
                  grep -Fq 'data-static-open' /tmp/radin-preview-club-content.js &&
                  grep -Fq 'data-open-radin-content' /tmp/radin-preview-club-content.js &&
                  grep -Fq 'club-content.js?v=20261231-club-photo-fallback-04' /tmp/radin-preview-sw.js &&
-                 grep -Fq 'club-content.js?v=20261231-club-photo-fallback-04' /tmp/radin-preview-index.html; then
+                 grep -Fq 'club-content.js?v=20261231-club-photo-fallback-04' /tmp/radin-preview-index.html &&
+                 grep -Fq 'radin-club-editorial.css?v=20270101-eleven-experiences-01' /tmp/radin-preview-index.html &&
+                 grep -Fq 'radin-wholesale-editorial.css?v=20270101-editorial-03' /tmp/radin-preview-index.html &&
+                 grep -Fq 'radinClubWorldTitle' /tmp/radin-preview-index.html &&
+                 grep -Fq 'radin-partnership-card cash' /tmp/radin-preview-index.html &&
+                 grep -Fq 'radin-partnership-card credit' /tmp/radin-preview-index.html &&
+                 grep -Fq 'RADIN CLUB — ELEVEN EXPERIENCES' /tmp/radin-preview-club-editorial.css &&
+                 grep -Fq 'RADIN WHOLESALE — EDITORIAL PARTNERSHIP' /tmp/radin-preview-wholesale-editorial.css; then
                 echo "PR preview verified: customer homepage, category/product grid, smart search, live pulse assets, ten-second rotation, admin settings, and storefront shell are all served."
                 exit 0
               fi
