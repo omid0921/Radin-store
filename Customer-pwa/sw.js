@@ -46,7 +46,7 @@ const CORE = [
   './partnership.js',
   './detail.js',
   './gallery.js',
-  './carousel.js', './live-monitor.js?v=20261231-live-pulse-02', './radin-live-pulse-autopilot.css?v=20261231-live-pulse-01', './club.js',
+  './carousel.js', './live-monitor.js?v=20261231-live-pulse-02', './radin-live-pulse-autopilot.css?v=20261231-live-pulse-01', './club.js?v=20261231-club-editorial-02',
   './club-feedback.js', './club-reviews.js',
   './club-contests.js',
   './assets/banners/radin-storefront.svg',
