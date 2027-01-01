@@ -612,3 +612,23 @@ test("customer refund confirmation serializes the remaining paid-balance cap and
   assert.match(route, /changed\.count !== 1/);
   assert.match(route, /isolationLevel:\s*"Serializable"/);
 });
+
+test("customer return registration validates cumulative quantities and exact sold device ownership", () => {
+  const start = server.indexOf('app.post(\n  "/admin/customer-returns"');
+  const end = server.indexOf('app.patch(\n  "/admin/customer-returns/:id/receive"', start);
+  assert.ok(start >= 0 && end > start);
+  const route = server.slice(start, end);
+
+  assert.match(route, /order\.status !== "DELIVERED"/);
+  assert.match(route, /new Set\(allUnitIds\)\.size !== allUnitIds\.length/);
+  assert.match(route, /customerReturnItem\.aggregate/);
+  assert.match(route, /source\.quantity - alreadyReserved/);
+  assert.match(route, /tracked && entry\.inventoryUnitIds\.length !== entry\.quantity/);
+  assert.match(route, /activeClaims/);
+  assert.match(route, /status: \{ notIn: \["CANCELLED", "REJECTED", "COMPLETED"\] \}/);
+  assert.match(route, /orderItemId: source\.id/);
+  assert.match(route, /variantId: source\.variantId/);
+  assert.match(route, /status: "SOLD"/);
+  assert.match(route, /units\.length !== entry\.inventoryUnitIds\.length/);
+  assert.match(route, /isolationLevel: "Serializable"/);
+});
