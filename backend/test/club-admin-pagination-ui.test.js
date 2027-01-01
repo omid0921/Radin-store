@@ -37,7 +37,8 @@ test("ویرایش محتوای زمان‌بندی‌شده، تاریخ نها
     server.indexOf('app.patch("/admin/club/content/:id"'),
     server.indexOf('app.use((err, _req, res, _next) =>')
   );
-  assert.ok(route.includes('if (merged.status === "SCHEDULED")'));
+  assert.ok(route.includes('const nextStatus = input.status || current.status;'));
+  assert.ok(route.includes('if (nextStatus === "SCHEDULED")'));
   assert.ok(route.includes('Object.hasOwn(data, "scheduledAt")'));
   assert.match(route, /\?\s*data\.scheduledAt\s*:\s*current\.scheduledAt/);
   assert.ok(route.includes('scheduled <= new Date()'));
@@ -72,5 +73,7 @@ test("club content PATCH uses updatedAt optimistic concurrency", () => {
   assert.match(route, /updateMany\(\{\s*where:\s*\{\s*id:\s*req\.params\.id,\s*updatedAt:\s*current\.updatedAt\s*\}/);
   assert.match(route, /if \(changed\.count !== 1\)/);
   assert.match(route, /status: 409/);
-  assert.ok(route.indexOf("changed.count !== 1") < route.indexOf("const item = await prisma.clubContent.findUnique"));
+  assert.ok(route.indexOf("changed.count !== 1") < route.indexOf("const updated = await tx.clubContent.findUnique"));
+  assert.ok(route.includes("await prisma.$transaction(async tx =>"));
+  assert.ok(route.includes("await tx.clubModerationAudit.create"));
 });
