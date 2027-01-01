@@ -29,7 +29,7 @@ const CORE = [
   './live-monitor-refinement.css',
   './radin-catalog-showcase.css',
   './club-image-fallbacks.css',
-  './radin-club-editorial.css?v=20270101-eleven-experiences-01',
+  './radin-club-editorial.css?v=20270102-club-discovery-02',
   './radin-wholesale-editorial.css?v=20270101-editorial-03',
   './radin-club-experience.css?v=20261231-club-editorial-02',
   './radin-partnership-category-showcase.css',
@@ -59,7 +59,7 @@ const CORE = [
   "./assets/club/guide-cable.svg",
   "./assets/club/guide-battery.svg",
   "./assets/club/guide-audio.svg",
-  "./club-content.js?v=20261231-club-photo-fallback-04"
+  "./club-content.js?v=20270102-discovery-order-02"
 ];
 
 self.addEventListener('install', event => {
