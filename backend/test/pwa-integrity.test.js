@@ -575,3 +575,32 @@ test("Club fallback contests clearly disclose that practice questions award no p
   assert.match(source, /امتیاز یا جایزه‌ای ثبت نمی‌کنند/);
   assert.match(source, /host\.innerHTML = practiceNotice \+ result\.items\.map/);
 });
+
+
+test("Radin Club editorial world contains eleven distinct image-led experiences with valid destinations", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const section = html.match(/<section class="radin-club-world"[\s\S]*?<\/section>/)?.[0] || "";
+  const cards = [...section.matchAll(/<article class="radin-club-world-card[^"]*"[^>]*>[\s\S]*?<img src="([^"]+)"/g)];
+  assert.equal(cards.length, 11, "Club should expose all eleven agreed customer experiences");
+  assert.equal(new Set(cards.map(card => card[1])).size, 11, "Each Club experience must have its own image");
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
+  for (const match of section.matchAll(/data-club-jump="([^"]+)"/g)) {
+    assert.ok(ids.has(match[1]), `Club destination is missing: ${match[1]}`);
+  }
+  assert.ok(section.includes("data-club-open-contests"));
+  assert.ok(section.includes("data-club-open-polls"));
+  assert.ok(section.includes("data-radin-feedback-open"));
+});
+
+test("Radin Club contests, polls and feedback cards use existing customer interactions", () => {
+  const contests = readFileSync(resolve(pwaRoot, "club-contests.js"), "utf8");
+  const polls = readFileSync(resolve(pwaRoot, "club-content.js"), "utf8");
+  const feedback = readFileSync(resolve(pwaRoot, "club-feedback.js"), "utf8");
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  assert.ok(html.includes(">مسابقه و سؤال"));
+  assert.ok(contests.includes('textContent.includes("مسابقه و سؤال")'));
+  assert.ok(html.includes(">نظرسنجی‌ها"));
+  assert.ok(polls.includes('textContent.includes("نظرسنجی‌ها")'));
+  assert.ok(html.includes("data-radin-feedback-open"));
+  assert.ok(feedback.includes('button[data-radin-feedback-open]'));
+});
