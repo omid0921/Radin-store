@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v173-radin-full-experience-polls-20270102';
+const CACHE = 'radin-customer-v174-club-arcade-art-20270102';
 const RUNTIME = 'radin-customer-runtime-v37';
 
 const CORE = [
