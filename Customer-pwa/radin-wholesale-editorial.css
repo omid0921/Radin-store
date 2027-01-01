@@ -1,0 +1,203 @@
+/* RADIN WHOLESALE — editorial partner experience, January 2027
+   A structural visual layer: image-led split panels, strong hierarchy, real offer data.
+   Existing application markup and all application actions remain unchanged. */
+#radinPartnership{
+  --partner-ink:#172b27;
+  --partner-muted:#65736d;
+  --partner-line:#dce5df;
+  --partner-paper:#f7f8f4;
+  --partner-green:#244d40;
+  --partner-gold:#bd9258;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  margin:clamp(42px,6vw,82px) 0;
+  padding:clamp(20px,4vw,48px);
+  border:1px solid #dfe7df;
+  border-radius:30px;
+  background:
+    radial-gradient(ellipse at 92% 4%,rgba(193,163,111,.15),transparent 30%),
+    linear-gradient(145deg,#fbfcf9 0%,#f2f5ef 58%,#f8f6ef 100%);
+  box-shadow:0 24px 70px rgba(27,48,38,.09),inset 0 1px 0 #fff;
+  color:var(--partner-ink);
+}
+#radinPartnership:before{
+  content:"RADIN  /  PARTNER NETWORK";
+  position:absolute;z-index:-1;top:24px;left:clamp(20px,4vw,48px);
+  color:rgba(36,77,64,.10);font-size:clamp(13px,2vw,20px);
+  font-weight:950;letter-spacing:.18em;direction:ltr;pointer-events:none;
+}
+#radinPartnership .radin-partnership-home{position:relative;max-width:1180px;margin:auto}
+#radinPartnership .radin-partnership-heading{
+  max-width:790px;margin:0 auto 30px;text-align:center;padding:24px 12px 8px;
+}
+#radinPartnership .radin-partnership-sticker{
+  display:inline-flex;align-items:center;gap:10px;margin-bottom:20px;padding:8px 14px;
+  border:1px solid #d9e3da;border-radius:999px;background:rgba(255,255,255,.82);
+  box-shadow:0 5px 16px rgba(33,62,48,.06);color:var(--partner-green);
+}
+#radinPartnership .radin-partnership-sticker-spark{color:var(--partner-gold);font-size:17px}
+#radinPartnership .radin-partnership-sticker strong{font-size:12px;font-weight:900}
+#radinPartnership .radin-partnership-sticker small{padding-inline-start:10px;border-inline-start:1px solid var(--partner-line);font:800 9px/1.5 Arial,sans-serif;letter-spacing:.13em;color:#84938a}
+#radinPartnership .radin-partnership-heading>.eyebrow{
+  display:block;margin-bottom:10px;color:#8b7049;font-size:11px;font-weight:900;letter-spacing:.04em
+}
+#radinPartnership .radin-partnership-heading h2{
+  max-width:720px;margin:0 auto 13px;color:#19352d;
+  font-size:clamp(25px,4.2vw,43px);font-weight:950;line-height:1.55;letter-spacing:-.035em
+}
+#radinPartnership .radin-partnership-heading p{
+  max-width:680px;margin:0 auto;color:#65736d;font-size:14px;line-height:2.15
+}
+#radinPartnership .radin-partnership-welcome{
+  display:grid;grid-template-columns:58px minmax(0,1fr);gap:17px;align-items:start;
+  max-width:930px;margin:0 auto 28px;padding:22px 24px;
+  border:1px solid #dce5de;border-radius:20px;
+  background:linear-gradient(110deg,rgba(255,255,255,.96),rgba(245,248,242,.96));
+  box-shadow:0 12px 30px rgba(34,58,45,.055);
+}
+#radinPartnership .radin-partnership-welcome-icon{
+  display:grid;place-items:center;width:54px;height:54px;border-radius:17px;
+  background:#e7eee7;color:#315b49;font-size:25px
+}
+#radinPartnership .radin-partnership-welcome-kicker{color:#98794e;font-size:10px;font-weight:900;letter-spacing:.05em}
+#radinPartnership .radin-partnership-welcome h3{margin:4px 0 7px;color:#1c3c31;font-size:17px;font-weight:950}
+#radinPartnership .radin-partnership-welcome p{margin:0;color:#627169;font-size:12px;line-height:2}
+#radinPartnership .radin-partnership-welcome>div>small{display:block;margin-top:8px;color:#7a877f;font-size:10px;line-height:1.9}
+#radinPartnership .radin-partnership-price-access{
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 13px;align-items:center;
+  margin-top:14px;padding:12px 15px;border:1px solid #e6dfce;border-radius:13px;
+  background:#faf8f1;color:#58665d
+}
+#radinPartnership .radin-partnership-price-access strong{color:#755d38;font-size:11px;font-weight:950}
+#radinPartnership .radin-partnership-price-access span{font-size:11px;line-height:1.9}
+#radinPartnership .radin-partnership-cards{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:stretch
+}
+#radinPartnership .radin-partnership-card{
+  position:relative;display:grid;grid-template-rows:250px 1fr;min-width:0;overflow:hidden;
+  border:1px solid #dce4dc;border-radius:23px;background:#fff;
+  box-shadow:0 15px 38px rgba(25,49,37,.085);
+  transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease
+}
+#radinPartnership .radin-partnership-card:hover{
+  transform:translateY(-5px);border-color:#b9cbbd;box-shadow:0 22px 48px rgba(25,49,37,.13)
+}
+#radinPartnership .radin-partnership-photo{position:relative;min-height:0;overflow:hidden;background:#e6e9e1}
+#radinPartnership .radin-partnership-photo:after{
+  content:"";position:absolute;inset:30% 0 0;
+  background:linear-gradient(0deg,rgba(13,31,25,.72),rgba(13,31,25,.08) 65%,transparent);
+  pointer-events:none
+}
+#radinPartnership .radin-partnership-photo img{
+  display:block;width:100%;height:100%;object-fit:cover;object-position:center;
+  filter:saturate(.88) contrast(1.04);transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .4s ease
+}
+#radinPartnership .radin-partnership-card:hover .radin-partnership-photo img{transform:scale(1.055);filter:saturate(1.04) contrast(1.05)}
+#radinPartnership .radin-partnership-photo-label{
+  position:absolute;z-index:1;right:20px;bottom:17px;padding:7px 10px;
+  border:1px solid rgba(255,255,255,.32);border-radius:7px;
+  background:rgba(16,35,28,.32);backdrop-filter:blur(8px);
+  color:#fff;font:800 9px/1.4 Arial,sans-serif;letter-spacing:.13em;direction:ltr
+}
+#radinPartnership .radin-partnership-card-content{
+  display:flex;flex-direction:column;align-items:flex-start;padding:24px 25px 25px;min-width:0
+}
+#radinPartnership .radin-partnership-kicker{
+  display:inline-flex;align-items:center;gap:7px;color:#9b7a4d;font-size:10px;font-weight:950
+}
+#radinPartnership .radin-partnership-kicker:before{content:"";width:20px;height:2px;background:#bd9258}
+#radinPartnership .radin-partnership-card h3{
+  margin:8px 0 8px;color:#1c392f;font-size:clamp(20px,2.4vw,27px);font-weight:950;line-height:1.5
+}
+#radinPartnership .radin-partnership-card p{margin:0 0 14px;color:#68756d;font-size:12px;line-height:2}
+#radinPartnership .radin-partnership-card ul{
+  display:grid;grid-template-columns:1fr;gap:7px;width:100%;margin:0 0 20px;padding:0;list-style:none
+}
+#radinPartnership .radin-partnership-card li{
+  position:relative;padding:8px 28px 8px 10px;border:1px solid #edf0e9;border-radius:10px;
+  background:#f8faf6;color:#53645a;font-size:11px;font-weight:750;line-height:1.7
+}
+#radinPartnership .radin-partnership-card li:before{
+  content:"";position:absolute;right:11px;top:50%;width:7px;height:7px;
+  border-radius:50%;background:#78977f;transform:translateY(-50%)
+}
+#radinPartnership .radin-partnership-button{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;margin-top:auto;
+  padding:13px 16px;border:1px solid #244d40;border-radius:12px;
+  background:linear-gradient(110deg,#244d40,#18392f);color:#fff;
+  font:850 12px/1.7 Vazirmatn,Tahoma,sans-serif;cursor:pointer;
+  box-shadow:0 8px 18px rgba(36,77,64,.17);transition:transform .2s,box-shadow .2s,background .2s
+}
+#radinPartnership .radin-partnership-button span{
+  display:grid;place-items:center;width:26px;height:26px;border:1px solid rgba(255,255,255,.3);
+  border-radius:50%;font-size:17px;line-height:1
+}
+#radinPartnership .radin-partnership-button:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(36,77,64,.24);background:#193b31}
+#radinPartnership .radin-partnership-footnote{
+  max-width:820px;margin:22px auto 0;padding:13px 16px;border-inline-start:3px solid #bd9258;
+  background:rgba(255,255,255,.6);color:#69766d;font-size:11px;line-height:2;text-align:right
+}
+#radinPartnership .radin-partnership-detail{
+  max-width:960px;margin:0 auto;padding:clamp(20px,4vw,42px);
+  border:1px solid #dce5dc;border-radius:24px;background:rgba(255,255,255,.92);
+  box-shadow:0 18px 48px rgba(28,52,39,.08)
+}
+#radinPartnership .radin-partnership-back{
+  display:inline-flex;align-items:center;gap:8px;margin:0 0 25px;padding:9px 13px;
+  border:1px solid #dfe7df;border-radius:10px;background:#f7f9f5;color:#456253;
+  font:800 11px Vazirmatn,Tahoma,sans-serif;cursor:pointer
+}
+#radinPartnership .radin-partnership-detail>.eyebrow{display:block;margin-bottom:8px;color:#9a7849;font-size:11px;font-weight:900}
+#radinPartnership .radin-partnership-detail h2{margin:0 0 12px;color:#1b3c30;font-size:clamp(25px,4vw,36px);font-weight:950;line-height:1.5}
+#radinPartnership .radin-partnership-lead{max-width:760px;margin:0 0 20px;color:#637169;font-size:13px;line-height:2.15}
+#radinPartnership .radin-partnership-rate-list{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0
+}
+#radinPartnership .radin-partnership-rate-list>div{
+  display:flex;flex-direction:column;gap:8px;padding:18px 14px;
+  border:1px solid #e3e9df;border-radius:15px;background:linear-gradient(145deg,#fbfcf8,#f0f5ef)
+}
+#radinPartnership .radin-partnership-rate-list strong{color:#617067;font-size:11px}
+#radinPartnership .radin-partnership-rate-list b{color:#244d40;font-size:25px;font-weight:950}
+#radinPartnership .radin-partnership-info{
+  margin:18px 0;padding:19px 21px;border:1px solid #e5eae3;border-radius:15px;background:#fafbf8
+}
+#radinPartnership .radin-partnership-info h3{margin:0 0 10px;color:#25483a;font-size:15px;font-weight:950}
+#radinPartnership .radin-partnership-info ol{margin:0;padding-inline-start:22px;color:#617067;font-size:12px;line-height:2.25}
+#radinPartnership .radin-partnership-info li{padding:3px 0}
+#radinPartnership .radin-partnership-warning{
+  margin:18px 0;padding:16px 18px;border:1px solid #ead8b8;border-radius:14px;
+  background:#fbf7ed;color:#6f6148;font-size:12px;line-height:2.1
+}
+#radinPartnership .radin-partnership-warning strong{color:#856637}
+#radinPartnership .radin-partnership-detail>.radin-partnership-button{max-width:520px;margin-top:24px}
+@media(max-width:760px){
+  #radinPartnership{margin:34px -6px;padding:19px 14px;border-radius:22px}
+  #radinPartnership:before{top:14px;left:15px;font-size:10px}
+  #radinPartnership .radin-partnership-heading{padding:29px 4px 8px;margin-bottom:19px}
+  #radinPartnership .radin-partnership-heading h2{font-size:26px;line-height:1.65}
+  #radinPartnership .radin-partnership-heading p{font-size:12px}
+  #radinPartnership .radin-partnership-welcome{grid-template-columns:42px minmax(0,1fr);gap:11px;padding:15px;margin-bottom:17px}
+  #radinPartnership .radin-partnership-welcome-icon{width:40px;height:40px;border-radius:13px;font-size:19px}
+  #radinPartnership .radin-partnership-welcome h3{font-size:14px}
+  #radinPartnership .radin-partnership-welcome p{font-size:11px}
+  #radinPartnership .radin-partnership-price-access{grid-template-columns:1fr;gap:4px;padding:11px}
+  #radinPartnership .radin-partnership-cards{grid-template-columns:1fr;gap:15px}
+  #radinPartnership .radin-partnership-card{grid-template-rows:205px 1fr;border-radius:18px}
+  #radinPartnership .radin-partnership-card-content{padding:18px}
+  #radinPartnership .radin-partnership-card h3{font-size:22px}
+  #radinPartnership .radin-partnership-rate-list{gap:7px}
+  #radinPartnership .radin-partnership-rate-list>div{padding:12px 9px}
+  #radinPartnership .radin-partnership-rate-list strong{font-size:9px}
+  #radinPartnership .radin-partnership-rate-list b{font-size:20px}
+  #radinPartnership .radin-partnership-detail{padding:18px 14px;border-radius:18px}
+  #radinPartnership .radin-partnership-info{padding:15px}
+}
+@media(max-width:370px){
+  #radinPartnership .radin-partnership-rate-list{grid-template-columns:1fr}
+  #radinPartnership .radin-partnership-rate-list>div{flex-direction:row;align-items:center;justify-content:space-between}
+}
+@media(prefers-reduced-motion:reduce){
+  #radinPartnership .radin-partnership-card,#radinPartnership .radin-partnership-photo img,#radinPartnership .radin-partnership-button{transition:none}
+}
