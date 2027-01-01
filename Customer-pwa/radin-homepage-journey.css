@@ -170,3 +170,25 @@ main{
   .radin-feature-link,.radin-carousel-track,.radin-slide img{transition:none!important}
   html{scroll-behavior:auto}
 }
+
+/* RADIN JOURNEY — larger editorial image tiles with readable copy */
+.radin-journey-nav{gap:14px!important;margin:24px auto 30px!important}
+.radin-journey-item{min-height:132px!important;grid-template-columns:112px minmax(0,1fr) 28px!important;gap:14px!important;padding:12px!important;border-radius:20px!important;background:linear-gradient(145deg,#fffefa,#fff7ed)!important;box-shadow:0 10px 24px rgba(58,42,27,.07)!important}
+.radin-journey-icon{width:112px!important;height:106px!important;border-radius:15px!important;overflow:hidden!important;background:#f4eadc!important}
+.radin-journey-icon img{width:100%!important;height:100%!important;object-fit:cover!important;transition:transform .35s ease}
+.radin-journey-item:hover .radin-journey-icon img{transform:scale(1.07)}
+.radin-journey-copy{gap:7px!important}
+.radin-journey-copy strong{font-size:clamp(14px,1.35vw,17px)!important;line-height:1.6!important}
+.radin-journey-copy small{font-size:12px!important;line-height:1.8!important}
+.radin-journey-arrow{width:30px!important;height:30px!important;font-size:17px!important}
+@media(max-width:700px){
+ .radin-journey-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:18px auto 22px!important}
+ .radin-journey-item{min-height:0!important;grid-template-columns:1fr!important;gap:0!important;padding:0!important;overflow:hidden!important;border-radius:15px!important}
+ .radin-journey-icon{width:100%!important;height:clamp(104px,30vw,138px)!important;border-radius:0!important}
+ .radin-journey-copy{padding:9px 10px 11px!important;gap:3px!important}
+ .radin-journey-copy strong{font-size:12px!important;line-height:1.65!important}
+ .radin-journey-copy small{font-size:10px!important;line-height:1.7!important}
+ .radin-journey-arrow{position:absolute!important;top:8px!important;inset-inline-start:8px!important;width:25px!important;height:25px!important;background:#fff!important;box-shadow:0 2px 8px #0002}
+}
+@media(max-width:360px){.radin-journey-icon{height:100px!important}.radin-journey-copy strong{font-size:11px!important}}
+@media(prefers-reduced-motion:reduce){.radin-journey-icon img{transition:none!important}}
