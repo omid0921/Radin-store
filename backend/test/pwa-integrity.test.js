@@ -996,6 +996,8 @@ test("unified storefront includes all 11 linked Club experiences and wholesale e
 });
 
 test("analytics and weekly appreciation interfaces are wired to their actual handlers", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
   const admin = readFileSync(resolve(pwaRoot, "admin/admin/app.js"), "utf8");
   const club = readFileSync(resolve(pwaRoot, "club.js"), "utf8");
