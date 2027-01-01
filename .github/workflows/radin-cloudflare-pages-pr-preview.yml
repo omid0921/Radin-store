@@ -33,13 +33,16 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Run storefront integrity tests
-        run: node --test backend/test/pwa-integrity.test.js backend/test/admin-staff.test.js backend/test/club-rss.test.js backend/test/club-news-service.test.js backend/test/radin-code-pagination.test.js backend/test/radin-document-identity.test.js backend/test/customer-pwa-checkout.test.js backend/test/customer-routes.test.js
+        run: node --test backend/test/pwa-integrity.test.js backend/test/admin-staff.test.js backend/test/club-rss.test.js backend/test/club-news-service.test.js backend/test/radin-code-pagination.test.js backend/test/radin-document-identity.test.js backend/test/customer-pwa-checkout.test.js backend/test/customer-routes.test.js backend/test/analytics-product-reactions.test.js backend/test/club-mission-periods.test.js backend/test/club-missions.test.js backend/test/club-reward-journey-ui.test.js backend/test/club-weekly-appreciation.test.js backend/test/weekly-appreciation-audit-ui.test.js backend/test/weekly-appreciation-ui.test.js
 
       - name: Check live pulse and storefront JavaScript syntax
         run: |
           node --check Customer-pwa/live-monitor.js
           node --check Customer-pwa/detail.js
           node --check Customer-pwa/club-content.js
+          node --check Customer-pwa/club.js
+          node --check backend/src/club-missions.js
+          node --check backend/src/club-weekly-appreciation.js
           node --check backend/src/customer-routes.js
           node --check backend/test/customer-routes.test.js
           node --check backend/src/admin-staff-routes.js
@@ -110,6 +113,9 @@ jobs:
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/live-monitor.js?v=20261231-live-pulse-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-monitor.js &&
              curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/detail.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-detail.js &&
              curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/club-content.js?v=20261231-club-photo-fallback-04&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-content.js &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-club-editorial.css?v=20270101-eleven-experiences-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-editorial.css &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-wholesale-editorial.css?v=20270101-editorial-03&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-wholesale-editorial.css &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/club.js?v=20261231-club-journey-missions-06&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club.js &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-sw.js &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
@@ -130,12 +136,20 @@ jobs:
                  grep -Fq 'RADIN STOREFRONT — consolidated editorial system' /tmp/radin-preview-storefront.css &&
                  grep -Fq 'radin-smart-search.css?v=164-voice-search-results' /tmp/radin-preview-index.html &&
                  grep -Fq '.radin-voice-search.is-fallback' /tmp/radin-preview-smart-search.css &&
-                 grep -Fq 'radin-customer-v171-custom-basket-live' /tmp/radin-preview-sw.js &&
+                 grep -Fq 'radin-customer-v172-radin-full-experience-20270102' /tmp/radin-preview-sw.js &&
+                 grep -Fq '۱۱ راه برای همراهی، یادگیری و جایزه گرفتن' /tmp/radin-preview-index.html &&
+                 grep -Fq 'RADIN · CASH PARTNERSHIP' /tmp/radin-preview-index.html &&
+                 grep -Fq 'RADIN · CREDIT PARTNERSHIP' /tmp/radin-preview-index.html &&
+                 grep -Fq '.radin-club-experiences-grid' /tmp/radin-preview-club-editorial.css &&
+                 grep -Fq '#radinPartnership .radin-partnership-card.credit' /tmp/radin-preview-wholesale-editorial.css &&
+                 grep -Fq 'club-reward-journey' /tmp/radin-preview-club.js &&
                  grep -Fq 'resolveComboBasketPhoto' /tmp/radin-preview-app.js &&
                  grep -Fq 'میکروفون صفحه‌کلید گوشی' /tmp/radin-preview-app.js &&
                  grep -Fq 'id="app"' /tmp/radin-preview-admin.html &&
                  grep -Fq 'id="main"' /tmp/radin-preview-admin.js &&
                  grep -Fq 'TEAM & ACCESS' /tmp/radin-preview-admin.js &&
+                 grep -Fq 'async function analyticsPage' /tmp/radin-preview-admin.js &&
+                 grep -Fq 'async function weeklyAppreciationPage' /tmp/radin-preview-admin.js &&
                  grep -Fq 'data-staff-edit' /tmp/radin-preview-admin.js &&
                  grep -Fq 'radinBrandQrDataUrl' /tmp/radin-preview-admin.js &&
                  grep -Fq 'امضای مسئول مجاز فروش' /tmp/radin-preview-admin.js &&
