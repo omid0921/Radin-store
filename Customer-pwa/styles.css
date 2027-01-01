@@ -3945,3 +3945,25 @@ body.club-active main{background:#f5f7f4!important;min-height:100vh}
   #radinPartnership .radin-partnership-card-content{padding:19px 18px 20px}
   #radinPartnership .radin-partnership-card h3{font-size:22px}
 }
+
+
+/* RADIN — live custom-basket calculator */
+.custom-basket-preview{
+  display:grid;gap:10px;padding:16px 18px;border:1px solid #ead8c4;
+  border-radius:18px;background:linear-gradient(135deg,#fffdf9,#fff5e8);
+  color:#594735;min-width:0;
+}
+.custom-basket-preview>span{font-size:13px;line-height:1.9;color:#756657}
+.custom-basket-live-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.custom-basket-live-totals>div{display:grid;gap:6px;padding:12px;border:1px solid #eee1d2;border-radius:13px;background:#fff;min-width:0}
+.custom-basket-live-totals span{font-size:12px;color:#786b5c;line-height:1.7}
+.custom-basket-live-totals strong{font-size:15px;color:#493b2e;overflow-wrap:anywhere}
+.custom-basket-live-totals .is-total{border-color:#e6b47d;background:#fff8ef}
+.custom-basket-live-totals .is-total strong{color:#a95724;font-size:17px}
+.custom-basket-preview-note{font-size:11px;line-height:1.9;color:#76695c}
+@media(max-width:620px){
+ .custom-basket-preview{padding:13px 12px}
+ .custom-basket-live-totals{grid-template-columns:1fr}
+ .custom-basket-live-totals>div{grid-template-columns:1fr auto;align-items:center}
+ .custom-basket-live-totals strong{text-align:left}
+}
