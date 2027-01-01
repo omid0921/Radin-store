@@ -543,6 +543,10 @@ test("production deploy verification matches the current PWA cache and editorial
   const workflow = readFileSync(resolve(pwaRoot, "../.github/workflows/radin-cloudflare-pages-deploy.yml"), "utf8");
   assert.ok(worker.includes("radin-customer-v151-club-eleven-experiences"));
   assert.ok(html.includes("radin-2026-photo-editorial.css?v=142"));
+  assert.ok(html.includes("radin-club-editorial.css?v=20270101-eleven-experiences-01"));
+  assert.ok(html.includes("۱۱ راه برای همراهی، یادگیری و جایزه گرفتن"));
+  assert.ok(worker.includes("radin-club-editorial.css?v=20270101-eleven-experiences-01"));
+  assert.ok(workflow.includes("radin-club-editorial.css?v=20270101-eleven-experiences-01"));
   assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v151-club-eleven-experiences"));
   assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=142"));
   assert.ok(workflow.includes("x-content-type-options: *nosniff"));
