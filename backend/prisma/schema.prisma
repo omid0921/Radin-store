@@ -473,6 +473,7 @@ model Staff {
   createdJournalEntries JournalEntry[] @relation("JournalEntryCreator")
   voidedJournalEntries JournalEntry[] @relation("JournalEntryVoider")
   clubContents ClubContent[] @relation("ClubContentCreator")
+  clubModerationAudits ClubModerationAudit[]
 clubPointRules ClubPointRule[] @relation("ClubPointRuleCreator")
   createdClubRewards ClubReward[] @relation("ClubRewardCreator")
   clubPointActions ClubPointEntry[] @relation("ClubPointEntryActor")
@@ -1746,6 +1747,7 @@ model ClubContent {
   expiresAt   DateTime?
   createdById String
   createdBy   Staff    @relation("ClubContentCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  moderationAudits ClubModerationAudit[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -1754,6 +1756,24 @@ model ClubContent {
   @@index([type, status])
 }
 
+
+
+model ClubModerationAudit {
+  id               String      @id @default(cuid())
+  contentId        String
+  staffId          String
+  action           String
+  consentConfirmed Boolean     @default(false)
+  giftConfirmed    Boolean     @default(false)
+  giftDescription  String?
+  createdAt        DateTime    @default(now())
+
+  content ClubContent @relation(fields: [contentId], references: [id], onDelete: Restrict)
+  staff   Staff       @relation(fields: [staffId], references: [id], onDelete: Restrict)
+
+  @@index([contentId, createdAt])
+  @@index([staffId, createdAt])
+}
 
 enum ClubReferralStatus {
  PENDING
