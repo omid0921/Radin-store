@@ -765,22 +765,19 @@ test("reserved referral credit is spent on delivery, released on cancellation or
 
 
 test("custom basket settings flow from admin persistence into preview and final order pricing", () => {
-  const getSettingsStart = server.indexOf('app.get("/admin/pricing-settings"');
-  const patchSettingsStart = server.indexOf('app.patch("/admin/pricing-settings"');
-  const previewStart = server.indexOf('app.post("/public/custom-basket-preview"');
-  const previewEnd = server.indexOf("\\napp.", previewStart + 1);
-  const orderStart = server.indexOf('app.post("/public/orders"');
-  const orderEnd = server.indexOf("\\napp.", orderStart + 1);
+  const routeBlock = (source, marker) => {
+    const start = source.indexOf(marker);
+    if (start < 0) return "";
+    const end = source.indexOf("\\napp.", start + marker.length);
+    return source.slice(start, end < 0 ? source.length : end);
+  };
 
-  assert.ok(getSettingsStart >= 0 && patchSettingsStart > getSettingsStart);
-  assert.ok(previewStart >= 0 && previewEnd > previewStart);
-  assert.ok(orderStart >= 0 && orderEnd > orderStart);
+  const getRoute = routeBlock(server, 'app.get("/admin/pricing-settings"');
+  const patchRoute = routeBlock(server, 'app.patch("/admin/pricing-settings"');
+  const previewRoute = routeBlock(server, 'app.post("/public/custom-basket-preview"');
+  const orderRoute = routeBlock(server, 'app.post("/public/orders"');
 
-  const getRoute = server.slice(getSettingsStart, patchSettingsStart);
-  const patchRoute = server.slice(patchSettingsStart, previewStart);
-  const previewRoute = server.slice(previewStart, previewEnd);
-  const orderRoute = server.slice(orderStart, orderEnd);
-
+  assert.ok(getRoute && patchRoute && previewRoute && orderRoute);
   assert.match(getRoute, /getPricingSettings\\(prisma\\)/);
   assert.match(patchRoute, /savePricingSettings\\(prisma, data\\)/);
   assert.match(previewRoute, /getPricingSettings\\(prisma\\)/);
