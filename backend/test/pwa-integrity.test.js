@@ -585,7 +585,7 @@ test("custom basket live preview is calculated server-side from current FIFO lan
   assert.ok(server.includes("profitShareBps"));
   assert.ok(html.includes("app.js?v=20270101-custom-basket-live-01"));
   assert.ok(worker.includes("./app.js?v=20270101-custom-basket-live-01"));
-  assert.ok(worker.includes("radin-customer-v171-custom-basket-live"));
+  assert.ok(worker.includes("radin-customer-v172-radin-full-experience-20270102"));
 });
 
 
@@ -612,7 +612,7 @@ test("consolidated editorial CSS retains accessible category shortcuts without t
   assert.ok(html.includes('radin-2026-photo-editorial.css?v=160'));
   assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-reference-storefront-01'));
   assert.ok(html.includes('app.js?v=20270101-custom-basket-live-01'));
-  assert.match(worker, /radin-customer-v171-custom-basket-live/);
+  assert.match(worker, /radin-customer-v172-radin-full-experience-20270102/);
   assert.ok(worker.includes("'./app.js?v=20270101-custom-basket-live-01'"));
   assert.ok(html.includes('radin-storefront-story-sections.css?v=20261231-story-02'));
   assert.ok(worker.includes("'./radin-storefront-story-sections.css?v=20261231-story-02'"));
@@ -801,7 +801,7 @@ test("Radin live pulse rotates eligible real destinations on a configurable ten-
   assert.ok(schema.includes("livePulseBasketsPerDay"));
   assert.ok(styles.includes(".radin-pulse-card"));
   assert.ok(styles.includes(".radin-pulse-dialog"));
-  assert.ok(worker.includes("radin-customer-v171-custom-basket-live"));
+  assert.ok(worker.includes("radin-customer-v172-radin-full-experience-20270102"));
 });
 
 test("live pulse product, basket, and club actions open their real destinations", () => {
@@ -968,4 +968,43 @@ test("admin product image removal detaches only the selected product reference a
   assert.match(admin, /data-delete-image=/);
   assert.match(admin, /method:"DELETE"/);
   assert.match(admin, /اگر محصول دیگری از آن استفاده کند، فایل اصلی محفوظ می‌ماند/);
+});
+
+
+test("unified storefront includes all 11 linked Club experiences and wholesale editorial journeys", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  const clubCss = readFileSync(resolve(pwaRoot, "radin-club-editorial.css"), "utf8");
+  const wholesaleCss = readFileSync(resolve(pwaRoot, "radin-wholesale-editorial.css"), "utf8");
+  const cards = [...html.matchAll(/class="radin-club-experiences-card/g)];
+  const clubStart = html.indexOf('<section class="radin-club-experiences"');
+  const clubEnd = html.indexOf('<div class="club-footer">', clubStart);
+  const club = html.slice(clubStart, clubEnd);
+  const imageUrls = [...club.matchAll(/<img src="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(cards.length, 11);
+  assert.equal(new Set(imageUrls).size, 11);
+  assert.ok(html.includes("۱۱ راه برای همراهی، یادگیری و جایزه گرفتن"));
+  assert.ok(html.includes("RADIN · CASH PARTNERSHIP"));
+  assert.ok(html.includes("RADIN · CREDIT PARTNERSHIP"));
+  assert.ok(html.includes("radin-club-editorial.css?v=20270101-eleven-experiences-01"));
+  assert.ok(html.includes("radin-wholesale-editorial.css?v=20270101-editorial-03"));
+  assert.ok(clubCss.includes(".radin-club-experiences-grid"));
+  assert.ok(wholesaleCss.includes("#radinPartnership .radin-partnership-card.credit"));
+  assert.ok(worker.includes("radin-customer-v172-radin-full-experience-20270102"));
+  assert.ok(worker.includes("radin-club-editorial.css?v=20270101-eleven-experiences-01"));
+  assert.ok(worker.includes("radin-wholesale-editorial.css?v=20270101-editorial-03"));
+});
+
+test("analytics and weekly appreciation interfaces are wired to their actual handlers", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const admin = readFileSync(resolve(pwaRoot, "admin/admin/app.js"), "utf8");
+  const club = readFileSync(resolve(pwaRoot, "club.js"), "utf8");
+  assert.ok(app.includes("sendRadinAnalytics('PAGE_VIEW')"));
+  assert.ok(app.includes("loadProductReactionData"));
+  assert.ok(app.includes("data-product-reaction"));
+  assert.ok(admin.includes("async function analyticsPage"));
+  assert.ok(admin.includes('document.getElementById("analyticsTab").onclick'));
+  assert.ok(admin.includes("async function weeklyAppreciationPage"));
+  assert.ok(admin.includes('document.getElementById("weeklyAppreciationTab").onclick'));
+  assert.ok(club.includes("club-reward-journey"));
 });
