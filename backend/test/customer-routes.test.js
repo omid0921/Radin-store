@@ -568,15 +568,15 @@ test("order down-payment registration and review serialize aggregate caps and ma
   const register = server.slice(registerStart, reviewStart);
   const review = server.slice(reviewStart, nextRoute > reviewStart ? nextRoute : server.length);
 
-  assert.match(register, /isolationLevel:\\s*"Serializable"/);
-  assert.match(register, /status:\\s*\\{\\s*in:\\s*\\["PENDING", "CONFIRMED"\\]\\s*\\}/);
-  assert.match(register, /reserved \\+ amount > order\\.downPaymentAmount/);
-  assert.match(review, /isolationLevel:\\s*"Serializable"/);
-  assert.match(review, /status:\\s*"CONFIRMED"/);
-  assert.match(review, /confirmed \\+ payment\\.amount > order\\.downPaymentAmount/);
-  assert.match(review, /changed\\.count !== 1/);
+  assert.match(register, /isolationLevel:\s*"Serializable"/);
+  assert.match(register, /status:\s*\{\s*in:\s*\["PENDING", "CONFIRMED"\]\s*\}/);
+  assert.match(register, /reserved \+ amount > order\.downPaymentAmount/);
+  assert.match(review, /isolationLevel:\s*"Serializable"/);
+  assert.match(review, /status:\s*"CONFIRMED"/);
+  assert.match(review, /confirmed \+ payment\.amount > order\.downPaymentAmount/);
+  assert.match(review, /changed\.count !== 1/);
 
   const errorHandler = server.slice(server.lastIndexOf("app.use((err"), server.length);
-  assert.match(errorHandler, /err\\.code === "P2034"/);
-  assert.match(errorHandler, /status\\(409\\)/);
+  assert.match(errorHandler, /err\.code === "P2034"/);
+  assert.match(errorHandler, /status\(409\)/);
 });
