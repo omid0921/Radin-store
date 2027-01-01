@@ -152,7 +152,7 @@ jobs:
                  grep -Fq 'radinClubWorldTitle' /tmp/radin-preview-index.html &&
                  grep -Fq 'radin-partnership-card cash' /tmp/radin-preview-index.html &&
                  grep -Fq 'radin-partnership-card credit' /tmp/radin-preview-index.html &&
-                 grep -Fq 'RADIN CLUB — ELEVEN EXPERIENCES' /tmp/radin-preview-club-editorial.css &&
+                 grep -Fq 'Radin Club — editorial 11-experience showcase' /tmp/radin-preview-club-editorial.css &&
                  grep -Fq 'RADIN WHOLESALE — EDITORIAL PARTNERSHIP' /tmp/radin-preview-wholesale-editorial.css; then
                 echo "PR preview verified: customer homepage, category/product grid, smart search, live pulse assets, ten-second rotation, admin settings, and storefront shell are all served."
                 exit 0
