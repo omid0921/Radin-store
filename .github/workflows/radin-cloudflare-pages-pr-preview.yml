@@ -167,7 +167,7 @@ jobs:
               check_preview_marker 'data-product-reaction' '/tmp/radin-preview-app.js'
               check_preview_marker 'آمار بازدید و محصولات' '/tmp/radin-preview-admin.js'
               check_preview_marker 'RADIN CUSTOMER CLUB' '/tmp/radin-preview-club-experience.css'
-              if [ "$failed_checks" -eq 0 ]
+              if [ "$failed_checks" -eq 0 ]; then
                 echo "PR preview verified: customer homepage, category/product grid, smart search, live pulse assets, ten-second rotation, admin settings, and storefront shell are all served."
                 exit 0
               fi
