@@ -161,7 +161,7 @@ jobs:
               check_preview_marker 'radin-partnership-card cash' '/tmp/radin-preview-index.html'
               check_preview_marker 'radin-partnership-card credit' '/tmp/radin-preview-index.html'
               check_preview_marker 'Radin Club — editorial 11-experience showcase' '/tmp/radin-preview-club-editorial.css'
-              check_preview_marker 'RADIN WHOLESALE — EDITORIAL PARTNERSHIP' '/tmp/radin-preview-wholesale-editorial.css'
+              check_preview_marker 'RADIN WHOLESALE — editorial storefront, January 2027 | preview verification' '/tmp/radin-preview-wholesale-editorial.css'
               check_preview_marker 'radin-club-experience.css?v=20261231-club-editorial-02' '/tmp/radin-preview-index.html'
               check_preview_marker 'radin-customer-v173-full-editorial-analytics' '/tmp/radin-preview-sw.js'
               check_preview_marker 'data-product-reaction' '/tmp/radin-preview-app.js'
