@@ -969,3 +969,22 @@ test("admin product image removal detaches only the selected product reference a
   assert.match(admin, /method:"DELETE"/);
   assert.match(admin, /اگر محصول دیگری از آن استفاده کند، فایل اصلی محفوظ می‌ماند/);
 });
+
+
+test("integrated Radin Club 11-experience cards and wholesale editorial assets have real destinations and cached styles", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  const cards = html.match(/class="radin-club-experiences-card"/g) || [];
+  assert.equal(cards.length, 11, "the integrated Club experience must contain exactly 11 cards");
+  assert.match(html, /href="#clubQuizQuestion"/, "daily question card must navigate to the real quiz");
+  assert.match(html, /data-club-open-contests/, "contest card must use the existing contest opener");
+  assert.match(html, /data-radin-feedback-open/, "feedback card must use the existing feedback opener");
+  assert.doesNotMatch(html, /data-club-open-polls/, "do not advertise a poll action without an implemented poll handler");
+  assert.match(html, /radin-partnership-card cash/);
+  assert.match(html, /radin-partnership-card credit/);
+  assert.match(html, /radin-club-editorial\.css\?v=20270101-eleven-experiences-01/);
+  assert.match(html, /radin-wholesale-editorial\.css\?v=20270101-editorial-03/);
+  assert.match(worker, /radin-customer-v172-full-editorial-preview/);
+  assert.match(worker, /radin-club-editorial\.css\?v=20270101-eleven-experiences-01/);
+  assert.match(worker, /radin-wholesale-editorial\.css\?v=20270101-editorial-03/);
+});
