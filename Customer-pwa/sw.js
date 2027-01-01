@@ -16,7 +16,7 @@ const CORE = [
   './radin-storefront-story-sections.css?v=20261231-story-02',
   './radin-club-world.js?v=20270102-playground-02',
   './radin-storefront-unified.css?v=20261231-radin-unified-02',
-  './radin-homepage-journey.css',
+  './radin-homepage-journey.css?v=20270102-journey-02',
   './radin-search-refinement.css',
   './radin-search-refinement.css?v=137',
   './radin-smart-search.css',
