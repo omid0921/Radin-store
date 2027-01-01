@@ -67,82 +67,19 @@
   }
   </script>
   <link rel="canonical" href="https://radin-store.pages.dev/"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="storefront-redesign.css"><link rel="stylesheet" href="storefront-experience.css"><link rel="stylesheet" href="radin-photo-banners.css"><link rel="stylesheet" href="mobile-layout-correction.css"><link rel="stylesheet" href="radin-brand-identity.css"><link rel="stylesheet" href="radin-bottom-navigation.css"><link rel="stylesheet" href="radin-header-refinement.css"><link rel="stylesheet" href="live-monitor-refinement.css"><link rel="stylesheet" href="radin-catalog-showcase.css"><link rel="stylesheet" href="club-image-fallbacks.css"> <link rel="stylesheet" href="radin-partnership-category-showcase.css?v=20261228-category-photo-01"><link rel="stylesheet" href="radin-homepage-journey.css"><title>رادین | فروشگاه آنلاین</title>
-<style>
-/* Mobile header: three always-visible, equal-width touch targets above the brand. */
-@media(max-width:700px){
-.radin-site-header{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-areas:"install account cart" "brand brand brand" "partner partner partner"!important;align-items:stretch!important;justify-items:stretch!important;gap:10px 8px!important;min-height:0;padding:12px 12px 13px!important}
-.radin-site-header .topbar-actions{display:contents!important}
-.radin-site-header #installBtn,.radin-site-header #accountOpen,.radin-site-header #cartOpen{box-sizing:border-box!important;display:flex!important;width:100%!important;min-width:0!important;min-height:76px!important;padding:10px 4px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;border-radius:15px!important;font-size:12px!important;font-weight:850!important;line-height:1.25!important;text-align:center!important;white-space:normal!important}
-.radin-site-header #installBtn{grid-area:install!important}
-.radin-site-header #accountOpen{grid-area:account!important}
-.radin-site-header #cartOpen{grid-area:cart!important}
-.radin-site-header #installBtn svg,.radin-site-header #accountOpen svg,.radin-site-header #cartOpen svg{display:block!important;width:32px!important;height:32px!important;flex:0 0 32px!important}
-.radin-site-header #cartOpen{position:relative}
-.radin-site-header #cartOpen b{position:absolute;top:3px;inset-inline-end:5px;min-width:19px;height:19px;font-size:10px}
-.radin-site-header>.brand{grid-area:brand!important;justify-self:center!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;width:max-content;max-width:100%;padding:2px 0}
-.radin-site-header .partnership-top-link{grid-area:partner!important;justify-self:stretch!important;width:100%!important;min-height:48px!important;padding:9px 12px!important;border-radius:13px;font-size:12px}
-}
-@media(max-width:390px){
-.radin-site-header{gap:8px 6px!important;padding-inline:9px!important}
-.radin-site-header #installBtn,.radin-site-header #accountOpen,.radin-site-header #cartOpen{min-height:72px!important;padding:9px 3px!important;font-size:11px!important}
-.radin-site-header #installBtn svg,.radin-site-header #accountOpen svg,.radin-site-header #cartOpen svg{width:30px!important;height:30px!important;flex-basis:30px!important}
-}
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="storefront-redesign.css"><link rel="stylesheet" href="storefront-experience.css?v=20261230-live-storefront-01"><link rel="stylesheet" href="radin-photo-banners.css"><link rel="stylesheet" href="mobile-layout-correction.css"><link rel="stylesheet" href="radin-brand-identity.css"><link rel="stylesheet" href="radin-bottom-navigation.css"><link rel="stylesheet" href="radin-header-refinement.css"><link rel="stylesheet" href="live-monitor-refinement.css"><link rel="stylesheet" href="radin-catalog-showcase.css"><link rel="stylesheet" href="club-image-fallbacks.css"><link rel="stylesheet" href="radin-club-experience.css?v=20261231-club-editorial-02"> <link rel="stylesheet" href="radin-partnership-category-showcase.css?v=20261228-category-photo-01"><link rel="stylesheet" href="radin-homepage-journey.css"><title>رادین | فروشگاه آنلاین</title>
 
-/* RADIN HEADER — expressive quick actions and a stronger brand signature */
-.radin-site-header .brand-mark{width:62px!important;height:62px!important;flex-basis:62px!important}
-.radin-site-header .brand>span:last-child{font-size:29px!important;letter-spacing:-.4px}
-.radin-site-header .brand small{display:block!important;color:#95602f!important;font-size:12px!important;font-weight:850!important;line-height:1.55!important}
-.radin-site-header #installBtn,.radin-site-header #accountOpen,.radin-site-header #cartOpen{border:1px solid #eadfd1!important;background:linear-gradient(145deg,#fff 0%,#fffaf3 100%)!important;color:#493b2d!important;box-shadow:0 7px 18px rgba(104,72,42,.09),inset 0 1px 0 rgba(255,255,255,.9)!important;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important}
-.radin-site-header #installBtn svg,.radin-site-header #accountOpen svg,.radin-site-header #cartOpen svg{width:22px!important;height:22px!important;flex:0 0 22px!important;box-sizing:content-box!important;padding:8px!important;border-radius:13px!important;stroke-width:1.85!important;stroke-linecap:round!important;stroke-linejoin:round!important;filter:drop-shadow(0 2px 2px rgba(65,45,24,.10))}
-.radin-site-header #installBtn svg{color:#bd6b2e;background:linear-gradient(145deg,#fff0df,#f9d9b8);stroke:currentColor}
-.radin-site-header #accountOpen svg{color:#557b69;background:linear-gradient(145deg,#eaf5ed,#d6e9dc);stroke:currentColor}
-.radin-site-header #cartOpen svg{color:#8b653d;background:linear-gradient(145deg,#f8edda,#ead8b8);stroke:currentColor}
-.radin-site-header #installBtn:hover,.radin-site-header #accountOpen:hover,.radin-site-header #cartOpen:hover{transform:translateY(-2px)!important;border-color:#d6b58f!important;box-shadow:0 10px 22px rgba(104,72,42,.13)!important}
-.radin-site-header #cartOpen b{background:linear-gradient(145deg,#e9873c,#c65a20)!important;box-shadow:0 2px 7px rgba(166,82,31,.25)}
-@media(max-width:700px){
-.radin-site-header .brand-mark{width:64px!important;height:64px!important;flex-basis:64px!important}
-.radin-site-header .brand>span:last-child{font-size:26px!important}
-.radin-site-header .brand small{display:block!important;font-size:11.5px!important}
-.radin-site-header #installBtn,.radin-site-header #accountOpen,.radin-site-header #cartOpen{min-height:82px!important;border-radius:17px!important;padding:9px 4px!important;gap:7px!important;font-size:12px!important;font-weight:900!important}
-.radin-site-header #installBtn svg,.radin-site-header #accountOpen svg,.radin-site-header #cartOpen svg{width:24px!important;height:24px!important;flex-basis:24px!important;padding:8px!important;border-radius:14px!important}
-.radin-site-header>.brand{gap:10px!important;padding:5px 0!important}
-}
-@media(max-width:390px){
-.radin-site-header .brand-mark{width:58px!important;height:58px!important;flex-basis:58px!important}
-.radin-site-header .brand>span:last-child{font-size:24px!important}
-.radin-site-header .brand small{font-size:10.5px!important}
-.radin-site-header #installBtn,.radin-site-header #accountOpen,.radin-site-header #cartOpen{min-height:78px!important;font-size:11px!important}
-}
-
-</style>
+  <link rel="stylesheet" href="radin-storefront-unified.css?v=20261231-radin-unified-01">
 <link rel="stylesheet" href="radin-visual-redesign.css">
-  <link rel="stylesheet" href="radin-2026-photo-editorial.css?v=142">
   <link rel="stylesheet" href="radin-search-refinement.css?v=137">
+  <link rel="stylesheet" href="radin-2026-photo-editorial.css?v=158">
+  <link rel="stylesheet" href="radin-club-discovery.css?v=20261231-club-discovery-01">
+  <link rel="stylesheet" href="radin-club-world.css?v=20261231-club-world-01">
+  <link rel="stylesheet" href="radin-2026-experience-layer.css?v=20261231-experience-02">
 
-<style id="radin-mobile-header-grid-recovery">
-/* RADIN MOBILE HEADER GRID RECOVERY v132: keep the action buttons inside their own grid instead of assigning parent-grid areas. */
-:root{--radin-recovery-ink:#382d23;--radin-recovery-accent:#c96d35;--radin-recovery-paper:#fffaf3}
-body{background:radial-gradient(ellipse at 8% 5%,rgba(226,194,153,.22),transparent 34rem),linear-gradient(180deg,#fffdf9 0%,#f7f2e9 52%,#fffdfa 100%)!important;color:var(--radin-recovery-ink)}
-main{width:min(1360px,100%)!important;max-width:1360px!important;margin-inline:auto!important}
-.radin-carousel{overflow:hidden!important;border:1px solid rgba(201,157,111,.38)!important;border-radius:28px!important;box-shadow:0 22px 54px rgba(57,39,24,.15)!important}
-.radin-catalog-head,.radin-search-panel,.category-section,.radin-products-showcase,.combo-baskets-section{border:1px solid #e8ded2!important;border-radius:24px!important;box-shadow:0 12px 30px rgba(65,48,30,.065)!important}
-.product-category-row{border:1px solid #e9dfd3!important;border-radius:20px!important;background:#fff!important;box-shadow:0 8px 22px rgba(55,42,29,.05)!important}
-header.radin-site-header .brand-mark{width:78px!important;height:78px!important;flex-basis:78px!important}
-header.radin-site-header .topbar-actions>button{visibility:visible!important;opacity:1!important}
-@media(max-width:700px){
- header.radin-site-header{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"brand" "actions" "partner"!important;gap:11px!important;overflow:visible!important}
- header.radin-site-header>.brand{grid-area:brand!important;justify-self:center!important}
- header.radin-site-header>.brand .brand-mark{width:84px!important;height:84px!important;flex-basis:84px!important}
- header.radin-site-header>.topbar-actions{grid-area:actions!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;gap:8px!important;width:100%!important;min-width:0!important;visibility:visible!important;opacity:1!important;overflow:visible!important}
- header.radin-site-header>.topbar-actions>button#installBtn,header.radin-site-header>.topbar-actions>button#accountOpen,header.radin-site-header>.topbar-actions>button#cartOpen{grid-area:auto!important;display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;min-width:0!important;width:100%!important;min-height:72px!important;height:auto!important;max-height:none!important;padding:9px 3px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;overflow:visible!important;border:1px solid #eadfd1!important;border-radius:15px!important;background:linear-gradient(145deg,#fff 0%,#fff8ef 100%)!important;color:#493b2d!important;box-shadow:0 7px 18px rgba(104,72,42,.09)!important;font-size:11px!important;line-height:1.35!important;white-space:normal!important}
- header.radin-site-header>.topbar-actions>button#installBtn span,header.radin-site-header>.topbar-actions>button#accountOpen span,header.radin-site-header>.topbar-actions>button#cartOpen span{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important;color:inherit!important;font-size:11px!important;font-weight:900!important;line-height:1.4!important}
- header.radin-site-header>.topbar-actions>button svg{display:block!important;visibility:visible!important;width:25px!important;height:25px!important;flex:0 0 25px!important;stroke:currentColor!important;fill:none!important}
- header.radin-site-header .partnership-top-link{grid-area:partner!important;display:flex!important;visibility:visible!important;min-height:48px!important;width:100%!important}
- .radin-carousel{border-radius:20px!important}
-}
-@media(max-width:390px){header.radin-site-header>.topbar-actions>button#installBtn,header.radin-site-header>.topbar-actions>button#accountOpen,header.radin-site-header>.topbar-actions>button#cartOpen{min-height:68px!important;font-size:10px!important}}
-</style>
+
+
+
 </head>
 <body>
 <header class="topbar radin-site-header">
@@ -204,14 +141,6 @@ header.radin-site-header .topbar-actions>button{visibility:visible!important;opa
     <span class="radin-catalog-title-line" aria-hidden="true"></span>
   </div>
   <div class="catalog-head-actions radin-catalog-actions">
-    <a class="radin-feature-link radin-feature-club" href="#club" aria-label="ورود به باشگاه مشتریان رادین">
-      <span class="radin-feature-art radin-feature-photo" aria-hidden="true">
-        <img src="https://images.pexels.com/photos/4350214/pexels-photo-4350214.jpeg?auto=compress&cs=tinysrgb&w=960" alt="" loading="lazy" decoding="async">
-        <span class="radin-photo-glint"></span>
-      </span>
-      <span class="radin-feature-copy"><strong>باشگاه مشتریان</strong><small>همراهی، امتیاز و مزایای بیشتر</small></span>
-      <span class="radin-feature-arrow" aria-hidden="true">←</span>
-    </a>
     <a class="radin-feature-link radin-feature-basket" href="#comboBasketsSection" aria-label="مشاهده سبدهای ترکیبی رادین">
       <span class="radin-feature-art radin-feature-photo" aria-hidden="true">
         <img src="https://images.pexels.com/photos/5208781/pexels-photo-5208781.jpeg?auto=compress&cs=tinysrgb&w=960" alt="" loading="lazy" decoding="async">
@@ -221,6 +150,56 @@ header.radin-site-header .topbar-actions>button{visibility:visible!important;opa
       <span class="radin-feature-arrow" aria-hidden="true">←</span>
     </a>
     <div class="status radin-catalog-status" id="apiStatus">در حال اتصال…</div>
+  </div>
+</section>
+<section class="radin-club-discovery" aria-labelledby="radinClubDiscoveryTitle">
+  <div class="radin-club-discovery-intro">
+    <span class="radin-club-discovery-kicker">RADIN CUSTOMER CLUB · باشگاه مشتریان</span>
+    <h2 id="radinClubDiscoveryTitle">باشگاه رادین؛ <em>بیشتر از یک عضویت ساده</em></h2>
+    <p>اینجا فقط برای خرید کردن نیست؛ می‌تونی در ماموریت‌های باشگاه مشارکت کنی، امتیاز بگیری، هدیه‌های قابل دریافت رو ببینی، دوستات رو دعوت کنی و مسیرت تا هدیه بعدی رو دنبال کنی.</p>
+    <a class="radin-club-discovery-cta" href="#club">با امکانات باشگاه آشنا شو و وارد شو <span aria-hidden="true">←</span></a>
+    <small class="radin-club-discovery-note">ثبت امتیاز ماموریت‌ها پس از بررسی درخواست انجام می‌شه؛ شرایط هر هدیه هم داخل باشگاه مشخصه.</small>
+  </div>
+  <div class="radin-club-discovery-art" aria-hidden="true">
+    <span class="radin-club-art-spark spark-one">✦</span><span class="radin-club-art-spark spark-two">✧</span>
+    <span class="radin-club-art-caption">دنیای جایزه‌ها و تجربه‌های خوب</span>
+    <svg viewBox="0 0 520 340" role="presentation">
+      <ellipse cx="270" cy="292" rx="190" ry="22" fill="#d9c4a8" opacity=".34"/>
+      <path d="M92 235c-32-53-7-119 52-140 42-15 75 4 97 25 36-49 111-65 157-22 44 41 35 112-7 147-67 55-244 48-299-10Z" fill="#f3d9bd"/>
+      <path d="M158 111c-17-37 16-75 51-65 21 6 29 28 25 47-5 25-42 41-76 18Z" fill="#f7ad72"/>
+      <path d="M325 84c15-37 61-44 83-13 13 18 5 43-12 56-23 18-61-4-71-43Z" fill="#e9b65e"/>
+      <rect x="194" y="146" width="154" height="112" rx="18" fill="#fffaf2" stroke="#c87943" stroke-width="5"/>
+      <path d="M184 145h174v31H184z" rx="10" fill="#d77b43"/>
+      <path d="M270 145v113" stroke="#d77b43" stroke-width="16"/>
+      <path d="M270 145c-45-2-58-27-43-42 17-17 42 5 43 42Zm0 0c45-2 58-27 43-42-17-17-42 5-43 42Z" fill="#e7a65e" stroke="#b86a3c" stroke-width="4"/>
+      <circle cx="127" cy="203" r="37" fill="#fff8eb" stroke="#d4a36f" stroke-width="4"/>
+      <path d="m127 178 8 17 19 3-14 13 4 19-17-9-17 9 4-19-14-13 19-3Z" fill="#e9ad50"/>
+      <path d="M371 208c-15-26 8-57 34-48 21 7 22 36 7 52-12 12-30 10-41-4Z" fill="#e98d73"/>
+      <circle cx="389" cy="183" r="3" fill="#5a4031"/><circle cx="405" cy="183" r="3" fill="#5a4031"/>
+      <path d="M391 195q7 8 14 0" fill="none" stroke="#5a4031" stroke-width="3" stroke-linecap="round"/>
+      <path d="M108 84l8-15m9 23 14-8m254 12 13-9m-19-16 2-17" stroke="#d68a4e" stroke-width="5" stroke-linecap="round"/>
+      <path d="M222 278q48 24 96 0" fill="none" stroke="#c87943" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+    <span class="radin-club-art-sticker">عضو شو، بدرخش! <b>♥</b></span>
+  </div>
+  <div class="radin-club-benefits" aria-label="امکانات باشگاه مشتریان رادین">
+    <article class="radin-club-benefit benefit-missions">
+      <div class="radin-club-benefit-art" aria-hidden="true"><span class="radin-club-benefit-number">۰۱</span><svg viewBox="0 0 100 82"><circle cx="48" cy="42" r="31" fill="#fff1d9"/><circle cx="48" cy="42" r="21" fill="none" stroke="#d88a45" stroke-width="5"/><circle cx="48" cy="42" r="10" fill="#f3b65f"/><path d="m62 28 18-17m-4 0h8v8" fill="none" stroke="#a85d36" stroke-width="5" stroke-linecap="round"/><path d="m19 16 4 8 9 2-7 6 2 9-8-5-8 5 2-9-7-6 9-2Z" fill="#e7a75b"/></svg></div>
+      <div><h3>ماموریت و امتیاز</h3><p>چالش‌های روزانه و هفتگی رو انجام بده و برای دریافت امتیاز درخواست ثبت کن.</p><small>یاد بگیر · مشارکت کن · امتیاز بگیر</small></div>
+    </article>
+    <article class="radin-club-benefit benefit-rewards">
+      <div class="radin-club-benefit-art" aria-hidden="true"><span class="radin-club-benefit-number">۰۲</span><svg viewBox="0 0 100 82"><path d="M22 30h56l-5 42H27Z" fill="#f7d8c1" stroke="#bd744c" stroke-width="4"/><path d="M18 22h64v15H18z" fill="#e58a67"/><path d="M50 22v50" stroke="#fff4e8" stroke-width="8"/><path d="M50 22c-22 0-28-14-17-19 10-4 17 7 17 19Zm0 0c22 0 28-14 17-19-10-4-17 7-17 19Z" fill="#f0bd62" stroke="#bd744c" stroke-width="3"/><path d="m82 12 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#e9ad50"/></svg></div>
+      <div><h3>هدیه‌های قابل دریافت</h3><p>هدیه‌های فعال، امتیاز لازم و موجودی‌شون رو ببین و درخواستت رو پیگیری کن.</p><small>هدیه واقعی با شرایط شفاف</small></div>
+    </article>
+    <article class="radin-club-benefit benefit-friends">
+      <div class="radin-club-benefit-art" aria-hidden="true"><span class="radin-club-benefit-number">۰۳</span><svg viewBox="0 0 100 82"><circle cx="38" cy="28" r="15" fill="#efb17c"/><circle cx="67" cy="31" r="13" fill="#d98d79"/><path d="M12 72c2-20 13-29 27-29s25 9 27 29" fill="#e9c27c"/><path d="M51 72c1-16 9-25 20-25 10 0 17 8 18 25" fill="#e6a18b"/><path d="m51 16 5-8 5 8 9 2-7 6 2 9-9-5-8 5 2-9-7-6Z" fill="#fff1d9"/></svg></div>
+      <div><h3>دعوت از دوستان</h3><p>دوستات رو دعوت کن و اعتبارهای ثبت‌شده از معرفی‌های واجد شرایط رو دنبال کن.</p><small>دعوت کن · همراه‌تر شو</small></div>
+    </article>
+    <article class="radin-club-benefit benefit-progress">
+      <div class="radin-club-benefit-art" aria-hidden="true"><span class="radin-club-benefit-number">۰۴</span><svg viewBox="0 0 100 82"><path d="M16 65 34 48l14 8 27-32" fill="none" stroke="#c87943" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 24h12v12" fill="none" stroke="#c87943" stroke-width="6" stroke-linecap="round"/><circle cx="17" cy="65" r="7" fill="#efbd69"/><circle cx="34" cy="48" r="7" fill="#efbd69"/><circle cx="48" cy="56" r="7" fill="#efbd69"/><circle cx="75" cy="24" r="9" fill="#e28c6d"/><path d="m75 11 3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z" fill="#fff1d9"/></svg></div>
+      <div><h3>مسیر پیشرفت تو</h3><p>امتیازها، سوابق، اعتبار و فاصله‌ات تا هدیه بعدی رو یک‌جا ببین.</p><small>هر قدم، نزدیک‌تر به جایزه بعدی</small></div>
+    </article>
+    <div class="radin-club-discovery-extras"><strong>و هنوز بیشتر هست…</strong><span>مجله تصویری فناوری، پرسش‌های آموزشی، مسابقه‌ها و قدردانی هفتگی از همراهان رادین.</span></div>
   </div>
 </section>
 <section id="radinSearchPanel" class="radin-search-panel" aria-label="جست‌وجوی محصولات رادین">
@@ -249,7 +228,7 @@ header.radin-site-header .topbar-actions>button{visibility:visible!important;opa
       <h2>دسته‌بندی محصولات</h2>
       <p>دسته مورد نظرت را انتخاب کن</p>
     </div>
-    <button id="categoryBack" class="category-back hidden" type="button">→ بازگشت</button>
+    <div class="category-navigation-actions"><button id="categoryHome" class="category-home hidden" type="button">⌂ بازگشت به صفحه اصلی</button><button id="categoryBack" class="category-back hidden" type="button">→ بازگشت به دسته قبل</button></div>
   </div>
   <div id="categoryBreadcrumb" class="category-breadcrumb"></div>
   <div id="categoryTiles" class="category-grid"></div>
@@ -299,11 +278,21 @@ header.radin-site-header .topbar-actions>button{visibility:visible!important;opa
     <button id="clubBack" type="button" class="club-back">← بازگشت به فروشگاه</button>
     <span>RADIN · CUSTOMER CLUB</span>
   </div>
+  <section class="radin-club-world" aria-label="دنیای سرگرمی و پیشنهادهای رادین">
+    <div class="radin-world-store"><div><span class="radin-world-kicker">RADIN STORE PICKS</span><h2>اول از همه، پیشنهادهای جذاب فروشگاه</h2><p>محصولات کاربردی و سبدهای ترکیبی رادین را ببین؛ انتخاب‌های واقعی فروشگاه، نزدیک‌تر از همیشه.</p><div class="radin-world-store-actions"><a href="#catalog" data-world-home>دیدن محصولات فروشگاه ←</a><a href="#comboBasketsSection" data-world-home>کشف سبدهای ترکیبی ✦</a></div></div><div class="radin-world-store-art" aria-hidden="true"><span class="world-float">✦</span><div class="world-gift"><b>★</b><strong>RADIN</strong></div><small>انتخاب هوشمندانه، خرید مطمئن</small></div></div>
+    <div class="radin-world-heading"><div><span class="radin-world-kicker">PLAY · LEARN · DISCOVER</span><h2>شهر بازی رادین</h2><p>چند دقیقه بازی کن، رکورد خودت را بهتر کن و هر بار یک چیز تازه یاد بگیر.</p></div><span class="radin-world-live">● رایگان · بدون نصب</span></div>
+    <div class="radin-world-games">
+      <article class="radin-world-game"><div class="world-game-art" aria-hidden="true">🧠<i>✦</i></div><div class="world-game-copy"><span>بازی تمرکز · حافظه</span><h3>جفت‌های دیجیتالی</h3><p>کارت‌ها را برگردان و چهار جفت یکسان را پیدا کن.</p><button type="button" id="radinMemoryStart">شروع بازی ←</button><small id="radinMemoryStatus" aria-live="polite">رکورد این دستگاه: —</small></div><div class="radin-memory-board" id="radinMemoryBoard" hidden></div></article>
+      <article class="radin-world-game"><div class="world-game-art world-game-blue" aria-hidden="true">⚡<i>⏱</i></div><div class="world-game-copy"><span>بازی سرعت · واکنش</span><h3>به‌موقع بزن!</h3><p>وقتی چراغ سبز شد سریع لمس کن؛ زودتر زدن خطاست.</p><button type="button" id="radinReactionStart">آماده‌ای؟ ←</button><small id="radinReactionStatus" aria-live="polite">بهترین زمان: —</small></div><button type="button" class="radin-reaction-pad" id="radinReactionPad" disabled>برای شروع آماده شو</button></article>
+    </div>
+    <div class="radin-world-knowledge"><span aria-hidden="true">🔬</span><div><span class="radin-world-kicker">RADIN TECH LAB · دانستنی روز</span><h3 id="radinTechFactTitle">یک نکته کوچک، یک انتخاب هوشمندانه‌تر</h3><p id="radinTechFact">شارژ سریع به سازگاری گوشی، کابل و شارژر وابسته است.</p></div></div>
+    <p class="radin-world-score-note">رکورد بازی‌ها فقط روی همین دستگاه ذخیره می‌شود و فعلاً امتیاز یا جایزه مالی ایجاد نمی‌کند. مأموریت‌ها و پاداش‌های رسمی باشگاه طبق قوانین خودشان محاسبه می‌شوند.</p>
+  </section>
   <div class="club-hero">
     <div class="club-hero-mark" aria-hidden="true">✦</div><div class="club-hero-art" aria-hidden="true"><img src="https://images.pexels.com/photos/4032362/pexels-photo-4032362.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1800" alt="" loading="eager" fetchpriority="high"></div>
     <span class="club-eyebrow">باشگاه مشتریان رادین</span>
-    <h1>خرید بهتر، همراهی ارزشمندتر 🧡</h1>
-    <p>هر خرید شما یک قدم به مزایای بیشتر نزدیک‌ترتان می‌کند.</p>
+    <h1>باشگاه رادین؛ جایی برای مشارکت، امتیاز و هدیه 🧡</h1>
+    <p>با ماموریت‌ها و معرفی دوستان امتیاز جمع کن، هدیه‌های قابل دریافت و سوابق خودت رو ببین و مسیرت تا پاداش بعدی رو دنبال کن.</p>
     <div class="club-hero-actions">
       <button id="clubLogin" type="button">ورود به عضویت من</button>
       <button id="clubRefresh" type="button">به‌روزرسانی اطلاعات</button>
@@ -647,6 +636,7 @@ header.radin-site-header .topbar-actions>button{visibility:visible!important;opa
 <script src="club-feedback.js"></script>
 <script src="club-reviews.js"></script>
 <script src="club.js"></script>
+<script src="radin-club-world.js?v=20261231-club-world-01"></script>
 <script src="live-monitor.js"></script>
 <script src="radin-bottom-navigation.js"></script>
 </body></html>

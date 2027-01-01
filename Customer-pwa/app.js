@@ -480,6 +480,7 @@ function renderCategories(){
  const crumbs=path.map(x=>'<button type="button" data-category-path="'+escapeHtml(x.id)+'">'+escapeHtml(x.name)+'</button>').join('<span>‹</span>');
  $('#categoryBreadcrumb').innerHTML='<button type="button" data-category-root>همه دسته‌ها</button>'+ (crumbs?'<span>‹</span>'+crumbs:'');
  $('#categoryBack').classList.toggle('hidden',!state.categoryViewId);
+ $('#categoryHome').classList.toggle('hidden',!state.categoryViewId);
  host.innerHTML=items.map(x=>{
   const branch=getCategoryBranchIds(x.id);
   const count=state.products.filter(p=>branch.has(String(p.category?.id))).length;
@@ -591,9 +592,12 @@ function renderProducts(){
    const products=group.products;
    products.sort((a,b)=>b._searchScore-a._searchScore);
    const title=group.category?.name||'سایر محصولات';
-   return '<section class="product-category-row" aria-label="محصولات '+escapeHtml(title)+'"><div class="product-category-heading"><h3>'+escapeHtml(title)+'</h3><span>'+moneyCount(products.length)+' کالا</span></div><div class="product-category-track">'+products.map(renderProductCard).join('')+'</div></section>';
+   return '<section class="product-category-row" aria-label="محصولات '+escapeHtml(title)+'"><div class="product-category-heading"><h3><button type="button" class="product-category-open" data-product-category-open="'+escapeHtml(categoryId)+'" aria-label="مشاهده همه محصولات دسته '+escapeHtml(title)+'">'+escapeHtml(title)+' <span aria-hidden="true">←</span></button></h3><span>'+moneyCount(products.length)+' کالا</span></div><div class="product-category-track">'+products.map(renderProductCard).join('')+'</div></section>';
   }).join('');
  }
+ productsHost.querySelectorAll('[data-product-category-open]').forEach(button=>{
+  button.addEventListener('click',()=>openCategory(button.getAttribute('data-product-category-open')));
+ });
  if(!list.length)setMessage('محصولی با این جست‌وجو پیدا نشد.');else setMessage('',false);
 }
 function renderCustomBasketBuilder(){
@@ -1028,6 +1032,7 @@ $('#categoryFilter').addEventListener('change',e=>openCategory(e.target.value));
 // Category tile clicks are bound directly when renderCategories creates each button.
 $('#categoryBreadcrumb').addEventListener('click',e=>{if(e.target.closest('[data-category-root]'))openCategory(null);const p=e.target.closest('[data-category-path]');if(p)openCategory(p.dataset.categoryPath);});
 $('#categoryBack').addEventListener('click',()=>{const c=getCategory(state.categoryViewId);openCategory(c?.parentId||null);});
+$('#categoryHome').addEventListener('click',()=>{openCategory(null);document.querySelector('.category-section')?.scrollIntoView({behavior:'smooth',block:'start'});});
 $('#cartOpen').onclick=()=>{openCart(true);loadCheckoutAddresses();loadCustomerStoreCredit();};$('#cartClose').onclick=$('#overlay').onclick=()=>openCart(false);
 
 

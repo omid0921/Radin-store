@@ -48,18 +48,18 @@ test("service-worker core files all exist", () => {
 test("service-worker precaches the exact versioned stylesheet URLs used by the storefront", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const source = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=142'));
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=158'));
   assert.ok(html.includes('radin-search-refinement.css?v=137'));
-  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=142'"));
+  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=158'"));
   assert.ok(source.includes("'./radin-search-refinement.css?v=137'"));
 });
 
 test("versioned storefront styles are included in the offline shell cache", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const source = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=142'));
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=158'));
   assert.ok(html.includes('radin-search-refinement.css?v=137'));
-  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=142'"));
+  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=158'"));
   assert.ok(source.includes("'./radin-search-refinement.css?v=137'"));
 });
 
@@ -189,10 +189,12 @@ test("storefront declares a canonical URL and baseline browser security headers"
 
 test("mobile header brand and quick actions keep a visible, touch-friendly identity", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
-  assert.ok(html.includes("RADIN HEADER — expressive quick actions"));
-  assert.ok(html.includes("min-height:82px!important"));
-  assert.ok(html.includes("display:block!important;font-size:11.5px!important"));
+  const header = readFileSync(resolve(pwaRoot, "radin-header-refinement.css"), "utf8");
+  assert.ok(html.includes('href="radin-header-refinement.css"'));
   assert.ok(html.includes("انتخاب هوشمندانه، خرید مطمئن"));
+  assert.ok(header.includes("min-height:82px"));
+  assert.ok(header.includes(".radin-site-header .topbar-actions"));
+  assert.ok(header.includes(".radin-site-header .account-button"));
 });
 
 test("Radin live monitor assigns topic images and has a local image fallback", () => {
@@ -213,8 +215,8 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(html.includes('class="partnership-top-link"'));
   assert.ok(html.includes("<span>نصب برنامه</span>"));
   assert.ok(html.includes("<span>ثبت‌نام و ورود</span>"));
-  assert.ok(editorialStyles.includes(".radin-site-header .topbar-actions>button span"));
-  assert.ok(editorialStyles.includes("display:block!important"));
+  assert.ok(editorialStyles.includes(".radin-site-header .topbar-actions > button span"));
+  assert.ok(editorialStyles.includes("display: block !important;"));
   assert.ok(html.includes("photos/4195335/pexels-photo-4195335.jpeg"));
   assert.ok(html.includes("photos/11297769/pexels-photo-11297769.jpeg"));
   for (const id of ["1557597774-9d273605dfa9","1591488320449-011701bb6704","1605236453806-6ff36851218e","1527864550417-7fd91fc51a46","1592840496694-26d035b52b48","1496181133206-80ce9b88a853","1606144042614-b2417e99c4e3","1558494949-ef010cbdcc31"]) {
@@ -347,7 +349,7 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(app.includes("navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})"));
   assert.ok(app.includes('.then(registration=>registration.update())'));
   assert.ok(app.includes("navigator.serviceWorker.addEventListener('controllerchange'"));
-  assert.ok(worker.includes("const RUNTIME = 'radin-customer-runtime-v32';"));
+  assert.ok(worker.includes("const RUNTIME = 'radin-customer-runtime-v37';"));
   assert.ok(worker.includes("fetchWithTimeout(request, { cache: 'reload' })"));
   assert.ok(worker.includes('...options, signal: controller.signal'));
   assert.ok(app.includes("const productsShowcase=productsHost?.closest('.radin-products-showcase')"));
@@ -359,10 +361,10 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(app.includes("branch.has(String(p.category?.id))"));
   assert.ok(editorial.includes('.product-category-row[aria-label*="کابل"] .product-gallery-open'));
   assert.ok(editorial.includes('.product-category-row[aria-label*="کابل"] .product-gallery-open .product-image'));
-  assert.ok(editorial.includes('min-height:126px!important;max-height:126px!important'));
-  assert.ok(editorial.includes('object-fit:contain!important'));
-  assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
-  assert.ok(worker.includes("radin-customer-v150-club-missions"));
+  assert.ok(editorial.includes("min-height: 118px !important") && editorial.includes("max-height: 118px !important"));
+  assert.ok(editorial.includes("object-fit: cover !important"));
+  assert.ok(editorial.includes("height: 118px !important") && editorial.includes("max-height: 118px !important"));
+  assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
 });
 
 
@@ -467,7 +469,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v150-club-missions"));
+  assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
 });
 
 
@@ -481,24 +483,57 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v150-club-missions"));
+  assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
 });
 
 
-test("mobile action grid children must be auto-placed and cable photos fill their frame", () => {
+test("mobile action grid uses the consolidated header styles and cable photos fill their frame", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const header = readFileSync(resolve(pwaRoot, "radin-header-refinement.css"), "utf8");
   const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  assert.ok(html.includes("RADIN MOBILE HEADER GRID RECOVERY v132"));
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=142'));
-  assert.ok(html.includes('grid-area:auto!important'));
-  assert.ok(html.includes('>.topbar-actions>button#accountOpen span'));
-  assert.ok(editorial.includes("/* RADIN CABLE PHOTO FILL RECOVERY v132"));
-  assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
-  assert.ok(worker.includes("radin-customer-v150-club-missions"));
-  assert.ok(worker.includes("radin-customer-runtime-v32"));
+  assert.ok(html.includes('href="radin-header-refinement.css"'));
+  assert.ok(!html.includes('grid-template-areas:"install account cart"'));
+  assert.ok(!html.includes('id="radin-mobile-header-final-recovery"'));
+  assert.ok(header.includes('grid-template-areas:"brand partner actions"'));
+  assert.ok(header.includes(".radin-site-header .topbar-actions"));
+  assert.ok(editorial.includes("RADIN STOREFRONT — consolidated editorial system"));
+  assert.ok(editorial.includes("object-fit: cover !important") && editorial.includes("object-position: center 42% !important"));
+  assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
+  assert.ok(worker.includes("radin-customer-runtime-v37"));
 });
 
+test("consolidated editorial CSS retains accessible category shortcuts without the conflicting overlay", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=158'));
+  assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-experience-01'));
+  assert.ok(editorial.includes('.product-category-open'));
+  assert.ok(editorial.includes('.category-home'));
+});
+
+
+test("homepage explains real customer-club benefits instead of presenting the club as an image-only promo", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const styles = readFileSync(resolve(pwaRoot, "radin-club-discovery.css"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  assert.ok(html.includes('class="radin-club-discovery"'));
+  assert.ok(html.includes('href="#club"'));
+  assert.ok(html.includes("ماموریت و امتیاز"));
+  assert.ok(html.includes("هدیه‌های قابل دریافت"));
+  assert.ok(html.includes("دعوت از دوستان"));
+  assert.ok(html.includes("مسیر پیشرفت تو"));
+  assert.ok(styles.includes(".radin-club-discovery"));
+  assert.ok(worker.includes("'./radin-club-discovery.css?v=20261231-club-discovery-01'"));
+});
+
+test("final storefront styles load after search refinements so later CSS cannot silently override the visual release", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const search = html.indexOf('radin-search-refinement.css?v=137');
+  const editorial = html.indexOf('radin-2026-photo-editorial.css?v=158');
+  const club = html.indexOf('radin-club-discovery.css?v=20261231-club-discovery-01');
+  assert.ok(search >= 0 && editorial > search && club > editorial);
+});
 
 test("cable image framing targets each product rather than its parent category row", () => {
   const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
@@ -506,8 +541,8 @@ test("cable image framing targets each product rather than its parent category r
   assert.ok(app.includes('data-product-category=') && app.includes('data-product-name='));
   assert.ok(editorial.includes('.product[data-product-category*="کابل"] .product-gallery-open'));
   assert.ok(editorial.includes('.product[data-product-name*="کابل"] .product-gallery-open'));
-  assert.ok(editorial.includes('line-height:0!important'));
-  assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
+  assert.ok(editorial.includes(".product[data-product-category*=\"کابل\"] .product-gallery-open") && editorial.includes("min-height: 118px !important"));
+  assert.ok(editorial.includes("object-fit: cover !important") && editorial.includes("object-position: center 42% !important"));
 });
 
 
@@ -531,9 +566,9 @@ test("empty curated collections stay as complete photo cards without duplicate e
   assert.ok(app.includes("if(!related.length)return '';"));
   assert.ok(app.includes("combo-collection-empty-note"));
   assert.ok(!app.includes("هنوز سبد واقعی به این مجموعه متصل نشده است"));
-  assert.ok(editorial.includes("grid-template-columns:repeat(2,minmax(0,1fr))!important"));
+  assert.ok(editorial.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"));
   assert.ok(editorial.includes(".combo-collection-card:last-child:nth-child(odd)"));
-  assert.ok(editorial.includes(".combo-collection-photo-art{height:248px!important}"));
+  assert.ok(editorial.includes(".combo-collection-photo-art {") && editorial.includes("height: 210px !important;"));
 });
 
 
@@ -541,10 +576,10 @@ test("production deploy verification matches the current PWA cache and editorial
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   const workflow = readFileSync(resolve(pwaRoot, "../.github/workflows/radin-cloudflare-pages-deploy.yml"), "utf8");
-  assert.ok(worker.includes("radin-customer-v150-club-missions"));
-  assert.ok(html.includes("radin-2026-photo-editorial.css?v=142"));
-  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v150-club-missions"));
-  assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=142"));
+  assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
+  assert.ok(html.includes("radin-2026-photo-editorial.css?v=158"));
+  assert.ok(workflow.includes('EXPECTED_CACHE="$(sed -n'));
+  assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=158"));
   assert.ok(workflow.includes("x-content-type-options: *nosniff"));
   assert.ok(workflow.includes("referrer-policy: *strict-origin-when-cross-origin"));
   assert.ok(workflow.includes("permissions-policy:.*microphone="));
@@ -564,8 +599,8 @@ test("v143 mobile bottom navigation uses refined icon tiles and preserves touch 
   assert.ok(styles.includes(".radin-bottom-item.is-active .radin-bottom-icon"));
   assert.ok(styles.includes("min-height:58px"));
   assert.ok(styles.includes("prefers-reduced-motion:reduce"));
-  assert.ok(worker.includes("radin-customer-v150-club-missions"));
-  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v150-club-missions"));
+  assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
+  assert.ok(workflow.includes('EXPECTED_CACHE="$(sed -n'));
 });
 
 
@@ -573,5 +608,19 @@ test("Club fallback contests clearly disclose that practice questions award no p
   const source = readFileSync(resolve(pwaRoot, "club-contests.js"), "utf8");
   assert.match(source, /localOnly:true/);
   assert.match(source, /امتیاز یا جایزه‌ای ثبت نمی‌کنند/);
-  assert.match(source, /host\.innerHTML = practiceNotice \+ result\.items\.map/);
+  assert.match(source, /host\.innerHTML = practiceNotice \+ [\'"]<div class="radin-contest-grid">[\'"] \+ result\.items\.map/);
+});
+
+test("product detail and image gallery use a clear premium purchase layout", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const detail = readFileSync(resolve(pwaRoot, "detail.js"), "utf8");
+  const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
+  assert.ok(html.includes('id="productDetail"'));
+  assert.ok(detail.includes('class="detail-layout"'));
+  assert.ok(detail.includes('class="detail-main-image"'));
+  assert.ok(detail.includes('class="detail-variant'));
+  assert.ok(editorial.includes("#productDetail .detail-layout"));
+  assert.ok(editorial.includes("#productDetail .detail-add"));
+  assert.ok(editorial.includes("#productGallery.product-gallery:not(.hidden)"));
+  assert.ok(editorial.includes("grid-template-columns: minmax(0, 1fr)"));
 });

@@ -1,5 +1,5 @@
-const CACHE = 'radin-customer-v150-club-missions';
-const RUNTIME = 'radin-customer-runtime-v32';
+const CACHE = 'radin-customer-v158-club-discovery';
+const RUNTIME = 'radin-customer-runtime-v37';
 
 const CORE = [
   './',
@@ -8,7 +8,12 @@ const CORE = [
   './radin-photo-banners.css',
   './radin-visual-redesign.css',
   './radin-2026-photo-editorial.css',
-  './radin-2026-photo-editorial.css?v=142',
+  './radin-2026-photo-editorial.css?v=158',
+  './radin-club-discovery.css?v=20261231-club-discovery-01',
+  './radin-club-world.css?v=20261231-club-world-01',
+  './radin-club-world.js?v=20261231-club-world-01',
+  './radin-storefront-unified.css?v=20261231-radin-unified-01',
+  './radin-homepage-journey.css',
   './radin-search-refinement.css',
   './radin-search-refinement.css?v=137',
   './assets/radin-homepage-atmosphere.svg',
@@ -19,6 +24,8 @@ const CORE = [
   './live-monitor-refinement.css',
   './radin-catalog-showcase.css',
   './club-image-fallbacks.css',
+  './radin-club-experience.css',
+  './radin-club-experience.css?v=20261231-club-editorial-02',
   './radin-partnership-category-showcase.css',
   './assets/radin-live-monitor-art.svg',
   './storefront-redesign.css',
