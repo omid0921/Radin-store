@@ -5673,6 +5673,17 @@ async function pricingSettingsPage(){
 
       
 
+      <section class="panel radin-settings-card">
+        <div class="radin-settings-heading">
+          <span class="radin-settings-number">06</span>
+          <div><h3>تخفیف سبد انتخابی مشتری</h3><p class="muted">سهم تخفیف از سود واقعی کالاها، با محاسبه بهای تمام‌شده FIFO</p></div>
+        </div>
+        <label class="field">سهم مشتری از سود واقعی (درصد)
+          <input name="customBasketProfitShare" type="number" min="0" max="100" step="0.01" value="17" required>
+        </label>
+        <div class="radin-settings-hint">مقدار مورد توافق رادین ۱۷٪ از سود واقعی مثبت است؛ این تخفیف از قیمت فروش محاسبه نمی‌شود.</div>
+      </section>
+
       <section class="panel radin-settings-actions">
         <button class="btn" id="savePricingSettings" type="submit">ذخیره تنظیمات</button>
         <button class="btn alt" id="reloadPricingSettings" type="button">بارگذاری دوباره</button>
@@ -5703,6 +5714,7 @@ async function pricingSettingsPage(){
       form.elements.wholesaleEnabled.checked=Boolean(data.wholesaleDiscountEnabled);
       setValue("wholesaleType",data.wholesaleDiscountType||"PERCENT");
       setValue("wholesaleValue",data.wholesaleDiscountValue??0);
+      setValue("customBasketProfitShare",Number(data.customBasketProfitShareBps??1700)/100);
       message.textContent="تنظیمات با موفقیت دریافت شد.";
     }catch(error){
       message.textContent="دریافت تنظیمات انجام نشد: "+error.message;
@@ -5796,7 +5808,8 @@ async function pricingSettingsPage(){
         retailDiscountValue:amountValue("retailValue"),
         wholesaleDiscountEnabled:form.elements.wholesaleEnabled.checked,
         wholesaleDiscountType:form.elements.wholesaleType.value,
-        wholesaleDiscountValue:amountValue("wholesaleValue")
+        wholesaleDiscountValue:amountValue("wholesaleValue"),
+        customBasketProfitShareBps:percentToBps("customBasketProfitShare")
       };
       const result=await api("/admin/pricing-settings",{
         method:"PATCH",
