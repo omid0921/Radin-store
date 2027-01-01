@@ -71,19 +71,31 @@ jobs:
           PREVIEW_URL: https://pr-${{ github.event.pull_request.number }}-preview.radin-store.pages.dev
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
-            if curl --silent --show-error --fail "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
+            if curl --silent --show-error --fail "$PREVIEW_URL/" --output /tmp/radin-preview-index.html &&
+               curl --silent --show-error --fail "$PREVIEW_URL/radin-club-editorial.css?v=20270101-eleven-experiences-01" --output /tmp/radin-preview-club.css &&
+               curl --silent --show-error --fail "$PREVIEW_URL/radin-wholesale-editorial.css?v=20270101-editorial-03" --output /tmp/radin-preview-wholesale.css &&
+               curl --silent --show-error --fail "$PREVIEW_URL/sw.js" --output /tmp/radin-preview-sw.js &&
+               curl --silent --show-error --fail "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
                curl --silent --show-error --fail "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
+              if ! grep -Fq 'radin-club-world' /tmp/radin-preview-index.html ||
+                 ! grep -Fq 'RADIN · CASH PARTNERSHIP' /tmp/radin-preview-index.html ||
+                 ! grep -Fq '.radin-club-world-grid' /tmp/radin-preview-club.css ||
+                 ! grep -Fq '#radinPartnership .radin-partnership-card.cash' /tmp/radin-preview-wholesale.css ||
+                 ! grep -Fq 'radin-customer-v152-club-wholesale-editorial' /tmp/radin-preview-sw.js; then
+                echo "Preview storefront is missing Club/wholesale editorial assets or the expected cache version."
+                exit 1
+              fi
               if ! grep -Fq 'id="app"' /tmp/radin-preview-admin.html; then
                 echo "Preview admin shell is missing the app mount point."
               elif grep -Fq 'data-order-invoice' /tmp/radin-preview-admin.js; then
                 if curl --silent --show-error --fail "$PREVIEW_URL/admin/admin/assets/radin-qrcode.min.js" --output /tmp/radin-preview-qrcode.js &&
                    grep -Fq 'QRCode' /tmp/radin-preview-qrcode.js; then
-                  echo "PR preview admin shell and invoice QR library are available at $PREVIEW_URL"
+                  echo "PR preview storefront, Club/wholesale editorial styles, service worker, admin shell and invoice QR library are available at $PREVIEW_URL"
                   exit 0
                 fi
                 echo "Invoice-enabled preview is missing its local QR library."
               else
-                echo "PR preview admin shell and application script are available at $PREVIEW_URL"
+                echo "PR preview storefront, Club/wholesale editorial styles, service worker, admin shell and application script are available at $PREVIEW_URL"
                 exit 0
               fi
             fi
