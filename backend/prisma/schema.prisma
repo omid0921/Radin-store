@@ -742,7 +742,7 @@ model PricingSettings {
   wholesaleDiscountType PricingDiscountType @default(PERCENT)
   wholesaleDiscountValue BigInt @default(0)
   customBasketEnabled Boolean @default(true)
-  customBasketProfitShareBps Int @default(1750)
+  customBasketProfitShareBps Int @default(1700)
 
   updatedAt DateTime @updatedAt
 }
