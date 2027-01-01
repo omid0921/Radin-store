@@ -990,6 +990,75 @@ app.get("/public/custom-basket-settings", asyncRoute(async (_req, res) => {
   res.set("Cache-Control", "no-store");
   res.json({ enabled: settings.customBasketEnabled !== false, minDistinctProducts: 5, maxDistinctProducts: 15, maxQuantityPerProduct: 10 });
 }));
+app.post("/public/custom-basket-preview", asyncRoute(async (req, res) => {
+  const body = z.object({
+    items: z.array(z.object({
+      variantId: z.string().trim().min(1).max(128),
+      quantity: z.coerce.number().int().min(1).max(10)
+    }).strict()).min(5).max(15)
+  }).strict().parse(req.body);
+  const ids = body.items.map(item => item.variantId);
+  if (new Set(ids).size !== ids.length) {
+    throw Object.assign(new Error("هر مدل فقط یک‌بار می‌تواند در سبد انتخابی باشد."), { status: 400 });
+  }
+
+  const settings = await getPricingSettings(prisma);
+  if (settings.customBasketEnabled === false) {
+    throw Object.assign(new Error("سبد انتخابی مشتری در حال حاضر غیرفعال است."), { status: 409 });
+  }
+
+  const variants = await prisma.productVariant.findMany({
+    where: { id: { in: ids }, isActive: true, product: { isActive: true } },
+    include: { product: { select: { name: true } } }
+  });
+  if (variants.length !== ids.length) {
+    throw Object.assign(new Error("یکی از کالاهای انتخاب‌شده دیگر فعال نیست."), { status: 409 });
+  }
+
+  const byId = new Map(variants.map(variant => [variant.id, variant]));
+  const profitShareBps = Number(settings.customBasketProfitShareBps ?? 1700);
+  const lines = await Promise.all(body.items.map(async item => {
+    const variant = byId.get(item.variantId);
+    if (Number(variant.stockQuantity || 0) < item.quantity) {
+      throw Object.assign(new Error(`موجودی «${variant.product.name} - ${variant.title}» کافی نیست.`), { status: 409 });
+    }
+    const unitPrice = resolveUnitPrice(calculateVariantPrices(variant, settings), "RETAIL", item.quantity);
+    const lots = await prisma.supplierInvoiceItem.findMany({
+      where: { variantId: item.variantId, remainingQuantity: { gt: 0 }, invoice: { status: "POSTED" } },
+      orderBy: [{ invoice: { postedAt: "asc" } }, { createdAt: "asc" }]
+    });
+    const totalCost = estimateCustomBasketFifoCost(lots, item.quantity, variant.purchasePrice);
+    const salesTotal = unitPrice * BigInt(item.quantity);
+    const calculation = calculateCustomBasketProfitDiscount({
+      unitPrice,
+      quantity: item.quantity,
+      totalCost: totalCost ?? salesTotal,
+      profitShareBps
+    });
+    return {
+      variantId: item.variantId,
+      title: `${variant.product.name} - ${variant.title}`,
+      quantity: item.quantity,
+      unitPrice,
+      salesTotal,
+      discountAmount: totalCost == null ? 0n : calculation.discountAmount,
+      lineTotal: salesTotal - (totalCost == null ? 0n : calculation.discountAmount),
+      costAvailable: totalCost != null
+    };
+  }));
+
+  res.set("Cache-Control", "no-store");
+  res.json({
+    pricingType: "RETAIL",
+    profitShareBps,
+    subtotal: lines.reduce((sum, line) => sum + line.salesTotal, 0n),
+    discountAmount: lines.reduce((sum, line) => sum + line.discountAmount, 0n),
+    total: lines.reduce((sum, line) => sum + line.lineTotal, 0n),
+    costDataComplete: lines.every(line => line.costAvailable),
+    lines
+  });
+}));
+
 
 app.get("/admin/pricing-settings", requireAuth, allowRoles("OWNER"), asyncRoute(async (_req, res) => {
   const settings = await getPricingSettings(prisma);
