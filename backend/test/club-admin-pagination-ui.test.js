@@ -72,5 +72,5 @@ test("club content PATCH uses updatedAt optimistic concurrency", () => {
   assert.match(route, /updateMany\(\{\s*where:\s*\{\s*id:\s*req\.params\.id,\s*updatedAt:\s*current\.updatedAt\s*\}/);
   assert.match(route, /if \(changed\.count !== 1\)/);
   assert.match(route, /status: 409/);
-  assert.ok(route.indexOf("changed.count !== 1") < route.indexOf("const item = await prisma.clubContent.findUnique"));
+  assert.ok(route.indexOf("changed.count !== 1") < route.indexOf("const updated = await tx.clubContent.findUnique"));
 });
