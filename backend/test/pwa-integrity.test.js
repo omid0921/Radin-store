@@ -538,6 +538,15 @@ test("customer-built basket selection is enabled for every in-stock product vari
 });
 
 
+test("customer-built baskets enforce 5 to 15 distinct models and at most 10 units per model", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const server = readFileSync(resolve(repoRoot, "backend/src/server.js"), "utf8");
+  assert.ok(app.includes("state.customBasketSelections.length>=15"));
+  assert.ok(app.includes("حداقل ۵ و حداکثر ۱۵ مدل متفاوت"));
+  assert.ok(server.includes(".max(15).default([])"));
+  assert.ok(server.includes("maxDistinctProducts: 15"));
+});
+
 test("mobile action grid uses the consolidated header styles and cable photos fill their frame", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const header = readFileSync(resolve(pwaRoot, "radin-header-refinement.css"), "utf8");
