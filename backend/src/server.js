@@ -53,6 +53,7 @@ import { calculateCustomBasketProfitDiscount, estimateCustomBasketFifoCost } fro
 import {
   DEFAULT_SETTINGS,
   getPricingSettings,
+  savePricingSettings,
   buildCalculatedPriceFields,
   serializeCalculatedPriceFields
 } from "./pricing-service.js";
@@ -1068,15 +1069,7 @@ app.get("/admin/pricing-settings", requireAuth, allowRoles("OWNER"), asyncRoute(
 app.patch("/admin/pricing-settings", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
   const data = pricingSettingsPatchSchema.parse(req.body);
 
-  const settings = await prisma.pricingSettings.upsert({
-    where: { id: "global" },
-    create: {
-      id: "global",
-      ...DEFAULT_SETTINGS,
-      ...data
-    },
-    update: data
-  });
+  const settings = await savePricingSettings(prisma, data);
 
   res.json({
     message: "تنظیمات قیمت‌گذاری ذخیره شد.",
