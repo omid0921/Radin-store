@@ -116,50 +116,58 @@ jobs:
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-sw.js &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
-              if grep -Fq 'app.js?v=20270101-custom-basket-live-01' /tmp/radin-preview-index.html &&
-                 grep -Fq 'radin-2026-photo-editorial.css?v=160' /tmp/radin-preview-index.html &&
-                 grep -Fq 'id="categoryTiles"' /tmp/radin-preview-index.html &&
-                 grep -Fq 'live-monitor.js?v=20261231-live-pulse-02' /tmp/radin-preview-index.html &&
-                 grep -Fq 'radin-live-pulse-autopilot.css?v=20261231-live-pulse-01' /tmp/radin-preview-index.html &&
-                 grep -Fq 'setInterval(()=>show(index+1)' /tmp/radin-preview-live-monitor.js &&
-                 grep -Fq 'data-pulse-basket' /tmp/radin-preview-live-monitor.js &&
-                 grep -Fq 'data-pulse-product' /tmp/radin-preview-live-monitor.js &&
-                 grep -Fq 'RadinOpenProductDetail' /tmp/radin-preview-live-monitor.js &&
-                 grep -Fq 'window.RadinOpenProductDetail' /tmp/radin-preview-detail.js &&
-                 grep -Fq 'livePulseNewsPerDay' /tmp/radin-preview-admin.js &&
-                 grep -Fq '.radin-pulse-card' /tmp/radin-preview-live-pulse.css &&
-                 grep -Fq 'class="radin-journey-nav"' /tmp/radin-preview-index.html &&
-                 grep -Fq 'category-tile' /tmp/radin-preview-app.js &&
-                 grep -Fq 'RADIN STOREFRONT — consolidated editorial system' /tmp/radin-preview-storefront.css &&
-                 grep -Fq 'radin-smart-search.css?v=164-voice-search-results' /tmp/radin-preview-index.html &&
-                 grep -Fq '.radin-voice-search.is-fallback' /tmp/radin-preview-smart-search.css &&
-                 grep -Fq 'radin-customer-v173-full-editorial-analytics' /tmp/radin-preview-sw.js &&
-                 grep -Fq 'resolveComboBasketPhoto' /tmp/radin-preview-app.js &&
-                 grep -Fq 'میکروفون صفحه‌کلید گوشی' /tmp/radin-preview-app.js &&
-                 grep -Fq 'id="app"' /tmp/radin-preview-admin.html &&
-                 grep -Fq 'id="main"' /tmp/radin-preview-admin.js &&
-                 grep -Fq 'TEAM & ACCESS' /tmp/radin-preview-admin.js &&
-                 grep -Fq 'data-staff-edit' /tmp/radin-preview-admin.js &&
-                 grep -Fq 'radinBrandQrDataUrl' /tmp/radin-preview-admin.js &&
-                 grep -Fq 'امضای مسئول مجاز فروش' /tmp/radin-preview-admin.js &&
-                 grep -Fq 'format: "CODE128"' /tmp/radin-preview-admin.js &&
-                 grep -Fq '/assets/club/hero-gadgets.svg' /tmp/radin-preview-club-content.js &&
-                 grep -Fq 'data-static-open' /tmp/radin-preview-club-content.js &&
-                 grep -Fq 'data-open-radin-content' /tmp/radin-preview-club-content.js &&
-                 grep -Fq 'club-content.js?v=20261231-club-photo-fallback-04' /tmp/radin-preview-sw.js &&
-                 grep -Fq 'club-content.js?v=20261231-club-photo-fallback-04' /tmp/radin-preview-index.html &&
-                 grep -Fq 'radin-club-editorial.css?v=20270101-eleven-experiences-01' /tmp/radin-preview-index.html &&
-                 grep -Fq 'radin-wholesale-editorial.css?v=20270101-editorial-03' /tmp/radin-preview-index.html &&
-                 grep -Fq 'radinClubWorldTitle' /tmp/radin-preview-index.html &&
-                 grep -Fq 'radin-partnership-card cash' /tmp/radin-preview-index.html &&
-                 grep -Fq 'radin-partnership-card credit' /tmp/radin-preview-index.html &&
-                 grep -Fq 'Radin Club — editorial 11-experience showcase' /tmp/radin-preview-club-editorial.css &&
-                 grep -Fq 'RADIN WHOLESALE — EDITORIAL PARTNERSHIP' /tmp/radin-preview-wholesale-editorial.css &&
-                 grep -Fq 'radin-club-experience.css?v=20261231-club-editorial-02' /tmp/radin-preview-index.html &&
-                 grep -Fq 'radin-customer-v173-full-editorial-analytics' /tmp/radin-preview-sw.js &&
-                 grep -Fq 'data-product-reaction' /tmp/radin-preview-app.js &&
-                 grep -Fq 'آمار بازدید و محصولات' /tmp/radin-preview-admin.js &&
-                 grep -Fq 'RADIN CUSTOMER CLUB' /tmp/radin-preview-club-experience.css; then
+              failed_checks=0
+              check_preview_marker() {
+                if ! grep -Fq "$1" "$2"; then
+                  echo "Preview marker missing: $1 in $2"
+                  failed_checks=$((failed_checks + 1))
+                fi
+              }
+              check_preview_marker 'app.js?v=20270101-custom-basket-live-01' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radin-2026-photo-editorial.css?v=160' '/tmp/radin-preview-index.html'
+              check_preview_marker 'id="categoryTiles"' '/tmp/radin-preview-index.html'
+              check_preview_marker 'live-monitor.js?v=20261231-live-pulse-02' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radin-live-pulse-autopilot.css?v=20261231-live-pulse-01' '/tmp/radin-preview-index.html'
+              check_preview_marker 'setInterval(()=>show(index+1)' '/tmp/radin-preview-live-monitor.js'
+              check_preview_marker 'data-pulse-basket' '/tmp/radin-preview-live-monitor.js'
+              check_preview_marker 'data-pulse-product' '/tmp/radin-preview-live-monitor.js'
+              check_preview_marker 'RadinOpenProductDetail' '/tmp/radin-preview-live-monitor.js'
+              check_preview_marker 'window.RadinOpenProductDetail' '/tmp/radin-preview-detail.js'
+              check_preview_marker 'livePulseNewsPerDay' '/tmp/radin-preview-admin.js'
+              check_preview_marker '.radin-pulse-card' '/tmp/radin-preview-live-pulse.css'
+              check_preview_marker 'class="radin-journey-nav"' '/tmp/radin-preview-index.html'
+              check_preview_marker 'category-tile' '/tmp/radin-preview-app.js'
+              check_preview_marker 'RADIN STOREFRONT — consolidated editorial system' '/tmp/radin-preview-storefront.css'
+              check_preview_marker 'radin-smart-search.css?v=164-voice-search-results' '/tmp/radin-preview-index.html'
+              check_preview_marker '.radin-voice-search.is-fallback' '/tmp/radin-preview-smart-search.css'
+              check_preview_marker 'radin-customer-v173-full-editorial-analytics' '/tmp/radin-preview-sw.js'
+              check_preview_marker 'resolveComboBasketPhoto' '/tmp/radin-preview-app.js'
+              check_preview_marker 'میکروفون صفحه‌کلید گوشی' '/tmp/radin-preview-app.js'
+              check_preview_marker 'id="app"' '/tmp/radin-preview-admin.html'
+              check_preview_marker 'id="main"' '/tmp/radin-preview-admin.js'
+              check_preview_marker 'TEAM & ACCESS' '/tmp/radin-preview-admin.js'
+              check_preview_marker 'data-staff-edit' '/tmp/radin-preview-admin.js'
+              check_preview_marker 'radinBrandQrDataUrl' '/tmp/radin-preview-admin.js'
+              check_preview_marker 'امضای مسئول مجاز فروش' '/tmp/radin-preview-admin.js'
+              check_preview_marker 'format: "CODE128"' '/tmp/radin-preview-admin.js'
+              check_preview_marker '/assets/club/hero-gadgets.svg' '/tmp/radin-preview-club-content.js'
+              check_preview_marker 'data-static-open' '/tmp/radin-preview-club-content.js'
+              check_preview_marker 'data-open-radin-content' '/tmp/radin-preview-club-content.js'
+              check_preview_marker 'club-content.js?v=20261231-club-photo-fallback-04' '/tmp/radin-preview-sw.js'
+              check_preview_marker 'club-content.js?v=20261231-club-photo-fallback-04' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radin-club-editorial.css?v=20270101-eleven-experiences-01' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radin-wholesale-editorial.css?v=20270101-editorial-03' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radinClubWorldTitle' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radin-partnership-card cash' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radin-partnership-card credit' '/tmp/radin-preview-index.html'
+              check_preview_marker 'Radin Club — editorial 11-experience showcase' '/tmp/radin-preview-club-editorial.css'
+              check_preview_marker 'RADIN WHOLESALE — EDITORIAL PARTNERSHIP' '/tmp/radin-preview-wholesale-editorial.css'
+              check_preview_marker 'radin-club-experience.css?v=20261231-club-editorial-02' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radin-customer-v173-full-editorial-analytics' '/tmp/radin-preview-sw.js'
+              check_preview_marker 'data-product-reaction' '/tmp/radin-preview-app.js'
+              check_preview_marker 'آمار بازدید و محصولات' '/tmp/radin-preview-admin.js'
+              check_preview_marker 'RADIN CUSTOMER CLUB' '/tmp/radin-preview-club-experience.css'
+              if [ "$failed_checks" -eq 0 ]
                 echo "PR preview verified: customer homepage, category/product grid, smart search, live pulse assets, ten-second rotation, admin settings, and storefront shell are all served."
                 exit 0
               fi
