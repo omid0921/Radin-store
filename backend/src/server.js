@@ -2505,7 +2505,7 @@ app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (
         throw Object.assign(new Error("برای ساخت سبد انتخابی حداقل ۵ تنوع کالای متفاوت لازم است."), { status: 400 });
       }
       const customBasketProfitShareBps = customBasketVariantIds.size
-        ? Number(settings.customBasketProfitShareBps ?? 1750)
+        ? Number(settings.customBasketProfitShareBps ?? 1700)
         : 0;
       const byId = new Map(variants.map(v => [v.id, v]));
       // وفاداری از این پس به‌صورت اعتبار پس از تحویل و بر مبنای سود واقعی فاکتور محاسبه می‌شود؛ تخفیف لحظه‌ای قدیمی فقط برای سوابق سفارش‌های قبلی باقی می‌ماند.
