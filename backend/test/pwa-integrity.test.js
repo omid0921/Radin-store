@@ -585,7 +585,7 @@ test("custom basket live preview is calculated server-side from current FIFO lan
   assert.ok(server.includes("profitShareBps"));
   assert.ok(html.includes("app.js?v=20270101-custom-basket-live-01"));
   assert.ok(worker.includes("./app.js?v=20270101-custom-basket-live-01"));
-  assert.ok(worker.includes("radin-customer-v172-full-editorial-preview"));
+  assert.ok(worker.includes("radin-customer-v173-full-editorial-analytics"));
 });
 
 
@@ -612,7 +612,7 @@ test("consolidated editorial CSS retains accessible category shortcuts without t
   assert.ok(html.includes('radin-2026-photo-editorial.css?v=160'));
   assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-reference-storefront-01'));
   assert.ok(html.includes('app.js?v=20270101-custom-basket-live-01'));
-  assert.match(worker, /radin-customer-v172-full-editorial-preview/);
+  assert.match(worker, /radin-customer-v173-full-editorial-analytics/);
   assert.ok(worker.includes("'./app.js?v=20270101-custom-basket-live-01'"));
   assert.ok(html.includes('radin-storefront-story-sections.css?v=20261231-story-02'));
   assert.ok(worker.includes("'./radin-storefront-story-sections.css?v=20261231-story-02'"));
@@ -801,7 +801,7 @@ test("Radin live pulse rotates eligible real destinations on a configurable ten-
   assert.ok(schema.includes("livePulseBasketsPerDay"));
   assert.ok(styles.includes(".radin-pulse-card"));
   assert.ok(styles.includes(".radin-pulse-dialog"));
-  assert.ok(worker.includes("radin-customer-v172-full-editorial-preview"));
+  assert.ok(worker.includes("radin-customer-v173-full-editorial-analytics"));
 });
 
 test("live pulse product, basket, and club actions open their real destinations", () => {
@@ -984,7 +984,7 @@ test("integrated Radin Club 11-experience cards and wholesale editorial assets h
   assert.match(html, /radin-partnership-card credit/);
   assert.match(html, /radin-club-editorial\.css\?v=20270101-eleven-experiences-01/);
   assert.match(html, /radin-wholesale-editorial\.css\?v=20270101-editorial-03/);
-  assert.match(worker, /radin-customer-v172-full-editorial-preview/);
+  assert.match(worker, /radin-customer-v173-full-editorial-analytics/);
   assert.match(worker, /radin-club-editorial\.css\?v=20270101-eleven-experiences-01/);
   assert.match(worker, /radin-wholesale-editorial\.css\?v=20270101-editorial-03/);
 });
