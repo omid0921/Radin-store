@@ -3753,3 +3753,23 @@ body.club-active main{background:#f5f7f4!important;min-height:100vh}
  .combo-root-photo{flex-basis:96px;min-height:86px}
  .combo-root-photo img{min-height:86px}
 }
+
+
+/* RADIN v140 — keep the custom-basket summary compact on mobile and desktop. */
+.custom-basket-builder{
+  height:auto!important;
+  min-height:0!important;
+  align-content:start!important;
+  grid-auto-rows:max-content;
+}
+.custom-basket-footer{
+  height:auto!important;
+  min-height:0!important;
+  margin-top:0!important;
+  align-self:start;
+}
+.custom-basket-footer .add{margin-top:0!important}
+@media(max-width:760px){
+  .custom-basket-builder{gap:8px;padding:13px 12px 14px}
+  .custom-basket-footer{gap:9px;padding-top:8px}
+}
