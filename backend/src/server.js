@@ -5,12 +5,12 @@ import { calculateComboAvailability, calculateComboLineAllocations, calculateCom
 import { applyLoyaltyDiscount } from "./loyalty.js";
 import "dotenv/config";
 import { getClientIp } from "./client-ip.js";
+import { buildWeeklyModerationAuditData, extractWeeklyGiftDescription, validateWeeklyAppreciation, validateWeeklySpotlightTypeChange } from "./club-weekly-appreciation.js";
 import { isTrustedPagesProxyRequest } from "./pages-proxy-auth.js";
 import multer from "multer";
 import { inspectProductImage } from "./product-image-validation.js";
 import { optimizeProductImage, uploadProductImageObject, deleteProductImageObject, getProductImagePublicUrl, getProductImageObjectKeyFromPublicUrl } from "./product-image-storage.js";
-import { randomUUID } from "node:crypto";
-import { createSecureQrToken } from "./radin-identity.js";
+import { createHash, randomUUID } from "node:crypto";
 import { buildCashLedgerReversalInput, recordCashLedgerOnce, requireCashLedgerSource, resolveCashLedgerReversalSource } from "./cash-ledger.js";
 import { createJournalEntry, requirePostedJournalEntry } from "./journal-ledger.js";
 import { resolveFinanceCategoryAccountCode } from "./finance-category-account.js";
@@ -44,15 +44,17 @@ import helmet from "helmet";
 import { z } from "zod";
 import { prisma } from "./db.js";
 import { hashPassword, verifyPassword, signToken, requireAuth, allowRoles } from "./auth.js";
+import { createAdminStaffRouter } from "./admin-staff-routes.js";
 import customerRouter from "./customer-routes.js";
 import { requireCustomerAuth } from "./customer-auth.js";
 import { sendSms } from "./sms-gateway.js";
 import { createWholesaleReviewSmsWorker } from "./wholesale-review-sms.js";
 import { calculateVariantPrices, resolveUnitPrice } from "./pricing-engine.js";
-import { calculateCustomBasketProfitDiscount, estimateCustomBasketFifoCost } from "./custom-basket-pricing.js";
+import { calculateCustomBasketLinePricing } from "./custom-basket-pricing.js";
 import {
   DEFAULT_SETTINGS,
   getPricingSettings,
+  savePricingSettings,
   buildCalculatedPriceFields,
   serializeCalculatedPriceFields
 } from "./pricing-service.js";
@@ -508,6 +510,7 @@ const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: "ت
 const bootstrapLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: "تعداد درخواست راه‌اندازی بیش از حد مجاز است." });
 const orderLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 8, message: "تعداد ثبت سفارش زیاد است؛ کمی بعد دوباره تلاش کنید." });
 const wholesaleApplicationLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 3, message: "تعداد درخواست همکاری زیاد است؛ یک ساعت دیگر دوباره تلاش کنید." });
+const analyticsEventLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 600, message: "تعداد ثبت رویدادهای بازدید بیش از حد مجاز است." });
 const money = z.coerce.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const variantSchema = z.object({
   title: z.string().trim().min(1).max(120),
@@ -552,16 +555,16 @@ const orderSchema = z.object({
   chequeMonths: z.coerce.number().int().min(1).max(3).optional().nullable(),
   items: z.array(z.object({ variantId: z.string().min(1), quantity: z.coerce.number().int().min(1).max(50) })).max(50).default([]),
   comboBaskets: z.array(z.object({ basketId: z.string().min(1), quantity: z.coerce.number().int().min(1).max(10) }).strict()).max(20).default([]),
-  customBasketItems: z.array(z.object({ variantId: z.string().min(1), quantity: z.coerce.number().int().min(1).max(10) }).strict()).default([]),
+  customBasketItems: z.array(z.object({ variantId: z.string().min(1), quantity: z.coerce.number().int().min(1).max(10) }).strict()).max(15).default([]),
 }).strict().superRefine((data, ctx) => {
   if (!data.items.length && !data.comboBaskets.length && !data.customBasketItems.length) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["items"], message: "سبد خرید خالی است." });
   if (data.customBasketItems.length > 0) {
     const distinctCustomVariants = new Set(data.customBasketItems.map(item => item.variantId));
-    if (distinctCustomVariants.size < 5 || distinctCustomVariants.size !== data.customBasketItems.length) {
+    if (distinctCustomVariants.size < 5 || distinctCustomVariants.size > 15 || distinctCustomVariants.size !== data.customBasketItems.length) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["customBasketItems"],
-        message: "سبد انتخابی باید حداقل ۵ تنوع کالای متفاوت داشته باشد و هر تنوع فقط یک‌بار ثبت شود."
+        message: "سبد انتخابی باید بین ۵ تا ۱۵ مدل متفاوت داشته باشد و هر مدل فقط یک‌بار ثبت شود."
       });
     }
   }
@@ -649,8 +652,126 @@ app.get("/auth/me", requireAuth, (req, res) => {
   res.json({ id, mobile, fullName, role });
 });
 
+// Privacy-conscious storefront analytics: random browser IDs are one-way hashed; raw IPs are never stored.
+const hashAnalyticsId = value => createHash("sha256").update("radin-analytics-v1:" + value).digest("hex");
+const safeAnalyticsPath = value => {
+  const path = String(value || "/").split("?")[0].split("#")[0].slice(0, 240);
+  return path.startsWith("/") && !path.startsWith("//") ? path : "/";
+};
+app.post("/public/analytics/event", analyticsEventLimiter, asyncRoute(async (req, res) => {
+  const visitorId = String(req.body?.visitorId || "");
+  const sessionId = String(req.body?.sessionId || "");
+  const eventType = req.body?.eventType;
+  if (eventType !== "PAGE_VIEW" && eventType !== "PRODUCT_VIEW") {
+    return res.status(400).json({ message: "نوع رویداد بازدید معتبر نیست." });
+  }
+  const productId = eventType === "PRODUCT_VIEW" ? String(req.body?.productId || "").slice(0, 80) : null;
+  if (!/^[a-f0-9-]{32,40}$/i.test(visitorId) || !/^[a-f0-9-]{32,40}$/i.test(sessionId)) {
+    return res.status(400).json({ message: "شناسه ناشناس بازدید معتبر نیست." });
+  }
+  if (eventType === "PRODUCT_VIEW" && !productId) {
+    return res.status(400).json({ message: "شناسه محصول معتبر نیست." });
+  }
+  if (productId) {
+    const product = await prisma.product.findFirst({ where: { id: productId, isActive: true }, select: { id: true } });
+    if (!product) return res.status(404).json({ message: "محصول پیدا نشد." });
+  }
+  const now = new Date();
+  const dayBucket = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const visitorHash = hashAnalyticsId(visitorId);
+  const sessionHash = hashAnalyticsId(sessionId);
+  const path = safeAnalyticsPath(req.body?.path || (productId ? "/product/" + productId : "/"));
+  const eventKey = hashAnalyticsId([sessionHash, eventType, path, productId || "", dayBucket.toISOString()].join("|"));
+  const countryHeader = String(req.headers["cf-ipcountry"] || "").toUpperCase();
+  const countryCode = /^[A-Z]{2}$/.test(countryHeader) ? countryHeader : null;
+  let city = null;
+  const cityHeader = String(req.headers["cf-ipcity"] || "").slice(0, 160);
+  if (cityHeader) {
+    try { city = decodeURIComponent(cityHeader).replace(/[\u0000-\u001f]/g, "").trim().slice(0, 80) || null; }
+    catch { city = null; }
+  }
+  await prisma.analyticsPageView.createMany({
+    data: [{
+      visitorHash, sessionHash, path, eventKey, eventType, productId,
+      countryCode, city, dayBucket
+    }],
+    skipDuplicates: true
+  });
+  res.status(202).json({ ok: true });
+}));
+
+app.get("/admin/analytics/overview", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const allowed = new Set([1, 7, 30, 90]);
+  const requested = Number(req.query.days || 7);
+  const days = allowed.has(requested) ? requested : 7;
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  const where = { createdAt: { gte: since } };
+  const [views, uniqueVisitors, pageGroups, countryGroups, cityGroups, dailyGroups, productGroups, reactionGroups] = await Promise.all([
+    prisma.analyticsPageView.count({ where: { ...where, eventType: "PAGE_VIEW" } }),
+    prisma.analyticsPageView.findMany({ where: { ...where, eventType: "PAGE_VIEW" }, distinct: ["visitorHash"], select: { visitorHash: true } }),
+    prisma.analyticsPageView.groupBy({ by: ["path"], where: { ...where, eventType: "PAGE_VIEW" }, _count: { _all: true }, orderBy: { _count: { path: "desc" } }, take: 10 }),
+    prisma.analyticsPageView.groupBy({ by: ["countryCode"], where: { ...where, eventType: "PAGE_VIEW", countryCode: { not: null } }, _count: { _all: true }, orderBy: { _count: { countryCode: "desc" } }, take: 10 }),
+    prisma.analyticsPageView.groupBy({ by: ["city", "countryCode"], where: { ...where, eventType: "PAGE_VIEW", city: { not: null } }, _count: { _all: true }, orderBy: { _count: { city: "desc" } }, take: 10 }),
+    prisma.analyticsPageView.groupBy({ by: ["dayBucket"], where: { ...where, eventType: "PAGE_VIEW" }, _count: { _all: true }, orderBy: { dayBucket: "asc" } }),
+    prisma.analyticsPageView.groupBy({ by: ["productId"], where: { ...where, eventType: "PRODUCT_VIEW", productId: { not: null } }, _count: { _all: true }, orderBy: { _count: { productId: "desc" } }, take: 10 }),
+    prisma.productReaction.groupBy({ by: ["productId", "value"], _count: { _all: true }, orderBy: { _count: { productId: "desc" } }, take: 100 })
+  ]);
+  const productIds = [...new Set([...productGroups.map(x => x.productId), ...reactionGroups.map(x => x.productId)])].filter(Boolean);
+  const products = productIds.length ? await prisma.product.findMany({ where: { id: { in: productIds } }, select: { id: true, name: true, brand: true } }) : [];
+  const productNames = new Map(products.map(x => [x.id, x]));
+  const productViews = productGroups.map(x => ({ product: productNames.get(x.productId) || { id: x.productId, name: "محصول حذف‌شده" }, views: x._count._all }));
+  const reactions = new Map();
+  for (const item of reactionGroups) {
+    const current = reactions.get(item.productId) || { product: productNames.get(item.productId) || { id: item.productId, name: "محصول حذف‌شده" }, likes: 0, dislikes: 0 };
+    current[item.value === "LIKE" ? "likes" : "dislikes"] = item._count._all;
+    reactions.set(item.productId, current);
+  }
+  res.json({
+    days, views, uniqueVisitors: uniqueVisitors.length,
+    pages: pageGroups.map(x => ({ path: x.path, views: x._count._all })),
+    countries: countryGroups.map(x => ({ countryCode: x.countryCode, views: x._count._all })),
+    cities: cityGroups.map(x => ({ city: x.city, countryCode: x.countryCode, views: x._count._all })),
+    daily: dailyGroups.map(x => ({ date: x.dayBucket, views: x._count._all })),
+    productViews,
+    productReactions: [...reactions.values()].sort((a, b) => (b.likes + b.dislikes) - (a.likes + a.dislikes)).slice(0, 10)
+  });
+}));
+
+app.get("/public/product-reactions", asyncRoute(async (_req, res) => {
+  const groups = await prisma.productReaction.groupBy({
+    by: ["productId", "value"],
+    _count: { _all: true }
+  });
+  const result = {};
+  for (const item of groups) {
+    if (!result[item.productId]) result[item.productId] = { likes: 0, dislikes: 0 };
+    result[item.productId][item.value === "LIKE" ? "likes" : "dislikes"] = item._count._all;
+  }
+  res.json(result);
+}));
+
+
+app.use("/admin/staff", createAdminStaffRouter({ prisma, hashPassword, requireAuth, allowRoles }));
+
 // Public catalogue intentionally never returns wholesale or purchase prices.
 app.use("/customer", customerRouter);
+app.get("/public/live-pulse/settings", asyncRoute(async (_req, res) => {
+  const settings = await prisma.clubAutomationSettings.findUnique({ where: { id: "global" } });
+  res.set("Cache-Control", "public, max-age=60");
+  res.json({
+    enabled: settings?.livePulseEnabled ?? true,
+    intervalSeconds: settings?.livePulseIntervalSeconds ?? 10,
+    quotas: {
+      news: settings?.livePulseNewsPerDay ?? 12,
+      ads: settings?.livePulseAdsPerDay ?? 8,
+      discounts: settings?.livePulseDiscountsPerDay ?? 8,
+      products: settings?.livePulseProductsPerDay ?? 12,
+      baskets: settings?.livePulseBasketsPerDay ?? 8,
+      club: settings?.livePulseClubPerDay ?? 8
+    }
+  });
+}));
+
 app.get("/public/products", asyncRoute(async (_req, res) => {
   const settings = await getPricingSettings(prisma);
   const products = await prisma.product.findMany({
@@ -969,8 +1090,76 @@ function serializePricingSettings(settings) {
 app.get("/public/custom-basket-settings", asyncRoute(async (_req, res) => {
   const settings = await getPricingSettings(prisma);
   res.set("Cache-Control", "no-store");
-  res.json({ enabled: settings.customBasketEnabled !== false, minDistinctProducts: 5, maxQuantityPerProduct: 10 });
+  res.json({ enabled: settings.customBasketEnabled !== false, minDistinctProducts: 5, maxDistinctProducts: 15, maxQuantityPerProduct: 10 });
 }));
+app.post("/public/custom-basket-preview", asyncRoute(async (req, res) => {
+  const body = z.object({
+    items: z.array(z.object({
+      variantId: z.string().trim().min(1).max(128),
+      quantity: z.coerce.number().int().min(1).max(10)
+    }).strict()).min(5).max(15)
+  }).strict().parse(req.body);
+  const ids = body.items.map(item => item.variantId);
+  if (new Set(ids).size !== ids.length) {
+    throw Object.assign(new Error("هر مدل فقط یک‌بار می‌تواند در سبد انتخابی باشد."), { status: 400 });
+  }
+
+  const settings = await getPricingSettings(prisma);
+  if (settings.customBasketEnabled === false) {
+    throw Object.assign(new Error("سبد انتخابی مشتری در حال حاضر غیرفعال است."), { status: 409 });
+  }
+
+  const variants = await prisma.productVariant.findMany({
+    where: { id: { in: ids }, isActive: true, product: { isActive: true } },
+    include: { product: { select: { name: true } } }
+  });
+  if (variants.length !== ids.length) {
+    throw Object.assign(new Error("یکی از کالاهای انتخاب‌شده دیگر فعال نیست."), { status: 409 });
+  }
+
+  const byId = new Map(variants.map(variant => [variant.id, variant]));
+  const profitShareBps = Number(settings.customBasketProfitShareBps ?? 1700);
+  const lines = await Promise.all(body.items.map(async item => {
+    const variant = byId.get(item.variantId);
+    if (Number(variant.stockQuantity || 0) < item.quantity) {
+      throw Object.assign(new Error(`موجودی «${variant.product.name} - ${variant.title}» کافی نیست.`), { status: 409 });
+    }
+    const unitPrice = resolveUnitPrice(calculateVariantPrices(variant, settings), "RETAIL", item.quantity);
+    const lots = await prisma.supplierInvoiceItem.findMany({
+      where: { variantId: item.variantId, remainingQuantity: { gt: 0 }, invoice: { status: "POSTED" } },
+      orderBy: [{ invoice: { postedAt: "asc" } }, { createdAt: "asc" }]
+    });
+    const calculation = calculateCustomBasketLinePricing({
+      unitPrice,
+      quantity: item.quantity,
+      lots,
+      fallbackUnitCost: variant.purchasePrice,
+      profitShareBps
+    });
+    return {
+      variantId: item.variantId,
+      title: `${variant.product.name} - ${variant.title}`,
+      quantity: item.quantity,
+      unitPrice,
+      salesTotal: calculation.salesTotal,
+      discountAmount: calculation.discountAmount,
+      lineTotal: calculation.lineTotal,
+      costAvailable: calculation.costAvailable
+    };
+  }));
+
+  res.set("Cache-Control", "no-store");
+  res.json({
+    pricingType: "RETAIL",
+    profitShareBps,
+    subtotal: lines.reduce((sum, line) => sum + line.salesTotal, 0n),
+    discountAmount: lines.reduce((sum, line) => sum + line.discountAmount, 0n),
+    total: lines.reduce((sum, line) => sum + line.lineTotal, 0n),
+    costDataComplete: lines.every(line => line.costAvailable),
+    lines
+  });
+}));
+
 
 app.get("/admin/pricing-settings", requireAuth, allowRoles("OWNER"), asyncRoute(async (_req, res) => {
   const settings = await getPricingSettings(prisma);
@@ -980,15 +1169,7 @@ app.get("/admin/pricing-settings", requireAuth, allowRoles("OWNER"), asyncRoute(
 app.patch("/admin/pricing-settings", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
   const data = pricingSettingsPatchSchema.parse(req.body);
 
-  const settings = await prisma.pricingSettings.upsert({
-    where: { id: "global" },
-    create: {
-      id: "global",
-      ...DEFAULT_SETTINGS,
-      ...data
-    },
-    update: data
-  });
+  const settings = await savePricingSettings(prisma, data);
 
   res.json({
     message: "تنظیمات قیمت‌گذاری ذخیره شد.",
@@ -1223,7 +1404,7 @@ app.post("/admin/products/:productId/variants", requireAuth, allowRoles("OWNER",
 
   res.status(201).json({ id: variant.id, title: variant.title });
 }));app.patch("/admin/variants/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
-  const body = variantSchema.partial()
+  const body = variantSchema.omit({ stockQuantity: true }).partial()
     .extend({ isActive: z.boolean().optional() })
     .strict()
     .parse(req.body);
@@ -1382,9 +1563,18 @@ app.post("/admin/variants/:id/stock-movements", requireAuth, allowRoles("OWNER",
           tx, variant.id, variant.stockQuantity - body.quantity
         );
       }
-      updated = await tx.productVariant.update({
+      const changed = await tx.productVariant.updateMany({
+        where: { id: variant.id, stockQuantity: variant.stockQuantity },
+        data: { stockQuantity: body.quantity }
+      });
+      if (changed.count !== 1) {
+        throw Object.assign(
+          new Error("موجودی هم‌زمان تغییر کرده است؛ اطلاعات را تازه‌سازی و دوباره تلاش کنید."),
+          { status: 409 }
+        );
+      }
+      updated = await tx.productVariant.findUnique({
         where: { id: variant.id },
-        data: { stockQuantity: body.quantity },
         select: { stockQuantity: true }
       });
     }
@@ -1969,6 +2159,11 @@ app.post("/admin/inventory-counts/:id/finalize", requireAuth, allowRoles("OWNER"
       }
 
       if (difference !== 0) {
+        // A stock-count shortage must also consume the matching FIFO purchase lots.
+        // The enclosing transaction rolls this back if the optimistic stock lock fails.
+        if (target < variant.stockQuantity) {
+          await allocateRadinStockLots(tx, variant.id, variant.stockQuantity - target);
+        }
         const stockLock = await tx.productVariant.updateMany({
           where: {
             id: variant.id,
@@ -2090,81 +2285,87 @@ app.patch("/admin/categories/:id", requireAuth, allowRoles("OWNER", "WAREHOUSE")
     return res.status(400).json({ message: "هیچ تغییری ارسال نشده است." });
   }
 
-  const current = await prisma.category.findUnique({
-    where: { id: req.params.id }
-  });
+  // Serialize category-tree mutations so concurrent moves cannot create a cycle.
+  const updated = await prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(72831, 44102)`;
 
-  if (!current) {
-    return res.status(404).json({ message: "دسته‌بندی پیدا نشد." });
-  }
-
-  if (body.parentId !== undefined && body.parentId !== null) {
-    const all = await prisma.category.findMany({
-      select: { id: true, parentId: true, isActive: true }
+    const current = await tx.category.findUnique({
+      where: { id: req.params.id }
     });
 
-    const parent = all.find(c => c.id === body.parentId);
-    if (!parent || !parent.isActive) {
-      return res.status(400).json({ message: "دسته مادر معتبر یا فعال نیست." });
+    if (!current) {
+      throw Object.assign(new Error("دسته‌بندی پیدا نشد."), { status: 404 });
     }
 
-    const descendants = new Set();
-    let frontier = [current.id];
+    if (body.parentId !== undefined && body.parentId !== null) {
+      const all = await tx.category.findMany({
+        select: { id: true, parentId: true, isActive: true }
+      });
 
-    while (frontier.length) {
-      const next = all
-        .filter(c => frontier.includes(c.parentId))
-        .map(c => c.id)
-        .filter(id => !descendants.has(id));
-
-      next.forEach(id => descendants.add(id));
-      frontier = next;
-    }
-
-    if (body.parentId === current.id || descendants.has(body.parentId)) {
-      return res.status(400).json({ message: "انتقال به خود دسته یا زیرمجموعه آن مجاز نیست." });
-    }
-  }
-
-  if (body.isActive === false && current.isActive) {
-    const allCategories = await prisma.category.findMany({
-      select: { id: true, parentId: true, isActive: true }
-    });
-
-    const checked = new Set([current.id]);
-    let frontier = [current.id];
-    let hasActiveDescendant = false;
-
-    while (frontier.length) {
-      const children = allCategories.filter(
-        c => frontier.includes(c.parentId) && !checked.has(c.id)
-      );
-
-      for (const child of children) {
-        checked.add(child.id);
-        if (child.isActive) hasActiveDescendant = true;
+      const parent = all.find(c => c.id === body.parentId);
+      if (!parent || !parent.isActive) {
+        throw Object.assign(new Error("دسته مادر معتبر یا فعال نیست."), { status: 400 });
       }
 
-      frontier = children.map(c => c.id);
+      const descendants = new Set();
+      let frontier = [current.id];
+
+      while (frontier.length) {
+        const next = all
+          .filter(c => frontier.includes(c.parentId))
+          .map(c => c.id)
+          .filter(id => !descendants.has(id));
+
+        next.forEach(id => descendants.add(id));
+        frontier = next;
+      }
+
+      if (body.parentId === current.id || descendants.has(body.parentId)) {
+        throw Object.assign(new Error("انتقال به خود دسته یا زیرمجموعه آن مجاز نیست."), { status: 400 });
+      }
     }
 
-    if (hasActiveDescendant) {
-      return res.status(400).json({ message: "ابتدا زیرمجموعه‌های فعال را جابه‌جا یا غیرفعال کنید." });
-    }
-  }
+    if (body.isActive === false && current.isActive) {
+      const allCategories = await tx.category.findMany({
+        select: { id: true, parentId: true, isActive: true }
+      });
 
-  const data = { ...body };
-  if (body.parentId !== undefined && body.parentId !== current.parentId && body.sortOrder === undefined) {
-    const lastSibling = await prisma.category.findFirst({
-      where: { parentId: body.parentId ?? null, id: { not: current.id } },
-      orderBy: { sortOrder: "desc" },
-      select: { sortOrder: true }
+      const checked = new Set([current.id]);
+      let frontier = [current.id];
+      let hasActiveDescendant = false;
+
+      while (frontier.length) {
+        const children = allCategories.filter(
+          c => frontier.includes(c.parentId) && !checked.has(c.id)
+        );
+
+        for (const child of children) {
+          checked.add(child.id);
+          if (child.isActive) hasActiveDescendant = true;
+        }
+
+        frontier = children.map(c => c.id);
+      }
+
+      if (hasActiveDescendant) {
+        throw Object.assign(new Error("ابتدا زیرمجموعه‌های فعال را جابه‌جا یا غیرفعال کنید."), { status: 400 });
+      }
+    }
+
+    const data = { ...body };
+    if (body.parentId !== undefined && body.parentId !== current.parentId && body.sortOrder === undefined) {
+      const lastSibling = await tx.category.findFirst({
+        where: { parentId: body.parentId ?? null, id: { not: current.id } },
+        orderBy: { sortOrder: "desc" },
+        select: { sortOrder: true }
+      });
+      data.sortOrder = (lastSibling?.sortOrder ?? -1) + 1;
+    }
+
+    return tx.category.update({
+      where: { id: current.id },
+      data
     });
-    data.sortOrder = (lastSibling?.sortOrder ?? -1) + 1;
-  }
-  const updated = await prisma.category.update({
-    where: { id: current.id },
-    data
   });
 
   res.json(updated);
@@ -2466,7 +2667,7 @@ app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (
         throw Object.assign(new Error("برای ساخت سبد انتخابی حداقل ۵ تنوع کالای متفاوت لازم است."), { status: 400 });
       }
       const customBasketProfitShareBps = customBasketVariantIds.size
-        ? Number(settings.customBasketProfitShareBps ?? 1750)
+        ? Number(settings.customBasketProfitShareBps ?? 1700)
         : 0;
       const byId = new Map(variants.map(v => [v.id, v]));
       // وفاداری از این پس به‌صورت اعتبار پس از تحویل و بر مبنای سود واقعی فاکتور محاسبه می‌شود؛ تخفیف لحظه‌ای قدیمی فقط برای سوابق سفارش‌های قبلی باقی می‌ماند.
@@ -2523,13 +2724,15 @@ app.post("/public/orders", orderLimiter, requireCustomerAuth, asyncRoute(async (
             where: { variantId, remainingQuantity: { gt: 0 }, invoice: { status: "POSTED" } },
             orderBy: [{ invoice: { postedAt: "asc" } }, { createdAt: "asc" }]
           });
-          const totalCost = estimateCustomBasketFifoCost(lots, quantity, v.purchasePrice);
-          const calculation = calculateCustomBasketProfitDiscount({
-            unitPrice: baseUnitPrice, quantity, totalCost: totalCost ?? (baseUnitPrice * BigInt(quantity)),
+          const calculation = calculateCustomBasketLinePricing({
+            unitPrice: baseUnitPrice,
+            quantity,
+            lots,
+            fallbackUnitCost: v.purchasePrice,
             profitShareBps: customBasketProfitShareBps
           });
-          customBasketDiscountAmount = totalCost == null ? 0n : calculation.discountAmount;
-          lineTotal = calculation.salesTotal - customBasketDiscountAmount;
+          customBasketDiscountAmount = calculation.discountAmount;
+          lineTotal = calculation.lineTotal;
         }
         total += lineTotal;
 
@@ -2958,7 +3161,40 @@ app.get("/admin/pos/sales/:orderNumber", requireAuth, allowRoles("OWNER", "SELLE
     return res.status(404).json({ message: "فاکتور حضوری پیدا نشد." });
   }
 
-  res.json(JSON.parse(JSON.stringify(order, (_key, value) =>
+  const isSeller = req.staff?.role === "SELLER";
+  const safeOrder = { ...order };
+  if (isSeller) {
+    for (const field of [
+      "idempotencyKey",
+      "customerId",
+      "sourceAddressId",
+      "creditReviewNote",
+      "creditReviewedAt",
+      "creditReviewedById",
+      "shippingActualCost",
+      "chequeReminderSentAt",
+      "chequeDecisionReminderSentAt",
+      "loyaltyDiscountBps",
+      "loyaltyDiscountAmount",
+      "customBasketDiscountAmount",
+      "customBasketProfitShareBps",
+      "loyaltyPurchaseCount",
+      "storeCreditApplied",
+      "referralCreditApplied"
+    ]) delete safeOrder[field];
+    safeOrder.items = order.items.map(item => {
+      const safeItem = { ...item, inventoryUnits: [] };
+      for (const field of [
+        "supplierInvoiceItemId",
+        "unitCostSnapshot",
+        "totalCostSnapshot",
+        "customBasketDiscountAmount",
+        "customBasketProfitShareBps"
+      ]) delete safeItem[field];
+      return safeItem;
+    });
+  }
+  res.json(JSON.parse(JSON.stringify(safeOrder, (_key, value) =>
     typeof value === "bigint" ? value.toString() : value
   )));
 }));
@@ -3444,7 +3680,7 @@ app.post("/admin/pos/sales", requireAuth, allowRoles("OWNER", "SELLER"), asyncRo
       quantity: item.quantity,
       unitPrice: item.unitPrice.toString(),
       lineTotal: item.lineTotal.toString(),
-      devices: item.inventoryUnits.map(unit => ({
+      devices: req.staff?.role === "SELLER" ? [] : item.inventoryUnits.map(unit => ({
         radinUnitCode: unit.radinUnitCode,
         serialNumber: unit.serialNumber,
         imei1: unit.imei1,
@@ -3526,21 +3762,78 @@ app.get("/admin/orders", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAG
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         ...pagination
       }), null, []];
-  const items = orders.map(o => ({
-    ...o,
+  const items = orders.map(o => {
+    const isSeller = req.staff?.role === "SELLER";
+    const safeOrder = { ...o };
+    if (isSeller) {
+      for (const field of [
+        "idempotencyKey",
+        "customerId",
+        "sourceAddressId",
+        "creditReviewNote",
+        "creditReviewedAt",
+        "creditReviewedById",
+        "shippingActualCost",
+        "chequeReminderSentAt",
+        "chequeDecisionReminderSentAt",
+        "loyaltyDiscountBps",
+        "loyaltyDiscountAmount",
+        "customBasketDiscountAmount",
+        "customBasketProfitShareBps",
+        "loyaltyPurchaseCount",
+        "storeCreditApplied",
+        "referralCreditApplied"
+      ]) delete safeOrder[field];
+    }
+    return {
+    ...safeOrder,
     totalAmount: o.totalAmount.toString(),
     downPaymentAmount: (o.downPaymentAmount ?? 0n).toString(),
     chequeAmount: (o.chequeAmount ?? 0n).toString(),
-    payments: (o.payments || []).map(payment => ({
-      ...payment,
-      amount: payment.amount.toString()
-    })),
-    items: o.items.map(i => ({
-      ...i,
-      unitPrice: i.unitPrice.toString(),
-      lineTotal: i.lineTotal.toString()
-    }))
-  }));
+    payments: (o.payments || []).map(payment => {
+      if (req.staff?.role !== "SELLER") {
+        return {
+          ...payment,
+          amount: payment.amount.toString()
+        };
+      }
+      // Sellers need payment status and reference to process orders, not
+      // internal notes, idempotency tokens, or staff/customer foreign keys.
+      return {
+        id: payment.id,
+        type: payment.type,
+        method: payment.method,
+        status: payment.status,
+        amount: payment.amount.toString(),
+        reference: payment.reference,
+        receivedAt: payment.receivedAt,
+        confirmedAt: payment.confirmedAt,
+        createdAt: payment.createdAt,
+        updatedAt: payment.updatedAt
+      };
+    }),
+    items: o.items.map(i => {
+      const safeItem = { ...i };
+      if (isSeller) {
+        // Keep customer-facing item, basket and warranty details; hide supplier
+        // linkage and internal landed-cost / margin calculations.
+        for (const field of [
+          "supplierInvoiceItemId",
+          "unitCostSnapshot",
+          "totalCostSnapshot",
+          "customBasketDiscountAmount",
+          "customBasketProfitShareBps"
+        ]) delete safeItem[field];
+        safeItem.inventoryUnits = [];
+      }
+      return {
+        ...safeItem,
+        unitPrice: i.unitPrice.toString(),
+        lineTotal: i.lineTotal.toString()
+      };
+    })
+    };
+  });
   if (!paginationRequested) return res.json(items);
   res.json({
     items,
@@ -3885,20 +4178,53 @@ app.get("/admin/cheques/:id/expenses",
       orderBy: { createdAt: "desc" }
     });
 
+    const isSeller = req.staff?.role === "SELLER";
     return res.json({
-      expenses: expenses.map(item => ({
-        ...item,
-        amount: item.amount.toString(),
-            recoveryPayment: item.recoveryPayment ? {
-              id: item.recoveryPayment.id,
-              amount: item.recoveryPayment.amount.toString(),
-              method: item.recoveryPayment.method,
-              status: item.recoveryPayment.status,
-              reference: item.recoveryPayment.reference,
-              receivedAt: item.recoveryPayment.receivedAt,
-              confirmedAt: item.recoveryPayment.confirmedAt
-            } : null
-      }))
+      expenses: expenses.map(item => {
+        const {
+          note,
+          recordedById,
+          reviewedById,
+          recordedBy,
+          reviewedBy,
+          statusHistory,
+          ...safeExpense
+        } = item;
+        return {
+          ...safeExpense,
+          ...(isSeller ? {} : {
+            note,
+            recordedById,
+            reviewedById,
+            recordedBy,
+            reviewedBy
+          }),
+          amount: item.amount.toString(),
+          recoveryPayment: item.recoveryPayment ? {
+            id: item.recoveryPayment.id,
+            amount: item.recoveryPayment.amount.toString(),
+            method: item.recoveryPayment.method,
+            status: item.recoveryPayment.status,
+            reference: item.recoveryPayment.reference,
+            receivedAt: item.recoveryPayment.receivedAt,
+            confirmedAt: item.recoveryPayment.confirmedAt
+          } : null,
+          statusHistory: (statusHistory || []).map(history => {
+            if (!isSeller) return {
+              ...history,
+              changedBy: history.changedBy ? {
+                id: history.changedBy.id,
+                name: history.changedBy.name
+              } : null
+            };
+            const safeHistory = { ...history };
+            delete safeHistory.note;
+            delete safeHistory.changedById;
+            delete safeHistory.changedBy;
+            return { ...safeHistory, note: null, changedBy: null };
+          })
+        };
+      })
     });
   })
 );
@@ -4368,9 +4694,12 @@ app.patch("/admin/cheques/follow-ups/:id/complete",
       }
     });
 
+    const isSeller = req.staff?.role === "SELLER";
+    const { completedById, ...safeRow } = row;
     res.json({
-      ...row,
-      completedBy: row.completedBy
+      ...safeRow,
+      ...(!isSeller ? { completedById } : {}),
+      completedBy: !isSeller && row.completedBy
         ? { id: row.completedBy.id, name: row.completedBy.name }
         : null
     });
@@ -4408,6 +4737,7 @@ app.get("/admin/cheques/due-alerts",
       orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }]
     });
 
+    const isSeller = req.staff?.role === "SELLER";
     const alerts = {
       OVERDUE: [],
       TODAY: [],
@@ -4427,8 +4757,15 @@ app.get("/admin/cheques/due-alerts",
       else if (days <= 7) bucket = "DAYS_4_7";
 
       if (bucket) {
+        const {
+          note,
+          recordedById,
+          reviewedById,
+          ...safeCheque
+        } = cheque;
         alerts[bucket].push({
-          ...cheque,
+          ...safeCheque,
+          ...(isSeller ? {} : { note, recordedById, reviewedById }),
           amount: cheque.amount.toString(),
           dueDate: dueKey
         });
@@ -4480,19 +4817,31 @@ app.get("/admin/cheques/follow-ups/tasks",
       orderBy: [{ nextActionAt: "asc" }, { createdAt: "desc" }]
     });
 
+    const isSeller = req.staff?.role === "SELLER";
     const overdue = [];
     const todayTasks = [];
 
     for (const row of rows) {
+      const { recordedById, completedById, ...safeRow } = row;
       const item = {
-        ...row,
-        cheque: row.cheque ? {
-          ...row.cheque,
-          amount: row.cheque.amount.toString(),
-          customer: row.cheque.customer,
-          order: row.cheque.order
-        } : null,
-        recordedBy: row.recordedBy
+        ...safeRow,
+        ...(!isSeller ? { recordedById, completedById } : {}),
+        cheque: row.cheque ? (() => {
+          const {
+            note,
+            recordedById,
+            reviewedById,
+            ...safeCheque
+          } = row.cheque;
+          return {
+            ...safeCheque,
+            ...(isSeller ? {} : { note, recordedById, reviewedById }),
+            amount: row.cheque.amount.toString(),
+            customer: row.cheque.customer,
+            order: row.cheque.order
+          };
+        })() : null,
+        recordedBy: !isSeller && row.recordedBy
           ? { id: row.recordedBy.id, name: row.recordedBy.name }
           : null
       };
@@ -4531,12 +4880,17 @@ app.get("/admin/cheques/:id/follow-ups",
       orderBy: { createdAt: "desc" }
     });
 
-    res.json(rows.map(row => ({
-      ...row,
-      recordedBy: row.recordedBy
+    const isSeller = req.staff?.role === "SELLER";
+    res.json(rows.map(row => {
+      const { recordedById, completedById, ...safeRow } = row;
+      return {
+        ...safeRow,
+        ...(!isSeller ? { recordedById, completedById } : {}),
+        recordedBy: !isSeller && row.recordedBy
         ? { id: row.recordedBy.id, name: row.recordedBy.name }
         : null
-    })));
+      };
+    }));
   })
 );
 
@@ -4594,9 +4948,12 @@ app.post("/admin/cheques/:id/follow-ups",
       }
     });
 
+    const isSeller = req.staff?.role === "SELLER";
+    const { recordedById, completedById, ...safeRow } = row;
     res.status(201).json({
-      ...row,
-      recordedBy: row.recordedBy
+      ...safeRow,
+      ...(!isSeller ? { recordedById, completedById } : {}),
+      recordedBy: !isSeller && row.recordedBy
         ? { id: row.recordedBy.id, name: row.recordedBy.name }
         : null
     });
@@ -4645,6 +5002,7 @@ app.get("/admin/customers", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MA
 
 app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELLER", "ORDER_MANAGER"), async (req, res) => {
   try {
+    const isSeller = req.staff?.role === "SELLER";
     const customerId = String(req.params.id || "").trim();
     const ordersPage = Math.max(1, parsePositiveInteger(req.query.ordersPage, 1));
     const ordersPageSize = Math.min(100, parsePositiveInteger(req.query.ordersPageSize, 25));
@@ -4732,13 +5090,13 @@ app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELL
       status: item.status,
       amount: item.amount.toString(),
       reference: item.reference || null,
-      note: item.note || null,
+      ...(isSeller ? {} : { note: item.note || null }),
       createdAt: item.createdAt,
       receivedAt: item.receivedAt,
       confirmedAt: item.confirmedAt,
       order: item.order || null,
       cheque: item.cheque || null,
-      chequeExpense: item.chequeExpense ? {
+      chequeExpense: !isSeller && item.chequeExpense ? {
         id: item.chequeExpense.id,
         title: item.chequeExpense.title,
         category: item.chequeExpense.category,
@@ -4758,7 +5116,7 @@ app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELL
       status: item.status,
       amount: item.amount.toString(),
       dueDate: item.dueDate,
-      note: item.note || null,
+      ...(isSeller ? {} : { note: item.note || null }),
       createdAt: item.createdAt,
       order: item.order || null,
       replacementOf: item.replacementOf || null,
@@ -4767,7 +5125,7 @@ app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELL
         status: item.paymentRecord.status,
         amount: item.paymentRecord.amount.toString()
       } : null,
-      recoveredExpenses: (item.expenses || []).map(expense => ({
+      recoveredExpenses: isSeller ? [] : (item.expenses || []).map(expense => ({
         id: expense.id,
         title: expense.title,
         category: expense.category,
@@ -4822,15 +5180,21 @@ app.get("/admin/customers/:id/statement", requireAuth, allowRoles("OWNER", "SELL
 
     return res.json({
       accountBalance,
-      returns: completedReturns.map(item => ({
-        ...item,
-        refundAmount: item.refundAmount.toString(),
-        storeCreditAmount: item.storeCreditAmount.toString()
-      })),
-      creditEntries: creditEntries.map(item => ({
-        ...item,
-        amount: item.amount.toString()
-      })),
+      returns: completedReturns.map(item => {
+        const { note, ...sellerSafeReturn } = item;
+        return {
+          ...(isSeller ? sellerSafeReturn : item),
+          refundAmount: item.refundAmount.toString(),
+          storeCreditAmount: item.storeCreditAmount.toString()
+        };
+      }),
+      creditEntries: creditEntries.map(item => {
+        const { sourceId, sourceType, ...sellerSafeEntry } = item;
+        return {
+          ...(isSeller ? sellerSafeEntry : item),
+          amount: item.amount.toString()
+        };
+      }),
       customer: { ...customer, name: customer.fullName },
       orderPagination: {
         page: ordersPage,
@@ -4898,22 +5262,41 @@ app.get("/admin/cheques",
       orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }]
     });
 
-    res.json(rows.map(c => ({
-      ...c,
-      amount: c.amount.toString(),
-      customer: c.customer ? {
-        id: c.customer.id,
-        name: c.customer.name,
-        mobile: c.customer.mobile
-      } : null,
-      statusHistory: c.statusHistory.map(h => ({
-        ...h,
-        changedBy: h.changedBy ? {
-          id: h.changedBy.id,
-          name: h.changedBy.name
-        } : null
-      }))
-    })));
+    res.json(rows.map(c => {
+      const isSeller = req.staff?.role === "SELLER";
+      const {
+        note,
+        recordedById,
+        reviewedById,
+        ...safeCheque
+      } = c;
+      return {
+        ...safeCheque,
+        ...(isSeller ? {} : { note, recordedById, reviewedById }),
+        amount: c.amount.toString(),
+        customer: c.customer ? {
+          id: c.customer.id,
+          name: c.customer.name,
+          mobile: c.customer.mobile
+        } : null,
+        statusHistory: c.statusHistory.map(h => {
+          if (isSeller) {
+            const safeHistory = { ...h };
+            delete safeHistory.note;
+            delete safeHistory.changedById;
+            delete safeHistory.changedBy;
+            return { ...safeHistory, note: null, changedBy: null };
+          }
+          return {
+            ...h,
+            changedBy: h.changedBy ? {
+              id: h.changedBy.id,
+              name: h.changedBy.name
+            } : null
+          };
+        })
+      };
+    }));
   })
 );
 
@@ -8744,11 +9127,21 @@ app.patch("/admin/supplier-invoices/:id", requireAuth, allowRoles("OWNER", "WARE
       throw Object.assign(new Error("برای تغییر تخفیف یا حمل، ردیف‌های فاکتور را هم ارسال کنید."), { status: 400 });
     }
 
-    return tx.supplierInvoice.update({
-      where: { id: req.params.id },
-      data: updateData,
-      include: supplierInvoiceInclude
-    });
+    try {
+      return await tx.supplierInvoice.update({
+        where: { id: req.params.id, status: "DRAFT" },
+        data: updateData,
+        include: supplierInvoiceInclude
+      });
+    } catch (error) {
+      if (error?.code === "P2025") {
+        throw Object.assign(
+          new Error("فاکتور هم‌زمان قطعی شده است؛ پیش‌نویس را تازه‌سازی کنید."),
+          { status: 409 }
+        );
+      }
+      throw error;
+    }
   });
 
   res.json(supplierInvoiceView(result));
@@ -9340,7 +9733,6 @@ app.post("/admin/variants/:id/radin-codes", requireAuth, allowRoles("OWNER", "WA
 
     let radinCode = variant.radinCode;
     let radinBarcode = variant.radinBarcode;
-    let qrToken = variant.qrToken;
 
     if (!radinCode) {
       const sequence = await tx.radinCodeSequence.upsert({
@@ -9354,32 +9746,11 @@ app.post("/admin/variants/:id/radin-codes", requireAuth, allowRoles("OWNER", "WA
 
     if (!radinBarcode) radinBarcode = radinCode;
 
-    if (!qrToken) {
-      const candidateToken = createSecureQrToken();
-
-      await tx.productVariant.updateMany({
-        where: {
-          id: variant.id,
-          qrToken: null
-        },
-        data: { qrToken: candidateToken }
-      });
-
-      const latestVariant = await tx.productVariant.findUnique({
-        where: { id: variant.id },
-        select: { qrToken: true }
-      });
-
-      qrToken = latestVariant?.qrToken;
-
-      if (!qrToken) {
-        throw new Error("ثبت امن توکن QR انجام نشد.");
-      }
-    }
-
+    // Product identity uses one internal CODE128 barcode only.
+    // Existing legacy qrToken values are intentionally preserved but never issued or printed.
     const updated = await tx.productVariant.update({
       where: { id: variant.id },
-      data: { radinCode, radinBarcode, qrToken },
+      data: { radinCode, radinBarcode },
       include: { product: true }
     });
 
@@ -9388,21 +9759,17 @@ app.post("/admin/variants/:id/radin-codes", requireAuth, allowRoles("OWNER", "WA
 
   res.json({
     ok: true,
-    message: "شناسه و کدهای رادین آماده شدند.",
+    message: "شناسه داخلی و بارکد CODE128 رادین آماده شدند.",
     item: {
       variantId: result.id,
       productName: result.product?.name || "",
       variantName: result.title,
       radinCode: result.radinCode,
-      radinBarcode: result.radinBarcode,
-      qrToken: result.qrToken,
-      qrUrl: "https://radin-store.onrender.com/public/radin/" + result.qrToken
+      radinBarcode: result.radinBarcode
     }
   });
 }));
 
-
-// فهرست دستگاه‌های فیزیکی هر تنوع کالا با جست‌وجو و صفحه‌بندی
 app.get("/admin/variants/:id/inventory-units", requireAuth,
   allowRoles("OWNER", "WAREHOUSE"), asyncRoute(async (req, res) => {
     const variantId = String(req.params.id || "").trim();
@@ -9594,10 +9961,6 @@ app.get("/admin/radin-codes", requireAuth, allowRoles("OWNER", "WAREHOUSE"), asy
       variantName: v.title,
       radinCode: v.radinCode,
       radinBarcode: v.radinBarcode,
-      qrToken: v.qrToken,
-      qrUrl: v.qrToken
-        ? "https://radin-store.onrender.com/public/radin/" + v.qrToken
-        : null,
       factorySku: v.sku,
       factoryBarcode: v.barcode,
       retailPrice: String(v.retailPrice),
@@ -10775,7 +11138,35 @@ app.get("/admin/service-cases", requireAuth,
         orderBy:{createdAt:"desc"}, skip, take
       })
     ]);
-    res.json({total,take,skip,items});
+    const responseItems = req.staff?.role === "SELLER"
+      ? items.map(item => ({
+          ...item,
+          inventoryUnit: item.inventoryUnit ? {
+            id: item.inventoryUnit.id,
+            radinUnitCode: item.inventoryUnit.radinUnitCode,
+            warrantyStartAt: item.inventoryUnit.warrantyStartAt,
+            warrantyEndAt: item.inventoryUnit.warrantyEndAt
+          } : null,
+          assignedTo: item.assignedTo ? { fullName: item.assignedTo.fullName } : null,
+          assignedToId: undefined,
+          createdBy: undefined,
+          createdById: undefined,
+          diagnosis: undefined,
+          resolution: undefined,
+          warrantyDecisionNote: undefined,
+          parts: item.parts.map(part => ({
+            id: part.id, quantity: part.quantity,
+            customerUnitPrice: part.customerUnitPrice,
+            variant: part.variant, createdAt: part.createdAt
+          })),
+          costs: item.costs.filter(cost => cost.customerCharge).map(cost => ({
+            id: cost.id, type: cost.type, description: cost.description,
+            amount: cost.amount, customerCharge: cost.customerCharge,
+            createdAt: cost.createdAt
+          }))
+        }))
+      : items;
+    res.json({total,take,skip,items:responseItems});
   })
 );
 
@@ -10872,7 +11263,38 @@ app.post("/admin/service-cases", requireAuth,
       });
     },{isolationLevel:"Serializable"});
 
-    res.status(201).json(result);
+    const response = req.staff?.role === "SELLER" ? {
+      ...result,
+      inventoryUnit: result.inventoryUnit ? {
+        id: result.inventoryUnit.id,
+        radinUnitCode: result.inventoryUnit.radinUnitCode,
+        warrantyStartAt: result.inventoryUnit.warrantyStartAt,
+        warrantyEndAt: result.inventoryUnit.warrantyEndAt
+      } : null,
+      assignedTo: result.assignedTo ? { fullName: result.assignedTo.fullName } : null,
+      assignedToId: undefined,
+      createdBy: undefined,
+      createdById: undefined,
+      diagnosis: undefined,
+      resolution: undefined,
+      warrantyDecisionNote: undefined,
+      parts: result.parts.map(part => ({
+        id: part.id, quantity: part.quantity,
+        customerUnitPrice: part.customerUnitPrice,
+        variant: part.variant, createdAt: part.createdAt
+      })),
+      costs: result.costs.filter(cost => cost.customerCharge).map(cost => ({
+        id: cost.id, type: cost.type, description: cost.description,
+        amount: cost.amount, customerCharge: cost.customerCharge,
+        createdAt: cost.createdAt
+      })),
+      events: result.events.map(event => ({
+        id: event.id, type: event.type, title: event.title,
+        fromStatus: event.fromStatus,
+        toStatus: event.toStatus, createdAt: event.createdAt
+      }))
+    } : result;
+    res.status(201).json(response);
   })
 );
 
@@ -10891,6 +11313,40 @@ app.get("/admin/service-cases/:id", requireAuth,
     });
     if (!item)
       throw Object.assign(new Error("پرونده خدمات پیدا نشد."),{status:404});
+    if (req.staff?.role === "SELLER") {
+      res.json({
+        ...item,
+        inventoryUnit: item.inventoryUnit ? {
+          id: item.inventoryUnit.id,
+          radinUnitCode: item.inventoryUnit.radinUnitCode,
+          warrantyStartAt: item.inventoryUnit.warrantyStartAt,
+          warrantyEndAt: item.inventoryUnit.warrantyEndAt
+        } : null,
+        assignedTo: item.assignedTo ? { fullName: item.assignedTo.fullName } : null,
+        assignedToId: undefined,
+        createdBy: undefined,
+        createdById: undefined,
+        diagnosis: undefined,
+        resolution: undefined,
+        warrantyDecisionNote: undefined,
+        parts: item.parts.map(part => ({
+          id: part.id, quantity: part.quantity,
+          customerUnitPrice: part.customerUnitPrice,
+          variant: part.variant, createdAt: part.createdAt
+        })),
+        costs: item.costs.filter(cost => cost.customerCharge).map(cost => ({
+          id: cost.id, type: cost.type, description: cost.description,
+          amount: cost.amount, customerCharge: cost.customerCharge,
+          createdAt: cost.createdAt
+        })),
+        events: item.events.map(event => ({
+          id: event.id, type: event.type, title: event.title,
+          fromStatus: event.fromStatus,
+          toStatus: event.toStatus, createdAt: event.createdAt
+        }))
+      });
+      return;
+    }
     res.json(item);
   })
 );
@@ -11167,12 +11623,14 @@ app.get("/admin/service-cases/:id/summary", requireAuth,
 
     res.json({
       caseNumber:item.caseNumber,
-      partsCost:financials.partsCost.toString(),
+      ...(req.staff?.role === "SELLER" ? {} : { partsCost:financials.partsCost.toString() }),
       partsCharge:financials.partsCharge.toString(),
       extraCharge:financials.extraCharge.toString(),
-      nonBillableCosts:financials.nonBillableCosts.toString(),
+      ...(req.staff?.role === "SELLER" ? {} : {
+        nonBillableCosts:financials.nonBillableCosts.toString(),
+        waivedCustomerCharge:financials.waivedCustomerCharge.toString()
+      }),
       warrantyCovered:item.warrantyCovered === true,
-      waivedCustomerCharge:financials.waivedCustomerCharge.toString(),
       customerTotal:financials.customerTotal.toString(),
       paidTotal:financials.paidTotal.toString(),
       balance:financials.balance.toString(),
@@ -12759,7 +13217,7 @@ const clubContentSchema = z.object({
   title: z.string().trim().min(3).max(160),
   summary: z.string().trim().max(500).optional().nullable(),
   body: z.string().trim().min(10).max(12000),
-  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER"]),
+  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "ADVERTISEMENT", "WEEKLY_SPOTLIGHT"]),
   status: z.enum(["DRAFT", "SCHEDULED", "PUBLISHED"]),
   imageUrl: z.string().trim().max(1000).optional().nullable(),
   sourceName: z.string().trim().max(120).optional().nullable(),
@@ -12767,11 +13225,14 @@ const clubContentSchema = z.object({
   audience: z.enum(["ALL", "RETAIL", "WHOLESALE"]).default("ALL"),
   featured: z.boolean().default(false),
   scheduledAt: z.string().optional().nullable(),
-  expiresAt: z.string().optional().nullable()
+  expiresAt: z.string().optional().nullable(),
+  consentConfirmed: z.boolean().optional(),
+  giftDescription: z.string().trim().max(160).optional().nullable(),
+  giftConfirmed: z.boolean().optional()
 });
 
 const clubContentUpdateSchema = clubContentSchema.partial().extend({
-  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "AUTO_NEWS", "AUTO_GADGET", "AUTO_TIP"]).optional(),
+  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "ADVERTISEMENT", "WEEKLY_SPOTLIGHT", "AUTO_NEWS", "AUTO_GADGET", "AUTO_TIP"]).optional(),
   status: z.enum(["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"]).optional()
 });
 
@@ -12788,6 +13249,12 @@ const clubContentData = input => {
   }
   if (data.status === "SCHEDULED" && (!data.scheduledAt || data.scheduledAt <= new Date())) {
     throw Object.assign(new Error("برای انتشار زمان‌بندی‌شده، تاریخ آینده انتخاب کنید."), { status: 400 });
+  }
+  if (data.status === "SCHEDULED" && data.expiresAt && data.expiresAt <= data.scheduledAt) {
+    throw Object.assign(new Error("تاریخ انقضا باید بعد از زمان انتشار زمان‌بندی‌شده باشد."), { status: 400 });
+  }
+  if (data.status === "PUBLISHED" && data.expiresAt && data.expiresAt <= new Date()) {
+    throw Object.assign(new Error("تاریخ انقضای محتوای منتشرشده باید در آینده باشد."), { status: 400 });
   }
   if (data.status === "PUBLISHED") {
     data.publishedAt = new Date();
@@ -12930,9 +13397,14 @@ app.patch("/admin/club/rewards/:id", requireAuth, allowRoles("OWNER"), asyncRout
     availableFrom: input.availableFrom === undefined ? current.availableFrom : input.availableFrom,
     availableUntil: input.availableUntil === undefined ? current.availableUntil : input.availableUntil
   });
-  const reward = await prisma.clubReward.update({
-    where: { id: req.params.id }, data: { ...input, ...window }
+  const changed = await prisma.clubReward.updateMany({
+    where: { id: req.params.id, updatedAt: current.updatedAt },
+    data: { ...input, ...window }
   });
+  if (changed.count !== 1) {
+    throw Object.assign(new Error("اطلاعات هدیه هم‌زمان تغییر کرده است؛ فهرست را تازه‌سازی کنید."), { status: 409 });
+  }
+  const reward = await prisma.clubReward.findUnique({ where: { id: req.params.id } });
   res.json({
     message: "هدیه به‌روزرسانی شد.",
     reward: { ...reward, costAmount: String(reward.costAmount) }
@@ -13097,8 +13569,8 @@ app.patch("/admin/club/reward-requests/:id", requireAuth, allowRoles("OWNER"), a
       });
     }
 
-    return tx.clubRewardRequest.update({
-      where: { id: request.id },
+    const changed = await tx.clubRewardRequest.updateMany({
+      where: { id: request.id, status: request.status },
       data: {
         status: input.status,
         reviewedById: req.staff.id,
@@ -13107,6 +13579,10 @@ app.patch("/admin/club/reward-requests/:id", requireAuth, allowRoles("OWNER"), a
         deliveryNote: input.deliveryNote ?? request.deliveryNote
       }
     });
+    if (changed.count !== 1) {
+      throw Object.assign(new Error("وضعیت درخواست هدیه هم‌زمان تغییر کرده است؛ فهرست را تازه‌سازی کنید."), { status: 409 });
+    }
+    return tx.clubRewardRequest.findUnique({ where: { id: request.id } });
   }, { isolationLevel: "Serializable" });
 
   res.json({ message: "وضعیت درخواست هدیه به‌روزرسانی شد.", request: result });
@@ -13165,37 +13641,42 @@ app.post("/admin/club/contests", requireAuth, allowRoles("OWNER"), asyncRoute(as
 }));
 
 app.patch("/admin/club/contests/:id", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
-  const current = await prisma.clubContest.findUnique({
-    where: { id: req.params.id },
-    include: { _count: { select: { submissions: true } } }
-  });
-  if (!current) throw Object.assign(new Error("مسابقه پیدا نشد."), { status: 404 });
-  const data = {};
-  if (["DRAFT", "PUBLISHED", "CLOSED", "ARCHIVED"].includes(req.body.status)) data.status = req.body.status;
-  if (req.body.title !== undefined || req.body.question !== undefined || req.body.options !== undefined || req.body.correctOptionIndex !== undefined || req.body.description !== undefined) {
-    const changesQuestion = ["question", "options", "correctOptionIndex"].some(key => key in req.body);
-    if (current._count.submissions > 0 && changesQuestion) {
-      throw Object.assign(new Error("پس از شرکت کاربران، سؤال، گزینه‌ها و پاسخ صحیح قفل می‌شوند؛ عنوان و توضیح همچنان قابل ویرایش‌اند."), { status: 409 });
+  const item = await prisma.$transaction(async tx => {
+    // Match customer submissions so the submission count and question lock are atomic.
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${req.params.id}), hashtext('radin-club-contest')) IS NULL AS lock_result_is_null`;
+    await tx.$queryRaw`SELECT "id" FROM "ClubContest" WHERE "id" = ${req.params.id} FOR UPDATE`;
+    const current = await tx.clubContest.findUnique({
+      where: { id: req.params.id },
+      include: { _count: { select: { submissions: true } } }
+    });
+    if (!current) throw Object.assign(new Error("مسابقه پیدا نشد."), { status: 404 });
+    const data = {};
+    if (["DRAFT", "PUBLISHED", "CLOSED", "ARCHIVED"].includes(req.body.status)) data.status = req.body.status;
+    if (req.body.title !== undefined || req.body.question !== undefined || req.body.options !== undefined || req.body.correctOptionIndex !== undefined || req.body.description !== undefined) {
+      const changesQuestion = ["question", "options", "correctOptionIndex"].some(key => key in req.body);
+      if (current._count.submissions > 0 && changesQuestion) {
+        throw Object.assign(new Error("پس از شرکت کاربران، سؤال، گزینه‌ها و پاسخ صحیح قفل می‌شوند؛ عنوان و توضیح همچنان قابل ویرایش‌اند."), { status: 409 });
+      }
+      const merged = validateContestInput({ ...current, ...req.body });
+      if (current._count.submissions > 0) {
+        if ("title" in req.body) data.title = merged.title;
+        if ("description" in req.body) data.description = merged.description;
+      } else {
+        Object.assign(data, merged);
+      }
     }
-    const merged = validateContestInput({ ...current, ...req.body });
-    if (current._count.submissions > 0) {
-      if ("title" in req.body) data.title = merged.title;
-      if ("description" in req.body) data.description = merged.description;
-    } else {
-      Object.assign(data, merged);
+    for (const key of ["startsAt", "endsAt"]) {
+      if (key in req.body) {
+        const value = req.body[key] ? new Date(req.body[key]) : null;
+        if (value && Number.isNaN(value.getTime())) throw Object.assign(new Error("تاریخ مسابقه معتبر نیست."), { status: 400 });
+        data[key] = value;
+      }
     }
-  }
-  for (const key of ["startsAt", "endsAt"]) {
-    if (key in req.body) {
-      const value = req.body[key] ? new Date(req.body[key]) : null;
-      if (value && Number.isNaN(value.getTime())) throw Object.assign(new Error("تاریخ مسابقه معتبر نیست."), { status: 400 });
-      data[key] = value;
-    }
-  }
-  const start = data.startsAt ?? current.startsAt;
-  const end = data.endsAt ?? current.endsAt;
-  if (start && end && end <= start) throw Object.assign(new Error("پایان مسابقه باید بعد از شروع باشد."), { status: 400 });
-  const item = await prisma.clubContest.update({ where: { id: current.id }, data });
+    const start = data.startsAt ?? current.startsAt;
+    const end = data.endsAt ?? current.endsAt;
+    if (start && end && end <= start) throw Object.assign(new Error("پایان مسابقه باید بعد از شروع باشد."), { status: 400 });
+    return tx.clubContest.update({ where: { id: current.id }, data });
+  }, { isolationLevel: "Serializable" });
   res.json({ message: "مسابقه به‌روزرسانی شد.", item });
 }));
 
@@ -13231,10 +13712,13 @@ app.patch("/admin/product-reviews/:id", requireAuth, allowRoles("OWNER"), asyncR
   if (!["APPROVED", "REJECTED", "PENDING"].includes(status))
     throw Object.assign(new Error("وضعیت نظر معتبر نیست."), { status: 400 });
   const adminReply = req.body?.adminReply == null ? null : String(req.body.adminReply).trim().slice(0, 3000);
-  const item = await prisma.productReview.update({
-    where: { id: current.id },
+  const changed = await prisma.productReview.updateMany({
+    where: { id: current.id, updatedAt: current.updatedAt },
     data: { status, adminReply, reviewedAt: new Date() }
   });
+  if (changed.count !== 1)
+    throw Object.assign(new Error("نظر هم‌زمان تغییر کرده است؛ فهرست را تازه‌سازی کنید."), { status: 409 });
+  const item = await prisma.productReview.findUnique({ where: { id: current.id } });
   res.json({ ok: true, item });
 }));
 
@@ -13274,7 +13758,12 @@ app.patch("/admin/club/feedback/:id", requireAuth, allowRoles("OWNER"), asyncRou
       throw Object.assign(new Error("کاربر اجازه انتشار عمومی نداده است."),{status:403});
     data.publicApproved = req.body.publicApproved;
   }
-  const item = await prisma.clubFeedback.update({where:{id:current.id},data});
+  const where = { id: current.id, updatedAt: current.updatedAt };
+  if (req.body.publicApproved === true) where.wantsPublic = true;
+  const changed = await prisma.clubFeedback.updateMany({ where, data });
+  if (changed.count !== 1)
+    throw Object.assign(new Error("پیام یا اجازه انتشار هم‌زمان تغییر کرده است؛ فهرست را تازه‌سازی کنید."), { status: 409 });
+  const item = await prisma.clubFeedback.findUnique({ where: { id: current.id } });
   res.json({message:"پیام به‌روزرسانی شد.",item});
 }));
 
@@ -13335,30 +13824,34 @@ app.patch("/admin/club/polls/:id", requireAuth, allowRoles("OWNER"), asyncRoute(
     startsAt:z.string().datetime().optional().nullable(),
     endsAt:z.string().datetime().optional().nullable()
   }).parse(req.body);
-  const current=await prisma.clubPoll.findUnique({where:{id:req.params.id}});
-  if(!current) throw Object.assign(new Error("نظرسنجی پیدا نشد."),{status:404});
-  const start=("startsAt" in input)?(input.startsAt?new Date(input.startsAt):null):current.startsAt;
-  const end=("endsAt" in input)?(input.endsAt?new Date(input.endsAt):null):current.endsAt;
-  if(start && end && end<=start)
-    throw Object.assign(new Error("زمان پایان باید بعد از زمان شروع باشد."),{status:400});
-  if(input.options && current.status!=="DRAFT" && current.status!=="PUBLISHED")
-    throw Object.assign(new Error("گزینه‌های نظرسنجی بسته‌شده یا آرشیوشده قابل تغییر نیستند."),{status:409});
-  if (input.options && JSON.stringify(input.options) !== JSON.stringify(current.options)) {
-    const voteCount = await prisma.clubPollVote.count({ where: { pollId: current.id } });
-    if (voteCount > 0) {
-      throw Object.assign(new Error("پس از ثبت رأی کاربران، گزینه‌های نظرسنجی قابل تغییر نیستند تا نتیجه رأی‌ها مخدوش نشود."), { status: 409 });
+  const poll=await prisma.$transaction(async tx => {
+    // Share the same transaction lock with customer voting so option edits cannot race a vote.
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${req.params.id}), hashtext('radin-club-poll')) IS NULL AS lock_result_is_null`;
+    await tx.$queryRaw`SELECT "id" FROM "ClubPoll" WHERE "id" = ${req.params.id} FOR UPDATE`;
+    const current=await tx.clubPoll.findUnique({where:{id:req.params.id}});
+    if(!current) throw Object.assign(new Error("نظرسنجی پیدا نشد."),{status:404});
+    const start=("startsAt" in input)?(input.startsAt?new Date(input.startsAt):null):current.startsAt;
+    const end=("endsAt" in input)?(input.endsAt?new Date(input.endsAt):null):current.endsAt;
+    if(start && end && end<=start)
+      throw Object.assign(new Error("زمان پایان باید بعد از زمان شروع باشد."),{status:400});
+    if(input.options && current.status!=="DRAFT" && current.status!=="PUBLISHED")
+      throw Object.assign(new Error("گزینه‌های نظرسنجی بسته‌شده یا آرشیوشده قابل تغییر نیستند."),{status:409});
+    if (input.options && JSON.stringify(input.options) !== JSON.stringify(current.options)) {
+      const voteCount = await tx.clubPollVote.count({ where: { pollId: current.id } });
+      if (voteCount > 0) {
+        throw Object.assign(new Error("پس از ثبت رأی کاربران، گزینه‌های نظرسنجی قابل تغییر نیستند تا نتیجه رأی‌ها مخدوش نشود."), { status: 409 });
+      }
     }
-  }
-  if (input.status === "PUBLISHED" && end && end <= new Date()) {
-    throw Object.assign(new Error("برای انتشار نظرسنجی، زمان پایان باید در آینده باشد."), { status: 400 });
-  }
-  const data={...input};
-  if("startsAt" in input)data.startsAt=start;
-  if("endsAt" in input)data.endsAt=end;
-  const poll=await prisma.clubPoll.update({where:{id:current.id},data});
+    if (input.status === "PUBLISHED" && end && end <= new Date()) {
+      throw Object.assign(new Error("برای انتشار نظرسنجی، زمان پایان باید در آینده باشد."), { status: 400 });
+    }
+    const data={...input};
+    if("startsAt" in input)data.startsAt=start;
+    if("endsAt" in input)data.endsAt=end;
+    return tx.clubPoll.update({where:{id:current.id},data});
+  }, { isolationLevel: "Serializable" });
   res.json({message:"نظرسنجی به‌روزرسانی شد.",poll});
 }));
-
 
 
 app.get("/admin/club/news", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
@@ -13591,6 +14084,14 @@ app.patch("/admin/club/automation", requireAuth, allowRoles("OWNER"), asyncRoute
     pollsEnabled: z.boolean().optional(),
     contestsEnabled: z.boolean().optional(),
     newsEnabled: z.boolean().optional(),
+    livePulseEnabled: z.boolean().optional(),
+    livePulseIntervalSeconds: z.coerce.number().int().min(10).max(30).optional(),
+    livePulseNewsPerDay: z.coerce.number().int().min(0).max(100).optional(),
+    livePulseAdsPerDay: z.coerce.number().int().min(0).max(100).optional(),
+    livePulseDiscountsPerDay: z.coerce.number().int().min(0).max(100).optional(),
+    livePulseProductsPerDay: z.coerce.number().int().min(0).max(100).optional(),
+    livePulseBasketsPerDay: z.coerce.number().int().min(0).max(100).optional(),
+    livePulseClubPerDay: z.coerce.number().int().min(0).max(100).optional(),
     intervalMinutes: z.coerce.number().int().min(60).max(1440).optional()
   }).strict().refine(x => Object.keys(x).length > 0).parse(req.body);
 
@@ -13616,11 +14117,33 @@ app.get("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(asyn
   res.json({ items, pagination: buildClubAdminPagination(pagination, total) });
 }));
 
+app.get("/admin/club/content/:id/audit", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const content = await prisma.clubContent.findUnique({ where: { id: req.params.id }, select: { id: true, type: true } });
+  if (!content) throw Object.assign(new Error("محتوا پیدا نشد."), { status: 404 });
+  if (content.type !== "WEEKLY_SPOTLIGHT") return res.json({ items: [] });
+  const items = await prisma.clubModerationAudit.findMany({
+    where: { contentId: content.id }, orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: 50, include: { staff: { select: { fullName: true } } }
+  });
+  res.json({ items });
+}));
+
 app.post("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
   const input = clubContentSchema.parse(req.body);
-  const data = clubContentData(input);
-  const item = await prisma.clubContent.create({
-    data: { ...data, createdById: req.staff.id }
+  const listedGift = extractWeeklyGiftDescription(String(input.body || ""));
+  validateWeeklyAppreciation({ ...input, giftDescription: input.giftDescription ?? listedGift, requireConsent: true });
+  const { consentConfirmed, giftDescription, giftConfirmed, ...contentInput } = input;
+  const data = clubContentData(contentInput);
+  const item = await prisma.$transaction(async tx => {
+    const created = await tx.clubContent.create({ data: { ...data, createdById: req.staff.id } });
+    if (created.type === "WEEKLY_SPOTLIGHT") {
+      await tx.clubModerationAudit.create({ data: buildWeeklyModerationAuditData({
+        contentId: created.id, staffId: req.staff.id,
+        action: created.status === "PUBLISHED" ? "PUBLISHED" : "CREATED",
+        consentConfirmed, giftConfirmed, giftDescription: giftDescription ?? listedGift
+      }) });
+    }
+    return created;
   });
   res.status(201).json({ message: "محتوای باشگاه ثبت شد.", item });
 }));
@@ -13629,36 +14152,50 @@ app.patch("/admin/club/content/:id", requireAuth, allowRoles("OWNER"), asyncRout
   const input = clubContentUpdateSchema.parse(req.body);
   const current = await prisma.clubContent.findUnique({ where: { id: req.params.id } });
   if (!current) throw Object.assign(new Error("محتوا پیدا نشد."), { status: 404 });
-  const merged = { ...current, ...input };
+  validateWeeklySpotlightTypeChange(current.type, input.type);
+  const listedGift = extractWeeklyGiftDescription(String(input.body ?? current.body ?? ""));
+  validateWeeklyAppreciation({
+    ...current, ...input, giftDescription: input.giftDescription ?? listedGift,
+    type: input.type || current.type, status: input.status || current.status
+  });
+  const { consentConfirmed, giftDescription, giftConfirmed, ...contentInput } = input;
+  const merged = { ...current, ...contentInput };
   const data = {};
-  for (const key of Object.keys(input)) data[key] = input[key];
-  if ("scheduledAt" in input || "expiresAt" in input) {
+  for (const key of Object.keys(contentInput)) data[key] = contentInput[key];
+  if ("scheduledAt" in contentInput || "expiresAt" in contentInput) {
     for (const key of ["scheduledAt", "expiresAt"]) {
-      if (key in input) {
-        if (input[key]) {
-          const date = new Date(input[key]);
+      if (key in contentInput) {
+        if (contentInput[key]) {
+          const date = new Date(contentInput[key]);
           if (Number.isNaN(date.getTime())) throw Object.assign(new Error("تاریخ معتبر نیست."), { status: 400 });
           data[key] = date;
         } else data[key] = null;
       }
     }
   }
-  if (input.status === "SCHEDULED") {
-    const scheduled = data.scheduledAt ?? current.scheduledAt;
-    if (!scheduled || new Date(scheduled) <= new Date()) {
-      throw Object.assign(new Error("برای زمان‌بندی، تاریخ آینده انتخاب کنید."), { status: 400 });
+  const scheduled = Object.hasOwn(data, "scheduledAt") ? data.scheduledAt : current.scheduledAt;
+  const expires = Object.hasOwn(data, "expiresAt") ? data.expiresAt : current.expiresAt;
+  if (merged.status === "SCHEDULED") {
+    if (!scheduled || scheduled <= new Date()) throw Object.assign(new Error("برای زمان‌بندی، تاریخ آینده انتخاب کنید."), { status: 400 });
+    if (expires && expires <= scheduled) throw Object.assign(new Error("تاریخ انقضا باید بعد از زمان انتشار زمان‌بندی‌شده باشد."), { status: 400 });
+    data.publishedAt = null;
+  }
+  if (merged.status === "PUBLISHED" && expires && expires <= new Date()) throw Object.assign(new Error("تاریخ انقضای محتوای منتشرشده باید در آینده باشد."), { status: 400 });
+  if (contentInput.status === "PUBLISHED") { data.publishedAt = new Date(); data.scheduledAt = null; }
+  if (contentInput.status === "DRAFT" || contentInput.status === "ARCHIVED") { data.publishedAt = null; data.scheduledAt = null; }
+  const item = await prisma.$transaction(async tx => {
+    const changed = await tx.clubContent.updateMany({ where: { id: req.params.id, updatedAt: current.updatedAt }, data });
+    if (changed.count !== 1) throw Object.assign(new Error("این محتوا هم‌زمان تغییر کرده است؛ صفحه را تازه‌سازی و دوباره تلاش کنید."), { status: 409 });
+    const updated = await tx.clubContent.findUnique({ where: { id: req.params.id } });
+    if (updated?.type === "WEEKLY_SPOTLIGHT") {
+      const action = updated.status === "ARCHIVED" ? "ARCHIVED" : contentInput.status === "PUBLISHED" ? "PUBLISHED" : "UPDATED";
+      await tx.clubModerationAudit.create({ data: buildWeeklyModerationAuditData({
+        contentId: updated.id, staffId: req.staff.id, action,
+        consentConfirmed, giftConfirmed, giftDescription: giftDescription ?? listedGift
+      }) });
     }
-    data.publishedAt = null;
-  }
-  if (input.status === "PUBLISHED") {
-    data.publishedAt = new Date();
-    data.scheduledAt = null;
-  }
-  if (input.status === "DRAFT" || input.status === "ARCHIVED") {
-    data.publishedAt = null;
-    data.scheduledAt = null;
-  }
-  const item = await prisma.clubContent.update({ where: { id: req.params.id }, data });
+    return updated;
+  });
   res.json({ message: "محتوا به‌روزرسانی شد.", item });
 }));
 

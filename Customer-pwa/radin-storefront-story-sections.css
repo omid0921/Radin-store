@@ -1,0 +1,118 @@
+/* RADIN STORY SECTIONS — photo-led quick links, bundle story and club discovery */
+.radin-journey-item{min-height:132px;display:grid;grid-template-columns:68px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px}
+.radin-journey-icon{width:68px;height:96px;flex-basis:68px;overflow:hidden;border:0;border-radius:12px;background:#eee9df;box-shadow:0 5px 13px #34453218}
+.radin-journey-icon img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .35s ease}
+.radin-journey-item:hover .radin-journey-icon img{transform:scale(1.08)}
+.radin-journey-copy strong{font-size:clamp(11px,.9vw,13px)}
+.radin-journey-copy small{font-size:10px;line-height:1.75}
+.radin-journey-arrow{align-self:end;margin-bottom:5px}
+.radin-journey-item::before{z-index:0;pointer-events:none}
+.radin-basket-story{
+ width:min(1400px,calc(100% - 48px));margin:28px auto 24px;display:grid;
+ grid-template-columns:minmax(280px,.9fr) minmax(0,1.1fr);gap:clamp(22px,4vw,54px);
+ align-items:center;overflow:hidden;border:1px solid #e8dfd0;border-radius:25px;
+ background:linear-gradient(120deg,#fffaf1,#f5f7ef 70%,#fff);box-shadow:0 16px 42px #384b3510
+}
+.radin-basket-story-photo{position:relative;min-height:390px;height:100%;overflow:hidden;background:#e8e4da}
+.radin-basket-story-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.radin-basket-story-photo:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#17271dcc)}
+.radin-basket-photo-label{position:absolute;z-index:1;bottom:18px;left:20px;padding:8px 12px;border:1px solid #ffffff70;border-radius:30px;background:#ffffff20;color:white;font-size:10px;letter-spacing:.08em;font-weight:900;backdrop-filter:blur(8px)}
+.radin-basket-story-copy{padding:30px 34px 30px 24px;display:grid;gap:14px}
+.radin-basket-story-kicker{color:#b97848;font-size:11px;font-weight:950}
+.radin-basket-story-copy h2{margin:0;color:#3e5944;font-size:clamp(22px,2.4vw,34px);line-height:1.7}
+.radin-basket-story-copy h2 em{color:#c77a49;font-style:normal}
+.radin-basket-story-copy>p{margin:0;color:#667467;font-size:13px;line-height:2.2}
+.radin-basket-story-benefits{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.radin-basket-story-benefits span{display:flex;align-items:center;gap:8px;color:#586b58;font-size:11px;font-weight:800}
+.radin-basket-story-benefits b{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:#e5eee0;color:#5d805e}
+.radin-basket-story-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:3px}
+.radin-basket-story-actions a{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:10px 17px;border-radius:12px;text-decoration:none;font-size:12px;font-weight:950}
+.radin-basket-primary{background:linear-gradient(135deg,#d58b54,#bd7041);color:white;box-shadow:0 8px 18px #b86f4330}
+.radin-basket-secondary{border:1px solid #dce5d8;background:#fff;color:#526c53}
+.radin-basket-story-copy>small{color:#899487;font-size:10px;line-height:1.9}
+.radin-club-discovery-art{overflow:hidden}
+.radin-club-discovery-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.radin-club-discovery-art:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#1e302d99);pointer-events:none}
+.radin-club-discovery-art>svg{display:none}
+.radin-club-art-caption,.radin-club-art-sticker{z-index:2}
+.radin-club-benefit-art{position:relative;overflow:hidden;background-size:cover;background-position:center}
+.radin-club-benefit-art:after{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#fff3,#d5b08b22)}
+.radin-club-benefit-art svg{display:none}
+.radin-club-benefit:nth-child(1) .radin-club-benefit-art{background-image:url("https://images.pexels.com/photos/6802042/pexels-photo-6802042.jpeg?auto=compress&cs=tinysrgb&w=500")}
+.radin-club-benefit:nth-child(2) .radin-club-benefit-art{background-image:url("https://images.pexels.com/photos/5709665/pexels-photo-5709665.jpeg?auto=compress&cs=tinysrgb&w=500")}
+.radin-club-benefit:nth-child(3) .radin-club-benefit-art{background-image:url("https://images.pexels.com/photos/6322654/pexels-photo-6322654.jpeg?auto=compress&cs=tinysrgb&w=500")}
+.radin-club-benefit:nth-child(4) .radin-club-benefit-art{background-image:url("https://images.pexels.com/photos/590022/pexels-photo-590022.jpeg?auto=compress&cs=tinysrgb&w=500")}
+@media(max-width:900px){
+ .radin-journey-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .radin-basket-story{grid-template-columns:1fr;width:calc(100% - 28px);gap:0}
+ .radin-basket-story-photo{min-height:250px;max-height:300px}
+ .radin-basket-story-copy{padding:22px}
+}
+@media(max-width:640px){
+ .radin-journey-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .radin-journey-item{min-height:132px;grid-template-columns:56px minmax(0,1fr);gap:9px;padding:9px}
+ .radin-journey-icon{width:56px;height:86px;flex-basis:56px}
+ .radin-journey-copy strong{font-size:10px}
+ .radin-journey-copy small{font-size:9px}
+ .radin-journey-arrow{display:none}
+ .radin-basket-story-benefits{grid-template-columns:1fr}
+ .radin-basket-story-copy h2{font-size:22px}
+ .radin-club-discovery-photo{opacity:.95}
+}
+@media(prefers-reduced-motion:reduce){.radin-journey-icon img{transition:none}}
+
+
+/* RADIN CATEGORY PAGES — keep the homepage as a storefront, not a long product dump. */
+.radin-products-showcase[hidden]{display:none!important}
+body.radin-category-view-active main> :not(#radinCategoryDirectory):not(.radin-products-showcase){display:none!important}
+body.radin-category-view-active main>#radinCategoryDirectory{
+ width:min(1320px,calc(100% - 32px));margin:22px auto 18px;padding:22px;
+ border:1px solid #e8dfd0;border-radius:22px;background:linear-gradient(135deg,#fffdf8,#f6f8f2);
+ box-shadow:0 12px 32px #3445320c
+}
+body.radin-category-view-active main>.radin-products-showcase{
+ width:min(1320px,calc(100% - 32px));margin:0 auto 44px;padding:22px;
+ border:1px solid #e8dfd0;border-radius:22px;background:#fff;box-shadow:0 12px 32px #3445320b
+}
+body.radin-category-view-active .radin-products-heading{margin-bottom:18px}
+body.radin-category-view-active .radin-products-heading h2{font-size:clamp(21px,2.4vw,30px);color:#354c3b}
+body.radin-category-view-active .radin-category-empty{
+ grid-column:1/-1;padding:26px 18px;border:1px dashed #d9cdbd;border-radius:15px;
+ background:#fbfaf6;color:#77766d;text-align:center;font-size:13px;line-height:2
+}
+@media(max-width:640px){
+ body.radin-category-view-active main>#radinCategoryDirectory,
+ body.radin-category-view-active main>.radin-products-showcase{
+  width:calc(100% - 18px);padding:14px;margin:12px auto 16px;border-radius:16px
+ }
+}
+
+/* Six homepage shortcuts: six distinct, subject-specific photographs. */
+.radin-journey-item .radin-journey-icon{background:#eee9df}
+.radin-journey-item .radin-journey-icon img{object-fit:cover}
+
+/* Club benefit cards now use editorial photography instead of tiny decorative SVGs. */
+.radin-club-benefit-art{
+ min-height:118px!important;background-size:cover!important;background-position:center!important;
+ border-radius:12px;isolation:isolate
+}
+.radin-club-benefit-art::after{
+ content:"";position:absolute;z-index:0;inset:0;
+ background:linear-gradient(180deg,#17251a12 0%,#17251a22 48%,#17251a70 100%);
+ pointer-events:none
+}
+.radin-club-benefit-art svg{display:none!important}
+.radin-club-benefit-number{z-index:2!important;top:9px!important;inset-inline-start:9px!important;background:#fffefaed!important}
+.radin-club-benefits .radin-club-benefit:nth-child(1) .radin-club-benefit-art{
+ background-image:url("https://images.pexels.com/photos/5685890/pexels-photo-5685890.jpeg?auto=compress&cs=tinysrgb&w=900")!important
+}
+.radin-club-benefits .radin-club-benefit:nth-child(2) .radin-club-benefit-art{
+ background-image:url("https://images.pexels.com/photos/7561034/pexels-photo-7561034.jpeg?auto=compress&cs=tinysrgb&w=900")!important
+}
+.radin-club-benefits .radin-club-benefit:nth-child(3) .radin-club-benefit-art{
+ background-image:url("https://images.pexels.com/photos/6140959/pexels-photo-6140959.jpeg?auto=compress&cs=tinysrgb&w=900")!important
+}
+.radin-club-benefits .radin-club-benefit:nth-child(4) .radin-club-benefit-art{
+ background-image:url("https://images.pexels.com/photos/5717258/pexels-photo-5717258.jpeg?auto=compress&cs=tinysrgb&w=900")!important
+}
+@media(max-width:620px){.radin-club-benefit-art{min-height:108px!important}}

@@ -48,18 +48,18 @@ test("service-worker core files all exist", () => {
 test("service-worker precaches the exact versioned stylesheet URLs used by the storefront", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const source = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=142'));
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=160'));
   assert.ok(html.includes('radin-search-refinement.css?v=137'));
-  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=142'"));
+  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=160'"));
   assert.ok(source.includes("'./radin-search-refinement.css?v=137'"));
 });
 
 test("versioned storefront styles are included in the offline shell cache", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const source = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=142'));
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=160'));
   assert.ok(html.includes('radin-search-refinement.css?v=137'));
-  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=142'"));
+  assert.ok(source.includes("'./radin-2026-photo-editorial.css?v=160'"));
   assert.ok(source.includes("'./radin-search-refinement.css?v=137'"));
 });
 
@@ -75,7 +75,7 @@ test("corrupt or malformed saved carts cannot stop storefront startup", () => {
 test("customer account sessions survive temporary API failures", () => {
   const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
   const start = account.indexOf("  async function loadProfile()");
-  const end = account.indexOf("  async function loadOrders()", start);
+  const end = account.indexOf("  async function loadOrders(", start);
   const profile = account.slice(start, end);
   assert.ok(profile.includes("response.status === 401"));
   assert.ok(profile.includes("Keep the saved session on network/server failures"));
@@ -189,19 +189,51 @@ test("storefront declares a canonical URL and baseline browser security headers"
 
 test("mobile header brand and quick actions keep a visible, touch-friendly identity", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
-  assert.ok(html.includes("RADIN HEADER — expressive quick actions"));
-  assert.ok(html.includes("min-height:82px!important"));
-  assert.ok(html.includes("display:block!important;font-size:11.5px!important"));
+  const header = readFileSync(resolve(pwaRoot, "radin-header-refinement.css"), "utf8");
+  assert.ok(html.includes('href="radin-header-refinement.css"'));
   assert.ok(html.includes("انتخاب هوشمندانه، خرید مطمئن"));
+  assert.ok(header.includes("min-height:82px"));
+  assert.ok(header.includes(".radin-site-header .topbar-actions"));
+  assert.ok(header.includes(".radin-site-header .account-button"));
 });
 
-test("Radin live monitor assigns topic images and has a local image fallback", () => {
+test("Radin live monitor uses editorial content imagery with a local visual fallback", () => {
   const source = readFileSync(resolve(pwaRoot, "live-monitor.js"), "utf8");
-  assert.ok(source.includes("function contentFallbackImage(item)"));
-  assert.ok(source.includes("imageMarkup(item.imageUrl, item.title, fallbackImage)"));
-  assert.ok(source.includes("./assets/club/hero-gadgets.svg"));
-  assert.ok(source.includes("data-radin-fallback"));
+  assert.ok(source.includes("function fallbackImage(kind,alt)"));
+  assert.ok(source.includes("function image(v,alt,kind)"));
+  assert.ok(source.includes('return "/assets/club/hero-gadgets.svg"'));
+  assert.ok(source.includes('data-fallback='));
+  assert.ok(source.includes('onerror="this.onerror=null;this.src=this.dataset.fallback"'));
+  assert.ok(source.includes('loading="lazy"'));
+  assert.ok(source.includes('decoding="async"'));
 });
+
+test("club news and guide photos fall back to locally cached editorial artwork", () => {
+  const source = readFileSync(resolve(pwaRoot, "club-content.js"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  assert.ok(source.includes("const localClubImage"));
+  assert.ok(source.includes('"/assets/club/hero-gadgets.svg"'));
+  assert.ok(source.includes('"/assets/club/guide-battery.svg"'));
+  assert.ok(source.includes('"/assets/club/guide-cable.svg"'));
+  assert.ok(source.includes('"/assets/club/guide-audio.svg"'));
+  assert.ok(source.includes("image.dataset.fallbackAttempted"));
+  assert.ok(source.includes("bindStaticContentCards"));
+  assert.ok(source.includes("image?.complete && image.naturalWidth === 0"));
+  assert.ok(source.includes("data-static-open"));
+  assert.ok(source.includes("data-open-radin-content"));
+  assert.ok(source.includes("card.addEventListener(\"keydown\""));
+  assert.ok(source.includes("if (items.length) grid.querySelectorAll"));
+  assert.ok(source.includes("card.addEventListener(\"click\""));
+  assert.ok(source.includes("articleImage.getAttribute(\"src\")!==fallback"));
+  assert.ok(html.includes("club-content.js?v=20270102-discovery-order-02"));
+  assert.ok(worker.includes("./club-content.js?v=20270102-discovery-order-02"));
+  for (const asset of ["hero-gadgets.svg","guide-battery.svg","guide-cable.svg","guide-audio.svg"]) {
+    assert.ok(worker.includes("./assets/club/" + asset));
+    assert.ok(existsSync(resolve(pwaRoot, "assets/club", asset)));
+  }
+});
+
 
 
 test("partnership entry and category tiles have a photographic storefront treatment", () => {
@@ -213,8 +245,8 @@ test("partnership entry and category tiles have a photographic storefront treatm
   assert.ok(html.includes('class="partnership-top-link"'));
   assert.ok(html.includes("<span>نصب برنامه</span>"));
   assert.ok(html.includes("<span>ثبت‌نام و ورود</span>"));
-  assert.ok(editorialStyles.includes(".radin-site-header .topbar-actions>button span"));
-  assert.ok(editorialStyles.includes("display:block!important"));
+  assert.ok(editorialStyles.includes(".radin-site-header .topbar-actions > button span"));
+  assert.ok(editorialStyles.includes("display: block !important;"));
   assert.ok(html.includes("photos/4195335/pexels-photo-4195335.jpeg"));
   assert.ok(html.includes("photos/11297769/pexels-photo-11297769.jpeg"));
   for (const id of ["1557597774-9d273605dfa9","1591488320449-011701bb6704","1605236453806-6ff36851218e","1527864550417-7fd91fc51a46","1592840496694-26d035b52b48","1496181133206-80ce9b88a853","1606144042614-b2417e99c4e3","1558494949-ef010cbdcc31"]) {
@@ -347,22 +379,23 @@ test("mobile quick-action icons stay visible and category navigation tolerates n
   assert.ok(app.includes("navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})"));
   assert.ok(app.includes('.then(registration=>registration.update())'));
   assert.ok(app.includes("navigator.serviceWorker.addEventListener('controllerchange'"));
-  assert.ok(worker.includes("const RUNTIME = 'radin-customer-runtime-v32';"));
+  assert.ok(worker.includes("const RUNTIME = 'radin-customer-runtime-v37';"));
   assert.ok(worker.includes("fetchWithTimeout(request, { cache: 'reload' })"));
   assert.ok(worker.includes('...options, signal: controller.signal'));
-  assert.ok(app.includes("const productsShowcase=productsHost?.closest('.radin-products-showcase')"));
-  assert.ok(app.includes("customBasketSection.parentNode.insertBefore(productsShowcase,customBasketSection)"));
-  assert.ok(app.includes("comboBasketsSection.parentNode.insertBefore(productsShowcase,comboBasketsSection.nextSibling)"));
+  assert.ok(app.includes("productsShowcase.hidden=!showResults"));
+  assert.ok(app.includes("document.body.classList.toggle('radin-category-view-active',Boolean(state.categoryViewId))"));
+  assert.ok(!app.includes("customBasketSection.parentNode.insertBefore(productsShowcase,customBasketSection)"));
+  assert.ok(!app.includes("comboBasketsSection.parentNode.insertBefore(productsShowcase,comboBasketsSection.nextSibling)"));
   assert.ok(!app.includes("productsHost?.parentNode?.insertBefore(productsHost,customBasketSection)"));
   assert.ok(app.includes("String(x.id)===target"));
   assert.ok(app.includes("String(x.parentId??'')===parent"));
-  assert.ok(app.includes("branch.has(String(p.category?.id))"));
+  assert.ok(app.includes("String(p.category?.id)===String(cat)"));
   assert.ok(editorial.includes('.product-category-row[aria-label*="کابل"] .product-gallery-open'));
   assert.ok(editorial.includes('.product-category-row[aria-label*="کابل"] .product-gallery-open .product-image'));
-  assert.ok(editorial.includes('min-height:126px!important;max-height:126px!important'));
-  assert.ok(editorial.includes('object-fit:contain!important'));
-  assert.ok(editorial.includes("height:126px!important;max-height:126px!important"));
-  assert.ok(worker.includes("radin-customer-v150-club-missions"));
+  assert.ok(editorial.includes("min-height: 118px !important") && editorial.includes("max-height: 118px !important"));
+  assert.ok(editorial.includes("object-fit: cover !important"));
+  assert.ok(editorial.includes("height: 118px !important") && editorial.includes("max-height: 118px !important"));
+  assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
 });
 
 
@@ -371,16 +404,33 @@ test("homepage voice search performs live Persian product search with clear perm
   const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   const styles = readFileSync(resolve(pwaRoot, "radin-search-refinement.css"), "utf8");
+  const smartSearch = readFileSync(resolve(pwaRoot, "radin-smart-search.css"), "utf8");
   assert.match(html, /id="voiceSearch"[^>]*aria-label="شروع جست‌وجوی صوتی"/);
   assert.match(html, /id="voiceSearchStatus" role="status" aria-live="polite"/);
   assert.ok(html.includes("radin-search-refinement.css?v=137"));
+  assert.ok(html.includes("radin-smart-search.css?v=164-voice-search-results"));
+  assert.ok(html.includes("دنبال چی می‌گردی؟"));
+  assert.ok(smartSearch.includes(".radin-search-panel"));
+  assert.ok(smartSearch.includes(".radin-voice-search.is-fallback"));
   assert.ok(app.includes("recognition.lang='fa-IR'"));
   assert.ok(app.includes("recognition.interimResults=true"));
   assert.ok(app.includes("searchInput.dispatchEvent(new Event('input',{bubbles:true}))"));
+  assert.ok(app.includes("const hasQuery=Boolean(normalizeSearchText($('#search').value))"));
+  assert.ok(app.includes("productsShowcase.hidden=!showResults"));
+  assert.ok(app.includes("if(isFinal)requestAnimationFrame(()=>setTimeout(scrollToSearchResults,120))"));
+  assert.ok(app.includes("function scrollToSearchResults()"));
+  assert.ok(html.includes('id="searchResultsJump"'));
+  assert.ok(app.includes("searchResultsJump.addEventListener('click',scrollToSearchResults)"));
   assert.ok(app.includes("'not-allowed':'اجازهٔ میکروفون داده نشد"));
   assert.ok(app.includes("recognition.continuous=false"));
+  assert.ok(app.includes("let voiceFallbackMode=!SpeechRecognition"));
+  assert.ok(app.includes("میکروفون صفحه‌کلید گوشی"));
+  assert.ok(app.includes("voiceFallbackMode=true"));
+  assert.ok(app.includes("comboBasketPhotoUsage.clear()"));
+  assert.ok(app.includes("resolveComboBasketPhoto(name,item.imageUrl)"));
   assert.ok(worker.includes("'./radin-search-refinement.css'"));
   assert.ok(styles.includes(".radin-voice-search.is-listening"));
+  assert.ok(smartSearch.includes(".radin-voice-search.is-fallback"));
 });
 
 test("storefront category counts include all active products and zero-stock products remain visible", () => {
@@ -408,6 +458,9 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(app.includes("const components=Array.isArray(b.items)?b.items:[]"));
   assert.ok(app.includes("components.map(item=>"));
   assert.ok(app.includes("item.imageUrl"));
+  assert.ok(app.includes("resolveComboBasketPhoto(name,item.imageUrl)"));
+  assert.ok(app.includes("data-fallback"));
+  assert.ok(app.includes("تصویر در دسترس نیست"));
   assert.ok(app.includes("combo-basket-image-tile"));
   assert.ok(app.includes("combo-basket-tile-name"));
   assert.ok(app.includes("combo-basket-image-grid"));
@@ -467,7 +520,7 @@ test("ready-made basket cards show a composite image for every component", () =>
   assert.ok(styles.includes(".combo-collection-image{display:block;width:100%;height:100%;object-fit:cover"));
   assert.ok(styles.includes(".combo-collection-image-fallback"));
   assert.ok(styles.includes(".combo-root-section"));
-  assert.ok(worker.includes("radin-customer-v150-club-missions"));
+  assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
 });
 
 
@@ -481,24 +534,114 @@ test("customer-built basket selection is enabled for every in-stock product vari
 
   assert.ok(app.includes("const variantHtml=p.variants.map(v=>{"));
   assert.ok(app.includes("(inStock?'':'disabled')"));
-  assert.ok(worker.includes("radin-customer-v150-club-missions"));
+  assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
 });
 
 
-test("mobile action grid children must be auto-placed and cable photos fill their frame", () => {
+test("customer-built baskets enforce 5 to 15 distinct models and at most 10 units per model", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const server = readFileSync(resolve(repoRoot, "backend/src/server.js"), "utf8");
+  assert.ok(app.includes("state.customBasketSelections.length>=15"));
+  assert.ok(app.includes("حداقل ۵ و حداکثر ۱۵ مدل متفاوت"));
+  assert.ok(server.includes(".max(15).default([])"));
+  assert.ok(server.includes("maxDistinctProducts: 15"));
+});
+
+test("custom basket model cap is enforced in the storefront and checkout API", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const server = readFileSync(resolve(repoRoot, "backend/src/server.js"), "utf8");
+  assert.ok(app.includes("state.customBasketSelections.length>=15"));
+  assert.ok(app.includes("حداقل ۵ و حداکثر ۱۵ مدل متفاوت"));
+  assert.ok(server.includes(".max(15).default([])"));
+  assert.ok(server.includes("maxDistinctProducts: 15"));
+});
+
+test("admin pricing settings expose the approved 17 percent real-profit share", () => {
+  const admin = readFileSync(resolve(pwaRoot, "admin/admin/app.js"), "utf8");
+  const pricing = readFileSync(resolve(repoRoot, "backend/src/pricing-service.js"), "utf8");
+  assert.ok(admin.includes('name="customBasketProfitShare"'));
+  assert.ok(admin.includes("customBasketProfitShareBps:percentToBps(\"customBasketProfitShare\")"));
+  assert.ok(pricing.includes("customBasketProfitShareBps: 1700"));
+});
+
+test("custom basket live preview is calculated server-side from current FIFO landed cost", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const server = readFileSync(resolve(repoRoot, "backend/src/server.js"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  assert.ok(app.includes("/public/custom-basket-preview"));
+  assert.ok(app.includes("data-custom-basket-preview"));
+  assert.ok(server.includes('app.post("/public/custom-basket-preview"'));
+  assert.ok(server.includes("calculateCustomBasketLinePricing"));
+  assert.ok(server.includes("lots,"));
+  const previewStart = server.indexOf('app.post("/public/custom-basket-preview"');
+  const previewEnd = server.indexOf("\napp.", previewStart + 1);
+  const previewRoute = server.slice(previewStart, previewEnd);
+  assert.ok(previewStart >= 0 && previewEnd > previewStart);
+  assert.ok(previewRoute.includes("salesTotal: calculation.salesTotal"));
+  assert.ok(previewRoute.includes("costAvailable: calculation.costAvailable"));
+  assert.ok(!previewRoute.includes("...calculation"));
+  assert.ok(!previewRoute.includes("totalCost"));
+  assert.ok(server.includes("profitShareBps"));
+  assert.ok(html.includes("app.js?v=20270101-custom-basket-live-01"));
+  assert.ok(worker.includes("./app.js?v=20270101-custom-basket-live-01"));
+  assert.ok(worker.includes("radin-customer-v174-playground-visual-refresh"));
+});
+
+
+test("mobile action grid uses the consolidated header styles and cable photos fill their frame", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const header = readFileSync(resolve(pwaRoot, "radin-header-refinement.css"), "utf8");
+  const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  assert.ok(html.includes('href="radin-header-refinement.css"'));
+  assert.ok(!html.includes('grid-template-areas:"install account cart"'));
+  assert.ok(!html.includes('id="radin-mobile-header-final-recovery"'));
+  assert.ok(header.includes('grid-template-areas:"brand partner actions"'));
+  assert.ok(header.includes(".radin-site-header .topbar-actions"));
+  assert.ok(editorial.includes("RADIN STOREFRONT — consolidated editorial system"));
+  assert.ok(editorial.includes("object-fit: cover !important") && editorial.includes("object-position: center 42% !important"));
+  assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
+  assert.ok(worker.includes("radin-customer-runtime-v37"));
+});
+
+test("consolidated editorial CSS retains accessible category shortcuts without the conflicting overlay", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  assert.ok(html.includes("RADIN MOBILE HEADER GRID RECOVERY v132"));
-  assert.ok(html.includes('radin-2026-photo-editorial.css?v=142'));
-  assert.ok(html.includes('grid-area:auto!important'));
-  assert.ok(html.includes('>.topbar-actions>button#accountOpen span'));
-  assert.ok(editorial.includes("/* RADIN CABLE PHOTO FILL RECOVERY v132"));
-  assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
-  assert.ok(worker.includes("radin-customer-v150-club-missions"));
-  assert.ok(worker.includes("radin-customer-runtime-v32"));
+  assert.ok(html.includes('radin-2026-photo-editorial.css?v=160'));
+  assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-reference-storefront-01'));
+  assert.ok(html.includes('app.js?v=20270101-custom-basket-live-01'));
+  assert.match(worker, /radin-customer-v174-playground-visual-refresh/);
+  assert.ok(worker.includes("'./app.js?v=20270101-custom-basket-live-01'"));
+  assert.ok(html.includes('radin-storefront-story-sections.css?v=20261231-story-02'));
+  assert.ok(worker.includes("'./radin-storefront-story-sections.css?v=20261231-story-02'"));
+  assert.ok(editorial.includes('.product-category-open'));
+  assert.ok(editorial.includes('.category-home'));
 });
 
+
+test("homepage explains real customer-club benefits instead of presenting the club as an image-only promo", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const styles = readFileSync(resolve(pwaRoot, "radin-club-discovery.css"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  assert.ok(html.includes('class="radin-club-discovery"'));
+  assert.ok(html.includes('href="#club"'));
+  assert.ok(html.includes("ماموریت و امتیاز"));
+  assert.ok(html.includes("هدیه‌های قابل دریافت"));
+  assert.ok(html.includes("دعوت از دوستان"));
+  assert.ok(html.includes("مسیر پیشرفت تو"));
+  assert.ok(styles.includes(".radin-club-discovery"));
+  assert.ok(worker.includes("'./radin-club-discovery.css?v=20261231-club-discovery-01'"));
+});
+
+test("final storefront styles load after search refinements so later CSS cannot silently override the visual release", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const search = html.indexOf('radin-search-refinement.css?v=137');
+  const editorial = html.indexOf('radin-2026-photo-editorial.css?v=160');
+  const club = html.indexOf('radin-club-discovery.css?v=20261231-club-discovery-01');
+  assert.ok(search >= 0 && editorial > search && club > editorial);
+});
 
 test("cable image framing targets each product rather than its parent category row", () => {
   const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
@@ -506,8 +649,8 @@ test("cable image framing targets each product rather than its parent category r
   assert.ok(app.includes('data-product-category=') && app.includes('data-product-name='));
   assert.ok(editorial.includes('.product[data-product-category*="کابل"] .product-gallery-open'));
   assert.ok(editorial.includes('.product[data-product-name*="کابل"] .product-gallery-open'));
-  assert.ok(editorial.includes('line-height:0!important'));
-  assert.ok(editorial.includes('object-fit:cover!important;object-position:center 42%!important'));
+  assert.ok(editorial.includes(".product[data-product-category*=\"کابل\"] .product-gallery-open") && editorial.includes("min-height: 118px !important"));
+  assert.ok(editorial.includes("object-fit: cover !important") && editorial.includes("object-position: center 42% !important"));
 });
 
 
@@ -531,9 +674,9 @@ test("empty curated collections stay as complete photo cards without duplicate e
   assert.ok(app.includes("if(!related.length)return '';"));
   assert.ok(app.includes("combo-collection-empty-note"));
   assert.ok(!app.includes("هنوز سبد واقعی به این مجموعه متصل نشده است"));
-  assert.ok(editorial.includes("grid-template-columns:repeat(2,minmax(0,1fr))!important"));
+  assert.ok(editorial.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important;"));
   assert.ok(editorial.includes(".combo-collection-card:last-child:nth-child(odd)"));
-  assert.ok(editorial.includes(".combo-collection-photo-art{height:248px!important}"));
+  assert.ok(editorial.includes(".combo-collection-photo-art {") && editorial.includes("height: 210px !important;"));
 });
 
 
@@ -541,10 +684,10 @@ test("production deploy verification matches the current PWA cache and editorial
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
   const workflow = readFileSync(resolve(pwaRoot, "../.github/workflows/radin-cloudflare-pages-deploy.yml"), "utf8");
-  assert.ok(worker.includes("radin-customer-v150-club-missions"));
-  assert.ok(html.includes("radin-2026-photo-editorial.css?v=142"));
-  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v150-club-missions"));
-  assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=142"));
+  assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
+  assert.ok(html.includes("radin-2026-photo-editorial.css?v=160"));
+  assert.ok(workflow.includes('EXPECTED_CACHE="$(sed -n'));
+  assert.ok(workflow.includes("radin-2026-photo-editorial.css?v=160"));
   assert.ok(workflow.includes("x-content-type-options: *nosniff"));
   assert.ok(workflow.includes("referrer-policy: *strict-origin-when-cross-origin"));
   assert.ok(workflow.includes("permissions-policy:.*microphone="));
@@ -564,8 +707,8 @@ test("v143 mobile bottom navigation uses refined icon tiles and preserves touch 
   assert.ok(styles.includes(".radin-bottom-item.is-active .radin-bottom-icon"));
   assert.ok(styles.includes("min-height:58px"));
   assert.ok(styles.includes("prefers-reduced-motion:reduce"));
-  assert.ok(worker.includes("radin-customer-v150-club-missions"));
-  assert.ok(workflow.includes("EXPECTED_CACHE: radin-customer-v150-club-missions"));
+  assert.match(worker, /const CACHE = 'radin-customer-v\d+-[a-z0-9-]+';/);
+  assert.ok(workflow.includes('EXPECTED_CACHE="$(sed -n'));
 });
 
 
@@ -573,5 +716,275 @@ test("Club fallback contests clearly disclose that practice questions award no p
   const source = readFileSync(resolve(pwaRoot, "club-contests.js"), "utf8");
   assert.match(source, /localOnly:true/);
   assert.match(source, /امتیاز یا جایزه‌ای ثبت نمی‌کنند/);
-  assert.match(source, /host\.innerHTML = practiceNotice \+ result\.items\.map/);
+  assert.match(source, /host\.innerHTML = practiceNotice \+ [\'"]<div class="radin-contest-grid">[\'"] \+ result\.items\.map/);
+});
+
+test("product detail and image gallery use a clear premium purchase layout", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const detail = readFileSync(resolve(pwaRoot, "detail.js"), "utf8");
+  const editorial = readFileSync(resolve(pwaRoot, "radin-2026-photo-editorial.css"), "utf8");
+  assert.ok(html.includes('id="productDetail"'));
+  assert.ok(detail.includes('class="detail-layout"'));
+  assert.ok(detail.includes('class="detail-main-image"'));
+  assert.ok(detail.includes('class="detail-variant'));
+  assert.ok(editorial.includes("#productDetail .detail-layout"));
+  assert.ok(editorial.includes("#productDetail .detail-add"));
+  assert.ok(editorial.includes("#productGallery.product-gallery:not(.hidden)"));
+  assert.ok(editorial.includes("grid-template-columns: minmax(0, 1fr)"));
+});
+
+
+test("storefront home stays a visual category landing page and products open in isolated category pages", () => {
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const story = readFileSync(resolve(pwaRoot, "radin-storefront-story-sections.css"), "utf8");
+  assert.ok(app.includes("document.body.classList.toggle('radin-category-view-active',Boolean(state.categoryViewId))"));
+  assert.ok(app.includes("productsShowcase.hidden=!showResults"));
+  assert.ok(app.includes("String(p.category?.id)===String(cat)"));
+  assert.ok(app.includes("productsHost.innerHTML=''"));
+  assert.ok(readFileSync(resolve(pwaRoot, "index.html"), "utf8").includes('id="radinCategoryDirectory"'));
+  assert.ok(story.includes("body.radin-category-view-active main> :not(#radinCategoryDirectory):not(.radin-products-showcase)"));
+  assert.ok(story.includes(".radin-products-showcase[hidden]{display:none!important}"));
+});
+
+test("six homepage shortcut cards use six distinct photos and club benefit cards use four distinct editorial photos", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const story = readFileSync(resolve(pwaRoot, "radin-storefront-story-sections.css"), "utf8");
+  const start = html.indexOf('<nav class="radin-journey-nav"');
+  const end = html.indexOf("</nav>", start);
+  const nav = html.slice(start, end);
+  const images = [...nav.matchAll(/<img src="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(images.length, 6);
+  assert.equal(new Set(images).size, 6);
+  const clubImages = [
+    "https://images.pexels.com/photos/5685890/pexels-photo-5685890.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "https://images.pexels.com/photos/7561034/pexels-photo-7561034.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "https://images.pexels.com/photos/6140959/pexels-photo-6140959.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "https://images.pexels.com/photos/5717258/pexels-photo-5717258.jpeg?auto=compress&cs=tinysrgb&w=900"
+  ];
+  assert.equal(new Set(clubImages).size, 4);
+  for (const url of clubImages) assert.ok(story.includes(url));
+  assert.ok(html.includes("ماموریت‌های کوتاه و مشخص"));
+  assert.ok(html.includes("اعتبار معرفی‌های تأییدشده"));
+});
+
+
+test("Radin live pulse rotates eligible real destinations on a configurable ten-second autonomous schedule", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const live = readFileSync(resolve(pwaRoot, "live-monitor.js"), "utf8");
+  const detail = readFileSync(resolve(pwaRoot, "detail.js"), "utf8");
+  const styles = readFileSync(resolve(pwaRoot, "radin-live-pulse-autopilot.css"), "utf8");
+  const admin = readFileSync(resolve(pwaRoot, "admin/admin/app.js"), "utf8");
+  const server = readFileSync(resolve(pwaRoot, "../backend/src/server.js"), "utf8");
+  const customerRoutes = readFileSync(resolve(pwaRoot, "../backend/src/customer-routes.js"), "utf8");
+  const schema = readFileSync(resolve(pwaRoot, "../backend/prisma/schema.prisma"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  assert.ok(html.includes("radin-live-pulse-autopilot.css?v=20261231-live-pulse-01"));
+  assert.ok(html.includes("live-monitor.js?v=20261231-live-pulse-02"));
+  assert.ok(live.includes("setInterval(()=>show(index+1)"));
+  assert.ok(live.includes('get("/public/live-pulse/settings")'));
+  assert.ok(live.includes('data-pulse-product='));
+  assert.ok(live.includes("RadinOpenProductDetail"));
+  assert.ok(!live.includes("input.value=item.title"));
+  assert.ok(detail.includes("window.RadinOpenProductDetail"));
+  assert.ok(detail.includes("state.products.push(productData)"));
+  assert.ok(live.includes("data-pulse-content="));
+  assert.ok(live.includes("data-pulse-basket"));
+  assert.ok(live.includes("data-pulse-content"));
+  assert.ok(live.includes("86400000"));
+  assert.ok(admin.includes("livePulseIntervalSeconds"));
+  assert.ok(admin.includes("livePulseNewsPerDay"));
+  assert.ok(server.includes("/public/live-pulse/settings"));
+  assert.ok(server.includes("livePulseDiscountsPerDay"));
+  assert.ok(customerRoutes.includes("prisma.clubNewsItem.findMany"));
+  assert.ok(customerRoutes.includes('status: "PUBLISHED", source: { is: { enabled: true } }'));
+  assert.ok(customerRoutes.includes("translatedTitle || item.title"));
+  assert.ok(schema.includes("livePulseBasketsPerDay"));
+  assert.ok(styles.includes(".radin-pulse-card"));
+  assert.ok(styles.includes(".radin-pulse-dialog"));
+  assert.ok(worker.includes("radin-customer-v174-playground-visual-refresh"));
+});
+
+test("live pulse product, basket, and club actions open their real destinations", () => {
+  const live = readFileSync(resolve(pwaRoot, "live-monitor.js"), "utf8");
+  const app = readFileSync(resolve(pwaRoot, "app.js"), "utf8");
+  const detail = readFileSync(resolve(pwaRoot, "detail.js"), "utf8");
+  const club = readFileSync(resolve(pwaRoot, "club-content.js"), "utf8");
+
+  // Product cards open the actual product detail view, including product data
+  // when the product is not already present in the storefront's loaded list.
+  assert.match(live, /window\.RadinOpenProductDetail\(item\.product\?\.id\|\|item\.id\.slice\(8\),item\.product\)/);
+  assert.match(detail, /window\.RadinOpenProductDetail = \(id, productData\) => openProduct\(id, productData\)/);
+  assert.match(detail, /state\.products\.push\(productData\)/);
+
+  // Ready-basket details and the add-to-cart action must reach the same real
+  // basket/cart handlers used by the storefront product listing.
+  assert.match(live, /function openBasket\(id\)/);
+  assert.match(live, /data-pulse-add=/);
+  assert.match(live, /querySelector\('\[data-add-combo=/);
+  assert.match(app, /data-add-combo=/);
+  assert.match(app, /function addComboToCart\(id\)/);
+
+  // Both static and dynamic club content cards expose a working detail action.
+  assert.match(live, /window\.RadinOpenClubContent/);
+  assert.match(club, /data-open-radin-content/);
+  assert.match(club, /card\.querySelector\("\[data-open-radin-content\]"\)\.addEventListener\("click", open\)/);
+  assert.match(club, /card\.addEventListener\("keydown"/);
+});
+
+
+test("customer order history is scoped to the authenticated customer and paginated", () => {
+  const server = readFileSync(resolve(repoRoot, "backend/src/customer-routes.js"), "utf8");
+  const start = server.indexOf('router.get("/orders", requireCustomerAuth');
+  const end = server.indexOf('router.get("/products"', start);
+  assert.ok(start >= 0 && end > start);
+  const route = server.slice(start, end);
+  assert.match(route, /where: \{ customerId: req\.customer\.id \}/);
+  assert.match(route, /prisma\.order\.count\(/);
+  assert.match(route, /skip: \(page - 1\) \* limit/);
+  assert.match(route, /take: limit/);
+  assert.match(route, /totalPages/);
+  assert.match(route, /hasPrevious: page > 1/);
+  assert.match(route, /hasNext: page < totalPages/);
+  assert.match(route, /\{ createdAt: "desc" \},\s*\{ id: "desc" \}/);
+});
+
+test("customer account can navigate older and newer order-history pages accessibly", () => {
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  assert.match(html, /id="accountOrders"/);
+  assert.match(html, /id="accountOrderList"/);
+  assert.match(account, /\/orders\?page=\$\{/);
+  assert.match(account, /data-account-order-page/);
+  assert.match(account, /صفحه‌بندی سفارش‌ها/);
+  assert.match(account, /aria-live', 'polite'/);
+  assert.match(account, /سفارش‌های قدیمی‌تر/);
+  assert.match(account, /سفارش‌های جدیدتر/);
+});
+
+
+test("customer order history exposes only the authenticated customer's return-case tracking details", () => {
+  const server = readFileSync(resolve(repoRoot, "backend/src/customer-routes.js"), "utf8");
+  const start = server.indexOf('router.get("/orders", requireCustomerAuth');
+  const end = server.indexOf('router.get("/products"', start);
+  assert.ok(start >= 0 && end > start);
+  const route = server.slice(start, end);
+  assert.match(route, /where: \{ customerId: req\.customer\.id \}/);
+  assert.match(route, /customerReturns: \{/);
+  assert.match(route, /returnNumber: true/);
+  assert.match(route, /status: true/);
+  assert.match(route, /decision: true/);
+  assert.match(route, /refundAmount: true/);
+  assert.match(route, /storeCreditAmount: true/);
+  assert.match(route, /customerReturns: \(order\.customerReturns \|\| \[\]\)\.map/);
+});
+
+test("customer account displays return-case status and recorded financial outcome without direct refund controls", () => {
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  assert.match(account, /پیگیری مرجوعی‌های این سفارش/);
+  assert.match(account, /درخواست ثبت شده و در انتظار بررسی/);
+  assert.match(account, /در حال بررسی کالا/);
+  assert.match(account, /نتیجه بررسی/);
+  assert.match(account, /مبلغ بازپرداخت ثبت‌شده/);
+  assert.match(account, /اعتبار خرید ثبت‌شده/);
+  assert.doesNotMatch(account, /data-customer-return-submit/);
+});
+
+
+test("customer return tracking does not expose staff-only internal notes", () => {
+  const server = readFileSync(resolve(repoRoot, "backend/src/customer-routes.js"), "utf8");
+  const start = server.indexOf('router.get("/orders", requireCustomerAuth');
+  const end = server.indexOf('router.get("/products"', start);
+  const route = server.slice(start, end);
+  assert.doesNotMatch(route, /note: true/);
+  assert.doesNotMatch(route, /note: row\.note/);
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  assert.doesNotMatch(account, /returnCase\.note/);
+});
+
+
+test("customer can submit a return-review intake tied to an order item without creating a formal return or refund", () => {
+  const account = readFileSync(resolve(pwaRoot, "account.js"), "utf8");
+  const routes = readFileSync(resolve(repoRoot, "backend/src/customer-routes.js"), "utf8");
+  assert.match(account, /account-order-return-request/);
+  assert.match(account, /\/club\/feedback\/mine/);
+  assert.match(account, /\/club\/feedback/);
+  assert.match(account, /شناسه سفارش:/);
+  assert.match(account, /تعداد درخواستی:/);
+  assert.match(account, /این ثبت به معنی تأیید مرجوعی یا بازپرداخت نیست/);
+  assert.match(routes, /router\.post\("\/club\/feedback", requireCustomerAuth/);
+  assert.match(routes, /data:\{customerId:req\.customer\.id,category,title,body,wantsPublic\}/);
+  assert.doesNotMatch(account, /customerReturn\.create|\/customer-returns/);
+});
+
+
+test("admin return workspace reviews customer intake and creates a formal return only after staff item verification", () => {
+  const admin = readFileSync(resolve(pwaRoot, "admin/admin/app.js"), "utf8");
+  const start = admin.indexOf("async function customerReturnsPage()");
+  const end = admin.indexOf("\nfunction radinBrandQrDataUrl(", start);
+  assert.ok(start >= 0 && end > start);
+  const page = admin.slice(start, end);
+  assert.match(page, /درخواست‌های مرجوعی مشتریان/);
+  assert.match(page, /currentStaff\?\.role!=="OWNER"/);
+  assert.match(page, /action==="review-intake"/);
+  assert.match(page, /readLine\("شماره سفارش:"\)/);
+  assert.match(page, /loadReturnOrders\(1,orderNumber\)/);
+  assert.match(page, /لطفاً قلم و تعداد را با اقلام واقعی سفارش تطبیق دهید/);
+  assert.match(page, /api\("\/admin\/customer-returns"/);
+  assert.match(page, /status:"ANSWERED"/);
+});
+
+test("customer return intake conversion still uses delivered orders and existing formal return safeguards", () => {
+  const server = readFileSync(resolve(repoRoot, "backend/src/server.js"), "utf8");
+  const ordersStart = server.indexOf('app.get("/admin/orders"');
+  const ordersEnd = server.indexOf('app.post("/admin/orders/:id/payments"', ordersStart);
+  const ordersRoute = server.slice(ordersStart, ordersEnd);
+  assert.match(ordersRoute, /picker \? \{ status: "DELIVERED" \}/);
+  const createStart = server.indexOf('app.post(\n  "/admin/customer-returns"');
+  assert.ok(createStart >= 0);
+  const createEnd = server.indexOf('app.patch(\n  "/admin/customer-returns/:id/receive"', createStart);
+  const createRoute = server.slice(createStart, createEnd);
+  assert.match(createRoute, /allowRoles\("OWNER", "ORDER_MANAGER"\)/);
+  assert.match(createRoute, /orderId: z\.string\(\)\.trim\(\)\.min\(1\)/);
+  assert.match(createRoute, /items: z\.array/);
+});
+
+
+test("admin product image removal detaches only the selected product reference and protects shared or legacy static files", () => {
+  const server = readFileSync(resolve(repoRoot, "backend/src/server.js"), "utf8");
+  const admin = readFileSync(resolve(pwaRoot, "admin/admin/app.js"), "utf8");
+  const start = server.indexOf('app.delete("/admin/products/:id/images"');
+  const end = server.indexOf('app.patch("/admin/products/:id"', start);
+  assert.ok(start >= 0 && end > start, "product image removal route was not found");
+  const route = server.slice(start, end);
+  assert.match(route, /allowRoles\("OWNER", "WAREHOUSE"\)/);
+  assert.match(route, /currentImages\.includes\(url\)/);
+  assert.match(route, /images:\s*\{\s*has:\s*url\s*\}/);
+  assert.match(route, /sharedCount\s*>\s*0/);
+  assert.match(route, /getProductImageObjectKeyFromPublicUrl\(url\)/);
+  assert.match(route, /deleteProductImageObject\(neonStorageKey\)/);
+  assert.match(route, /radin-store.*assets.*products/);
+  assert.match(route, /فایل قدیمی در مخزن ثابت سایت باقی می‌ماند/);
+  assert.doesNotMatch(route, /api\.github\.com/);
+  assert.match(admin, /data-delete-image=/);
+  assert.match(admin, /method:"DELETE"/);
+  assert.match(admin, /اگر محصول دیگری از آن استفاده کند، فایل اصلی محفوظ می‌ماند/);
+});
+
+
+test("integrated Radin Club 11-experience cards and wholesale editorial assets have real destinations and cached styles", () => {
+  const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
+  const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
+  const cards = html.match(/class="radin-club-experiences-card(?:\s|")/g) || [];
+  assert.equal(cards.length, 11, "the integrated Club experience must contain exactly 11 cards");
+  assert.match(html, /href="#clubQuizQuestion"/, "daily question card must navigate to the real quiz");
+  assert.match(html, /data-club-open-contests/, "contest card must use the existing contest opener");
+  assert.match(html, /data-radin-feedback-open/, "feedback card must use the existing feedback opener");
+  assert.doesNotMatch(html, /data-club-open-polls/, "do not advertise a poll action without an implemented poll handler");
+  assert.match(html, /radin-partnership-card cash/);
+  assert.match(html, /radin-partnership-card credit/);
+  assert.match(html, /radin-club-editorial\.css\?v=20270102-club-discovery-02/);
+  assert.match(html, /radin-wholesale-editorial\.css\?v=20270101-editorial-03/);
+  assert.match(worker, /radin-customer-v174-playground-visual-refresh/);
+  assert.match(worker, /radin-club-editorial\.css\?v=20270102-club-discovery-02/);
+  assert.match(worker, /radin-wholesale-editorial\.css\?v=20270101-editorial-03/);
 });

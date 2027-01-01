@@ -101,3 +101,41 @@ test("اعتبار رزروشده هنگام تحویل به مصرف‌شده �
   }};
   assert.equal(await spendReservedReferralCredit(tx,{id:"order-1"}),true);
 });
+
+test("مصرف دوباره اعتبار رزروشده را خرج نمی‌کند", async () => {
+  let writes = 0;
+  const tx = {clubReferralCreditUsage:{
+    findUnique:async()=>({id:"usage-1",status:"SPENT",reservedAmount:250n,spentAmount:250n}),
+    updateMany:async()=>{writes++;return {count:1};}
+  }};
+  assert.equal(await spendReservedReferralCredit(tx,{id:"order-1"}),false);
+  assert.equal(writes,0);
+});
+
+test("مصرف هم‌زمانی که قبلاً تثبیت شده، دوباره اعمال نمی‌شود", async () => {
+  let reads = 0;
+  const tx = {clubReferralCreditUsage:{
+    findUnique:async()=>{reads++;return reads===1
+      ? {id:"usage-1",status:"RESERVED",reservedAmount:250n,spentAmount:0n}
+      : {id:"usage-1",status:"SPENT",reservedAmount:250n,spentAmount:250n};},
+    updateMany:async args=>{assert.equal(args.where.status,"RESERVED");return {count:0};}
+  }};
+  assert.equal(await spendReservedReferralCredit(tx,{id:"order-1"}),false);
+  assert.equal(reads,2);
+});
+
+test("آزادسازی اعتباری که دیگر رزروشده نیست، تغییری ایجاد نمی‌کند", async () => {
+  const tx = {clubReferralCreditUsage:{
+    updateMany:async args=>{assert.equal(args.where.status,"RESERVED");return {count:0};}
+  }};
+  assert.equal(await releaseReservedReferralCredit(tx,{id:"order-1"}),false);
+});
+
+test("بازپرداخت کامل، تمام اعتبار مصرف‌شده را حداکثر تا سقف آن برمی‌گرداند", () => {
+  const result = calculateReferralCreditRefund({
+    spentAmount:375n, alreadyReturned:125n,
+    cumulativeRefundAmount:1000n, originalOrderTotal:1000n
+  });
+  assert.equal(result.totalReturned,375n);
+  assert.equal(result.amountToRestore,250n);
+});

@@ -4,8 +4,11 @@ on:
   pull_request:
     branches:
       - main
+      - "design/**"
     paths:
       - "Customer-pwa/**"
+      - "backend/test/**"
+      - ".github/workflows/radin-cloudflare-pages-pr-preview.yml"
     types:
       - opened
       - synchronize
@@ -28,6 +31,27 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Run storefront integrity tests
+        run: node --test backend/test/pwa-integrity.test.js backend/test/admin-staff.test.js backend/test/club-rss.test.js backend/test/club-news-service.test.js backend/test/radin-code-pagination.test.js backend/test/radin-document-identity.test.js backend/test/customer-pwa-checkout.test.js backend/test/customer-routes.test.js
+
+      - name: Check live pulse and storefront JavaScript syntax
+        run: |
+          node --check Customer-pwa/live-monitor.js
+          node --check Customer-pwa/detail.js
+          node --check Customer-pwa/club-content.js
+          node --check backend/src/customer-routes.js
+          node --check backend/test/customer-routes.test.js
+          node --check backend/src/admin-staff-routes.js
+          node --check backend/src/club-rss.js
+          node --check backend/src/club-news-service.js
+          node --check backend/src/server.js
+          node --check Customer-pwa/admin/admin/app.js
+          node --check backend/test/radin-document-identity.test.js
+          node --check Customer-pwa/app.js
+          node --check Customer-pwa/account.js
+          node --check backend/test/customer-pwa-checkout.test.js
+          node --check backend/test/pwa-integrity.test.js
 
       - name: Check Cloudflare preview credentials
         env:
@@ -57,38 +81,99 @@ jobs:
           JS
 
       - name: Deploy isolated Cloudflare Pages preview
+        id: deploy-preview
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PREVIEW_BRANCH: pr-${{ github.event.pull_request.number }}-preview
         run: |
-          npx --yes wrangler@4 pages deploy Customer-pwa \
-            --project-name=radin-store \
-            --branch="$PREVIEW_BRANCH"
+          set -o pipefail
+          DEPLOY_OUTPUT="$(npx --yes wrangler@4 pages deploy Customer-pwa --project-name=radin-store --branch="$PREVIEW_BRANCH" 2>&1)"
+          echo "$DEPLOY_OUTPUT"
+          PREVIEW_URL="$(printf '%s' "$DEPLOY_OUTPUT" | grep -Eo 'https://[a-z0-9-]+\.radin-store\.pages\.dev' | head -n 1)"
+          if [ -z "$PREVIEW_URL" ]; then
+            echo "::error::Could not extract the unique Cloudflare Pages deployment URL."
+            exit 1
+          fi
+          echo "preview_url=$PREVIEW_URL" >> "$GITHUB_OUTPUT"
 
       - name: Verify preview assets
         env:
-          PREVIEW_URL: https://pr-${{ github.event.pull_request.number }}-preview.radin-store.pages.dev
+          PREVIEW_URL: ${{ steps.deploy-preview.outputs.preview_url }}
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
-            if curl --silent --show-error --fail "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
-               curl --silent --show-error --fail "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
-              if ! grep -Fq 'id="app"' /tmp/radin-preview-admin.html; then
-                echo "Preview admin shell is missing the app mount point."
-              elif grep -Fq 'data-order-invoice' /tmp/radin-preview-admin.js; then
-                if curl --silent --show-error --fail "$PREVIEW_URL/admin/admin/assets/radin-qrcode.min.js" --output /tmp/radin-preview-qrcode.js &&
-                   grep -Fq 'QRCode' /tmp/radin-preview-qrcode.js; then
-                  echo "PR preview admin shell and invoice QR library are available at $PREVIEW_URL"
-                  exit 0
+            if curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-index.html &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/app.js?v=20270101-custom-basket-live-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-app.js &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-2026-photo-editorial.css?v=160&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-storefront.css &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-smart-search.css?v=164-voice-search-results&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-smart-search.css &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-live-pulse-autopilot.css?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-pulse.css &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/live-monitor.js?v=20261231-live-pulse-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-monitor.js &&
+             curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/detail.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-detail.js &&
+             curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/club-content.js?v=20270102-discovery-order-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-content.js &&
+             curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-club-editorial.css?v=20270102-club-discovery-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-editorial.css &&
+             curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-wholesale-editorial.css?v=20270101-editorial-03&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-wholesale-editorial.css &&
+             curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-club-experience.css?v=20261231-club-editorial-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-experience.css &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-sw.js &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
+              failed_checks=0
+              check_preview_marker() {
+                if ! grep -Fq "$1" "$2"; then
+                  echo "Preview marker missing: $1 in $2"
+                  failed_checks=$((failed_checks + 1))
                 fi
-                echo "Invoice-enabled preview is missing its local QR library."
-              else
-                echo "PR preview admin shell and application script are available at $PREVIEW_URL"
+              }
+              check_preview_marker 'app.js?v=20270101-custom-basket-live-01' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radin-2026-photo-editorial.css?v=160' '/tmp/radin-preview-index.html'
+              check_preview_marker 'id="categoryTiles"' '/tmp/radin-preview-index.html'
+              check_preview_marker 'live-monitor.js?v=20261231-live-pulse-02' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radin-live-pulse-autopilot.css?v=20261231-live-pulse-01' '/tmp/radin-preview-index.html'
+              check_preview_marker 'setInterval(()=>show(index+1)' '/tmp/radin-preview-live-monitor.js'
+              check_preview_marker 'data-pulse-basket' '/tmp/radin-preview-live-monitor.js'
+              check_preview_marker 'data-pulse-product' '/tmp/radin-preview-live-monitor.js'
+              check_preview_marker 'RadinOpenProductDetail' '/tmp/radin-preview-live-monitor.js'
+              check_preview_marker 'window.RadinOpenProductDetail' '/tmp/radin-preview-detail.js'
+              check_preview_marker 'livePulseNewsPerDay' '/tmp/radin-preview-admin.js'
+              check_preview_marker '.radin-pulse-card' '/tmp/radin-preview-live-pulse.css'
+              check_preview_marker 'class="radin-journey-nav"' '/tmp/radin-preview-index.html'
+              check_preview_marker 'category-tile' '/tmp/radin-preview-app.js'
+              check_preview_marker 'RADIN STOREFRONT — consolidated editorial system' '/tmp/radin-preview-storefront.css'
+              check_preview_marker 'radin-smart-search.css?v=164-voice-search-results' '/tmp/radin-preview-index.html'
+              check_preview_marker '.radin-voice-search.is-fallback' '/tmp/radin-preview-smart-search.css'
+              check_preview_marker 'radin-customer-v174-playground-visual-refresh' '/tmp/radin-preview-sw.js'
+              check_preview_marker 'resolveComboBasketPhoto' '/tmp/radin-preview-app.js'
+              check_preview_marker 'میکروفون صفحه‌کلید گوشی' '/tmp/radin-preview-app.js'
+              check_preview_marker 'id="app"' '/tmp/radin-preview-admin.html'
+              check_preview_marker 'id="main"' '/tmp/radin-preview-admin.js'
+              check_preview_marker 'TEAM & ACCESS' '/tmp/radin-preview-admin.js'
+              check_preview_marker 'data-staff-edit' '/tmp/radin-preview-admin.js'
+              check_preview_marker 'radinBrandQrDataUrl' '/tmp/radin-preview-admin.js'
+              check_preview_marker 'امضای مسئول مجاز فروش' '/tmp/radin-preview-admin.js'
+              check_preview_marker 'format: "CODE128"' '/tmp/radin-preview-admin.js'
+              check_preview_marker '/assets/club/hero-gadgets.svg' '/tmp/radin-preview-club-content.js'
+              check_preview_marker 'data-static-open' '/tmp/radin-preview-club-content.js'
+              check_preview_marker 'data-open-radin-content' '/tmp/radin-preview-club-content.js'
+              check_preview_marker 'club-content.js?v=20270102-discovery-order-02' '/tmp/radin-preview-sw.js'
+              check_preview_marker 'club-content.js?v=20270102-discovery-order-02' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radin-club-editorial.css?v=20270102-club-discovery-02' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radin-wholesale-editorial.css?v=20270101-editorial-03' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radinClubWorldTitle' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radin-partnership-card cash' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radin-partnership-card credit' '/tmp/radin-preview-index.html'
+              check_preview_marker 'Radin Club — editorial 11-experience showcase' '/tmp/radin-preview-club-editorial.css'
+              check_preview_marker 'RADIN WHOLESALE — editorial storefront, January 2027 | preview verification' '/tmp/radin-preview-wholesale-editorial.css'
+              check_preview_marker 'radin-club-experience.css?v=20261231-club-editorial-02' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radin-customer-v174-playground-visual-refresh' '/tmp/radin-preview-sw.js'
+              check_preview_marker 'data-product-reaction' '/tmp/radin-preview-app.js'
+              check_preview_marker 'آمار بازدید و محصولات' '/tmp/radin-preview-admin.js'
+              check_preview_marker 'RADIN CUSTOMER CLUB' '/tmp/radin-preview-club-experience.css'
+              if [ "$failed_checks" -eq 0 ]; then
+                echo "PR preview verified: customer homepage, category/product grid, smart search, live pulse assets, ten-second rotation, admin settings, and storefront shell are all served."
                 exit 0
               fi
             fi
-            echo "Preview assets are not ready yet (attempt $attempt/8)."
+            echo "Customer storefront or admin preview assets are not ready/matching yet (attempt $attempt/8)."
             sleep 10
           done
-          echo "::error::Cloudflare Pages preview assets failed verification."
+          echo "::error::Cloudflare preview did not serve the expected customer storefront and admin assets."
           exit 1

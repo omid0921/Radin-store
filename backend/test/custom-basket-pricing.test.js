@@ -2,15 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateCustomBasketProfitDiscount, estimateCustomBasketFifoCost } from "../src/custom-basket-pricing.js";
 
-test("سهم ۱۷٫۵ درصد از سود واقعی محاسبه می‌شود، نه از قیمت فروش", () => {
-  const result = calculateCustomBasketProfitDiscount({ unitPrice: 150000n, quantity: 1, totalCost: 100000n, profitShareBps: 1750 });
+test("سهم ۱۷ درصد از سود واقعی محاسبه می‌شود، نه از قیمت فروش", () => {
+  const result = calculateCustomBasketProfitDiscount({ unitPrice: 150000n, quantity: 1, totalCost: 100000n, profitShareBps: 1700 });
   assert.equal(result.grossProfit, 50000n);
-  assert.equal(result.discountAmount, 8750n);
-  assert.equal(result.lineTotal, 141250n);
+  assert.equal(result.discountAmount, 8500n);
+  assert.equal(result.lineTotal, 141500n);
 });
 
 test("در صورت زیان یا نبود سود، تخفیف سبد صفر است", () => {
-  const result = calculateCustomBasketProfitDiscount({ unitPrice: 90000n, quantity: 1, totalCost: 100000n, profitShareBps: 1750 });
+  const result = calculateCustomBasketProfitDiscount({ unitPrice: 90000n, quantity: 1, totalCost: 100000n, profitShareBps: 1700 });
   assert.equal(result.discountAmount, 0n);
   assert.equal(result.lineTotal, 90000n);
 });

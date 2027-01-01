@@ -29,6 +29,16 @@ export async function onRequest({ request, env }) {
   if (clientIp) headers.set("cf-connecting-ip", clientIp);
   else headers.delete("cf-connecting-ip");
 
+  // Location metadata must come from Cloudflare's trusted request.cf object,
+  // never from browser-supplied headers.
+  const country = String(request.cf?.country || "").toUpperCase();
+  if (/^[A-Z]{2}$/.test(country)) headers.set("cf-ipcountry", country);
+  else headers.delete("cf-ipcountry");
+
+  const city = String(request.cf?.city || "").trim().slice(0, 120);
+  if (city) headers.set("cf-ipcity", encodeURIComponent(city));
+  else headers.delete("cf-ipcity");
+
   headers.set("x-radin-pages-proxy-secret", proxySecret);
 
   const init = {

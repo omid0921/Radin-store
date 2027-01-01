@@ -12,12 +12,21 @@ const safeUrl = value => {
   } catch { return ""; }
 };
 
+const localClubImage = (key = "", title = "") => {
+  const value = String(key + " " + title).replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLowerCase();
+  if (/club-guides|راهنما|باتری|شارژ|ظرفیت|مصرف/.test(value)) return "/assets/club/guide-battery.svg";
+  if (/club-tips|کابل|سیم|انتقال داده/.test(value)) return "/assets/club/guide-cable.svg";
+  if (/club-gadgets|صدا|هندزفری|هدفون|میکروفون|گجت/.test(value)) return "/assets/club/guide-audio.svg";
+  return "/assets/club/hero-gadgets.svg";
+};
+
 const sections = [
   ["📰","دانستنی‌های فناوری","club-news","نکته‌های کوتاه و فارسی درباره فناوری، بدون خبرهای ترجمه‌نشده.","https://images.pexels.com/photos/19967666/pexels-photo-19967666.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["📘","راهنمای خرید","club-guides","قبل از خرید، راهنمای انتخاب، مقایسه محصولات و نکته‌های کاربردی را بخوان تا انتخاب مطمئن‌تری داشته باشی.","https://images.pexels.com/photos/4032362/pexels-photo-4032362.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["💡","نکته‌های کاربردی","club-tips","ترفندهای استفاده و نگهداری از گوشی و لوازم جانبی را یاد بگیر و عمر وسایلت را بیشتر کن.","https://images.pexels.com/photos/4195332/pexels-photo-4195332.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🎧","گجت‌های جذاب","club-gadgets","با گجت‌های کاربردی آشنا شو، امکاناتشان را ببین و در صورت موجود بودن، مشخصات و صفحه خریدشان را بررسی کن.","https://images.pexels.com/photos/8004015/pexels-photo-8004015.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🎯","مسابقه و سؤال","club-games","در پرسش‌ها و مسابقه‌های رادین شرکت کن، پاسخ‌هایت را ثبت کن و نتیجه را ببین.","https://images.pexels.com/photos/10019142/pexels-photo-10019142.jpeg?auto=compress&cs=tinysrgb&w=700"],
+  ["🏆","قهرمانان هفته","club-weekly","بهترین مشارکت‌ها و پیشنهادهای منتخب هفته را ببین؛ انتشار نام فقط با رضایت عضو انجام می‌شود.","https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🎁","پیشنهادهای ویژه","club-offers","پیشنهادهای مخصوص اعضا، تخفیف‌ها و شرایط استفاده از آن‌ها را دنبال کن.","https://images.pexels.com/photos/17794870/pexels-photo-17794870.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🤝","معرفی دوستان","club-referrals","دوستت را به رادین معرفی کن. پس از خرید واجد شرایط او، پاداش معرفی طبق قوانین باشگاه برایت ثبت می‌شود.","https://images.pexels.com/photos/4526419/pexels-photo-4526419.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["📊","نظرسنجی‌ها","club-polls","در نظرسنجی‌ها شرکت کن و به رادین کمک کن محصولات و خدمات بهتری ارائه دهد.","https://images.pexels.com/photos/7856670/pexels-photo-7856670.jpeg?auto=compress&cs=tinysrgb&w=700"],
@@ -29,23 +38,57 @@ const sections = [
 
 function modal(title, body, extra = "") {
   document.getElementById("radinClubDetail")?.remove();
+  const previouslyFocused = document.activeElement;
   const el = document.createElement("div");
   el.id = "radinClubDetail";
   el.setAttribute("role","dialog");
   el.setAttribute("aria-modal","true");
+  el.setAttribute("aria-labelledby","radinClubDetailTitle");
   el.innerHTML = `
     <div data-club-close style="position:fixed;inset:0;background:#111a;z-index:9998"></div>
-    <section style="position:fixed;z-index:9999;inset:5% 4%;max-width:680px;margin:auto;background:#fffaf3;color:#242424;border-radius:18px;padding:22px;overflow:auto;box-shadow:0 12px 45px #0003">
+    <section tabindex="-1" style="position:fixed;z-index:9999;inset:5% 4%;max-width:680px;margin:auto;background:#fffaf3;color:#242424;border-radius:18px;padding:22px;overflow:auto;box-shadow:0 12px 45px #0003">
       <button type="button" data-club-close style="float:left;padding:8px 14px">بستن ✕</button>
-      <h2 style="margin:36px 0 18px">${escapeHtml(title)}</h2>
+      <h2 id="radinClubDetailTitle" style="margin:36px 0 18px">${escapeHtml(title)}</h2>
       <div style="white-space:pre-wrap;line-height:2">${escapeHtml(body)}</div>
       ${extra}
     </section>`;
+  const close = () => {
+    el.remove();
+    if (previouslyFocused && typeof previouslyFocused.focus === "function") previouslyFocused.focus();
+  };
+  el.querySelectorAll("[data-club-close]").forEach(b => b.addEventListener("click", close));
+  el.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusable = [...el.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')];
+    if (!focusable.length) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
   document.body.appendChild(el);
-  el.querySelectorAll("[data-club-close]").forEach(b =>
-    b.addEventListener("click", () => el.remove())
-  );
+  el.querySelector("[data-club-close]")?.focus();
 }
+window.RadinOpenClubContent = item => {
+  if (!item || !item.title) return;
+  const source = safeUrl(item.sourceUrl);
+  const extra = source ? '<p style="margin-top:20px">منبع: <a href="' + escapeHtml(source) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(item.sourceName || "مشاهده منبع") + '</a></p>' : "";
+  modal(item.title, item.body || item.summary || "توضیحات این مطلب ثبت نشده است.", extra);
+};
+
 
 
 function openLocalGuide() {
@@ -90,7 +133,7 @@ const localArticles = {
 
 function addNavigation() {
   if (document.getElementById("radinClubQuickNav")) return;
-  const anchor = document.querySelector(".club-section-title") || document.querySelector(".club-magazine-wrap");
+  const anchor = document.querySelector(".radin-club-experiences") || document.querySelector(".club-section-title") || document.querySelector(".club-magazine-wrap");
   if (!anchor) return;
   const nav = document.createElement("section");
   nav.id = "radinClubQuickNav";
@@ -114,11 +157,19 @@ function addNavigation() {
     </div>`;
   nav.querySelectorAll(".club-quick-photo").forEach(image => {
     image.addEventListener("error", () => {
+      const card = image.closest(".club-quick-card");
+      const fallback = localClubImage(card?.dataset.clubSection || "");
+      if (!image.dataset.fallbackAttempted) {
+        image.dataset.fallbackAttempted = "1";
+        image.src = fallback;
+        return;
+      }
       image.hidden = true;
-      image.closest(".club-quick-card")?.classList.add("club-photo-unavailable");
-    }, { once: true });
+      card?.classList.add("club-photo-unavailable");
+    });
   });
-  anchor.parentNode.insertBefore(nav, anchor);
+  if (anchor.classList.contains("radin-club-experiences")) anchor.insertAdjacentElement("afterend", nav);
+  else anchor.parentNode.insertBefore(nav, anchor);
   nav.addEventListener("click", event => {
     const button = event.target.closest("[data-club-section]");
     if (!button) return;
@@ -166,6 +217,7 @@ async function openContentSection(item) {
   const base = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/+$/, "");
   const keywords = {
     "club-news": /خبر|news|rss|رویداد/i,
+    "club-weekly": /WEEKLY_SPOTLIGHT|قهرمان|منتخب هفته/i,
     "club-guides": /راهنما|guide|آموزش/i,
     "club-tips": /نکته|ترفند|tip|کاربردی/i,
     "club-gadgets": /گجت|gadget|معرفی محصول/i
@@ -182,11 +234,15 @@ async function openContentSection(item) {
     const all = Array.isArray(data.items) ? data.items : Array.isArray(data.content) ? data.content : [];
     const pattern = keywords[item[2]];
     const selected = all.filter(entry => pattern && pattern.test([entry.type,entry.title,entry.summary].join(" ")));
-    const articles = selected.length ? selected : (localArticles[item[2]] || []);
+    const articles = item[2] === "club-weekly"
+      ? selected
+      : (selected.length ? selected : (localArticles[item[2]] || []));
     const host = document.querySelector("#radinClubDetail section > div");
     if (!host) return;
     if (!articles.length) {
-      host.textContent = "هنوز مطلبی در این بخش ثبت نشده است.";
+      host.textContent = item[2] === "club-weekly"
+        ? "هنوز منتخب هفته‌ای پس از بررسی و تأیید مدیریت منتشر نشده است. به‌محض ثبت برگزیده‌های واقعی، همین‌جا نمایش داده می‌شوند. نام نمایشی اعضا فقط با رضایت آن‌ها منتشر خواهد شد."
+        : "هنوز مطلبی در این بخش ثبت نشده است.";
       return;
     }
     host.innerHTML = articles.map(entry => {
@@ -212,11 +268,62 @@ async function openContentSection(item) {
   }
 }
 
+function bindStaticContentCards(grid) {
+  if (!grid) return;
+  const details = {
+    "قبل از خرید لوازم جانبی چه چیزهایی مهم است؟": "قبل از انتخاب، مدل دقیق دستگاه و نوع درگاه آن را بررسی کن. کیفیت سوکت و کابل، توان پشتیبانی‌شده، سازگاری و ضمانت معتبر از قیمت پایین مهم‌ترند. اگر برای تماس، بازی یا استفاده روزانه خرید می‌کنی، نیاز اصلی‌ات را مشخص کن تا کالای مناسب همان کاربرد را انتخاب کنی.",
+    "چطور از باتری گوشی بهتر مراقبت کنیم؟": "گرمای زیاد مهم‌ترین دشمن سلامت باتری است. گوشی را در آفتاب یا محیط بسیار گرم رها نکن، هنگام داغ‌شدن به آن فشار نیاور و از شارژر و کابل سالم و سازگار استفاده کن. اگر شارژر یا کابل بیش از حد داغ می‌شود یا اتصال ناپایدار دارد، استفاده را متوقف و آن را بررسی کن.",
+    "برای انتخاب هندزفری به چه نکاتی دقت کنیم؟": "برای تماس، کیفیت میکروفون و حذف نویز محیط مهم است؛ برای موسیقی، کیفیت صدا و راحتی قرارگیری را بسنج. نسخه اتصال، دوام باتری، کنترل‌های لمسی یا فیزیکی و سازگاری با گوشی را هم بررسی کن. اگر امکانش هست، اندازه سری و راحتی آن را قبل از خرید امتحان کن."
+  };
+  grid.querySelectorAll(".club-content-card:not([data-radin-dynamic-content])").forEach(card => {
+    if (card.dataset.radinStaticBound) return;
+    card.dataset.radinStaticBound = "1";
+    const title = card.querySelector("h3")?.textContent?.trim() || "راهنمای رادین";
+    const summary = card.querySelector("p")?.textContent?.trim() || "";
+    const open = () => modal(title, details[title] || summary);
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "article");
+    card.setAttribute("aria-label", "مطالعه راهنما: " + title);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "club-content-open";
+    button.setAttribute("data-static-open","1");
+    button.textContent = "مطالعه راهنما";
+    button.addEventListener("click", open);
+    card.appendChild(button);
+    card.addEventListener("click", event => {
+      if (event.target.closest("button,a")) return;
+      open();
+    });
+    card.addEventListener("keydown", event => {
+      if (event.target === card && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        open();
+      }
+    });
+    const image = card.querySelector("img");
+    const applyStaticImageFallback = () => {
+      const fallback = localClubImage("", title);
+      if (!image.dataset.fallbackAttempted && image.getAttribute("src") !== fallback) {
+        image.dataset.fallbackAttempted = "1";
+        image.src = fallback;
+        return;
+      }
+      image.hidden = true;
+      image.closest(".club-content-visual")?.classList.add("club-image-unavailable");
+    };
+    image?.addEventListener("error", applyStaticImageFallback);
+    if (image?.complete && image.naturalWidth === 0) applyStaticImageFallback();
+  });
+}
+
 function renderContent(items) {
   const track = document.querySelector(".club-magazine-track");
   const grid = track || document.querySelector(".club-content-grid");
   if (!grid || !Array.isArray(items)) return;
   grid.querySelectorAll("[data-radin-dynamic-content]").forEach(x => x.remove());
+  if (items.length) grid.querySelectorAll(".club-content-card:not([data-radin-dynamic-content])").forEach(x => x.remove());
+  else bindStaticContentCards(grid);
 
   items.forEach(item => {
     const card = document.createElement("article");
@@ -224,23 +331,18 @@ function renderContent(items) {
     card.dataset.radinDynamicContent = "1";
     const image = safeUrl(item.imageUrl);
     const titleText = String(item.title || "");
+    const typeLabel = item.type === "WEEKLY_SPOTLIGHT" ? "🏆 منتخب هفته" : (item.type || "مطلب باشگاه");
     const normalizedTitle = titleText.replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLowerCase();
-    const fallbackImage = /پشتیبان|بک.?آپ|backup/.test(normalizedTitle)
-      ? "https://images.pexels.com/photos/4032362/pexels-photo-4032362.jpeg?auto=compress&cs=tinysrgb&w=1000"
-      : /محافظت|اطلاعات|حریم|امنیت/.test(normalizedTitle)
-        ? "https://images.pexels.com/photos/8004015/pexels-photo-8004015.jpeg?auto=compress&cs=tinysrgb&w=1000"
-        : /دمای|دما|لپ.?تاپ|حرارت/.test(normalizedTitle)
-          ? "https://images.pexels.com/photos/7742585/pexels-photo-7742585.jpeg?auto=compress&cs=tinysrgb&w=1000"
-          : "https://images.pexels.com/photos/4195332/pexels-photo-4195332.jpeg?auto=compress&cs=tinysrgb&w=1000";
+    const fallbackImage = localClubImage("", normalizedTitle);
     const source = safeUrl(item.sourceUrl);
     card.innerHTML = `
-      <div class="club-content-visual"><img src="${escapeHtml(image || fallbackImage)}" data-fallback-src="${escapeHtml(fallbackImage)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async"><span>${escapeHtml(item.type || "مطلب باشگاه")}</span><h3>${escapeHtml(item.title)}</h3></div>
+      <div class="club-content-visual"><img src="${escapeHtml(image || fallbackImage)}" data-fallback-src="${escapeHtml(fallbackImage)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async"><span>${escapeHtml(typeLabel)}</span><h3>${escapeHtml(item.title)}</h3></div>
       <p>${escapeHtml(item.summary || "")}</p>
       <button type="button" data-open-radin-content>مطالعه توضیحات</button>`;
     const articleImage=card.querySelector(".club-content-visual img");
     articleImage.addEventListener("error",()=>{
       const fallback=articleImage.dataset.fallbackSrc;
-      if(fallback && !articleImage.dataset.fallbackAttempted && articleImage.src!==fallback) {
+      if(fallback && !articleImage.dataset.fallbackAttempted && articleImage.getAttribute("src")!==fallback) {
         articleImage.dataset.fallbackAttempted = "1";
         articleImage.src=fallback;
         return;
@@ -248,12 +350,26 @@ function renderContent(items) {
       articleImage.hidden = true;
       articleImage.closest(".club-content-visual")?.classList.add("club-image-unavailable");
     });
-    card.querySelector("[data-open-radin-content]").addEventListener("click", () => {
+    const open = () => {
       const extra = source
         ? `<p style="margin-top:20px">منبع: <a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.sourceName || "مشاهده منبع")}</a></p>`
         : "";
       modal(item.title, item.body || item.summary || "توضیحات این مطلب ثبت نشده است.", extra);
+    };
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "article");
+    card.setAttribute("aria-label", "مطالعه مطلب: " + item.title);
+    card.addEventListener("click", event => {
+      if (event.target.closest("button,a")) return;
+      open();
     });
+    card.addEventListener("keydown", event => {
+      if (event.target === card && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        open();
+      }
+    });
+    card.querySelector("[data-open-radin-content]").addEventListener("click", open);
     grid.appendChild(card);
   });
 }
@@ -277,21 +393,51 @@ async function loadContent() {
    if (!api) return modal("نظرسنجی‌های رادین", "ارتباط با سرویس باشگاه برقرار نشد.");
    const old = document.getElementById("radinPollDialog");
    if (old) old.remove();
+   const previouslyFocused = document.activeElement;
    const overlay = document.createElement("div");
    overlay.id = "radinPollDialog";
+   overlay.setAttribute("role","dialog");
+   overlay.setAttribute("aria-modal","true");
+   overlay.setAttribute("aria-labelledby","radinPollTitle");
    overlay.style.cssText = "position:fixed;inset:0;z-index:10020;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
-   overlay.innerHTML = `<section dir="rtl" style="background:#fff;color:#252525;border-radius:18px;padding:20px;width:min(680px,100%);max-height:90vh;overflow:auto">
+   overlay.innerHTML = `<section dir="rtl" tabindex="-1" style="background:#fff;color:#252525;border-radius:18px;padding:20px;width:min(680px,100%);max-height:90vh;overflow:auto">
      <header style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-       <h2 style="margin:0">نظرسنجی‌های رادین 📊</h2>
+       <h2 id="radinPollTitle" style="margin:0">نظرسنجی‌های رادین 📊</h2>
        <button type="button" data-poll-close style="border:0;background:#f2eee8;border-radius:10px;padding:8px 13px">بستن ✕</button>
      </header>
      <p>نظر تو برای بهتر شدن رادین مهم است؛ شرکت در نظرسنجی‌ها برای همه آزاد است.</p>
-     <div data-poll-list>در حال دریافت نظرسنجی‌ها…</div>
+     <div data-poll-list aria-live="polite">در حال دریافت نظرسنجی‌ها…</div>
    </section>`;
    document.body.appendChild(overlay);
-   const close = () => overlay.remove();
+   const close = () => {
+     overlay.remove();
+     if (previouslyFocused && typeof previouslyFocused.focus === "function") previouslyFocused.focus();
+   };
    overlay.querySelector("[data-poll-close]").addEventListener("click", close);
    overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
+   overlay.addEventListener("keydown", event => {
+     if (event.key === "Escape") {
+       event.preventDefault();
+       close();
+       return;
+     }
+     if (event.key !== "Tab") return;
+     const focusable = [...overlay.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')];
+     if (!focusable.length) {
+       event.preventDefault();
+       return;
+     }
+     const first = focusable[0];
+     const last = focusable[focusable.length - 1];
+     if (event.shiftKey && document.activeElement === first) {
+       event.preventDefault();
+       last.focus();
+     } else if (!event.shiftKey && document.activeElement === last) {
+       event.preventDefault();
+       first.focus();
+     }
+   });
+   overlay.querySelector("[data-poll-close]")?.focus();
 
    const token = window.RadinCustomerAuth?.getToken?.();
    const headers = token ? { Authorization: "Bearer " + token } : {};
@@ -391,6 +537,7 @@ async function loadContent() {
 
  function init() {
   addNavigation();
+  bindStaticContentCards(document.querySelector(".club-content-grid"));
   loadContent();
 }
 

@@ -40,3 +40,28 @@ export function estimateCustomBasketFifoCost(lots, quantity, fallbackUnitCost = 
   }
   return totalCost;
 }
+
+export function calculateCustomBasketLinePricing({
+  unitPrice,
+  quantity,
+  lots,
+  fallbackUnitCost = null,
+  profitShareBps
+}) {
+  const salesTotal = BigInt(unitPrice) * BigInt(quantity);
+  const totalCost = estimateCustomBasketFifoCost(lots, quantity, fallbackUnitCost);
+  const calculation = calculateCustomBasketProfitDiscount({
+    unitPrice,
+    quantity,
+    totalCost: totalCost ?? salesTotal,
+    profitShareBps
+  });
+  const discountAmount = totalCost == null ? 0n : calculation.discountAmount;
+  return {
+    salesTotal,
+    totalCost,
+    discountAmount,
+    lineTotal: salesTotal - discountAmount,
+    costAvailable: totalCost != null
+  };
+}

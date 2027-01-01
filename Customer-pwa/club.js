@@ -21,6 +21,12 @@
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
+  const safeImageUrl = value => {
+    try {
+      const url = new URL(String(value || ""), window.location.origin);
+      return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+    } catch { return ""; }
+  };
   const show = () => {
     page.classList.remove("hidden");
     document.body.classList.add("club-active");
@@ -72,6 +78,37 @@
     const balance = points.balance || {};
     const available = Number(balance.available || 0);
     const rewards = points.rewards || [];
+    const nextReward = rewards.filter(item => Number(item.pointsCost) > available && Number(item.stockQuantity) > 0).sort((a,b) => Number(a.pointsCost)-Number(b.pointsCost))[0] || null;
+    const rewardProgress = nextReward ? Math.max(0,Math.min(100,Math.round(available / Number(nextReward.pointsCost) * 100))) : 100;
+    const earnedTotal = Number(balance.earned || 0);
+    const journeyRewards = rewards.slice().sort((a,b) => Number(a.pointsCost)-Number(b.pointsCost));
+    const journeyNextIndex = journeyRewards.findIndex(item => earnedTotal < Number(item.pointsCost));
+    const journeySteps = journeyRewards.map((reward, index) => {
+      const threshold = Number(reward.pointsCost || 0);
+      const reached = earnedTotal >= threshold;
+      const current = !reached && index === journeyNextIndex;
+      const remaining = Math.max(0, threshold - earnedTotal);
+      const stateClass = reached ? "is-reached" : current ? "is-current" : "is-locked";
+      const stateLabel = reached ? "این ایستگاه را پشت سر گذاشتی" : current ? "الان اینجایی · " + window.RadinLocale.formatNumber(remaining) + " امتیاز تا این ایستگاه" : "ایستگاه بعدی مسیر";
+      return '<li class="club-journey-step ' + stateClass + '"><span class="club-journey-node" aria-hidden="true">' + (reached ? "✓" : current ? "●" : "🔒") + '</span><div><small>ایستگاه ' + window.RadinLocale.formatNumber(index + 1) + '</small><strong>' + esc(reward.title) + '</strong><span>' + window.RadinLocale.formatNumber(threshold) + ' امتیاز</span><em>' + stateLabel + '</em></div></li>';
+    }).join("");
+    const journeyMarkup = journeyRewards.length ? '<section class="club-reward-journey" aria-label="مسیر پیشرفت و ایستگاه‌های هدیه"><header><div><span>مسیر گنج‌های تو</span><h3>هر قدم، نزدیک‌تر به یک هدیه 🎁</h3></div><p>ایستگاه‌ها از امتیاز واقعی هدیه‌های فعال ساخته شده‌اند؛ با خرج‌کردن امتیاز، پیشرفت کلی تو عقب نمی‌رود.</p></header><ol>' + journeySteps + '</ol>' + (journeyNextIndex < 0 ? '<p class="club-journey-complete">تمام ایستگاه‌های فعلی را پشت سر گذاشتی؛ موجودی قابل استفاده‌ات را برای دریافت هدیه بررسی کن.</p>' : "") + '</section>' : "";
+    const missionProgressMarkup = mission => {
+      const caps = [];
+      if (mission.periodLimit != null) caps.push({
+        label: mission.period === "WEEKLY" ? "پیشرفت این هفته" : "پیشرفت کل",
+        count: Number(mission.periodCount || 0), limit: Number(mission.periodLimit)
+      });
+      if (mission.dailyLimit != null) caps.push({
+        label: "سهمیه امروز",
+        count: Number(mission.submittedToday || 0), limit: Number(mission.dailyLimit)
+      });
+      return caps.filter(cap => cap.limit > 0).map(cap => {
+        const progress = Math.max(0, Math.min(100, Math.round(cap.count / cap.limit * 100)));
+        return '<div class="club-mission-progress"><div><span>' + cap.label + '</span><b>' + window.RadinLocale.formatNumber(cap.count) + ' از ' + window.RadinLocale.formatNumber(cap.limit) + '</b></div><div class="club-mission-progress-track" role="progressbar" aria-label="' + cap.label + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + progress + '"><span style="width:' + progress + '%"></span></div></div>';
+      }).join("");
+    };
+    const missionCount = (missions.items || []).length;
     const requests = points.requests || [];
     const history = points.history || [];
     const rewardDate = value => value ? window.RadinLocale.formatDateTime(value) : null;
@@ -90,6 +127,17 @@
     panel.id = "clubExtrasPanel";
     panel.className = "club-extra-panel";
     panel.innerHTML = `
+      <div class="club-member-overview">
+        <article class="club-member-stat club-member-stat-points"><span>✨</span><small>امتیاز قابل استفاده</small><strong>${window.RadinLocale.formatNumber(available)}</strong><em>برای دریافت هدیه‌ها</em></article>
+        <article class="club-member-stat club-member-stat-missions"><span>🎯</span><small>ماموریت‌های فعال</small><strong>${window.RadinLocale.formatNumber(missionCount)}</strong><em>فرصت‌های مشارکت</em></article>
+        <article class="club-member-stat club-member-stat-friends"><span>🤝</span><small>دعوت‌های ثبت‌شده</small><strong>${window.RadinLocale.formatNumber(referral.counts?.total || 0)}</strong><em>همراهان دعوت‌شده</em></article>
+      </div>
+      ${nextReward ? `<section class="club-next-reward">
+        <div><span>🏆 قدم بعدی تو</span><strong>${esc(nextReward.title)}</strong><small>${window.RadinLocale.formatNumber(available)} از ${window.RadinLocale.formatNumber(nextReward.pointsCost)} امتیاز</small></div>
+        <div class="club-next-reward-track" role="progressbar" aria-label="پیشرفت تا هدیه بعدی" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${rewardProgress}"><span style="width:${rewardProgress}%"></span></div>
+        <b>${window.RadinLocale.formatNumber(rewardProgress)}٪</b>
+      </section>` : ""}
+      ${journeyMarkup}
       <div class="club-welcome">
         <strong>امتیاز فعالیت و هدیه‌های رادین 🎁</strong>
         <p>برای یادگیری، مشارکت و همراهی با رادین امتیاز بگیر؛ خرید کردن شرط دریافت هدیه نیست.</p>
@@ -104,7 +152,8 @@
             <div>
               <strong>${esc(m.title)}</strong>
               <small>${esc(m.description || "")}</small>
-              <small>${esc(m.points)} امتیاز · درخواست‌ها: ${esc(m.submitted)} · در انتظار تأیید: ${esc(m.pending)} · تأییدشده: ${esc(m.posted)} · امروز: ${esc(m.submittedToday)}</small>
+              <small>${esc(m.points)} امتیاز · ${m.period === "WEEKLY" ? "این هفته: " + esc(m.submittedThisWeek) + (m.periodLimit == null ? " درخواست" : " از " + esc(m.periodLimit)) : "کل درخواست‌ها: " + esc(m.submitted)} · در انتظار تأیید: ${esc(m.pending)} · تأییدشده: ${esc(m.posted)} · امروز: ${esc(m.submittedToday)}</small>
+              <div class="club-mission-progress-list">${missionProgressMarkup(m)}</div>
               ${!m.canSubmit ? "<small>سهمیه این ماموریت فعلاً تکمیل شده است.</small>" : ""}
               <textarea data-mission-evidence="${esc(m.id)}" maxlength="1000" minlength="10" rows="2" placeholder="شرح انجام ماموریت (حداقل ۱۰ نویسه)" ${!m.canSubmit ? "disabled" : ""}></textarea>
             </div>
@@ -116,7 +165,7 @@
         ${rewards.length ? rewards.map(r => `
           <article class="club-history-row">
             <div>
-              ${r.imageUrl ? `<img src="${esc(r.imageUrl)}" alt="${esc(r.title)}" loading="lazy" style="width:76px;height:76px;object-fit:contain">` : ""}
+              ${safeImageUrl(r.imageUrl) ? `<img src="${esc(safeImageUrl(r.imageUrl))}" alt="${esc(r.title)}" loading="lazy" style="width:76px;height:76px;object-fit:contain">` : ""}
               <strong>${esc(r.title)}</strong>
               <small>${esc(r.description || "")}</small>
               <small>${esc(r.pointsCost)} امتیاز · موجودی ${esc(r.stockQuantity)}</small>
@@ -186,6 +235,39 @@
     `;
     area.appendChild(panel);
 
+    // Celebrate only a genuine increase in earned points that crosses a configured reward threshold.
+    // The browser stores presentation state only; it never grants points or changes reward eligibility.
+    if (referral.referralCode && journeyRewards.length) {
+      const reachedThreshold = journeyRewards.reduce((highest, reward) => {
+        const threshold = Number(reward.pointsCost || 0);
+        return earnedTotal >= threshold ? Math.max(highest, threshold) : highest;
+      }, 0);
+      const progressKey = "radin-club-journey-progress:" + String(referral.referralCode);
+      try {
+        const previousRaw = window.localStorage.getItem(progressKey);
+        const previous = previousRaw ? JSON.parse(previousRaw) : null;
+        const crossedNewMilestone = previous &&
+          Number.isFinite(Number(previous.earnedTotal)) &&
+          Number.isFinite(Number(previous.reachedThreshold)) &&
+          earnedTotal > Number(previous.earnedTotal) &&
+          reachedThreshold > Number(previous.reachedThreshold);
+        if (crossedNewMilestone) {
+          const celebration = document.createElement("div");
+          celebration.className = "club-journey-celebration";
+          celebration.setAttribute("role", "status");
+          celebration.setAttribute("aria-live", "polite");
+          celebration.textContent = "🎉 آفرین! با امتیازهایی که واقعاً به دست آوردی، به یک ایستگاه تازه رسیدی.";
+          panel.querySelector(".club-reward-journey")?.prepend(celebration);
+        }
+        window.localStorage.setItem(progressKey, JSON.stringify({
+          earnedTotal,
+          reachedThreshold
+        }));
+      } catch {
+        // Private browsing/storage restrictions must never block the Club page.
+      }
+    }
+
     const message = panel.querySelector("#clubExtraMessage");
     panel.addEventListener("click", event => {
       const button = event.target.closest("[data-club-pager]");
@@ -198,7 +280,7 @@
     panel.querySelectorAll("[data-mission-submit]").forEach(button => {
       button.addEventListener("click", async () => {
         const id = button.dataset.missionSubmit;
-        const field = panel.querySelector('[data-mission-evidence="' + id + '"]');
+        const field = [...panel.querySelectorAll("[data-mission-evidence]")].find(node => node.dataset.missionEvidence === id);
         const evidence = String(field?.value || "").trim();
         if (evidence.length < 10) {
           message.textContent = "شرح انجام ماموریت باید حداقل ۱۰ نویسه باشد.";

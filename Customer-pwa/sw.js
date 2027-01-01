@@ -1,5 +1,5 @@
-const CACHE = 'radin-customer-v150-club-missions';
-const RUNTIME = 'radin-customer-runtime-v32';
+const CACHE = 'radin-customer-v175-club-arcade-art';
+const RUNTIME = 'radin-customer-runtime-v37';
 
 const CORE = [
   './',
@@ -8,10 +8,30 @@ const CORE = [
   './radin-photo-banners.css',
   './radin-visual-redesign.css',
   './radin-2026-photo-editorial.css',
-  './radin-2026-photo-editorial.css?v=142',
+  './radin-2026-photo-editorial.css?v=160',
+  './radin-club-discovery.css?v=20261231-club-discovery-01',
+  './radin-club-world.css?v=20270102-playground-02',
+  './radin-2026-experience-layer.css?v=20261231-storefront-grid-01',
+  './radin-2026-experience-layer.css?v=20261231-reference-storefront-01',
+  './radin-storefront-story-sections.css?v=20261231-story-02',
+  './radin-club-world.js?v=20270102-playground-02',
+  './radin-storefront-unified.css?v=20261231-radin-unified-02',
+  './radin-homepage-journey.css?v=20270102-club-arcade-04',
   './radin-search-refinement.css',
   './radin-search-refinement.css?v=137',
+  './radin-smart-search.css',
+  './radin-smart-search.css?v=164-voice-search-results',
   './assets/radin-homepage-atmosphere.svg',
+  './assets/radin-categories-art.svg',
+  './assets/radin-search-art.svg',
+  './assets/radin-products-art.svg',
+  './assets/radin-baskets-art.svg',
+  './assets/radin-club-art.svg',
+  './assets/radin-partners-art.svg',
+  './assets/radin-memory-art.svg',
+  './assets/radin-reaction-art.svg',
+  './assets/radin-quiz-art.svg',
+  './assets/radin-guess-art.svg',
   './mobile-layout-correction.css',
   './radin-brand-identity.css',
   './radin-bottom-navigation.css',
@@ -19,6 +39,9 @@ const CORE = [
   './live-monitor-refinement.css',
   './radin-catalog-showcase.css',
   './club-image-fallbacks.css',
+  './radin-club-editorial.css?v=20270102-club-discovery-02',
+  './radin-wholesale-editorial.css?v=20270101-editorial-03',
+  './radin-club-experience.css?v=20261231-club-editorial-02',
   './radin-partnership-category-showcase.css',
   './assets/radin-live-monitor-art.svg',
   './storefront-redesign.css',
@@ -27,12 +50,13 @@ const CORE = [
   './locale.js',
   './search.js',
   './app.js',
+  './app.js?v=20270101-custom-basket-live-01',
   './radin-bottom-navigation.js',
   './account.js',
   './partnership.js',
   './detail.js',
   './gallery.js',
-  './carousel.js', './live-monitor.js', './club.js',
+  './carousel.js', './live-monitor.js?v=20261231-live-pulse-02', './radin-live-pulse-autopilot.css?v=20261231-live-pulse-01', './club.js?v=20261231-club-editorial-02',
   './club-feedback.js', './club-reviews.js',
   './club-contests.js',
   './assets/banners/radin-storefront.svg',
@@ -45,7 +69,7 @@ const CORE = [
   "./assets/club/guide-cable.svg",
   "./assets/club/guide-battery.svg",
   "./assets/club/guide-audio.svg",
-  "./club-content.js"
+  "./club-content.js?v=20270102-discovery-order-02"
 ];
 
 self.addEventListener('install', event => {

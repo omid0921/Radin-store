@@ -2,7 +2,7 @@ import { validateProductReviewInput } from "./product-reviews.js";
 import { validateContestOptions } from "./club-contests.js";
 import { summarizePollVoteGroups, validatePollOptions } from "./club-polls.js";
 import { getDailyClubQuiz } from "./club-quiz.js";
-import { isClubMissionRule, buildClubMissionEntryData } from "./club-missions.js";
+import { isClubMissionRule, buildClubMissionEntryData, getIranWeekStart, getIranDayStart, getClubMissionLimitState } from "./club-missions.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { Router } from "express";
 import { summarizeClubPointGroups, canRequestClubReward } from "./club-points.js";
@@ -458,13 +458,13 @@ router.post("/addresses", requireCustomerAuth, async (req, res, next) => {
       });
     }
 
-    const addressCount = await prisma.customerAddress.count({
-      where: { customerId: req.customer.id }
-    });
-
-    const makeDefault = body.isDefault === true || addressCount === 0;
-
     const address = await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${req.customer.id}), hashtext('radin-customer-addresses')) IS NULL AS lock_result_is_null`;
+      const addressCount = await tx.customerAddress.count({
+        where: { customerId: req.customer.id }
+      });
+      const makeDefault = body.isDefault === true || addressCount === 0;
+
       if (makeDefault) {
         await tx.customerAddress.updateMany({
           where: { customerId: req.customer.id },
@@ -520,6 +520,7 @@ router.put("/addresses/:id", requireCustomerAuth, async (req, res, next) => {
     }
 
     const address = await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${req.customer.id}), hashtext('radin-customer-addresses')) IS NULL AS lock_result_is_null`;
       const existing = await tx.customerAddress.findFirst({
         where: { id: req.params.id, customerId: req.customer.id }
       });
@@ -564,15 +565,13 @@ router.put("/addresses/:id", requireCustomerAuth, async (req, res, next) => {
 // Delete an address owned by the authenticated customer
 router.delete("/addresses/:id", requireCustomerAuth, async (req, res, next) => {
   try {
-    const address = await prisma.customerAddress.findFirst({
-      where: { id: req.params.id, customerId: req.customer.id }
-    });
+    const result = await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${req.customer.id}), hashtext('radin-customer-addresses')) IS NULL AS lock_result_is_null`;
+      const address = await tx.customerAddress.findFirst({
+        where: { id: req.params.id, customerId: req.customer.id }
+      });
+      if (!address) return { notFound: true };
 
-    if (!address) {
-      return res.status(404).json({ message: "آدرس پیدا نشد." });
-    }
-
-    await prisma.$transaction(async tx => {
       await tx.customerAddress.delete({
         where: { id: address.id }
       });
@@ -590,7 +589,12 @@ router.delete("/addresses/:id", requireCustomerAuth, async (req, res, next) => {
           });
         }
       }
+      return { notFound: false };
     });
+
+    if (result.notFound) {
+      return res.status(404).json({ message: "آدرس پیدا نشد." });
+    }
 
     return res.json({ message: "آدرس حذف شد." });
   } catch (error) {
@@ -600,14 +604,24 @@ router.delete("/addresses/:id", requireCustomerAuth, async (req, res, next) => {
 // Get order history of the authenticated customer
 router.get("/orders", requireCustomerAuth, async (req, res, next) => {
   try {
+    const requestedPage = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const requestedLimit = Number.parseInt(req.query.limit, 10) || 10;
+    const limit = Math.min(50, Math.max(1, requestedLimit));
+    const total = await prisma.order.count({
+      where: { customerId: req.customer.id }
+    });
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const page = Math.min(requestedPage, totalPages);
     const orders = await prisma.order.findMany({
       where: {
         customerId: req.customer.id
       },
-      orderBy: {
-        createdAt: "desc"
-      },
-      take: 50,
+      orderBy: [
+        { createdAt: "desc" },
+        { id: "desc" }
+      ],
+      skip: (page - 1) * limit,
+      take: limit,
       include: {
         items: {
           select: {
@@ -621,6 +635,20 @@ router.get("/orders", requireCustomerAuth, async (req, res, next) => {
             warrantyTerms: true,
             warrantyStartAt: true,
             warrantyEndAt: true
+          }
+        },
+        customerReturns: {
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          select: {
+            id: true, returnNumber: true, status: true, reason: true,
+            decision: true, refundAmount: true, storeCreditAmount: true,
+            createdAt: true, completedAt: true,
+            items: {
+              select: {
+                quantity: true, lineTotal: true, reason: true,
+                orderItem: { select: { productTitle: true, variantTitle: true } }
+              }
+            }
           }
         }
       }
@@ -657,11 +685,31 @@ router.get("/orders", requireCustomerAuth, async (req, res, next) => {
         warrantyTerms: item.warrantyTerms ?? null,
         warrantyStartAt: item.warrantyStartAt,
         warrantyEndAt: item.warrantyEndAt
+      })),
+      customerReturns: (order.customerReturns || []).map(row => ({
+        id: row.id, returnNumber: row.returnNumber, status: row.status,
+        reason: row.reason, decision: row.decision,
+        refundAmount: String(row.refundAmount ?? 0),
+        storeCreditAmount: String(row.storeCreditAmount ?? 0),
+        createdAt: row.createdAt, completedAt: row.completedAt,
+        items: row.items.map(item => ({
+          productTitle: item.orderItem?.productTitle || "",
+          variantTitle: item.orderItem?.variantTitle || "",
+          quantity: item.quantity, lineTotal: String(item.lineTotal), reason: item.reason
+        }))
       }))
     }));
 
     return res.json({
-      orders: formattedOrders
+      orders: formattedOrders,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasPrevious: page > 1,
+        hasNext: page < totalPages
+      }
     });
   } catch (error) {
     next(error);
@@ -843,21 +891,45 @@ router.get("/club/content", async (req, res, next) => {
     const now = new Date();
     // Public GET requests must remain read-only. Scheduled publishing and expiry
     // transitions are handled by the Club automation worker.
-    const items = await prisma.clubContent.findMany({
-      where: {
-        status: "PUBLISHED",
-        audience: { in: ["ALL", "RETAIL", "WHOLESALE"] },
-        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }]
-      },
-      orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
-      take: 30,
-      select: {
-        id: true, title: true, summary: true, body: true, type: true,
-        imageUrl: true, sourceName: true, sourceUrl: true,
-        featured: true, publishedAt: true
-      }
-    });
-    res.json({ items });
+    const [items, newsItems] = await Promise.all([
+      prisma.clubContent.findMany({
+        where: {
+          status: "PUBLISHED",
+          audience: { in: ["ALL", "RETAIL", "WHOLESALE"] },
+          OR: [{ expiresAt: null }, { expiresAt: { gt: now } }]
+        },
+        orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
+        take: 30,
+        select: {
+          id: true, title: true, summary: true, body: true, type: true,
+          imageUrl: true, sourceName: true, sourceUrl: true,
+          featured: true, publishedAt: true
+        }
+      }),
+      prisma.clubNewsItem.findMany({
+        where: { status: "PUBLISHED", source: { is: { enabled: true } } },
+        orderBy: [{ publishedAt: "desc" }],
+        take: 30,
+        select: {
+          id: true, title: true, translatedTitle: true, excerpt: true,
+          translatedSummary: true, translatedBody: true, imageUrl: true,
+          externalUrl: true, publishedAt: true,
+          source: { select: { name: true } }
+        }
+      })
+    ]);
+    const publishedNews = newsItems.map(item => ({
+      id: "news:" + item.id,
+      title: item.translatedTitle || item.title,
+      summary: item.translatedSummary || item.excerpt,
+      body: item.translatedBody || item.excerpt,
+      type: "NEWS",
+      imageUrl: item.imageUrl,
+      sourceName: item.source?.name || "منبع خبری",
+      sourceUrl: item.externalUrl,
+      publishedAt: item.publishedAt
+    }));
+    res.json({ items: [...publishedNews, ...items] });
   } catch (error) { next(error); }
 });
 
@@ -989,37 +1061,39 @@ router.post("/club/referrals/accept", requireCustomerAuth, async (req, res, next
   if (code.length !== 8)
    return res.status(400).json({message:"کد دعوت باید ۸ کاراکتر باشد."});
 
-  const inviter = await prisma.customer.findUnique({
-   where: { referralCode: code },
-   select: { id: true }
-  });
-  if (!inviter)
-   return res.status(404).json({message:"این کد دعوت معتبر نیست."});
+  const referral = await prisma.$transaction(async tx => {
+   const inviter = await tx.customer.findUnique({
+    where: { referralCode: code },
+    select: { id: true }
+   });
+   if (!inviter)
+    throw Object.assign(new Error("این کد دعوت معتبر نیست."), { status: 404 });
 
-  if (inviter.id === customerId)
-   return res.status(400).json({message:"نمی‌توانید کد دعوت خودتان را ثبت کنید."});
+   if (inviter.id === customerId)
+    throw Object.assign(new Error("نمی‌توانید کد دعوت خودتان را ثبت کنید."), { status: 400 });
 
-  const existing = await prisma.clubReferral.findUnique({
-   where: { inviteeId: customerId },
-   select: { id: true }
-  });
-  if (existing)
-   return res.status(409).json({message:"برای حساب شما قبلاً کد دعوت ثبت شده است."});
+   const existing = await tx.clubReferral.findUnique({
+    where: { inviteeId: customerId },
+    select: { id: true }
+   });
+   if (existing)
+    throw Object.assign(new Error("برای حساب شما قبلاً کد دعوت ثبت شده است."), { status: 409 });
 
-  const previousPurchases = await prisma.order.count({
-   where: { customerId, status: "DELIVERED" }
-  });
-  if (previousPurchases > 0)
-   return res.status(409).json({message:"کد دعوت فقط پیش از اولین خرید تکمیل‌شده قابل ثبت است."});
+   const previousPurchases = await tx.order.count({
+    where: { customerId, status: "DELIVERED" }
+   });
+   if (previousPurchases > 0)
+    throw Object.assign(new Error("کد دعوت فقط پیش از اولین خرید تکمیل‌شده قابل ثبت است."), { status: 409 });
 
-  const referral = await prisma.clubReferral.create({
-   data: {
-    inviterId: inviter.id,
-    inviteeId: customerId,
-    referralCode: code
-   },
-   select: { id: true, status: true, createdAt: true }
-  });
+   return tx.clubReferral.create({
+    data: {
+     inviterId: inviter.id,
+     inviteeId: customerId,
+     referralCode: code
+    },
+    select: { id: true, status: true, createdAt: true }
+   });
+  }, { isolationLevel: "Serializable" });
 
   res.status(201).json({
    message:"دعوت شما با موفقیت ثبت شد. پس از تکمیل شرایط دعوت، وضعیت آن به‌روزرسانی می‌شود.",
@@ -1028,6 +1102,8 @@ router.post("/club/referrals/accept", requireCustomerAuth, async (req, res, next
  } catch (error) {
   if (error.code === "P2002")
    return res.status(409).json({message:"این حساب قبلاً در یک دعوت ثبت شده است."});
+  if (error.code === "P2034")
+   return res.status(409).json({message:"هم‌زمان وضعیت خرید شما تغییر کرده است؛ دوباره تلاش کنید."});
   next(error);
  }
 });
@@ -1092,8 +1168,9 @@ router.get("/club/points", requireCustomerAuth, async (req, res, next) => {
 router.get("/club/missions", requireCustomerAuth, async (req, res, next) => {
   try {
     const customerId = req.customer.id;
-    const dayStart = new Date();
-    dayStart.setUTCHours(0, 0, 0, 0);
+    const now = new Date();
+    const dayStart = getIranDayStart(now);
+    const weekStart = getIranWeekStart(now);
     const rules = await prisma.clubPointRule.findMany({
       where: {
         key: { startsWith: "MISSION_" },
@@ -1112,7 +1189,7 @@ router.get("/club/missions", requireCustomerAuth, async (req, res, next) => {
       }
     });
     const ids = rules.map(rule => rule.id);
-    const [groups, todayGroups] = ids.length ? await Promise.all([
+    const [groups, todayGroups, weekGroups] = ids.length ? await Promise.all([
       prisma.clubPointEntry.groupBy({
         by: ["sourceId", "status"],
         where: {
@@ -1122,38 +1199,53 @@ router.get("/club/missions", requireCustomerAuth, async (req, res, next) => {
         _count: { _all: true }
       }),
       prisma.clubPointEntry.groupBy({
-        by: ["sourceId", "status"],
+        by: ["sourceId"],
         where: {
           customerId, sourceType: "CLUB_MISSION",
           sourceId: { in: ids }, status: { in: ["PENDING", "POSTED"] },
           createdAt: { gte: dayStart }
         },
         _count: { _all: true }
+      }),
+      prisma.clubPointEntry.groupBy({
+        by: ["sourceId"],
+        where: {
+          customerId, sourceType: "CLUB_MISSION",
+          sourceId: { in: ids }, status: { in: ["PENDING", "POSTED"] },
+          createdAt: { gte: weekStart }
+        },
+        _count: { _all: true }
       })
-    ]) : [[], []];
+    ]) : [[], [], []];
     const counts = new Map();
     const today = new Map();
+    const weekly = new Map();
     for (const row of groups) {
       const state = counts.get(row.sourceId) || { pending: 0, posted: 0 };
       if (row.status === "PENDING") state.pending = row._count?._all || 0;
       if (row.status === "POSTED") state.posted = row._count?._all || 0;
       counts.set(row.sourceId, state);
     }
-    for (const row of todayGroups) today.set(row.sourceId, (today.get(row.sourceId) || 0) + (row._count?._all || 0));
+    for (const row of todayGroups) today.set(row.sourceId, row._count?._all || 0);
+    for (const row of weekGroups) weekly.set(row.sourceId, row._count?._all || 0);
     res.json({
       items: rules.filter(isClubMissionRule).map(rule => {
         const state = counts.get(rule.id) || { pending: 0, posted: 0 };
         const submitted = state.pending + state.posted;
         const submittedToday = today.get(rule.id) || 0;
+        const submittedThisWeek = weekly.get(rule.id) || 0;
+        const limitState = getClubMissionLimitState(rule, { submitted, submittedToday, submittedThisWeek });
         return {
           ...rule,
           submitted,
           pending: state.pending,
           posted: state.posted,
           submittedToday,
-          canSubmit:
-            (rule.maxPerCustomer == null || submitted < rule.maxPerCustomer) &&
-            (rule.dailyLimit == null || submittedToday < rule.dailyLimit)
+          submittedThisWeek,
+          period: limitState.period,
+          periodCount: limitState.periodCount,
+          periodLimit: limitState.periodLimit,
+          canSubmit: limitState.canSubmit
         };
       })
     });
@@ -1179,17 +1271,23 @@ router.post("/club/missions/:id/complete", requireCustomerAuth, async (req, res,
         customerId, sourceType: "CLUB_MISSION", sourceId: rule.id,
         status: { in: ["PENDING", "POSTED"] }
       };
-      const dayStart = new Date();
-      dayStart.setUTCHours(0, 0, 0, 0);
-      const [submitted, submittedToday] = await Promise.all([
+      const now = new Date();
+      const dayStart = getIranDayStart(now);
+      const weekStart = getIranWeekStart(now);
+      const [submitted, submittedToday, submittedThisWeek] = await Promise.all([
         tx.clubPointEntry.count({ where }),
-        tx.clubPointEntry.count({ where: { ...where, createdAt: { gte: dayStart } } })
+        tx.clubPointEntry.count({ where: { ...where, createdAt: { gte: dayStart } } }),
+        tx.clubPointEntry.count({ where: { ...where, createdAt: { gte: weekStart } } })
       ]);
-      if (rule.maxPerCustomer != null && submitted >= rule.maxPerCustomer) {
-        throw Object.assign(new Error("سقف انجام این ماموریت برای حساب شما تکمیل شده است."), { status: 409 });
-      }
       if (rule.dailyLimit != null && submittedToday >= rule.dailyLimit) {
         throw Object.assign(new Error("سهمیه روزانه این ماموریت تکمیل شده است."), { status: 409 });
+      }
+      const limitState = getClubMissionLimitState(rule, { submitted, submittedToday, submittedThisWeek });
+      if (rule.maxPerCustomer != null && limitState.periodCount >= rule.maxPerCustomer) {
+        const message = limitState.period === "WEEKLY"
+          ? "سقف هفتگی این ماموریت برای حساب شما تکمیل شده است."
+          : "سقف انجام این ماموریت برای حساب شما تکمیل شده است.";
+        throw Object.assign(new Error(message), { status: 409 });
       }
       return tx.clubPointEntry.create({ data: entryData });
     }, { isolationLevel: "Serializable" });
@@ -1481,6 +1579,9 @@ router.post("/club/contests/:id/answer", requireCustomerAuth, async (req, res, n
   try {
     const customerId = req.customer.id;
     const result = await prisma.$transaction(async tx => {
+      // Match admin contest edits so submissions cannot race question changes or closure.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${req.params.id}), hashtext('radin-club-contest')) IS NULL AS lock_result_is_null`;
+      await tx.$queryRaw`SELECT "id" FROM "ClubContest" WHERE "id" = ${req.params.id} FOR UPDATE`;
       const now = new Date();
       const contest = await tx.clubContest.findFirst({
         where: {
@@ -1690,6 +1791,9 @@ router.post("/club/polls/:id/vote", requireCustomerAuth, async (req, res, next) 
     }
 
     const result = await prisma.$transaction(async tx => {
+      // Match the admin edit lock so voting always validates against the committed option set.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${req.params.id}), hashtext('radin-club-poll')) IS NULL AS lock_result_is_null`;
+      await tx.$queryRaw`SELECT "id" FROM "ClubPoll" WHERE "id" = ${req.params.id} FOR UPDATE`;
       const now = new Date();
       const poll = await tx.clubPoll.findFirst({
         where: {
@@ -1774,6 +1878,63 @@ router.post("/club/polls/:id/vote", requireCustomerAuth, async (req, res, next) 
   }
 });
 
+
+router.get("/product-reactions/mine", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const items = await prisma.productReaction.findMany({
+      where: { customerId: req.customer.id },
+      select: { productId: true, value: true }
+    });
+    res.json(items);
+  } catch (error) { next(error); }
+});
+
+// Product reactions are one active vote per signed-in customer and product.
+router.get("/products/:id/reactions", optionalCustomerAuth, async (req, res, next) => {
+  try {
+    const productId = String(req.params.id || "");
+    const [groups, mine] = await Promise.all([
+      prisma.productReaction.groupBy({
+        by: ["value"], where: { productId }, _count: { _all: true }
+      }),
+      req.customer?.id
+        ? prisma.productReaction.findUnique({
+            where: { customerId_productId: { customerId: req.customer.id, productId } },
+            select: { value: true }
+          })
+        : Promise.resolve(null)
+    ]);
+    const result = { likes: 0, dislikes: 0, myVote: mine?.value || null };
+    for (const group of groups) result[group.value === "LIKE" ? "likes" : "dislikes"] = group._count._all;
+    res.json(result);
+  } catch (error) { next(error); }
+});
+
+router.put("/products/:id/reactions", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const productId = String(req.params.id || "");
+    const value = req.body?.value;
+    if (value !== "LIKE" && value !== "DISLIKE") {
+      return res.status(400).json({ message: "رأی باید پسندیدم یا نپسندیدم باشد." });
+    }
+    const product = await prisma.product.findFirst({
+      where: { id: productId, isActive: true },
+      select: { id: true }
+    });
+    if (!product) return res.status(404).json({ message: "محصول پیدا نشد." });
+    await prisma.productReaction.upsert({
+      where: { customerId_productId: { customerId: req.customer.id, productId } },
+      create: { customerId: req.customer.id, productId, value },
+      update: { value }
+    });
+    const groups = await prisma.productReaction.groupBy({
+      by: ["value"], where: { productId }, _count: { _all: true }
+    });
+    const result = { likes: 0, dislikes: 0, myVote: value };
+    for (const group of groups) result[group.value === "LIKE" ? "likes" : "dislikes"] = group._count._all;
+    res.json(result);
+  } catch (error) { next(error); }
+});
 
 // Verified product reviews
 router.get("/products/:id/reviews", optionalCustomerAuth, async (req, res, next) => {

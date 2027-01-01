@@ -42,6 +42,12 @@ function fakePrisma() {
           count++;
         }
         return { count };
+      },
+      async updateMany({ where, data }) {
+        const row = stored.get(where.externalUrl);
+        if (!row || row.sourceId !== where.sourceId || row.imageUrl !== null) return { count: 0 };
+        Object.assign(row, data);
+        return { count: 1 };
       }
     }
   };
@@ -174,4 +180,38 @@ test("منبعی که در پنل مدیریت غیرفعال شده دریاف�
   assert.equal(report.sourcesChecked, 1);
   assert.equal(report.sourcesSucceeded, 0);
   assert.equal(prisma.sources.get("off").enabled, false);
+});
+
+
+test("تصویر خبرهای قدیمیِ بدون عکس در دریافت بعدی تکمیل می‌شود", async () => {
+  const prisma = fakePrisma();
+  const source = {
+    key: "test",
+    name: "منبع آزمایشی",
+    url: "https://example.com/rss",
+    host: "example.com",
+    enabled: true
+  };
+  let imageUrl = null;
+  const options = {
+    sources: [source],
+    minIntervalMs: 0,
+    async fetchItems() {
+      return [{
+        url: "https://example.com/with-image",
+        title: "خبر قدیمی",
+        excerpt: "متن خبر",
+        imageUrl,
+        publishedAt: null
+      }];
+    }
+  };
+
+  await collectClubNews(prisma, options);
+  imageUrl = "https://images.examplecdn.com/old-story.webp";
+  const report = await collectClubNews(prisma, options);
+
+  assert.equal(report.inserted, 0);
+  assert.equal(report.imagesBackfilled, 1);
+  assert.equal(prisma.stored.get("https://example.com/with-image").imageUrl, imageUrl);
 });
