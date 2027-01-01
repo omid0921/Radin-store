@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v171-custom-basket-live';
+const CACHE = 'radin-customer-v172-full-editorial-preview';
 const RUNTIME = 'radin-customer-runtime-v37';
 
 const CORE = [
@@ -29,6 +29,8 @@ const CORE = [
   './live-monitor-refinement.css',
   './radin-catalog-showcase.css',
   './club-image-fallbacks.css',
+  './radin-club-editorial.css?v=20270101-eleven-experiences-01',
+  './radin-wholesale-editorial.css?v=20270101-editorial-03',
   './radin-club-experience.css',
   './radin-club-experience.css?v=20261231-club-editorial-02',
   './radin-partnership-category-showcase.css',
