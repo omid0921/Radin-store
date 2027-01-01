@@ -178,3 +178,59 @@ SMS_GATEWAY_USERNAME
 - آرشیو عمومی بدون رمز باشد، اما Secretها و کلیدهای دسترسی جداگانه و امن نگهداری شوند.
 - موفقیت ZIP test یا `pg_restore --list` به‌تنهایی اثبات بازیابی کامل نیست.
 - پیش از هر انتقال یا تغییر سرویس، ابتدا بازیابی آزمایشی و چک‌لیست پذیرش تکمیل شود.
+
+
+## ۹) جزئیات تأییدشدهٔ متغیرهای محیطی
+
+بررسی کد شاخه `main` در ۱ ژانویه ۲۰۲۷ این کاربردها را تأیید کرد:
+
+| متغیر | کاربرد تأییدشده |
+|---|---|
+| `DATABASE_URL` | اتصال Prisma به PostgreSQL/Neon |
+| `JWT_SECRET` | امضای JWT کارکنان؛ حداقل ۳۲ کاراکتر |
+| `OTP_HMAC_SECRET` | HMAC کد OTP و نشست مشتری؛ حداقل ۳۲ کاراکتر |
+| `SMS_GATEWAY_USERNAME` / `SMS_GATEWAY_PASSWORD` | ورود به درگاه پیامک |
+| `SMS_GATEWAY_BASE_URL` | اختیاری؛ مبدأ درگاه پیامک، مقدار پیش‌فرض در کد وجود دارد |
+| `NEON_AI_GATEWAY_BASE_URL` / `NEON_AI_GATEWAY_TOKEN` | اتصال به AI Gateway برای ترجمه خبرهای باشگاه |
+| `RADIN_AI_MODEL` | انتخاب مدل ترجمه؛ در صورت خالی بودن مدل پیش‌فرض کد استفاده می‌شود |
+| `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `RADIN_PRODUCT_IMAGE_BUCKET` | اتصال S3-compatible به Neon Object Storage برای تصاویر محصول |
+| `RADIN_PAGES_PROXY_SECRET` | راز مشترک Pages Function و Render API؛ باید در هر دو سمت یکسان باشد |
+| `PORT` | پورت HTTP؛ در Render معمولاً توسط پلتفرم تزریق می‌شود |
+
+این نام‌ها در فهرست متغیرهای Render وجود دارند، اما در بررسی جست‌وجوی کد شاخه main، کاربرد مستقیم این موارد هنوز تأیید نشده است: `GITHUB_BRANCH`، `GITHUB_OWNER`، `GITHUB_REPO`، `GITHUB_TOKEN`، `RADIN_ADMIN_ALERT_PHONE`، `CORS_ORIGIN`، `OWNER_BOOTSTRAP_SECRET`. آن‌ها را حذف نکنید؛ در زمان بازسازی، قبل از تصمیم‌گیری با کل کد، نسخه عملیاتی و تنظیمات خارجی تطبیق دهید. به‌خصوص `GITHUB_TOKEN` یک راز است و باید خارج از Git نگهداری شود.
+
+نکته: `OWNER_BOOTSTRAP_SECRET` در فایل نمونه و راهنمای ساخت مدیر اولیه آمده، اما کاربرد مستقیم آن در کد شاخه main با جست‌وجوی فعلی پیدا نشد؛ بنابراین وضعیت آن «نیازمند بازبینی» است، نه متغیر بی‌استفاده قطعی.
+
+## ۱۰) جزئیات Cloudflare/GitHub Actions
+
+از workflow انتشار Production تأیید شده است:
+- Workflow: `.github/workflows/radin-cloudflare-pages-deploy.yml`
+- در push به `main` در صورت تغییر `Customer-pwa/**` یا فایل workflow اجرا می‌شود؛ همچنین اجرای دستی دارد.
+- پیش از انتشار، workflow مقدار `production_branch` پروژه Pages را روی `main` تنظیم می‌کند.
+- سپس پوشه `Customer-pwa` را با Wrangler 4 به پروژه `radin-store` منتشر می‌کند.
+- Secrets لازم در GitHub Actions: `CLOUDFLARE_API_TOKEN` و `CLOUDFLARE_ACCOUNT_ID`.
+- workflow پس از انتشار، پوسته پنل مدیریت، فایل‌های PWA، هدرهای امنیتی و مسیر `/api/health` را بررسی می‌کند.
+- workflow نگه‌داشت API: `.github/workflows/radin-api-keepalive.yml`؛ هر ۵ دقیقه تلاش می‌کند `https://radin-store.onrender.com/health` را فراخوانی کند. این ابزار پایش و هشدار تضمین‌شده نیست.
+
+آدرس Pages تأییدشده در اسناد مخزن: `https://radin-store.pages.dev`. این مورد وجود دامنه سفارشی یا DNS zone را ثابت نمی‌کند؛ فهرست دامنه‌های متصل، DNS، SSL و Rules هنوز باید از Cloudflare صادر شود.
+
+## ۱۱) نتیجهٔ تلاش برای ایجاد محیط Restore مستقل
+
+در ۱ ژانویه ۲۰۲۷ تلاش شد یک شاخه آزمایشی مستقل از شاخه Production Neon با نام `radin-restore-drill-20270101` ساخته شود. Neon درخواست را با خطای `branches limit exceeded` رد کرد. هیچ شاخه‌ای حذف یا تغییر داده نشد.
+
+بنابراین:
+- Restore dump در Neon هنوز اجرا نشده است.
+- این خطا به معنی خراب بودن dump نیست؛ فقط ظرفیت ساخت شاخه جدید در پروژه فعلی پر است.
+- برای اثبات Restore باید از یکی از این مسیرهای جداگانه استفاده شود: (الف) محیط PostgreSQL 18 مستقل و خالی خارج از پروژه فعلی، یا (ب) افزایش ظرفیت/آزادسازی شاخه پس از شناسایی و تأیید مالک، یا (ج) پروژه Neon آزمایشی جداگانه پس از بررسی هزینه و مجوز.
+- تا فراهم شدن محیط مستقل، هیچ ادعایی مبنی بر موفقیت Restore کامل مطرح نشود.
+
+## ۱۲) احتیاط ویژه در Build و migration
+
+فایل `backend/render-build.sh` در جریان Build:
+1. `npm ci --include=dev` را اجرا می‌کند؛
+2. Prisma Client را می‌سازد؛
+3. دستور `PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK=1 npx prisma migrate deploy` را اجرا می‌کند؛
+4. وابستگی‌های توسعه را حذف می‌کند و راه‌اندازی Prisma runtime را بررسی می‌کند.
+
+پس اجرای این اسکریپت با `DATABASE_URL` عملیاتی می‌تواند migration را روی دیتابیس مقصد اعمال کند. برای Restore Drill، Build را فقط با آدرس دیتابیس آزمایشی اجرا کنید. هرگز از DATABASE_URL سرویس Production در محیط آزمایش استفاده نکنید.
+
