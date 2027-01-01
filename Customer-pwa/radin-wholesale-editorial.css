@@ -40,7 +40,7 @@
   max-width:760px;margin:0;color:#66746b;font-size:14px;line-height:2.15
 }
 #radinPartnership .radin-partnership-welcome{
-  display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:24px;align-items:center;
+  display:grid;grid-template-columns:1fr;gap:16px;align-items:center;
   max-width:100%;margin:26px 0 34px;padding:22px 26px;
   border:1px solid #dce3d8;border-right:4px solid #b68a50;border-radius:2px;
   background:#fff;box-shadow:0 8px 26px rgba(27,48,37,.045)
