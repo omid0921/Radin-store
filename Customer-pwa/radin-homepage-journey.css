@@ -192,3 +192,34 @@ main{
 }
 @media(max-width:360px){.radin-journey-icon{height:100px!important}.radin-journey-copy strong{font-size:11px!important}}
 @media(prefers-reduced-motion:reduce){.radin-journey-icon img{transition:none!important}}
+
+
+/* RADIN VISUAL RESET 2027 — large illustrated navigation and playful game world */
+.radin-journey-nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;width:min(1240px,calc(100% - 32px))!important;margin:30px auto 38px!important}
+.radin-journey-item{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto 1fr!important;min-height:0!important;padding:0!important;overflow:hidden!important;border:1px solid #eadbc9!important;border-radius:23px!important;background:linear-gradient(145deg,#fffefa,#fff4e8)!important;box-shadow:0 12px 30px rgba(67,43,24,.10)!important;transition:transform .22s ease,box-shadow .22s ease!important}
+.radin-journey-item:hover{transform:translateY(-5px)!important;box-shadow:0 20px 38px rgba(67,43,24,.16)!important}
+.radin-journey-icon{display:block!important;position:relative!important;width:100%!important;height:clamp(170px,17vw,218px)!important;overflow:hidden!important;border-radius:0!important;background:#f8e9d8!important}
+.radin-journey-icon img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;transition:transform .35s ease!important}
+.radin-journey-item:hover .radin-journey-icon img{transform:scale(1.045)!important}
+.radin-journey-copy{display:flex!important;flex-direction:column!important;gap:6px!important;padding:16px 18px 19px!important}
+.radin-journey-copy strong{font-size:clamp(17px,1.55vw,21px)!important;font-weight:950!important;line-height:1.55!important;color:#302820!important}
+.radin-journey-copy small{font-size:13px!important;line-height:1.8!important;color:#766a5d!important}
+.radin-journey-arrow{position:absolute!important;top:13px!important;inset-inline-start:13px!important;width:38px!important;height:38px!important;border-radius:50%!important;background:#fff!important;color:#9c572c!important;box-shadow:0 4px 14px #0002!important;font-size:20px!important}
+.radin-club-world{width:min(1240px,calc(100% - 28px))!important;padding:clamp(18px,3vw,34px)!important;gap:26px!important;border-radius:30px!important;background:radial-gradient(circle at 8% 8%,#fff0c8 0,transparent 28%),radial-gradient(circle at 92% 18%,#e9ddff 0,transparent 30%),linear-gradient(135deg,#fffaf1,#fff 52%,#f2f8ff)!important;box-shadow:0 22px 60px #392a1b18!important}
+.radin-world-store{min-height:270px!important;padding:clamp(24px,4vw,42px)!important;border-radius:26px!important;background:linear-gradient(115deg,#273e63 0%,#514a91 52%,#a65c8a 100%)!important;box-shadow:0 18px 38px #34305a30!important}
+.radin-world-store h2{font-size:clamp(25px,3.2vw,38px)!important;line-height:1.45!important}.radin-world-store p{font-size:14px!important;line-height:2!important}.radin-world-store-art{min-height:205px!important}.world-gift{width:142px!important;height:118px!important}
+.radin-world-heading h2{font-size:clamp(27px,3.2vw,36px)!important}.radin-world-heading p{font-size:13px!important}
+.radin-world-games{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important}
+.radin-world-game{grid-template-columns:minmax(130px,.82fr) minmax(0,1.18fr)!important;gap:17px!important;align-items:stretch!important;padding:14px!important;border:1px solid #e8d8ca!important;border-radius:22px!important;background:linear-gradient(145deg,#fff,#fff9f3)!important;box-shadow:0 10px 24px #4d392012!important}
+.world-game-art{display:block!important;position:relative!important;min-height:185px!important;overflow:hidden!important;border-radius:17px!important;background:transparent!important;font-size:0!important;animation:none!important}
+.world-game-art img{display:block!important;width:100%!important;height:100%!important;min-height:185px!important;object-fit:cover!important}.world-game-art i{display:none!important}
+.world-game-copy{align-self:center!important}.world-game-copy>span{font-size:11px!important}.world-game-copy h3{font-size:19px!important;line-height:1.6!important}.world-game-copy p{font-size:12px!important;line-height:2!important}.world-game-copy button{padding:10px 15px!important;border-radius:12px!important;font-size:12px!important;box-shadow:0 5px 12px #c8754230!important}.world-game-copy small{font-size:10px!important}
+.radin-memory-board,.radin-world-quiz-panel,.radin-world-guess-panel,.radin-reaction-pad{grid-column:1/-1!important}
+.radin-world-knowledge{padding:18px 20px!important;border-radius:18px!important}.radin-world-knowledge h3{font-size:17px!important}.radin-world-knowledge p{font-size:12px!important}.radin-world-score-note{font-size:10px!important}
+@media(max-width:760px){
+.radin-journey-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:calc(100% - 20px)!important;margin:22px auto 28px!important}
+.radin-journey-item{border-radius:18px!important}.radin-journey-icon{height:clamp(145px,39vw,190px)!important}.radin-journey-copy{padding:12px 13px 15px!important;gap:4px!important}.radin-journey-copy strong{font-size:clamp(14px,3.5vw,17px)!important;line-height:1.6!important}.radin-journey-copy small{font-size:11px!important;line-height:1.7!important}.radin-journey-arrow{top:9px!important;inset-inline-start:9px!important;width:32px!important;height:32px!important}
+.radin-club-world{width:calc(100% - 14px)!important;padding:13px!important;gap:20px!important}.radin-world-store{grid-template-columns:1fr .55fr!important;min-height:220px!important;padding:19px 15px!important}.radin-world-store h2{font-size:clamp(20px,5.4vw,27px)!important}.radin-world-store p{font-size:11px!important}.radin-world-store-art{min-height:140px!important}.world-gift{width:95px!important;height:82px!important}
+.radin-world-games{grid-template-columns:1fr!important;gap:13px!important}.radin-world-game{grid-template-columns:minmax(112px,.85fr) minmax(0,1.15fr)!important;gap:12px!important;padding:11px!important}.world-game-art,.world-game-art img{min-height:150px!important}.world-game-copy h3{font-size:17px!important}.world-game-copy p{font-size:11px!important}
+}
+@media(max-width:390px){.radin-journey-icon{height:132px!important}.radin-journey-copy{padding:10px!important}.radin-journey-copy strong{font-size:13px!important}.radin-journey-copy small{font-size:10px!important}.radin-world-store{grid-template-columns:1fr!important}.radin-world-store-art{min-height:110px!important}.radin-world-game{grid-template-columns:100px minmax(0,1fr)!important}.world-game-art,.world-game-art img{min-height:132px!important}}
