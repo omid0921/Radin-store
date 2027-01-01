@@ -34,3 +34,48 @@ export function buildClubMissionEntryData({ customerId, rule, evidence, requestK
     description: rule.title + " — " + note
   };
 }
+
+export function getIranWeekStart(value = new Date()) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) throw new TypeError("Invalid mission date");
+  const iranOffsetMs = 210 * 60 * 1000;
+  const iranLocalDate = new Date(date.getTime() + iranOffsetMs);
+  const localMidnight = Date.UTC(
+    iranLocalDate.getUTCFullYear(),
+    iranLocalDate.getUTCMonth(),
+    iranLocalDate.getUTCDate()
+  );
+  const saturdayOffset = (new Date(localMidnight).getUTCDay() + 1) % 7;
+  return new Date(localMidnight - saturdayOffset * 24 * 60 * 60 * 1000 - iranOffsetMs);
+}
+
+export function getClubMissionLimitState(rule, counts = {}) {
+  const weekly = String(rule?.key || "").startsWith("MISSION_WEEKLY_");
+  const periodCount = Number(weekly ? counts.submittedThisWeek || 0 : counts.submitted || 0);
+  const periodLimit = rule?.maxPerCustomer == null ? null : Number(rule.maxPerCustomer);
+  const submittedToday = Number(counts.submittedToday || 0);
+  const dailyLimit = rule?.dailyLimit == null ? null : Number(rule.dailyLimit);
+  return {
+    period: weekly ? "WEEKLY" : "TOTAL",
+    periodCount,
+    periodLimit,
+    submittedToday,
+    dailyLimit,
+    canSubmit:
+      (periodLimit == null || periodCount < periodLimit) &&
+      (dailyLimit == null || submittedToday < dailyLimit)
+  };
+}
+
+export function getIranDayStart(value = new Date()) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) throw new TypeError("Invalid mission date");
+  const iranOffsetMs = 210 * 60 * 1000;
+  const iranLocalDate = new Date(date.getTime() + iranOffsetMs);
+  const localMidnight = Date.UTC(
+    iranLocalDate.getUTCFullYear(),
+    iranLocalDate.getUTCMonth(),
+    iranLocalDate.getUTCDate()
+  );
+  return new Date(localMidnight - iranOffsetMs);
+}
