@@ -585,7 +585,7 @@ test("custom basket live preview is calculated server-side from current FIFO lan
   assert.ok(server.includes("profitShareBps"));
   assert.ok(html.includes("app.js?v=20270101-custom-basket-live-01"));
   assert.ok(worker.includes("./app.js?v=20270101-custom-basket-live-01"));
-  assert.ok(worker.includes("radin-customer-v171-custom-basket-live"));
+  assert.ok(worker.includes("radin-customer-v172-full-editorial-preview"));
 });
 
 
@@ -612,7 +612,7 @@ test("consolidated editorial CSS retains accessible category shortcuts without t
   assert.ok(html.includes('radin-2026-photo-editorial.css?v=160'));
   assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-reference-storefront-01'));
   assert.ok(html.includes('app.js?v=20270101-custom-basket-live-01'));
-  assert.match(worker, /radin-customer-v171-custom-basket-live/);
+  assert.match(worker, /radin-customer-v172-full-editorial-preview/);
   assert.ok(worker.includes("'./app.js?v=20270101-custom-basket-live-01'"));
   assert.ok(html.includes('radin-storefront-story-sections.css?v=20261231-story-02'));
   assert.ok(worker.includes("'./radin-storefront-story-sections.css?v=20261231-story-02'"));
@@ -801,7 +801,7 @@ test("Radin live pulse rotates eligible real destinations on a configurable ten-
   assert.ok(schema.includes("livePulseBasketsPerDay"));
   assert.ok(styles.includes(".radin-pulse-card"));
   assert.ok(styles.includes(".radin-pulse-dialog"));
-  assert.ok(worker.includes("radin-customer-v171-custom-basket-live"));
+  assert.ok(worker.includes("radin-customer-v172-full-editorial-preview"));
 });
 
 test("live pulse product, basket, and club actions open their real destinations", () => {
