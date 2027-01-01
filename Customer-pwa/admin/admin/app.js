@@ -382,11 +382,12 @@ document.getElementById("serviceCasesTab").onclick=serviceCasesPage;
   financeTab:["OWNER","ORDER_MANAGER"],chartOfAccountsTab:["OWNER","ORDER_MANAGER"],
   financialStatementsTab:["OWNER"],receivablesPayablesTab:["OWNER","ORDER_MANAGER"],
   customersTab:["OWNER","SELLER","ORDER_MANAGER"],wholesaleTab:["OWNER"],
-  clubContentTab:["OWNER"],clubAutomationTab:["OWNER"],clubNewsTab:["OWNER"],
+  clubContentTab:["OWNER"],weeklyAppreciationTab:["OWNER"],clubAutomationTab:["OWNER"],clubNewsTab:["OWNER"],
   clubReferralSettingsTab:["OWNER"],clubReferralsTab:["OWNER"],clubPollsTab:["OWNER"],
   clubContestsTab:["OWNER"],clubFeedbackTab:["OWNER"],productReviewsTab:["OWNER"],clubPointsTab:["OWNER"],
   radinCodesTab:["OWNER","WAREHOUSE"],radinLabelTab:["OWNER","WAREHOUSE"],radinScannerTab:["OWNER","WAREHOUSE"],
-  warrantyCenterTab:["OWNER","WAREHOUSE"],serviceCasesTab:["OWNER","ORDER_MANAGER","WAREHOUSE","SELLER"]
+  warrantyCenterTab:["OWNER","WAREHOUSE"],serviceCasesTab:["OWNER","ORDER_MANAGER","WAREHOUSE","SELLER"],
+  analyticsTab:["OWNER"]
  };
  Object.entries(tabAccess).forEach(([id,roles])=>{const item=document.getElementById(id);if(item)item.hidden=!roles.includes(role);});
  document.querySelectorAll("#adminNavigation .radin-admin-nav-group").forEach(group=>{
