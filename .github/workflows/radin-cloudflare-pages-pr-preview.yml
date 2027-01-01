@@ -41,6 +41,7 @@ jobs:
           node --check Customer-pwa/detail.js
           node --check Customer-pwa/club-content.js
           node --check Customer-pwa/club.js
+          node --check Customer-pwa/club-polls.js
           node --check backend/src/club-missions.js
           node --check backend/src/club-weekly-appreciation.js
           node --check backend/src/customer-routes.js
@@ -116,6 +117,8 @@ jobs:
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-club-editorial.css?v=20270101-eleven-experiences-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-editorial.css &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-wholesale-editorial.css?v=20270101-editorial-03&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-wholesale-editorial.css &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/club.js?v=20261231-club-journey-missions-06&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club.js &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/club-polls.js?v=20270102-polls-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-polls.js &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-club-polls.css?v=20270102-polls-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-polls.css &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-sw.js &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
@@ -136,13 +139,15 @@ jobs:
                  grep -Fq 'RADIN STOREFRONT — consolidated editorial system' /tmp/radin-preview-storefront.css &&
                  grep -Fq 'radin-smart-search.css?v=164-voice-search-results' /tmp/radin-preview-index.html &&
                  grep -Fq '.radin-voice-search.is-fallback' /tmp/radin-preview-smart-search.css &&
-                 grep -Fq 'radin-customer-v172-radin-full-experience-20270102' /tmp/radin-preview-sw.js &&
+                 grep -Fq 'radin-customer-v173-radin-full-experience-polls-20270102' /tmp/radin-preview-sw.js &&
                  grep -Fq '۱۱ راه برای همراهی، یادگیری و جایزه گرفتن' /tmp/radin-preview-index.html &&
                  grep -Fq 'RADIN · CASH PARTNERSHIP' /tmp/radin-preview-index.html &&
                  grep -Fq 'RADIN · CREDIT PARTNERSHIP' /tmp/radin-preview-index.html &&
                  grep -Fq '.radin-club-experiences-grid' /tmp/radin-preview-club-editorial.css &&
                  grep -Fq '#radinPartnership .radin-partnership-card.credit' /tmp/radin-preview-wholesale-editorial.css &&
                  grep -Fq 'club-reward-journey' /tmp/radin-preview-club.js &&
+                 grep -Fq 'data-club-open-polls' /tmp/radin-preview-club-polls.js &&
+                 grep -Fq 'radin-club-poll-card' /tmp/radin-preview-club-polls.css &&
                  grep -Fq 'resolveComboBasketPhoto' /tmp/radin-preview-app.js &&
                  grep -Fq 'میکروفون صفحه‌کلید گوشی' /tmp/radin-preview-app.js &&
                  grep -Fq 'id="app"' /tmp/radin-preview-admin.html &&
