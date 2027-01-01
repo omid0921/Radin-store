@@ -133,7 +133,7 @@ const localArticles = {
 
 function addNavigation() {
   if (document.getElementById("radinClubQuickNav")) return;
-  const anchor = document.querySelector(".club-section-title") || document.querySelector(".club-magazine-wrap");
+  const anchor = document.querySelector(".radin-club-experiences") || document.querySelector(".club-section-title") || document.querySelector(".club-magazine-wrap");
   if (!anchor) return;
   const nav = document.createElement("section");
   nav.id = "radinClubQuickNav";
@@ -168,7 +168,8 @@ function addNavigation() {
       card?.classList.add("club-photo-unavailable");
     });
   });
-  anchor.parentNode.insertBefore(nav, anchor);
+  if (anchor.classList.contains("radin-club-experiences")) anchor.insertAdjacentElement("afterend", nav);
+  else anchor.parentNode.insertBefore(nav, anchor);
   nav.addEventListener("click", event => {
     const button = event.target.closest("[data-club-section]");
     if (!button) return;
