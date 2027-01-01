@@ -380,7 +380,7 @@ document.getElementById("serviceCasesTab").onclick=serviceCasesPage;
   financeTab:["OWNER","ORDER_MANAGER"],chartOfAccountsTab:["OWNER","ORDER_MANAGER"],
   financialStatementsTab:["OWNER"],receivablesPayablesTab:["OWNER","ORDER_MANAGER"],
   customersTab:["OWNER","SELLER","ORDER_MANAGER"],wholesaleTab:["OWNER"],
-  clubContentTab:["OWNER"],clubAutomationTab:["OWNER"],clubNewsTab:["OWNER"],
+  clubContentTab:["OWNER"],analyticsTab:["OWNER"],weeklyAppreciationTab:["OWNER"],clubAutomationTab:["OWNER"],clubNewsTab:["OWNER"],
   clubReferralSettingsTab:["OWNER"],clubReferralsTab:["OWNER"],clubPollsTab:["OWNER"],
   clubContestsTab:["OWNER"],clubFeedbackTab:["OWNER"],productReviewsTab:["OWNER"],clubPointsTab:["OWNER"],
   radinCodesTab:["OWNER","WAREHOUSE"],radinLabelTab:["OWNER","WAREHOUSE"],radinScannerTab:["OWNER","WAREHOUSE"],
