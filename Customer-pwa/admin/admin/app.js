@@ -246,6 +246,38 @@ function initRadinFxMarket(){
  radinFxRefreshTimer=setInterval(()=>{if(document.visibilityState==="visible"&&document.getElementById("radinFxRates"))loadRadinFxRates(true);},10*60*1000);
 }
 
+async function analyticsPage(days=7){
+ const main=document.getElementById("main");
+ if(!main)return;
+ main.innerHTML=`<section class="radin-analytics-page">
+  <div class="radin-analytics-heading"><div><span class="radin-command-eyebrow">RADIN · CUSTOMER INSIGHTS</span><h2>آمار و رفتار بازدیدکنندگان</h2><p>نمای کلی بازدیدها، مسیرهای محبوب و واکنش مشتریان به محصولات</p></div><div class="radin-analytics-period"><button class="btn alt" data-analytics-days="1">امروز</button><button class="btn alt" data-analytics-days="7">۷ روز</button><button class="btn alt" data-analytics-days="30">۳۰ روز</button><button class="btn alt" data-analytics-days="90">۹۰ روز</button></div></div>
+  <div class="radin-analytics-kpis" id="radinAnalyticsKpis"><div class="radin-analytics-loading">در حال دریافت آمار...</div></div>
+  <div class="radin-analytics-grid"><section class="panel radin-analytics-panel"><h3>روند بازدید روزانه</h3><div id="radinAnalyticsDaily"></div></section><section class="panel radin-analytics-panel"><h3>محبوب‌ترین صفحه‌ها</h3><div id="radinAnalyticsPages"></div></section><section class="panel radin-analytics-panel"><h3>موقعیت تقریبی بازدیدها</h3><div id="radinAnalyticsPlaces"></div></section><section class="panel radin-analytics-panel"><h3>پربازدیدترین محصولات</h3><div id="radinAnalyticsProducts"></div></section><section class="panel radin-analytics-panel radin-analytics-wide"><h3>بازخورد مشتریان درباره محصولات</h3><div id="radinAnalyticsReactions"></div></section></div>
+  <p class="radin-analytics-privacy">حریم خصوصی: شناسه‌های مرورگر به‌صورت هش‌شده نگهداری می‌شوند؛ IP خام ذخیره نمی‌شود. موقعیت جغرافیایی فقط در صورت ارسال داده تقریبی از طرف Cloudflare نمایش داده می‌شود.</p>
+ </section>`;
+ main.querySelectorAll("[data-analytics-days]").forEach(button=>button.classList.toggle("active",Number(button.dataset.analyticsDays)===days));
+ main.querySelectorAll("[data-analytics-days]").forEach(button=>button.onclick=()=>analyticsPage(Number(button.dataset.analyticsDays)));
+ try{
+  const data=await api("/admin/analytics/overview?days="+days);
+  const number=value=>Number(value||0).toLocaleString("fa-IR");
+  const rows=(items,render,empty="هنوز داده‌ای ثبت نشده است.")=>items?.length?'<div class="radin-analytics-list">'+items.map(render).join("")+'</div>':'<div class="radin-analytics-empty">'+empty+'</div>';
+  document.getElementById("radinAnalyticsKpis").innerHTML=[
+   ["بازدید صفحه‌ها",data.views,"◉"],["بازدیدکننده یکتا",data.uniqueVisitors,"♙"],["بازدید محصول",data.productViews?.reduce((n,x)=>n+x.views,0)||0,"▣"],["رأی‌های ثبت‌شده",(data.productReactions||[]).reduce((n,x)=>n+x.likes+x.dislikes,0),"♡"]
+  ].map(x=>'<article class="radin-analytics-kpi"><span>'+x[2]+'</span><small>'+x[0]+'</small><strong>'+number(x[1])+'</strong><em>'+(x[0]==='رأی‌های ثبت‌شده'?'مجموع رأی‌های فعال':'در '+number(days)+' روز اخیر')+'</em></article>').join("");
+  const daily=data.daily||[],maxDaily=Math.max(1,...daily.map(x=>x.views));
+  document.getElementById("radinAnalyticsDaily").innerHTML=rows(daily,(x)=>'<div class="radin-analytics-bar-row"><span>'+new Date(x.date).toLocaleDateString("fa-IR",{month:"short",day:"numeric"})+'</span><div><i style="width:'+Math.max(3,Math.round(x.views/maxDaily*100))+'%"></i></div><b>'+number(x.views)+'</b></div>');
+  document.getElementById("radinAnalyticsPages").innerHTML=rows(data.pages,(x)=>'<div class="radin-analytics-row"><span dir="ltr">'+escapeHtml(x.path)+'</span><b>'+number(x.views)+'</b></div>');
+  const places=[...(data.cities||[]).map(x=>({label:[x.city,x.countryCode].filter(Boolean).join("، "),views:x.views})),...(data.countries||[]).filter(x=>!(data.cities||[]).some(y=>y.countryCode===x.countryCode)).map(x=>({label:x.countryCode,views:x.views}))];
+  document.getElementById("radinAnalyticsPlaces").innerHTML=rows(places,(x)=>'<div class="radin-analytics-row"><span>'+escapeHtml(x.label||"نامشخص")+'</span><b>'+number(x.views)+'</b></div>',"هنوز اطلاعات مکانی تقریبی در دسترس نیست.");
+  document.getElementById("radinAnalyticsProducts").innerHTML=rows(data.productViews,(x)=>'<div class="radin-analytics-row"><span>'+escapeHtml(x.product?.name||"محصول")+'</span><b>'+number(x.views)+'</b></div>');
+  document.getElementById("radinAnalyticsReactions").innerHTML=rows(data.productReactions,(x)=>'<div class="radin-analytics-reaction-row"><strong>'+escapeHtml(x.product?.name||"محصول")+'</strong><span>👍 '+number(x.likes)+'</span><span>👎 '+number(x.dislikes)+'</span><b>'+number(x.likes+x.dislikes)+' رأی</b></div>');
+ }catch(error){
+  const kpis=document.getElementById("radinAnalyticsKpis");
+  if(kpis)kpis.innerHTML='<div class="radin-analytics-empty">'+escapeHtml(error.message||"دریافت آمار ناموفق بود.")+'</div>';
+ }
+}
+
+
 async function dashboard(){
  app.innerHTML=`
  <header class="header">
@@ -275,7 +307,7 @@ async function dashboard(){
   <section class="radin-admin-nav-group radin-nav-people">
    <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('customers')}</span><div><strong>مشتریان و باشگاه رادین</strong><small>ارتباط با مشتریان و مدیریت باشگاه</small></div></div>
    <div class="radin-admin-nav-items">
-    <button class="btn alt" id="customersTab" onclick="customersPage()"><span class="radin-nav-item-icon">${adminIcon('customers')}</span><span class="radin-nav-item-label">مدیریت مشتریان</span></button><button class="btn alt" id="wholesaleTab"><span class="radin-nav-item-icon">${adminIcon('wholesale')}</span><span class="radin-nav-item-label">همکاری‌ها</span></button><button class="btn alt" id="clubContentTab"><span class="radin-nav-item-icon">${adminIcon('club')}</span><span class="radin-nav-item-label">مدیریت باشگاه</span></button><button class="btn alt" id="weeklyAppreciationTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">قدردانی هفتگی</span></button><button class="btn alt" id="clubAutomationTab"><span class="radin-nav-item-icon">${adminIcon('automation')}</span><span class="radin-nav-item-label">مدیریت هوشمند باشگاه</span></button><button class="btn alt" id="clubNewsTab"><span class="radin-nav-item-icon">${adminIcon('news')}</span><span class="radin-nav-item-label">خبرهای فناوری</span></button><button class="btn alt" id="clubReferralSettingsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">اعتبار معرفی دوستان</span></button><button class="btn alt" id="clubReferralsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">پیگیری دعوت‌ها</span></button><button class="btn alt" id="clubPollsTab"><span class="radin-nav-item-icon">${adminIcon('polls')}</span><span class="radin-nav-item-label">نظرسنجی‌ها</span></button><button class="btn alt" id="clubContestsTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">مسابقات باشگاه</span></button><button class="btn alt" id="clubFeedbackTab"><span class="radin-nav-item-icon">${adminIcon('feedback')}</span><span class="radin-nav-item-label">پیام‌های کاربران</span></button><button class="btn alt" id="productReviewsTab"><span class="radin-nav-item-icon">${adminIcon('reviews')}</span><span class="radin-nav-item-label">نظرات محصولات</span></button><button class="btn alt" id="clubPointsTab"><span class="radin-nav-item-icon">${adminIcon('gift')}</span><span class="radin-nav-item-label">امتیازها و هدایا</span></button>
+    <button class="btn alt" id="customersTab" onclick="customersPage()"><span class="radin-nav-item-icon">${adminIcon('customers')}</span><span class="radin-nav-item-label">مدیریت مشتریان</span></button><button class="btn alt" id="wholesaleTab"><span class="radin-nav-item-icon">${adminIcon('wholesale')}</span><span class="radin-nav-item-label">همکاری‌ها</span></button><button class="btn alt" id="clubContentTab"><span class="radin-nav-item-icon">${adminIcon('club')}</span><span class="radin-nav-item-label">مدیریت باشگاه</span></button><button class="btn alt" id="analyticsTab"><span class="radin-nav-item-icon">◉</span><span class="radin-nav-item-label">آمار بازدید و محصولات</span></button><button class="btn alt" id="weeklyAppreciationTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">قدردانی هفتگی</span></button><button class="btn alt" id="clubAutomationTab"><span class="radin-nav-item-icon">${adminIcon('automation')}</span><span class="radin-nav-item-label">مدیریت هوشمند باشگاه</span></button><button class="btn alt" id="clubNewsTab"><span class="radin-nav-item-icon">${adminIcon('news')}</span><span class="radin-nav-item-label">خبرهای فناوری</span></button><button class="btn alt" id="clubReferralSettingsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">اعتبار معرفی دوستان</span></button><button class="btn alt" id="clubReferralsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">پیگیری دعوت‌ها</span></button><button class="btn alt" id="clubPollsTab"><span class="radin-nav-item-icon">${adminIcon('polls')}</span><span class="radin-nav-item-label">نظرسنجی‌ها</span></button><button class="btn alt" id="clubContestsTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">مسابقات باشگاه</span></button><button class="btn alt" id="clubFeedbackTab"><span class="radin-nav-item-icon">${adminIcon('feedback')}</span><span class="radin-nav-item-label">پیام‌های کاربران</span></button><button class="btn alt" id="productReviewsTab"><span class="radin-nav-item-icon">${adminIcon('reviews')}</span><span class="radin-nav-item-label">نظرات محصولات</span></button><button class="btn alt" id="clubPointsTab"><span class="radin-nav-item-icon">${adminIcon('gift')}</span><span class="radin-nav-item-label">امتیازها و هدایا</span></button>
    </div>
   </section>
   <section class="radin-admin-nav-group radin-nav-tools">
@@ -317,6 +349,7 @@ document.getElementById("financeTab").onclick=financePage;
 document.getElementById("chartOfAccountsTab").onclick=chartOfAccountsPage;
  document.getElementById("financialStatementsTab").onclick=financialStatementsPage;
 document.getElementById("clubContentTab").onclick=clubContentPage;
+document.getElementById("analyticsTab").onclick=()=>analyticsPage(7);
 document.getElementById("weeklyAppreciationTab").onclick=weeklyAppreciationPage;
 document.getElementById("clubAutomationTab").onclick=clubAutomationPage;
 document.getElementById("clubNewsTab").onclick=clubNewsPage;
