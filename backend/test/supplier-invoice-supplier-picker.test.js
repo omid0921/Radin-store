@@ -17,3 +17,15 @@ test("purchase invoice supplier selector can load all suppliers with a lightweig
   assert.ok(admin.includes("/admin/suppliers?picker=true"));
   assert.ok(!route.slice(0, route.indexOf("const q =")).includes("take:"));
 });
+
+test("supplier invoice draft edits cannot overwrite an invoice posted concurrently", () => {
+  const start = server.indexOf('app.patch("/admin/supplier-invoices/:id"');
+  const end = server.indexOf("\n// ===== END RADIN SUPPLIER AND PURCHASE DRAFT API =====", start);
+  const route = server.slice(start, end);
+
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  assert.match(route, /tx\.supplierInvoice\.update\(\{\s*where:\s*\{\s*id:\s*req\.params\.id,\s*status:\s*"DRAFT"\s*\}/);
+  assert.match(route, /error\?\.code === "P2025"/);
+  assert.match(route, /\{ status: 409 \}/);
+});

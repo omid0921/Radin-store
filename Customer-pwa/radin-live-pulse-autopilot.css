@@ -1,0 +1,48 @@
+/* RADIN LIVE PULSE — editorial, photographic, actionable */
+.radin-live-monitor{position:relative;isolation:isolate;overflow:hidden;margin:26px 0 34px;padding:clamp(16px,2.4vw,28px);border:1px solid #e8dfd3;border-radius:26px;background:linear-gradient(125deg,#fffdf9 0%,#f7f5ef 56%,#fff7ec 100%);box-shadow:0 18px 48px rgba(48,42,33,.09)}
+.radin-live-monitor:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 90% 8%,rgba(225,148,74,.15),transparent 38%),radial-gradient(ellipse at 4% 92%,rgba(89,136,119,.11),transparent 38%)}
+.radin-live-monitor[hidden],.radin-live-monitor.hidden{display:none!important}
+.radin-monitor-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.radin-monitor-heading .eyebrow{display:inline-flex;align-items:center;gap:8px;color:#a45e2d;font-size:11px;font-weight:900;letter-spacing:.08em}
+.radin-monitor-heading .eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:#df8b43;box-shadow:0 0 0 5px #df8b4320}
+.radin-monitor-heading h2{margin:5px 0;color:#282b27;font-size:clamp(19px,2.2vw,25px);font-weight:950}
+.radin-monitor-heading p{margin:0;color:#73746d;font-size:12px;line-height:1.8}
+.radin-monitor-controls{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.radin-monitor-controls span{font-size:11px;color:#77756f;font-weight:800;white-space:nowrap}
+.radin-monitor-controls button{width:42px;height:42px;border:1px solid #e5d7c6;border-radius:50%;background:#fff;color:#8e542d;font-size:25px;cursor:pointer;box-shadow:0 4px 12px #352a1b10}
+.radin-monitor-controls button:disabled{opacity:.35}
+.radin-monitor-viewport{overflow:hidden;direction:ltr;border:1px solid #eee6da;border-radius:21px;background:#fff;box-shadow:0 8px 26px #3027190a}
+.radin-monitor-track{display:flex;width:100%;transition:transform .65s cubic-bezier(.2,.72,.25,1);will-change:transform}
+.radin-monitor-slide{flex:0 0 100%;min-width:100%;padding:10px;direction:rtl}
+.radin-pulse-card{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:clamp(16px,3vw,34px);align-items:center;min-height:265px;padding:clamp(12px,2vw,20px);border-radius:16px;background:linear-gradient(110deg,#fff 0%,#fcfaf6 100%)}
+.radin-pulse-art{position:relative;min-width:0;height:clamp(190px,24vw,300px);overflow:hidden;border-radius:15px;background:#f0eee8}
+.radin-pulse-art img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .7s ease}
+.radin-pulse-card:hover .radin-pulse-art img{transform:scale(1.035)}
+.radin-pulse-image-fallback{height:100%;display:grid;place-items:center;background:linear-gradient(145deg,#fff3e4,#e9eee8);color:#bd7540;font-size:76px;font-weight:950}
+.radin-pulse-art-label{position:absolute;right:12px;bottom:12px;padding:7px 12px;border:1px solid #ffffffaa;border-radius:999px;background:#fffdf0e8;color:#6b4a31;font-size:11px;font-weight:900;backdrop-filter:blur(8px)}
+.radin-pulse-copy{min-width:0;padding:8px 2px}
+.radin-pulse-kicker{color:#a76a3c;font-size:10px;font-weight:950;letter-spacing:.15em}
+.radin-pulse-copy h3{margin:10px 0 8px;color:#282b27;font-size:clamp(18px,2.4vw,26px);font-weight:950;line-height:1.7}
+.radin-pulse-copy p{margin:0;color:#72736d;font-size:13px;line-height:2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.radin-pulse-prices{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0}
+.radin-pulse-prices strong{color:#a65d2e;font-size:17px;font-weight:950}
+.radin-pulse-prices del{color:#9a9992;font-size:12px}
+.radin-pulse-cta{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:10px 19px;border:1px solid #bd713e;border-radius:12px;background:linear-gradient(135deg,#d9864b,#b96735);color:white;font:inherit;font-size:12px;font-weight:900;text-decoration:none;cursor:pointer;box-shadow:0 7px 17px #b9673528;transition:transform .2s,box-shadow .2s}
+.radin-pulse-cta:hover{transform:translateY(-2px);box-shadow:0 10px 22px #b9673538}
+.radin-pulse-dots{display:flex;justify-content:center;gap:7px;margin-top:13px}
+.radin-pulse-dots button{width:7px;height:7px;padding:0;border:0;border-radius:99px;background:#d6cbbd;cursor:pointer;transition:width .2s,background .2s}
+.radin-pulse-dots button.is-active{width:24px;background:#bd713e}
+.radin-pulse-dialog{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px}
+.radin-pulse-dialog-backdrop{position:absolute;inset:0;border:0;background:#171713a8}
+.radin-pulse-dialog section{position:relative;z-index:1;width:min(560px,100%);max-height:85vh;overflow:auto;padding:24px;border:1px solid #eee1d1;border-radius:20px;background:#fffdf9;box-shadow:0 24px 80px #0004}
+.radin-pulse-dialog h2{margin:28px 0 12px;color:#292b26}
+.radin-pulse-dialog p,.radin-pulse-dialog li{color:#62635d;line-height:1.9}
+.radin-pulse-dialog ul{padding-right:22px}
+.radin-pulse-dialog-close{position:absolute;top:12px;left:12px;padding:8px 13px;border:1px solid #e7d9c8;border-radius:10px;background:#fff;color:#6b5543;font:inherit;cursor:pointer}
+@media(max-width:680px){.radin-live-monitor{margin:18px 0 24px;padding:13px;border-radius:20px}.radin-monitor-heading{align-items:flex-start}.radin-monitor-heading p{max-width:230px;font-size:11px}.radin-monitor-controls{gap:4px}.radin-monitor-controls span{font-size:9px}.radin-monitor-controls button{width:38px;height:38px;font-size:22px}.radin-monitor-slide{padding:6px}.radin-pulse-card{grid-template-columns:minmax(0,39%) minmax(0,1fr);gap:12px;min-height:185px;padding:9px}.radin-pulse-art{height:160px}.radin-pulse-copy h3{margin:5px 0;font-size:15px;line-height:1.65}.radin-pulse-copy p{font-size:10px;line-height:1.7;-webkit-line-clamp:3}.radin-pulse-prices{margin:8px 0}.radin-pulse-prices strong{font-size:13px}.radin-pulse-cta{min-height:37px;padding:8px 11px;font-size:10px}}
+@media(max-width:390px){.radin-monitor-controls span{display:none}.radin-pulse-card{grid-template-columns:104px minmax(0,1fr);gap:10px}.radin-pulse-art{height:145px}.radin-pulse-copy h3{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.radin-monitor-track,.radin-pulse-art img,.radin-pulse-cta,.radin-pulse-dots button{transition:none!important}}
+
+.radin-pulse-card{cursor:pointer}.radin-pulse-card:focus-visible{outline:3px solid #d9864b;outline-offset:3px}
+
+/* PR preview asset-verification checkpoint: 2026-12-31 */

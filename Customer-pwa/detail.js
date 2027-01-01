@@ -151,8 +151,12 @@
     }
   }
 
-  function openProduct(id) {
-    const p = state.products.find(x => x.id === id);
+  function openProduct(id, productData) {
+    let p = state.products.find(x => x.id === id);
+    if (!p && productData && productData.id === id) {
+      state.products.push(productData);
+      p = productData;
+    }
     if (!p) return;
     if (!(p.variants || []).some(x => Number(x.stockQuantity) > 0)) {
       closeProduct();
@@ -256,6 +260,8 @@
       submit.disabled = false;
     }
   });
+
+  window.RadinOpenProductDetail = (id, productData) => openProduct(id, productData);
 
   back.addEventListener('click', closeProduct);
 })();

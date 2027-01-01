@@ -1658,3 +1658,15 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .radin-slide-copy strong{font-size:23px!important}
   .radin-slide-copy>span{font-size:10px!important}
 }
+
+
+/* Clickable editorial club cards */
+.club-content-card[tabindex="0"]{cursor:pointer}
+.club-content-card[tabindex="0"]:focus-visible{outline:3px solid rgba(217,110,46,.42);outline-offset:3px}
+.club-content-card .club-content-open{
+  display:inline-flex;align-items:center;justify-content:center;
+  margin:12px 17px 18px;padding:10px 16px;border:0;border-radius:12px;
+  background:linear-gradient(120deg,#e68b4c,#c9612d);color:#fff;
+  font:inherit;font-weight:700;cursor:pointer
+}
+.club-content-card .club-content-open:hover{filter:brightness(.97)}

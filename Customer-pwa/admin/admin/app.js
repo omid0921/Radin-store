@@ -1,6 +1,7 @@
 
 const API = (window.RADIN_CONFIG?.API_BASE_URL || "/api").replace(/\/+$/, "");
 let token = "";
+let currentStaff = null;
 let categories = [];
 const app = document.getElementById("app");
 function normalizeSearchText(value){
@@ -59,6 +60,7 @@ async function login(){
   const d=await r.json().catch(()=>({}));
   if(!r.ok)throw Error(d.message||"ورود ناموفق بود.");
   token=d.token;
+  currentStaff=d.staff||null;
   await dashboard();
  }catch(e){
   msg.textContent=e.message||"ارتباط با سرور برقرار نشد.";
@@ -244,6 +246,37 @@ function initRadinFxMarket(){
  radinFxRefreshTimer=setInterval(()=>{if(document.visibilityState==="visible"&&document.getElementById("radinFxRates"))loadRadinFxRates(true);},10*60*1000);
 }
 
+async function analyticsPage(days=7){
+ const main=document.getElementById("main");
+ if(!main)return;
+ main.innerHTML=`<section class="radin-analytics-page">
+  <div class="radin-analytics-heading"><div><span class="radin-command-eyebrow">RADIN · CUSTOMER INSIGHTS</span><h2>آمار و رفتار بازدیدکنندگان</h2><p>نمای کلی بازدیدها، مسیرهای محبوب و واکنش مشتریان به محصولات</p></div><div class="radin-analytics-period"><button class="btn alt" data-analytics-days="1">امروز</button><button class="btn alt" data-analytics-days="7">۷ روز</button><button class="btn alt" data-analytics-days="30">۳۰ روز</button><button class="btn alt" data-analytics-days="90">۹۰ روز</button></div></div>
+  <div class="radin-analytics-kpis" id="radinAnalyticsKpis"><div class="radin-analytics-loading">در حال دریافت آمار...</div></div>
+  <div class="radin-analytics-grid"><section class="panel radin-analytics-panel"><h3>روند بازدید روزانه</h3><div id="radinAnalyticsDaily"></div></section><section class="panel radin-analytics-panel"><h3>محبوب‌ترین صفحه‌ها</h3><div id="radinAnalyticsPages"></div></section><section class="panel radin-analytics-panel"><h3>موقعیت تقریبی بازدیدها</h3><div id="radinAnalyticsPlaces"></div></section><section class="panel radin-analytics-panel"><h3>پربازدیدترین محصولات</h3><div id="radinAnalyticsProducts"></div></section><section class="panel radin-analytics-panel radin-analytics-wide"><h3>بازخورد مشتریان درباره محصولات</h3><div id="radinAnalyticsReactions"></div></section></div>
+  <p class="radin-analytics-privacy">حریم خصوصی: شناسه‌های مرورگر به‌صورت هش‌شده نگهداری می‌شوند؛ IP خام ذخیره نمی‌شود. موقعیت جغرافیایی فقط در صورت ارسال داده تقریبی از طرف Cloudflare نمایش داده می‌شود.</p>
+ </section>`;
+ main.querySelectorAll("[data-analytics-days]").forEach(button=>button.classList.toggle("active",Number(button.dataset.analyticsDays)===days));
+ main.querySelectorAll("[data-analytics-days]").forEach(button=>button.onclick=()=>analyticsPage(Number(button.dataset.analyticsDays)));
+ try{
+  const data=await api("/admin/analytics/overview?days="+days);
+  const number=value=>Number(value||0).toLocaleString("fa-IR");
+  const rows=(items,render,empty="هنوز داده‌ای ثبت نشده است.")=>items?.length?'<div class="radin-analytics-list">'+items.map(render).join("")+'</div>':'<div class="radin-analytics-empty">'+empty+'</div>';
+  document.getElementById("radinAnalyticsKpis").innerHTML=[
+   ["بازدید صفحه‌ها",data.views,"◉"],["بازدیدکننده یکتا",data.uniqueVisitors,"♙"],["بازدید محصول",data.productViews?.reduce((n,x)=>n+x.views,0)||0,"▣"],["رأی‌های ثبت‌شده",(data.productReactions||[]).reduce((n,x)=>n+x.likes+x.dislikes,0),"♡"]
+  ].map(x=>'<article class="radin-analytics-kpi"><span>'+x[2]+'</span><small>'+x[0]+'</small><strong>'+number(x[1])+'</strong><em>'+(x[0]==='رأی‌های ثبت‌شده'?'مجموع رأی‌های فعال':'در '+number(days)+' روز اخیر')+'</em></article>').join("");
+  const daily=data.daily||[],maxDaily=Math.max(1,...daily.map(x=>x.views));
+  document.getElementById("radinAnalyticsDaily").innerHTML=rows(daily,(x)=>'<div class="radin-analytics-bar-row"><span>'+new Date(x.date).toLocaleDateString("fa-IR",{month:"short",day:"numeric"})+'</span><div><i style="width:'+Math.max(3,Math.round(x.views/maxDaily*100))+'%"></i></div><b>'+number(x.views)+'</b></div>');
+  document.getElementById("radinAnalyticsPages").innerHTML=rows(data.pages,(x)=>'<div class="radin-analytics-row"><span dir="ltr">'+escapeHtml(x.path)+'</span><b>'+number(x.views)+'</b></div>');
+  const places=[...(data.cities||[]).map(x=>({label:[x.city,x.countryCode].filter(Boolean).join("، "),views:x.views})),...(data.countries||[]).filter(x=>!(data.cities||[]).some(y=>y.countryCode===x.countryCode)).map(x=>({label:x.countryCode,views:x.views}))];
+  document.getElementById("radinAnalyticsPlaces").innerHTML=rows(places,(x)=>'<div class="radin-analytics-row"><span>'+escapeHtml(x.label||"نامشخص")+'</span><b>'+number(x.views)+'</b></div>',"هنوز اطلاعات مکانی تقریبی در دسترس نیست.");
+  document.getElementById("radinAnalyticsProducts").innerHTML=rows(data.productViews,(x)=>'<div class="radin-analytics-row"><span>'+escapeHtml(x.product?.name||"محصول")+'</span><b>'+number(x.views)+'</b></div>');
+  document.getElementById("radinAnalyticsReactions").innerHTML=rows(data.productReactions,(x)=>'<div class="radin-analytics-reaction-row"><strong>'+escapeHtml(x.product?.name||"محصول")+'</strong><span>👍 '+number(x.likes)+'</span><span>👎 '+number(x.dislikes)+'</span><b>'+number(x.likes+x.dislikes)+' رأی</b></div>');
+ }catch(error){
+  const kpis=document.getElementById("radinAnalyticsKpis");
+  if(kpis)kpis.innerHTML='<div class="radin-analytics-empty">'+escapeHtml(error.message||"دریافت آمار ناموفق بود.")+'</div>';
+ }
+}
+
 async function dashboard(){
  app.innerHTML=`
  <header class="header">
@@ -273,8 +306,12 @@ async function dashboard(){
   <section class="radin-admin-nav-group radin-nav-people">
    <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('customers')}</span><div><strong>مشتریان و باشگاه رادین</strong><small>ارتباط با مشتریان و مدیریت باشگاه</small></div></div>
    <div class="radin-admin-nav-items">
-    <button class="btn alt" id="customersTab" onclick="customersPage()"><span class="radin-nav-item-icon">${adminIcon('customers')}</span><span class="radin-nav-item-label">مدیریت مشتریان</span></button><button class="btn alt" id="wholesaleTab"><span class="radin-nav-item-icon">${adminIcon('wholesale')}</span><span class="radin-nav-item-label">همکاری‌ها</span></button><button class="btn alt" id="clubContentTab"><span class="radin-nav-item-icon">${adminIcon('club')}</span><span class="radin-nav-item-label">مدیریت باشگاه</span></button><button class="btn alt" id="clubAutomationTab"><span class="radin-nav-item-icon">${adminIcon('automation')}</span><span class="radin-nav-item-label">مدیریت هوشمند باشگاه</span></button><button class="btn alt" id="clubNewsTab"><span class="radin-nav-item-icon">${adminIcon('news')}</span><span class="radin-nav-item-label">خبرهای فناوری</span></button><button class="btn alt" id="clubReferralSettingsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">اعتبار معرفی دوستان</span></button><button class="btn alt" id="clubReferralsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">پیگیری دعوت‌ها</span></button><button class="btn alt" id="clubPollsTab"><span class="radin-nav-item-icon">${adminIcon('polls')}</span><span class="radin-nav-item-label">نظرسنجی‌ها</span></button><button class="btn alt" id="clubContestsTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">مسابقات باشگاه</span></button><button class="btn alt" id="clubFeedbackTab"><span class="radin-nav-item-icon">${adminIcon('feedback')}</span><span class="radin-nav-item-label">پیام‌های کاربران</span></button><button class="btn alt" id="productReviewsTab"><span class="radin-nav-item-icon">${adminIcon('reviews')}</span><span class="radin-nav-item-label">نظرات محصولات</span></button><button class="btn alt" id="clubPointsTab"><span class="radin-nav-item-icon">${adminIcon('gift')}</span><span class="radin-nav-item-label">امتیازها و هدایا</span></button>
+    <button class="btn alt" id="customersTab" onclick="customersPage()"><span class="radin-nav-item-icon">${adminIcon('customers')}</span><span class="radin-nav-item-label">مدیریت مشتریان</span></button><button class="btn alt" id="wholesaleTab"><span class="radin-nav-item-icon">${adminIcon('wholesale')}</span><span class="radin-nav-item-label">همکاری‌ها</span></button><button class="btn alt" id="clubContentTab"><span class="radin-nav-item-icon">${adminIcon('club')}</span><span class="radin-nav-item-label">مدیریت باشگاه</span></button><button class="btn alt" id="weeklyAppreciationTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">قدردانی هفتگی</span></button><button class="btn alt" id="clubAutomationTab"><span class="radin-nav-item-icon">${adminIcon('automation')}</span><span class="radin-nav-item-label">مدیریت هوشمند باشگاه</span></button><button class="btn alt" id="clubNewsTab"><span class="radin-nav-item-icon">${adminIcon('news')}</span><span class="radin-nav-item-label">خبرهای فناوری</span></button><button class="btn alt" id="clubReferralSettingsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">اعتبار معرفی دوستان</span></button><button class="btn alt" id="clubReferralsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">پیگیری دعوت‌ها</span></button><button class="btn alt" id="clubPollsTab"><span class="radin-nav-item-icon">${adminIcon('polls')}</span><span class="radin-nav-item-label">نظرسنجی‌ها</span></button><button class="btn alt" id="clubContestsTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">مسابقات باشگاه</span></button><button class="btn alt" id="clubFeedbackTab"><span class="radin-nav-item-icon">${adminIcon('feedback')}</span><span class="radin-nav-item-label">پیام‌های کاربران</span></button><button class="btn alt" id="productReviewsTab"><span class="radin-nav-item-icon">${adminIcon('reviews')}</span><span class="radin-nav-item-label">نظرات محصولات</span></button><button class="btn alt" id="clubPointsTab"><span class="radin-nav-item-icon">${adminIcon('gift')}</span><span class="radin-nav-item-label">امتیازها و هدایا</span></button>
    </div>
+  </section>
+  <section class="radin-admin-nav-group radin-nav-insights">
+   <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">◉</span><div><strong>آمار و رشد</strong><small>بازدیدها و بازخورد واقعی مشتریان</small></div></div>
+   <div class="radin-admin-nav-items"><button class="btn alt" id="analyticsTab"><span class="radin-nav-item-icon">◉</span><span class="radin-nav-item-label">آمار بازدید و محصولات</span></button></div>
   </section>
   <section class="radin-admin-nav-group radin-nav-tools">
    <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('barcode')}</span><div><strong>ابزارها و هویت رادین</strong><small>کدها، لیبل و ابزارهای شناسایی</small></div></div>
@@ -288,10 +325,14 @@ async function dashboard(){
     <button class="btn alt" id="warrantyCenterTab"><span class="radin-nav-item-icon">${adminIcon('warranty')}</span><span class="radin-nav-item-label">مرکز ضمانت</span></button><button class="btn alt" id="serviceCasesTab"><span class="radin-nav-item-icon">${adminIcon('service')}</span><span class="radin-nav-item-label">خدمات پس از فروش</span></button>
    </div>
   </section>
+   <section class="radin-admin-nav-group radin-nav-system" id="adminSystemGroup" hidden>
+    <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('customers')}</span><div><strong>مدیریت سامانه</strong><small>کاربران و دسترسی کارکنان</small></div></div>
+    <div class="radin-admin-nav-items"><button class="btn alt" id="staffTab"><span class="radin-nav-item-icon">${adminIcon('customers')}</span><span class="radin-nav-item-label">کاربران مدیریت</span></button></div>
+   </section>
  </nav></aside><section class="radin-admin-content"><main id="main">
   <section class="panel"><h2>خوش آمدید</h2><p class="muted">در حال آماده‌سازی گزارش مدیریت فروشگاه...</p></section>
  </main></section></div>`;
- document.getElementById("logout").onclick=()=>{token="";loginPage()};
+ document.getElementById("logout").onclick=()=>{token="";currentStaff=null;loginPage()};
  const navToggle=document.getElementById("adminNavToggle");
  navToggle.onclick=()=>{const opened=app.classList.toggle("radin-nav-open");navToggle.setAttribute("aria-expanded",String(opened));};
  document.getElementById("adminNavigation").addEventListener("click",event=>{const item=event.target.closest("button");if(!item)return;document.querySelectorAll("#adminNavigation button").forEach(button=>button.classList.toggle("active",button===item));app.classList.remove("radin-nav-open");navToggle.setAttribute("aria-expanded","false");});
@@ -311,6 +352,7 @@ document.getElementById("financeTab").onclick=financePage;
 document.getElementById("chartOfAccountsTab").onclick=chartOfAccountsPage;
  document.getElementById("financialStatementsTab").onclick=financialStatementsPage;
 document.getElementById("clubContentTab").onclick=clubContentPage;
+document.getElementById("weeklyAppreciationTab").onclick=weeklyAppreciationPage;
 document.getElementById("clubAutomationTab").onclick=clubAutomationPage;
 document.getElementById("clubNewsTab").onclick=clubNewsPage;
 document.getElementById("clubReferralSettingsTab").onclick=clubReferralSettingsPage;
@@ -325,8 +367,38 @@ document.getElementById("suppliersTab").onclick=suppliersManagementPage;
 document.getElementById("radinCodesTab").onclick=radinCodesPage;
 document.getElementById("warrantyCenterTab").onclick=warrantyCenterPage;
 document.getElementById("serviceCasesTab").onclick=serviceCasesPage;
+ document.getElementById("staffTab").onclick=staffManagementPage;
+ const systemGroup=document.getElementById("adminSystemGroup");
+ if(systemGroup)systemGroup.hidden=currentStaff?.role!=="OWNER";
+ const role=currentStaff?.role||"";
+ const tabAccess={
+  homeTab:["OWNER","SELLER","WAREHOUSE","ORDER_MANAGER"],
+  productsTab:["OWNER","WAREHOUSE"],categoriesTab:["OWNER","WAREHOUSE"],
+  ordersTab:["OWNER","SELLER","ORDER_MANAGER"],customerReturnsTab:["OWNER","ORDER_MANAGER"],
+  posTab:["OWNER","SELLER"],comboBasketsTab:["OWNER"],pricingTab:["OWNER"],
+  suppliersTab:["OWNER","WAREHOUSE","ORDER_MANAGER"],inventoryCountTab:["OWNER","WAREHOUSE"],
+  inventoryMovementTab:["OWNER"],inventoryValueTab:["OWNER"],
+  chequesTab:["OWNER","SELLER","ORDER_MANAGER"],cashAccountsTab:["OWNER","ORDER_MANAGER"],
+  financeTab:["OWNER","ORDER_MANAGER"],chartOfAccountsTab:["OWNER","ORDER_MANAGER"],
+  financialStatementsTab:["OWNER"],receivablesPayablesTab:["OWNER","ORDER_MANAGER"],
+  customersTab:["OWNER","SELLER","ORDER_MANAGER"],wholesaleTab:["OWNER"],
+  clubContentTab:["OWNER"],weeklyAppreciationTab:["OWNER"],clubAutomationTab:["OWNER"],clubNewsTab:["OWNER"],
+  clubReferralSettingsTab:["OWNER"],clubReferralsTab:["OWNER"],clubPollsTab:["OWNER"],
+  clubContestsTab:["OWNER"],clubFeedbackTab:["OWNER"],productReviewsTab:["OWNER"],clubPointsTab:["OWNER"],
+  radinCodesTab:["OWNER","WAREHOUSE"],radinLabelTab:["OWNER","WAREHOUSE"],radinScannerTab:["OWNER","WAREHOUSE"],
+  warrantyCenterTab:["OWNER","WAREHOUSE"],serviceCasesTab:["OWNER","ORDER_MANAGER","WAREHOUSE","SELLER"],
+  analyticsTab:["OWNER"]
+ };
+ Object.entries(tabAccess).forEach(([id,roles])=>{const item=document.getElementById(id);if(item)item.hidden=!roles.includes(role);});
+ document.querySelectorAll("#adminNavigation .radin-admin-nav-group").forEach(group=>{
+  if(group.id==="adminSystemGroup")return;
+  const items=[...group.querySelectorAll(".radin-admin-nav-items button")];
+  group.hidden=items.length>0&&items.every(item=>item.hidden);
+ });
+
 document.getElementById("radinLabelTab").onclick=radinLabelDesignerPage;
 document.getElementById("radinScannerTab").onclick=radinScannerPage;
+document.getElementById("analyticsTab").onclick=()=>analyticsPage(7);
 document.getElementById("inventoryCountTab").onclick=inventoryCountsPage;
 document.getElementById("inventoryValueTab").onclick=inventoryValuePage;
 document.getElementById("comboBasketsTab").onclick=comboBasketsPage;
@@ -401,9 +473,18 @@ document.getElementById("inventoryMovementTab").onclick=inventoryMovementPage;
  bind("quickOrders",ordersPage);
  bind("allOrders",ordersPage);
  bind("quickPos",posPage);
+ const roleCanProducts=["OWNER","WAREHOUSE"].includes(currentStaff?.role);
+ const roleCanOrders=["OWNER","SELLER","ORDER_MANAGER"].includes(currentStaff?.role);
+ const roleCanPos=["OWNER","SELLER"].includes(currentStaff?.role);
+ ["quickProducts","quickCategories"].forEach(id=>{const item=document.getElementById(id);if(item)item.hidden=!roleCanProducts;});
+ ["quickOrders","allOrders"].forEach(id=>{const item=document.getElementById(id);if(item)item.hidden=!roleCanOrders;});
+ const quickPos=document.getElementById("quickPos");if(quickPos)quickPos.hidden=!roleCanPos;
+ if(!roleCanOrders){const recentSection=recentHost.closest(".radin-command-section");if(recentSection)recentSection.hidden=true;}
  const statusLabels={PENDING_REVIEW:"در انتظار بررسی",CONFIRMED:"تأییدشده",PREPARING:"در حال آماده‌سازی",SHIPPED:"ارسال‌شده",DELIVERED:"تحویل‌شده",CANCELLED:"لغوشده",EXPIRED:"منقضی‌شده"};
  try{
-  const results=await Promise.allSettled([api("/admin/products"),api("/admin/orders?page=1&pageSize=5")]);
+  const canReadProducts=["OWNER","WAREHOUSE"].includes(currentStaff?.role);
+  const canReadOrders=["OWNER","SELLER","ORDER_MANAGER"].includes(currentStaff?.role);
+  const results=await Promise.allSettled([canReadProducts?api("/admin/products"):Promise.resolve(null),canReadOrders?api("/admin/orders?page=1&pageSize=5"):Promise.resolve(null)]);
   const productData=results[0].status==="fulfilled"?results[0].value:null;
   const orderData=results[1].status==="fulfilled"?results[1].value:null;
   const products=Array.isArray(productData)?productData:(productData?.products||[]);
@@ -434,7 +515,7 @@ document.getElementById("inventoryMovementTab").onclick=inventoryMovementPage;
    if(pending>0)tasks.push({tone:"warning",symbol:"◷",title:`${quantity(pending)} سفارش در انتظار بررسی`,detail:"سفارش‌های جدید را بررسی و وضعیت آن‌ها را مشخص کنید.",action:"بازکردن سفارش‌ها",run:ordersPage});
    if(lowStock>0)tasks.push({tone:"danger",symbol:"!",title:`${quantity(lowStock)} تنوع در آستانه کمبود موجودی`,detail:"موجودی کالاهای کم‌تعداد را بررسی کنید.",action:"بررسی محصولات",run:productPage});
    if(preparing>0)tasks.push({tone:"info",symbol:"↗",title:`${quantity(preparing)} سفارش در حال آماده‌سازی`,detail:"سفارش‌های آماده‌سازی را برای مرحله بعد پیگیری کنید.",action:"پیگیری سفارش‌ها",run:ordersPage});
-   priorities.innerHTML=tasks.length?tasks.map((task,index)=>`<article class="radin-priority-item is-${task.tone}"><span class="radin-priority-symbol">${task.symbol}</span><div><strong>${task.title}</strong><small>${task.detail}</small></div><button type="button" class="btn alt" data-priority-action="${index}">${task.action} ←</button></article>`).join(""):`<div class="radin-priority-clear"><span>✓</span><div><strong>در حال حاضر مورد فوری ثبت‌شده‌ای وجود ندارد</strong><small>با دریافت اطلاعات فعلی، سفارش معوق یا هشدار کمبود موجودی شناسایی نشد.</small></div></div>`;
+   priorities.innerHTML=tasks.length?tasks.map((task,index)=>`<article class="radin-priority-item is-${task.tone}"><span class="radin-priority-symbol">${task.symbol}</span><div><strong>${task.title}</strong><small>${task.detail}</small></div><button type="button" class="btn alt" data-priority-action="${index}">${task.action} ←</button></article>`).join(""):`<div class="radin-priority-clear"><span>✓</span><div><strong>در محدوده دسترسی این حساب مورد فوری شناسایی نشد</strong><small>فقط اطلاعاتی بررسی شده‌اند که سطح دسترسی فعلی اجازه مشاهده آن‌ها را می‌دهد.</small></div></div>`;
    priorities.querySelectorAll("[data-priority-action]").forEach(button=>button.onclick=tasks[Number(button.dataset.priorityAction)]?.run);
   }
   recentHost.innerHTML=orderData===null?`<div class="radin-command-empty">دریافت سفارش‌ها ناموفق بود. <button class="btn alt" id="retryRecentOrders" type="button">تلاش دوباره</button></div>`:orders.length?orders.map(order=>{
@@ -452,6 +533,41 @@ document.getElementById("inventoryMovementTab").onclick=inventoryMovementPage;
   bind("retryDashboardData",dashboard);
   recentHost.innerHTML='<div class="radin-command-empty">اطلاعات سفارش‌ها در دسترس نیست.</div>';
  }
+}
+
+async function staffManagementPage(){
+ const main=document.getElementById("main");
+ if(!main)return;
+ if(currentStaff?.role!=="OWNER"){main.innerHTML='<section class="panel"><h2>دسترسی محدود است</h2><p>مدیریت کاربران فقط در اختیار مدیر اصلی رادین است.</p></section>';return;}
+ const roles={OWNER:"مدیر اصلی",SELLER:"فروشنده",WAREHOUSE:"انباردار",ORDER_MANAGER:"مدیر سفارش‌ها"};
+ main.innerHTML='<section class="panel radin-staff-workspace"><div class="radin-staff-heading"><div><span class="radin-command-eyebrow">TEAM & ACCESS</span><h2>کاربران مدیریت رادین</h2><p class="muted">ساخت و مدیریت حساب کارکنان با سطح دسترسی مشخص؛ رمز عبور هرگز نمایش داده نمی‌شود.</p></div><button class="btn alt" id="staffRefresh" type="button">↻ تازه‌سازی</button></div><form id="staffForm" class="radin-staff-form"><h3 id="staffFormTitle">افزودن کاربر مدیریت</h3><div class="radin-staff-fields"><label class="field">نام و نام خانوادگی<input id="staffFullName" required minlength="2" maxlength="120" autocomplete="name"></label><label class="field">شماره موبایل<input id="staffMobile" required minlength="8" maxlength="20" type="tel" autocomplete="tel"></label><label class="field">سطح دسترسی<select id="staffRole" required><option value="SELLER">فروشنده</option><option value="WAREHOUSE">انباردار</option><option value="ORDER_MANAGER">مدیر سفارش‌ها</option><option value="OWNER">مدیر اصلی</option></select></label><label class="field">رمز عبور <small id="staffPasswordHint">حداقل ۱۰ کاراکتر</small><input id="staffPassword" type="password" minlength="10" maxlength="100" autocomplete="new-password" required></label></div><label class="radin-staff-active" id="staffActiveWrap" hidden><input id="staffActive" type="checkbox" checked> حساب فعال باشد</label><div class="radin-staff-form-actions"><button class="btn" type="submit" id="staffSave">ثبت کاربر</button><button class="btn alt" type="button" id="staffCancel" hidden>لغو ویرایش</button><span id="staffMessage" role="status" aria-live="polite"></span></div></form><div class="radin-staff-list-head"><h3>فهرست کارکنان</h3><span id="staffCount" class="muted">در حال دریافت...</span></div><div id="staffList" class="radin-staff-list"><p class="muted">در حال دریافت کاربران...</p></div></section>';
+ const el=id=>document.getElementById(id),form=el("staffForm"),list=el("staffList"),message=el("staffMessage");
+ let editingId=null,staffRows=[];
+ const reset=()=>{editingId=null;form.reset();el("staffRole").value="SELLER";el("staffPassword").required=true;el("staffFormTitle").textContent="افزودن کاربر مدیریت";el("staffSave").textContent="ثبت کاربر";el("staffPasswordHint").textContent="حداقل ۱۰ کاراکتر";el("staffActiveWrap").hidden=true;el("staffCancel").hidden=true;};
+ async function load(){
+  list.innerHTML='<p class="muted">در حال دریافت کاربران...</p>';
+  try{
+   const data=await api("/admin/staff");staffRows=Array.isArray(data.staff)?data.staff:[];
+   el("staffCount").textContent=quantity(staffRows.length)+" حساب";
+   list.innerHTML=staffRows.length?staffRows.map(staff=>'<article class="radin-staff-row"><div class="radin-staff-person"><strong>'+esc(staff.fullName)+'</strong><small>'+esc(staff.mobile)+'</small></div><span class="radin-staff-role">'+(roles[staff.role]||esc(staff.role))+'</span><span class="radin-staff-status '+(staff.isActive?"is-active":"is-inactive")+'">'+(staff.isActive?"فعال":"غیرفعال")+'</span><button class="btn alt" type="button" data-staff-edit="'+esc(staff.id)+'">ویرایش</button></article>').join(""):'<div class="radin-command-empty">هنوز کاربر دیگری برای مدیریت ثبت نشده است.</div>';
+  }catch(error){list.innerHTML='<p class="radin-command-error">'+esc(error.message)+'</p><button class="btn alt" id="staffRetry" type="button">تلاش دوباره</button>';el("staffRetry")?.addEventListener("click",load);}
+ }
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();message.textContent="در حال ذخیره...";
+  const body={fullName:el("staffFullName").value.trim(),mobile:el("staffMobile").value.trim(),role:el("staffRole").value};
+  if(el("staffPassword").value)body.password=el("staffPassword").value;
+  if(editingId)body.isActive=el("staffActive").checked;
+  try{await api(editingId?"/admin/staff/"+encodeURIComponent(editingId):"/admin/staff",{method:editingId?"PATCH":"POST",body:JSON.stringify(body)});message.textContent=editingId?"تغییرات کاربر ذخیره شد.":"کاربر مدیریت ساخته شد.";reset();await load();}
+  catch(error){message.textContent=error.message||"ذخیره‌سازی ناموفق بود.";}
+ });
+ list.addEventListener("click",event=>{
+  const button=event.target.closest("[data-staff-edit]");if(!button)return;
+  const staff=staffRows.find(item=>item.id===button.dataset.staffEdit);if(!staff)return;
+  editingId=staff.id;el("staffFullName").value=staff.fullName;el("staffMobile").value=staff.mobile;el("staffRole").value=staff.role;el("staffPassword").value="";el("staffPassword").required=false;el("staffPasswordHint").textContent="برای حفظ رمز فعلی خالی بگذارید؛ برای تغییر، رمز جدید وارد کنید.";el("staffActive").checked=staff.isActive;el("staffActiveWrap").hidden=false;el("staffFormTitle").textContent="ویرایش حساب مدیریت";el("staffSave").textContent="ذخیره تغییرات";el("staffCancel").hidden=false;message.textContent="";form.scrollIntoView({behavior:"smooth",block:"start"});
+ });
+ el("staffCancel").onclick=()=>{reset();message.textContent="ویرایش لغو شد.";};
+ el("staffRefresh").onclick=load;
+ await load();
 }
 
 async function loadCategories(){
@@ -1206,7 +1322,7 @@ ${(p.variants||[]).map(v=>`
 <div class="image-editor" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">
  <section class="product-image-entry">
   <h3>عکس اصلی محصول</h3>
-  ${p.imageUrl ? `<img data-product-image data-url="${esc(p.imageUrl)}" src="${esc(p.imageUrl)}" alt="${esc(p.name)}" style="width:100%;max-width:220px;height:180px;object-fit:contain;background:#fff;border-radius:10px;display:block;margin:8px 0" loading="lazy"><button type="button" class="btn alt" data-delete-image="${esc(p.id)}" data-image-url="${esc(p.imageUrl)}">حذف عکس اصلی</button>` : '<p class="muted">عکس اصلی هنوز ثبت نشده است.</p>'}
+  ${p.imageUrl ? `<img data-product-image data-url="${esc(p.imageUrl)}" src="${esc(p.imageUrl)}" alt="${esc(p.name)}" style="width:100%;max-width:220px;height:180px;object-fit:contain;background:#fff;border-radius:10px;display:block;margin:8px 0" loading="lazy"><button type="button" class="btn alt" data-delete-image="${esc(p.id)}" data-image-url="${esc(p.imageUrl)}">حذف از محصول</button>` : '<p class="muted">عکس اصلی هنوز ثبت نشده است.</p>'}
   <label class="field">انتخاب یا جایگزینی عکس اصلی<input type="file" accept="image/jpeg,image/png,image/webp" data-main-image-file></label>
   <button type="button" class="btn" data-upload-main-image="${esc(p.id)}">ذخیره عکس اصلی</button>
   <label class="field">یا نشانی اینترنتی عکس اصلی<input type="url" data-main-image-url value="${esc(p.imageUrl||"")}" placeholder="https://..."></label>
@@ -1215,7 +1331,7 @@ ${(p.variants||[]).map(v=>`
  <section class="product-image-entry">
   <h3>گالری تصاویر تکمیلی (${(p.images||[]).length}/۴)</h3>
   <div class="product-image-list">
-   ${(p.images||[]).map((url,index)=>`<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0"><strong>عکس گالری ${index+1}</strong><img data-product-image data-url="${esc(url)}" src="${esc(url)}" alt="${esc(p.name)}" style="width:100%;max-width:180px;height:130px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:8px 0" loading="lazy"><button type="button" class="btn alt" data-move-gallery="${esc(p.id)}" data-gallery-index="${index}" data-direction="up" ${index===0?"disabled":""}>↑ جابه‌جایی به بالا</button><button type="button" class="btn alt" data-move-gallery="${esc(p.id)}" data-gallery-index="${index}" data-direction="down" ${index===(p.images||[]).length-1?"disabled":""}>↓ جابه‌جایی به پایین</button><button type="button" class="btn alt" data-set-main-image="${esc(p.id)}" data-image-url="${esc(url)}">انتقال به عکس اصلی</button><button type="button" class="btn alt" data-delete-image="${esc(p.id)}" data-image-url="${esc(url)}">حذف از گالری</button></div>`).join("")}
+   ${(p.images||[]).map((url,index)=>`<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0"><strong>عکس گالری ${index+1}</strong><img data-product-image data-url="${esc(url)}" src="${esc(url)}" alt="${esc(p.name)}" style="width:100%;max-width:180px;height:130px;object-fit:contain;background:#fff;border-radius:8px;display:block;margin:8px 0" loading="lazy"><button type="button" class="btn alt" data-move-gallery="${esc(p.id)}" data-gallery-index="${index}" data-direction="up" ${index===0?"disabled":""}>↑ جابه‌جایی به بالا</button><button type="button" class="btn alt" data-move-gallery="${esc(p.id)}" data-gallery-index="${index}" data-direction="down" ${index===(p.images||[]).length-1?"disabled":""}>↓ جابه‌جایی به پایین</button><button type="button" class="btn alt" data-set-main-image="${esc(p.id)}" data-image-url="${esc(url)}">انتقال به عکس اصلی</button><button type="button" class="btn alt" data-delete-image="${esc(p.id)}" data-image-url="${esc(url)}">حذف از محصول</button></div>`).join("")}
   </div>
   <label class="field">افزودن عکس به گالری (حداکثر ۴ عکس)<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-gallery-image-files></label>
   <button type="button" class="btn" data-upload-gallery-images="${esc(p.id)}">افزودن به گالری</button>
@@ -1484,7 +1600,7 @@ if(deleteButton){
  const item=deleteButton.closest(".item");
  const message=item.querySelector("[data-image-message]");
  const imageUrl=deleteButton.dataset.imageUrl;
- if(!confirm("این عکس از محصول حذف شود؟ در صورت استفاده محصول دیگری، فایل اصلی آن محفوظ می‌ماند."))return;
+ if(!confirm("این عکس از محصول جدا شود؟ اگر محصول دیگری از آن استفاده کند، فایل اصلی محفوظ می‌ماند. فایل‌های قدیمی داخل مخزن ثابت سایت نیز برای جلوگیری از انتشار ناخواسته حذف نمی‌شوند."))return;
  deleteButton.disabled=true;
  message.textContent="در حال حذف عکس...";
  try{
@@ -1816,6 +1932,11 @@ async function saveCategory(e){
 async function serviceCasesPage(){
  const main=document.getElementById("main");
  if(!main)return;
+ const role=currentStaff?.role||"";
+ const canAssessService=["OWNER","ORDER_MANAGER","WAREHOUSE"].includes(role);
+ const canAssignService=["OWNER","ORDER_MANAGER"].includes(role);
+ const canManageService=["OWNER","ORDER_MANAGER","WAREHOUSE"].includes(role);
+ const canDeliverService=canManageService;
  const labels={
   NEW:"جدید",RECEIVED:"دریافت دستگاه",DIAGNOSING:"در حال کارشناسی",
   WAITING_FOR_PARTS:"در انتظار قطعه",IN_REPAIR:"در حال تعمیر",
@@ -1929,7 +2050,7 @@ async function serviceCasesPage(){
    const [x,summary,options]=await Promise.all([
     api("/admin/service-cases/"+encodeURIComponent(id)),
     api("/admin/service-cases/"+encodeURIComponent(id)+"/summary"),
-    api("/admin/service-case-options")
+    role==="SELLER"?Promise.resolve({staff:[],variants:[]}):api("/admin/service-case-options")
    ]);
    const staff=options.staff||[];
    const variants=(options.variants||[]).filter(v=>Number(v.stockQuantity)>0);
@@ -1942,7 +2063,7 @@ async function serviceCasesPage(){
     <p>نوع: ${esc(types[x.type]||x.type)} · وضعیت: <strong>${esc(labels[x.status]||x.status)}</strong></p>
     <p>مسئول فعلی: ${esc(x.assignedTo?.fullName||"تعیین نشده")}</p>
     <p>شرح مشکل: ${esc(x.customerComplaint)}</p>
-    <h4>کارشناسی و ضمانت</h4>
+    ${canAssessService?`<h4>کارشناسی و ضمانت</h4>
     <form id="svcAssessment">
      <label class="field">تشخیص<textarea id="svcDiagnosis" rows="2">${esc(x.diagnosis||"")}</textarea></label>
      <label class="field">نتیجه یا اقدام انجام‌شده<textarea id="svcResolution" rows="2">${esc(x.resolution||"")}</textarea></label>
@@ -1954,27 +2075,27 @@ async function serviceCasesPage(){
      <label class="field">توضیح تصمیم ضمانت<textarea id="svcWarrantyNote" rows="2">${esc(x.warrantyDecisionNote||"")}</textarea></label>
      <label class="field">زمان تقریبی آماده‌شدن<input id="svcEstimate" type="datetime-local" value="${x.estimatedCompletionAt?new Date(x.estimatedCompletionAt).toISOString().slice(0,16):""}"></label>
      <button class="btn" ${closed?"disabled":""}>ذخیره کارشناسی</button>
-    </form>
+    </form>`:""}
 
-    <h4>تخصیص مسئول</h4>
+    ${canAssignService?`<h4>تخصیص مسئول</h4>
     <form id="svcAssign">
      <select id="svcAssignee">
       <option value="">بدون مسئول</option>
       ${staff.map(v=>`<option value="${esc(v.id)}" ${x.assignedToId===v.id?"selected":""}>${esc(v.fullName)} · ${esc(v.role)}</option>`).join("")}
      </select>
      <button class="btn alt" ${closed?"disabled":""}>ثبت مسئول</button>
-    </form>
+    </form>`:""}
 
-    <h4>تغییر وضعیت</h4>
+    ${canManageService?`<h4>تغییر وضعیت</h4>
     <form id="svcStatusForm">
      <select id="svcNextStatus" ${next.length?"":"disabled"}>
       ${next.map(v=>`<option value="${v}">${labels[v]}</option>`).join("")}
      </select>
      <input id="svcStatusNote" placeholder="توضیح تغییر وضعیت (اختیاری)">
      <button class="btn alt" ${next.length?"":"disabled"}>ثبت وضعیت</button>
-    </form>
+    </form>`:""}
 
-    ${!closed?`
+    ${!closed && canManageService?`
     <h4>ثبت قطعه مصرفی</h4>
     <form id="svcPartForm">
      <select id="svcVariant" required>
@@ -1998,7 +2119,7 @@ async function serviceCasesPage(){
      <button class="btn alt">ثبت هزینه</button>
     </form>`:""}
 
-    ${x.status==="READY_FOR_DELIVERY"?`
+    ${x.status==="READY_FOR_DELIVERY" && canDeliverService?`
     <h4>ثبت رسید تحویل</h4>
     <form id="svcDeliver">
      <input id="svcRecipient" required minlength="2" placeholder="نام تحویل‌گیرنده">
@@ -2008,7 +2129,7 @@ async function serviceCasesPage(){
     </form>`:""}
 
     <h4>خلاصه مالی</h4>
-    <p>بهای تمام‌شده قطعات: ${svcMoney(summary.partsCost)}</p>
+    ${summary.partsCost != null ? `<p>بهای تمام‌شده قطعات: ${svcMoney(summary.partsCost)}</p>` : ""}
     <p>مبلغ قطعات برای مشتری: ${svcMoney(summary.partsCharge)}</p>
     <p>هزینه‌های قابل دریافت: ${svcMoney(summary.extraCharge)}</p>
     <strong>جمع قابل دریافت: ${svcMoney(summary.customerTotal)}</strong>
@@ -2030,7 +2151,7 @@ async function serviceCasesPage(){
      <p class="muted">چک در این فرم ثبت نمی‌شود؛ دریافت فقط پس از وصول واقعی در صندوق یا بانک ثبت خواهد شد.</p>
     </form>`:""}
     <h4>قطعات مصرفی</h4>
-    ${(x.parts||[]).map(p=>`<p>${esc(p.variant?.title||"قطعه")} · ${quantity(p.quantity)} · بهای تمام‌شده ${svcMoney(p.totalCost)}</p>`).join("")||'<p class="muted">قطعه‌ای ثبت نشده.</p>'}
+    ${(x.parts||[]).map(p=>`<p>${esc(p.variant?.title||"قطعه")} · ${quantity(p.quantity)}${role!=="SELLER" && p.totalCost!=null ? ` · بهای تمام‌شده ${svcMoney(p.totalCost)}` : ""}</p>`).join("")||'<p class="muted">قطعه‌ای ثبت نشده.</p>'}
     <h4>هزینه‌ها</h4>
     ${(x.costs||[]).map(c=>`<p>${esc(c.description)} · ${svcMoney(c.amount)} · ${c.customerCharge?"قابل دریافت":"غیرقابل دریافت از مشتری"}</p>`).join("")||'<p class="muted">هزینه‌ای ثبت نشده.</p>'}
     <h4>رسید تحویل</h4>
@@ -2143,6 +2264,8 @@ async function customerReturnsPage(){
  let returnSummary={};
  let creating=false;
  let selectedOrderId="";
+ let intakeRequests=[];
+ let intakeDraft=null;
  const statusLabels={
   REQUESTED:"درخواست ثبت‌شده",RECEIVED:"کالا دریافت‌شده",
   INSPECTING:"در حال کارشناسی",REVIEWED:"کارشناسی‌شده",
@@ -2174,6 +2297,12 @@ async function customerReturnsPage(){
   returns=Array.isArray(r.returns)?r.returns:[];
   returnPagination=r.pagination||returnPagination;
   returnSummary=r.summary||{};
+ }
+ async function loadIntakes(){
+  intakeRequests=[];
+  if(currentStaff?.role!=="OWNER")return;
+  const result=await api("/admin/club/feedback?feedbackPage=1&feedbackPageSize=100");
+  intakeRequests=(result.items||[]).filter(x=>String(x.title||"").startsWith("[RETURN-REQUEST] "));
  }
  async function loadReturnOrders(page=returnOrderPage,search=returnOrderSearch){
   returnOrderPage=Number.isSafeInteger(page)&&page>0?page:1;
@@ -2215,7 +2344,8 @@ async function customerReturnsPage(){
         </option>`).join("")}
        </select>`)}
      </div>
-     ${field("علت کلی مرجوعی",'<textarea name="reason" required minlength="2" maxlength="500" rows="2" placeholder="علت درخواست مشتری"></textarea>')}
+     ${intakeDraft?`<p class="radin-return-warning">درخواست مشتری: ${esc(intakeDraft.product||"کالا")} · تعداد درخواستی: ${esc(intakeDraft.quantity||"ثبت‌نشده")}؛ لطفاً قلم و تعداد را با اقلام واقعی سفارش تطبیق دهید.</p>`:""}
+     ${field("علت کلی مرجوعی",`<textarea name="reason" required minlength="2" maxlength="500" rows="2" placeholder="علت درخواست مشتری">${esc(intakeDraft?.reason||"")}</textarea>`)}
      ${field("توضیحات تکمیلی (اختیاری)",'<textarea name="note" maxlength="2000" rows="2" placeholder="توضیحات پرونده"></textarea>')}
      <div class="radin-return-items">
       <strong>اقلام سفارش</strong>
@@ -2369,6 +2499,20 @@ async function customerReturnsPage(){
      <span class="muted">صفحه ${returnPagination.page.toLocaleString("fa-IR")} از ${returnPagination.totalPages.toLocaleString("fa-IR")}</span>
     </div>
    </section>
+   ${currentStaff?.role==="OWNER"?`
+   <section class="panel radin-return-intakes">
+    <div class="radin-return-heading"><div><h3>درخواست‌های مرجوعی مشتریان</h3><p>درخواست‌ها ابتدا بررسی می‌شوند؛ تبدیل به پرونده رسمی فقط با اقدام مدیر انجام می‌شود.</p></div><button class="btn alt" data-return-action="refresh-intakes">به‌روزرسانی درخواست‌ها</button></div>
+    ${intakeRequests.length?intakeRequests.map(x=>{
+      const lines=String(x.body||"").split("\n");
+      const line=key=>lines.find(v=>v.startsWith(key))||"";
+      return `<article class="radin-return-item"><strong>${esc(String(x.title||"").replace("[RETURN-REQUEST] ",""))}</strong>
+       <p>${esc(x.customer?.fullName||"مشتری")} · ${esc(x.customer?.mobile||"")} · ${esc(x.status||"NEW")}</p>
+       <p>${esc(line("کالا: "))} · ${esc(line("تعداد درخواستی: "))}</p>
+       <p style="white-space:pre-wrap">${esc(line("علت درخواست: ").replace("علت درخواست: ",""))}</p>
+       <button class="btn" data-return-action="review-intake" data-id="${esc(x.id)}">بررسی و تطبیق با سفارش</button>
+      </article>`;
+    }).join(""):'<p class="muted">درخواست مرجوعی مشتری ثبت نشده است.</p>'}
+   </section>`: ""}
    ${creating?createForm():""}
    <section class="panel">
     <h3>پرونده‌های مرجوعی</h3>
@@ -2384,7 +2528,7 @@ async function customerReturnsPage(){
  }
 
  async function refresh(){
-  try{await load();render();}
+  try{await load();await loadIntakes();render();}
   catch(e){main.innerHTML=`<section class="panel"><p class="error">${esc(e.message)}</p><button class="btn" data-return-action="refresh">تلاش دوباره</button></section>`;}
  }
 
@@ -2393,12 +2537,28 @@ async function customerReturnsPage(){
   if(!b)return;
   const action=b.dataset.returnAction,id=b.dataset.id;
   try{
-   if(action==="new"){creating=true;await loadReturnOrders(1,"");render();return;}
+   if(action==="new"){intakeDraft=null;creating=true;await loadReturnOrders(1,"");render();return;}
    if(action==="search-orders"){await loadReturnOrders(1,main.querySelector("#returnOrderSearch")?.value||"");render();return;}
    if(action==="previous-order-page"){await loadReturnOrders(returnOrderPage-1);render();return;}
    if(action==="next-order-page"){await loadReturnOrders(returnOrderPage+1);render();return;}
-   if(action==="close-create"){creating=false;render();return;}
+   if(action==="close-create"){creating=false;intakeDraft=null;render();return;}
    if(action==="refresh"){await refresh();return;}
+   if(action==="refresh-intakes"){await loadIntakes();render();return;}
+   if(action==="review-intake"){
+    const intake=intakeRequests.find(x=>x.id===id);
+    if(!intake)throw Error("درخواست پیدا نشد؛ فهرست را به‌روزرسانی کنید.");
+    const body=String(intake.body||"");
+    const readLine=key=>(body.split("\n").find(line=>line.startsWith(key))||"").slice(key.length).trim();
+    const orderId=readLine("شناسه سفارش:");
+    const orderNumber=readLine("شماره سفارش:");
+    if(!orderId||!orderNumber)throw Error("شناسه یا شماره سفارش در درخواست پیدا نشد.");
+    await loadReturnOrders(1,orderNumber);
+    const order=orders.find(x=>String(x.id)===orderId);
+    if(!order)throw Error("سفارش مرتبط در فهرست سفارش‌های قابل بررسی پیدا نشد؛ شماره سفارش را دستی جست‌وجو کنید.");
+    selectedOrderId=order.id;
+    intakeDraft={id:intake.id,product:readLine("کالا:"),quantity:readLine("تعداد درخواستی:"),reason:readLine("علت درخواست:")};
+    creating=true;render();return;
+   }
    if(action==="cancel"){
     if(!confirm("درخواست مرجوعی لغو شود؟ سوابق آن حفظ خواهد شد."))return;
     await api(`/admin/customer-returns/${encodeURIComponent(id)}/cancel`,{method:"PATCH",body:JSON.stringify({note:"لغو توسط مدیر"})});
@@ -2457,14 +2617,18 @@ async function customerReturnsPage(){
      }
     }
     if(!items.length)throw Error("حداقل یک قلم یا دستگاه را انتخاب کنید.");
-    await api("/admin/customer-returns",{
+    const created=await api("/admin/customer-returns",{
      method:"POST",
      body:JSON.stringify({
       orderId:fd.get("orderId"),reason:fd.get("reason"),
       note:fd.get("note")||null,items
      })
     });
-    creating=false;selectedOrderId="";
+    if(intakeDraft?.id){
+     try{await api(`/admin/club/feedback/${encodeURIComponent(intakeDraft.id)}`,{method:"PATCH",body:JSON.stringify({status:"ANSWERED",adminReply:"درخواست شما بررسی و پرونده رسمی مرجوعی "+(created.return?.returnNumber||"")+" ثبت شد. ادامه بررسی از مسیر پرونده مرجوعی انجام می‌شود."})});}
+     catch(_){alert("پرونده مرجوعی ثبت شد، اما به‌روزرسانی وضعیت پیام مشتری انجام نشد؛ آن را جداگانه در پیام‌های کاربران اصلاح کنید.");}
+    }
+    creating=false;selectedOrderId="";intakeDraft=null;
    }else if(form.matches("[data-return-inspect]")){
     const id=form.dataset.returnInspect;
     const r=returns.find(x=>x.id===id);
@@ -2507,6 +2671,2338 @@ async function customerReturnsPage(){
  await refresh();
 }
 
+/*
+ * Offline QR generator: qrcode-generator 2.0.4
+ * Copyright (c) 2009 Kazuhiko Arase; MIT License.
+ * Source: https://github.com/kazuhikoarase/qrcode-generator
+ *
+ * MIT License
+ * Copyright (c) 2009 Kazuhiko Arase
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+
+function radinBrandQrDataUrl() {
+  if (typeof qrcode !== "function") throw new Error("موتور داخلی QR رادین بارگذاری نشده است.");
+  const qr = qrcode(0, "H");
+  qr.addData("https://radin-store.pages.dev/", "Byte");
+  qr.make();
+  const dataUrl = qr.createDataURL(6, 4);
+  if (!dataUrl || !dataUrl.startsWith("data:image/gif;base64,")) throw new Error("تصویر QR برند ساخته نشد.");
+  return dataUrl;
+}
+
 async function ordersPage(page=1){
  page=Number.isSafeInteger(page)&&page>0?page:1;
  const main=document.getElementById("main");
@@ -2528,6 +5024,7 @@ async function ordersPage(page=1){
   </section>`;
  document.getElementById("refreshOrders").onclick=ordersPage;
  const host=document.getElementById("ordersList");
+ const canManageOrders=["OWNER","ORDER_MANAGER"].includes(currentStaff?.role);
  const statusLabels={PENDING_REVIEW:"در انتظار بررسی",CONFIRMED:"تأییدشده",PREPARING:"در حال آماده‌سازی",SHIPPED:"ارسال‌شده",DELIVERED:"تحویل‌شده",CANCELLED:"لغوشده",EXPIRED:"منقضی‌شده"};
  const paymentLabels={UNPAID:"پرداخت‌نشده",PAID:"پرداخت‌شده",REFUNDED:"بازپرداخت‌شده"};
  const methodLabels={STANDARD:"عادی",CHEQUE:"چکی"};
@@ -2540,17 +5037,17 @@ async function ordersPage(page=1){
   host.innerHTML=(a.length?a.map(o=>{
    const items=Array.isArray(o.items)?o.items:[];
    const date=o.createdAt?new Date(o.createdAt).toLocaleString("fa-IR"):"ثبت نشده";
-   const canCancel=o.paymentStatus==="UNPAID"&&["PENDING_REVIEW","CONFIRMED","PREPARING"].includes(o.status);
-   const nextOrderStep={
+   const canCancel=canManageOrders&&o.paymentStatus==="UNPAID"&&["PENDING_REVIEW","CONFIRMED","PREPARING"].includes(o.status);
+   const nextOrderStep=canManageOrders?({
     PENDING_REVIEW:{status:"CONFIRMED",label:"تأیید سفارش"},
     CONFIRMED:{status:"PREPARING",label:"شروع آماده‌سازی"},
     PREPARING:{status:"SHIPPED",label:"ثبت ارسال"},
     SHIPPED:{status:"DELIVERED",label:"تأیید تحویل"}
-   }[o.status]||null;
+   }[o.status]||null):null;
    const chequeNeedsReview=o.paymentMethod==="CHEQUE"&&(!o.chequeDueDate||BigInt(o.chequeAmount||0)<=0n||o.creditStatus!=="APPROVED");
    const confirmationBlocked=nextOrderStep?.status==="CONFIRMED"&&(o.creditStatus==="PENDING_REVIEW"||chequeNeedsReview);
    const retailCreditPending=o.pricingType==="RETAIL_CREDIT"&&o.creditStatus==="PENDING_REVIEW";
-      const creditReviewCard=retailCreditPending?`
+      const creditReviewCard=retailCreditPending?(canManageOrders?`
         <section class="radin-order-credit">
           <strong>بررسی اعتبار خرده‌فروشی</strong>
           <div>پیش‌پرداخت موردنیاز: <b>${money(o.downPaymentAmount||"0")}</b> تومان</div>
@@ -2565,7 +5062,7 @@ async function ordersPage(page=1){
             <button class="btn" type="button" data-credit-review="APPROVED" data-order-id="${esc(o.id)}">تأیید اعتبار</button>
             <button class="btn alt" type="button" data-credit-review="REJECTED" data-order-id="${esc(o.id)}">رد درخواست</button>
           </div>
-        </section>`:"";
+        </section>`:`<section class="radin-order-credit"><strong>در انتظار بررسی مدیر</strong><div>درخواست اعتبار خرده‌فروشی ثبت شده و پس از بررسی مدیر، نتیجه در همین سفارش نمایش داده می‌شود.</div><div>مبلغ چک: <b>${money(o.chequeAmount||"0")}</b> تومان</div></section>`):"";
       const downRequired = BigInt(o.downPaymentAmount || "0");
       const downPayments = (Array.isArray(o.payments) ? o.payments : [])
         .filter(p => p.type === "DOWN_PAYMENT");
@@ -2594,7 +5091,7 @@ async function ordersPage(page=1){
             <div>وضعیت: ${esc(paymentStatusLabels[payment.status] || payment.status || "نامشخص")}</div>
             <div>شناسه پیگیری: ${esc(payment.reference || "ثبت نشده")}</div>
             <div>توضیحات: ${esc(payment.note || "بدون توضیحات")}</div>
-            ${payment.status === "PENDING" && retailCreditPending ? `
+            ${payment.status === "PENDING" && retailCreditPending && canManageOrders ? `
               <div class="radin-credit-actions">
                 <button class="btn" type="button" data-payment-review="CONFIRMED"
                   data-order-id="${esc(o.id)}" data-payment-id="${esc(payment.id)}">تأیید دریافت</button>
@@ -2606,7 +5103,7 @@ async function ordersPage(page=1){
 
       const paymentCard = o.pricingType === "RETAIL_CREDIT" ? `
         <section class="radin-order-credit radin-order-payments">
-          <strong>ثبت و مدیریت پیش‌پرداخت</strong>
+          <strong>${canManageOrders?"ثبت و مدیریت پیش‌پرداخت":"ثبت پیش‌پرداخت"}</strong>
           <div>مبلغ موردنیاز: <b>${money(downRequired.toString())}</b> تومان</div>
           <div>مبلغ تأییدشده: <b>${money(confirmedTotal.toString())}</b> تومان</div>
           <div>مبلغ در انتظار تأیید: <b>${money(pendingTotal.toString())}</b> تومان</div>
@@ -2653,7 +5150,7 @@ async function ordersPage(page=1){
      <strong>اطلاعات ارسال و کد رهگیری</strong>
      <div>روش انتخابی مشتری: <b>${esc(shippingMethodLabels[o.shippingMethod]||o.shippingMethod)}</b></div>
      <div>هزینه حمل: مستقیماً توسط شرکت حمل از گیرنده دریافت می‌شود و در حسابداری رادین ثبت نمی‌شود.</div>
-     ${["PREPARING","SHIPPED"].includes(o.status) ? `
+     ${canManageOrders && ["PREPARING","SHIPPED"].includes(o.status) ? `
       <form data-shipping-form="${esc(o.id)}">
        <label>کد رهگیری شرکت حمل
         <input name="trackingCode" required minlength="3" maxlength="120" value="${esc(o.shippingTrackingCode||"")}" placeholder="کد دریافتی از شرکت حمل">
@@ -2677,7 +5174,7 @@ async function ordersPage(page=1){
       روش پرداخت: ${esc(methodLabels[o.paymentMethod]||"نامشخص")}<br>
       نوع قیمت‌گذاری: ${esc(pricingLabels[o.pricingType]||"نامشخص")}<br>
       وضعیت اعتبار: ${esc(creditLabels[o.creditStatus]||"نامشخص")}<br>
-      ${o.pricingType==="RETAIL_CREDIT"?`پیش‌پرداخت ۳۳٪: ${money(o.downPaymentAmount||"0")} تومان<br>مبلغ چک: ${money(o.chequeAmount||"0")} تومان<br>سررسید چک: ${o.chequeDueDate?esc(new Date(o.chequeDueDate).toLocaleDateString("fa-IR")):"هنوز تعیین نشده"}<br>یادداشت بررسی: ${esc(o.creditReviewNote||"ثبت نشده")}<br>`:""}
+      ${o.pricingType==="RETAIL_CREDIT"?`پیش‌پرداخت ۳۳٪: ${money(o.downPaymentAmount||"0")} تومان<br>مبلغ چک: ${money(o.chequeAmount||"0")} تومان<br>سررسید چک: ${o.chequeDueDate?esc(new Date(o.chequeDueDate).toLocaleDateString("fa-IR")):"هنوز تعیین نشده"}<br>${currentStaff?.role !== "SELLER" ? "یادداشت بررسی: " + esc(o.creditReviewNote||"ثبت نشده") + "<br>" : ""}`:""}
       ${o.pricingType==="WHOLESALE_CHEQUE"?`مدت محاسبه چک: ${quantity(o.chequeMonths||0)} ماه<br>مبلغ چک: ${money(o.chequeAmount||"0")} تومان<br>`:""}
       ${chequeAlert}
       مبلغ کل: ${money(o.totalAmount)}
@@ -2725,76 +5222,45 @@ async function ordersPage(page=1){
    </nav>`;
   host.querySelector("#orders-prev")?.addEventListener("click",()=>ordersPage(page-1));
   host.querySelector("#orders-next")?.addEventListener("click",()=>ordersPage(page+1));
-  function printOrderInvoice(order) {
+  async function printOrderInvoice(order) {
    const w = window.open("", "_blank");
-   if (!w) {
-     alert("مرورگر اجازه بازشدن پنجره چاپ را نداد.");
-     return;
-   }
-
-   const dateText = value => value
-     ? new Date(value).toLocaleDateString("fa-IR")
-     : "ثبت نشده";
-
+   if (!w) { alert("مرورگر اجازه بازشدن پنجره چاپ را نداد."); return; }
+   let brandQr;
+   try { brandQr = await radinBrandQrDataUrl(); }
+   catch (error) { w.close(); alert(error.message || "ساخت QR رسمی رادین ناموفق بود."); return; }
+   const dateText = value => value ? new Date(value).toLocaleDateString("fa-IR") : "ثبت نشده";
    const rows = (order.items || []).map((it, i) => {
      const warranty = it.warrantyEnabled
-       ? `دارای ضمانت - ${quantity(it.warrantyMonths || 0)} ماه<br>
-          شروع: ${it.warrantyStartAt ? dateText(it.warrantyStartAt) : "پس از تحویل فعال می‌شود"}<br>
-          پایان: ${it.warrantyEndAt ? dateText(it.warrantyEndAt) : "پس از فعال‌سازی مشخص می‌شود"}<br>
-          شرایط: ${esc(it.warrantyTerms || "طبق شرایط ضمانت رادین")}`
+       ? `دارای ضمانت - ${quantity(it.warrantyMonths || 0)} ماه<br>شروع: ${it.warrantyStartAt ? dateText(it.warrantyStartAt) : "پس از تحویل فعال می‌شود"}<br>پایان: ${it.warrantyEndAt ? dateText(it.warrantyEndAt) : "پس از فعال‌سازی مشخص می‌شود"}<br>شرایط: ${esc(it.warrantyTerms || "طبق شرایط ضمانت رادین")}`
        : "فاقد ضمانت";
-
-     return `<tr>
-       <td>${quantity(i + 1)}</td>
-       <td>${esc(it.productTitle || "کالا")}<br>${esc(it.variantTitle || "—")}</td>
-       <td>${quantity(it.quantity)}</td>
-       <td>${money(it.unitPrice)}</td>
-       <td>${money(it.lineTotal)}</td>
-       <td>${warranty}</td>
-     </tr>`;
+     return `<tr><td>${quantity(i + 1)}</td><td>${esc(it.productTitle || "کالا")}<br>${esc(it.variantTitle || "—")}</td><td>${quantity(it.quantity)}</td><td>${money(it.unitPrice)}</td><td>${money(it.lineTotal)}</td><td>${warranty}</td></tr>`;
    }).join("");
-
-   w.document.write(`<!doctype html>
-   <html lang="fa" dir="rtl">
-   <head>
-   <meta charset="utf-8">
-   <title>فاکتور فروش رادین</title>
+   w.document.write(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>فاکتور فروش رادین</title>
    <style>
-   body{font-family:Tahoma,Arial;padding:24px;color:#222;line-height:2}
-   h2{text-align:center}
-   .sub{text-align:center;color:#777}
-   .info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
-   table{width:100%;border-collapse:collapse;margin-top:18px}
-   th,td{border:1px solid #bbb;padding:8px;text-align:right;vertical-align:top}
-   th{background:#f5eee4}
-   .total{font-size:18px;font-weight:bold;margin-top:20px}
-   .note{margin-top:24px;border-top:1px solid #ddd;padding-top:12px}
-   @media print{body{padding:8px}}
-   </style>
-   </head>
-   <body>
-   <h2>فروشگاه رادین</h2>
-   <div class="sub">انتخاب هوشمندانه، خرید مطمئن</div>
-   <h3 style="text-align:center">فاکتور فروش / سفارش</h3>
-   <div class="info">
-   <div>شماره سفارش: ${esc(order.orderNumber || order.id)}</div>
-   <div>تاریخ ثبت: ${dateText(order.createdAt)}</div>
-   <div>نام مشتری: ${esc(order.customerName || "—")}</div>
-   <div>شماره همراه: ${esc(order.mobile || "—")}</div>
-   <div>وضعیت سفارش: ${esc(order.status || "—")}</div>
-   <div>وضعیت پرداخت: ${esc(order.paymentStatus || "—")}</div>
-   </div>
-   <table>
-   <thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th>
-   <th>قیمت واحد</th><th>جمع</th><th>ضمانت</th></tr></thead>
-   <tbody>${rows || '<tr><td colspan="6">اقلامی ثبت نشده است.</td></tr>'}</tbody>
-   </table>
+   body{font-family:Tahoma,Arial;padding:24px;color:#222;line-height:2}h2{text-align:center}.sub{text-align:center;color:#777}
+   .info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}table{width:100%;border-collapse:collapse;margin-top:18px}
+   th,td{border:1px solid #bbb;padding:8px;text-align:right;vertical-align:top}th{background:#f5eee4}
+   .total{font-size:18px;font-weight:bold;margin-top:20px}.note{margin-top:24px;border-top:1px solid #ddd;padding-top:12px}
+   .identity{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:14px;margin-top:24px;padding:14px;border:1px solid #e5d8c9;border-radius:12px}
+   .seal,.signature,.brand-qr{text-align:center}.seal{color:#a85b2b}.seal svg{width:108px;height:108px;display:block;margin:auto}
+   .sign-line{display:block;border-bottom:1px solid #555;height:44px;margin:8px}.brand-qr img{width:90px;height:90px;object-fit:contain}
+   .identity small{display:block;color:#777;font-size:10px;line-height:1.8}.identity-note{font-size:10px;color:#777;text-align:center;margin-top:7px}
+   @media print{body{padding:8px}.identity{break-inside:avoid}}
+   </style></head><body>
+   <h2>فروشگاه رادین</h2><div class="sub">انتخاب هوشمندانه، خرید مطمئن</div><h3 style="text-align:center">فاکتور فروش / سفارش</h3>
+   <div class="info"><div>شماره سفارش: ${esc(order.orderNumber || order.id)}</div><div>تاریخ ثبت: ${dateText(order.createdAt)}</div>
+   <div>نام مشتری: ${esc(order.customerName || "—")}</div><div>شماره همراه: ${esc(order.mobile || "—")}</div>
+   <div>وضعیت سفارش: ${esc(order.status || "—")}</div><div>وضعیت پرداخت: ${esc(order.paymentStatus || "—")}</div></div>
+   <table><thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th><th>ضمانت</th></tr></thead>
+   <tbody>${rows || '<tr><td colspan="6">اقلامی ثبت نشده است.</td></tr>'}</tbody></table>
    <div class="total">مبلغ کل سفارش: ${money(order.totalAmount)} تومان</div>
-   <div class="note">
-   <strong>توضیحات:</strong> ${esc(order.notes || "—")}<br>
-   تاریخ شروع ضمانت، در صورت داشتن ضمانت، مطابق زمان تحویل سفارش محاسبه می‌شود.
-   </div>
-   <script>window.onload=()=>window.print();<\/script>
+   <div class="note"><strong>توضیحات:</strong> ${esc(order.notes || "—")}<br>تاریخ شروع ضمانت، در صورت داشتن ضمانت، مطابق زمان تحویل سفارش محاسبه می‌شود.</div>
+   <section class="identity">
+     <div class="seal"><svg viewBox="0 0 160 160" role="img" aria-label="مهر اختصاصی رادین"><circle cx="80" cy="80" r="70" fill="none" stroke="#a85b2b" stroke-width="3"/><circle cx="80" cy="80" r="61" fill="none" stroke="#a85b2b" stroke-width="1.5" stroke-dasharray="3 3"/><text x="80" y="69" text-anchor="middle" font-size="27" font-weight="bold" fill="#a85b2b">رادین</text><path d="M42 82H118" stroke="#a85b2b" stroke-width="1.5"/><text x="80" y="101" text-anchor="middle" font-size="10" fill="#a85b2b">انتخاب هوشمندانه</text><text x="80" y="115" text-anchor="middle" font-size="10" fill="#a85b2b">خرید مطمئن</text></svg><small>مهر اختصاصی فروشگاه</small></div>
+     <div class="signature"><strong>امضای مسئول مجاز فروش</strong><span class="sign-line"></span><small>محل تأیید صادرکننده فاکتور</small></div>
+     <div class="brand-qr"><img src="${brandQr}" alt="QR وب‌سایت رسمی رادین"><small>ورود به وب‌سایت رسمی رادین</small></div>
+   </section>
+   <div class="identity-note">QR این سند فقط به وب‌سایت رادین هدایت می‌شود؛ مهر گرافیکی به‌تنهایی امضای الکترونیکی معتبر قانونی محسوب نمی‌شود.</div>
    </body></html>`);
    w.document.close();
   }
@@ -2848,7 +5314,7 @@ async function ordersPage(page=1){
    const printBtn = event.target.closest("[data-order-print]");
    if (printBtn) {
      const order = a.find(item => item.id === printBtn.dataset.orderPrint);
-     if (order) printOrderInvoice(order);
+     if (order) void printOrderInvoice(order);
      return;
    }
 
@@ -3245,6 +5711,18 @@ async function pricingSettingsPage(){
 
       
 
+      <section class="panel radin-settings-card">
+        <div class="radin-settings-heading">
+          <span class="radin-settings-number">06</span>
+          <div><h3>تخفیف سبد انتخابی مشتری</h3><p class="muted">سهم تخفیف از سود واقعی کالاها، با محاسبه بهای تمام‌شده FIFO</p></div>
+        </div>
+        <label class="radin-settings-toggle"><input name="customBasketEnabled" type="checkbox" checked> فعال‌سازی سبد انتخابی مشتری</label>
+        <label class="field">سهم مشتری از سود واقعی (درصد)
+          <input name="customBasketProfitShare" type="number" min="0" max="100" step="0.01" value="17" required>
+        </label>
+        <div class="radin-settings-hint">مقدار مورد توافق رادین ۱۷٪ از سود واقعی مثبت است؛ این تخفیف از قیمت فروش محاسبه نمی‌شود.</div>
+      </section>
+
       <section class="panel radin-settings-actions">
         <button class="btn" id="savePricingSettings" type="submit">ذخیره تنظیمات</button>
         <button class="btn alt" id="reloadPricingSettings" type="button">بارگذاری دوباره</button>
@@ -3275,11 +5753,16 @@ async function pricingSettingsPage(){
       form.elements.wholesaleEnabled.checked=Boolean(data.wholesaleDiscountEnabled);
       setValue("wholesaleType",data.wholesaleDiscountType||"PERCENT");
       setValue("wholesaleValue",data.wholesaleDiscountValue??0);
+      form.elements.customBasketEnabled.checked=data.customBasketEnabled!==false;
+      setValue("customBasketProfitShare",Number(data.customBasketProfitShareBps??1700)/100);
       message.textContent="تنظیمات با موفقیت دریافت شد.";
+      renderPricingPreview();
+      return true;
     }catch(error){
       message.textContent="دریافت تنظیمات انجام نشد: "+error.message;
+      renderPricingPreview();
+      return false;
     }
-    renderPricingPreview();
   }
 
   function percentToBps(name){
@@ -3368,13 +5851,18 @@ async function pricingSettingsPage(){
         retailDiscountValue:amountValue("retailValue"),
         wholesaleDiscountEnabled:form.elements.wholesaleEnabled.checked,
         wholesaleDiscountType:form.elements.wholesaleType.value,
-        wholesaleDiscountValue:amountValue("wholesaleValue")
+        wholesaleDiscountValue:amountValue("wholesaleValue"),
+        customBasketEnabled:form.elements.customBasketEnabled.checked,
+        customBasketProfitShareBps:percentToBps("customBasketProfitShare")
       };
       const result=await api("/admin/pricing-settings",{
         method:"PATCH",
         body:JSON.stringify(payload)
       });
-      message.textContent=result.message||"تنظیمات ذخیره شد.";
+      const reloaded=await loadSettings();
+      message.textContent=reloaded
+        ? "تنظیمات ذخیره و از سرور دوباره دریافت شد."
+        : "ذخیره انجام شد، اما بازخوانی مجدد تنظیمات ناموفق بود.";
     }catch(error){
       message.textContent="ذخیره انجام نشد: "+error.message;
     }finally{
@@ -3430,7 +5918,7 @@ async function chequesPage() {
       <p class="muted">تا پیش از وصول قطعی، چک دریافت مالی محسوب نمی‌شود؛ با ثبت وضعیت وصول‌شده، دریافت تأییدشده در دفتر مالی ثبت خواهد شد.</p>
     </section>
 
-    <section class="panel radin-cheque-summary-panel">
+    <section class="panel radin-cheque-summary-panel" ${currentStaff?.role==="SELLER"?"hidden":""}>
       <div class="radin-cheque-heading">
         <div>
           <h3>خلاصه وضعیت دفتر چک</h3>
@@ -3911,7 +6399,7 @@ main.insertAdjacentHTML("afterbegin", `
 
 
 main.insertAdjacentHTML("afterbegin", `
-  <section class="panel radin-expense-report" id="radinChequeExpenseReport">
+  <section class="panel radin-expense-report" id="radinChequeExpenseReport" ${currentStaff?.role==="SELLER"?"hidden":""}>
     <div class="radin-cheque-heading">
       <div>
         <h3>گزارش مدیریتی هزینه‌های چک</h3>
@@ -4393,6 +6881,7 @@ const list = document.getElementById("chequesList");
 
 
   const loadChequeSummary = async () => {
+    if (currentStaff?.role === "SELLER") return;
     try {
       const result = await api("/admin/cheques/summary");
       const data = result?.summary || {};
@@ -4461,15 +6950,17 @@ rows = rows.filter(c => {
 
       list.innerHTML = rows.map(c => {
         const actions = [];
-        if (c.status === "REGISTERED") {
-          actions.push('<button class="btn alt" data-cheque-action="PRESENTED" data-id="' + esc(c.id) + '">تحویل به بانک</button>');
-          actions.push('<button class="btn alt" data-cheque-action="CANCELLED" data-id="' + esc(c.id) + '">ابطال</button>');
-        } else if (c.status === "PRESENTED") {
-          actions.push('<button class="btn" data-cheque-action="CLEARED" data-id="' + esc(c.id) + '">ثبت وصول</button>');
-          actions.push('<button class="btn alt" data-cheque-action="BOUNCED" data-id="' + esc(c.id) + '">ثبت برگشت</button>');
-          actions.push('<button class="btn alt" data-cheque-action="CANCELLED" data-id="' + esc(c.id) + '">ابطال</button>');
-        } else if (c.status === "BOUNCED") {
-          actions.push('<button class="btn alt" data-cheque-action="CANCELLED" data-id="' + esc(c.id) + '">ابطال</button>');
+        if (currentStaff?.role !== "SELLER") {
+          if (c.status === "REGISTERED") {
+            actions.push('<button class="btn alt" data-cheque-action="PRESENTED" data-id="' + esc(c.id) + '">تحویل به بانک</button>');
+            actions.push('<button class="btn alt" data-cheque-action="CANCELLED" data-id="' + esc(c.id) + '">ابطال</button>');
+          } else if (c.status === "PRESENTED") {
+            actions.push('<button class="btn" data-cheque-action="CLEARED" data-id="' + esc(c.id) + '">ثبت وصول</button>');
+            actions.push('<button class="btn alt" data-cheque-action="BOUNCED" data-id="' + esc(c.id) + '">ثبت برگشت</button>');
+            actions.push('<button class="btn alt" data-cheque-action="CANCELLED" data-id="' + esc(c.id) + '">ابطال</button>');
+          } else if (c.status === "BOUNCED") {
+            actions.push('<button class="btn alt" data-cheque-action="CANCELLED" data-id="' + esc(c.id) + '">ابطال</button>');
+          }
         }
 
         const history = (c.statusHistory || []).map(h =>
@@ -4502,13 +6993,13 @@ rows = rows.filter(c => {
 
             <section class="radin-cheque-expenses">
               <button type="button" class="btn alt" data-load-cheque-expenses="${esc(c.id)}">
-                نمایش و مدیریت هزینه‌های جانبی
+                ${currentStaff?.role==="SELLER"?"نمایش هزینه‌های جانبی":"نمایش و مدیریت هزینه‌های جانبی"}
               </button>
               <div class="radin-cheque-expense-panel" data-expense-panel="${esc(c.id)}" hidden>
                 <div data-expense-list="${esc(c.id)}">
                   <p class="muted">برای مشاهده هزینه‌ها دکمه بالا را بزنید.</p>
                 </div>
-                <form class="radin-cheque-expense-form" data-cheque-expense-form="${esc(c.id)}">
+                <form class="radin-cheque-expense-form" data-cheque-expense-form="${esc(c.id)}" ${currentStaff?.role==="SELLER"?"hidden":""}>
                   <h4>ثبت هزینه جدید</h4>
                   <label>عنوان هزینه
                     <input name="title" required maxlength="160" placeholder="مثلاً کارمزد برگشت چک">
@@ -4699,7 +7190,7 @@ rows = rows.filter(c => {
               ? '<p class="message">هزینه دریافت‌شده علامت خورده، اما سند مالی متصل در پاسخ API وجود ندارد؛ نیازمند بررسی است.</p>'
               : "");
 
-        const actions = item.status === "PENDING"
+        const actions = currentStaff?.role !== "SELLER" && item.status === "PENDING"
             ? '<div class="radin-expense-actions">' +
               '<button type="button" class="btn" data-expense-action="PAID" data-expense-payer="' + esc(item.payer) + '" data-cheque-id="' +
               esc(chequeId) + '" data-expense-id="' + esc(item.id) + '">پرداخت شد</button>' +
@@ -5395,7 +7886,7 @@ async function cashAccountsPage() {
     <div id="cashTotals" class="radin-cash-summary">در حال دریافت اطلاعات...</div>
 
     <div class="radin-cash-layout">
-      <section class="radin-cash-panel">
+      <section class="radin-cash-panel" id="cashCreateAccountPanel" ${currentStaff?.role==="OWNER"?"":"hidden"}>
         <h3>ایجاد صندوق یا حساب بانکی</h3>
         <form id="cashAccountForm" class="radin-cash-form">
           <label>نام حساب
@@ -5466,7 +7957,7 @@ async function cashAccountsPage() {
         </form>
       </section>
 
-      <section class="radin-cash-panel">
+      <section class="radin-cash-panel" id="cashTransferPanel" ${currentStaff?.role==="OWNER"?"":"hidden"}>
         <h3>انتقال وجه بین حساب‌ها</h3>
         <p class="radin-cash-hint">انتقال با دو سند مرتبط برای حساب مبدأ و مقصد ثبت می‌شود.</p>
         <form id="cashTransferForm" class="radin-cash-form">
@@ -5567,8 +8058,8 @@ async function cashAccountsPage() {
           <small>دریافت: ${money(a.incoming)} · پرداخت: ${money(a.outgoing)}</small>
           <div class="radin-cash-actions">
             <button class="btn alt cash-open" data-id="${safe(a.id)}" data-name="${safe(a.name)}">گردش حساب</button>
-            ${a.isActive && !a.isDefault ? `<button class="btn alt cash-default" data-id="${safe(a.id)}" data-name="${safe(a.name)}" data-type="${safe(a.type)}">انتخاب پیش‌فرض</button>` : ""}
-            <button class="btn alt cash-toggle" data-id="${safe(a.id)}" data-active="${a.isActive ? "1":"0"}">${a.isActive ? "غیرفعال‌سازی":"فعال‌سازی"}</button>
+            ${currentStaff?.role==="OWNER" && a.isActive && !a.isDefault ? `<button class="btn alt cash-default" data-id="${safe(a.id)}" data-name="${safe(a.name)}" data-type="${safe(a.type)}">انتخاب پیش‌فرض</button>` : ""}
+            ${currentStaff?.role==="OWNER" ? `<button class="btn alt cash-toggle" data-id="${safe(a.id)}" data-active="${a.isActive ? "1":"0"}">${a.isActive ? "غیرفعال‌سازی":"فعال‌سازی"}</button>` : ""}
           </div>
         </article>`).join("")}</div>`
       : '<p class="radin-cash-empty">هنوز حسابی ثبت نشده است.</p>';
@@ -5616,10 +8107,10 @@ async function cashAccountsPage() {
             <td>${item.status === "POSTED"
               ? item.entryType === "TRANSFER"
                 ? item.transferGroupId
-                  ? `<button class="btn alt cash-transfer-void" data-group-id="${safe(item.transferGroupId)}">ابطال انتقال</button>`
+                  ? (currentStaff?.role==="OWNER" ? `<button class="btn alt cash-transfer-void" data-group-id="${safe(item.transferGroupId)}">ابطال انتقال</button>` : "<small>فقط مدیر اصلی مجاز به ابطال است.</small>")
                   : "شناسه انتقال ناقص"
                 : (!item.sourceType || ["MANUAL_CASH_LEDGER","DIRECT_CASH_TRANSACTION","CASH_ACCOUNT_OPENING"].includes(item.sourceType))
-                  ? `<button class="btn alt cash-void" data-id="${safe(item.id)}">ابطال سند</button>`
+                  ? (currentStaff?.role==="OWNER" ? `<button class="btn alt cash-void" data-id="${safe(item.id)}">ابطال سند</button>` : "<small>فقط مدیر اصلی مجاز به ابطال است.</small>")
                   : `<small class="muted">اصلاح از عملیات اصلی</small>`
               : "—"}</td>
           </tr>`).join("")}</tbody>
@@ -5844,6 +8335,7 @@ async function cashAccountsPage() {
 
 async function financePageBase() {
   const main = document.getElementById("main");
+  const isFinanceOwner = currentStaff?.role === "OWNER";
   main.innerHTML = `
   <section class="radin-finance-page">
     <div class="radin-finance-heading">
@@ -5890,7 +8382,7 @@ async function financePageBase() {
 
       <section class="panel radin-finance-card">
         <h3>تعریف دسته‌بندی مالی</h3>
-        <form id="financeCategoryForm" class="radin-finance-form">
+        <form id="financeCategoryForm" class="radin-finance-form" ${isFinanceOwner?"":"hidden"}>
           <label>نوع دسته
             <select name="kind">
               <option value="EXPENSE">هزینه</option>
@@ -5995,13 +8487,10 @@ async function financePageBase() {
         ${list.map(c => `<div class="radin-finance-category-row">
           <div>
             <span>${esc(c.name)}${c.isActive ? "" : " (غیرفعال)"}</span>
-            <select data-gl-account="${esc(c.id)}">${glOptions(kind,c.chartAccountCode || "")}</select>
+            <select data-gl-account="${esc(c.id)}" ${isFinanceOwner?"":"disabled"}>${glOptions(kind,c.chartAccountCode || "")}</select>
             <small>${c.chartAccount ? "حساب فعلی: " + esc(c.chartAccount.code + " - " + c.chartAccount.name) : "حساب پیش‌فرض سیستم"}</small>
           </div>
-          <button class="btn alt" data-save-gl="${esc(c.id)}">ذخیره حساب</button>
-          <button class="btn alt" data-cat="${esc(c.id)}" data-active="${c.isActive}">
-            ${c.isActive ? "غیرفعال‌کردن" : "فعال‌کردن"}
-          </button>
+          ${isFinanceOwner ? `<button class="btn alt" data-save-gl="${esc(c.id)}">ذخیره حساب</button><button class="btn alt" data-cat="${esc(c.id)}" data-active="${c.isActive}">${c.isActive ? "غیرفعال‌کردن" : "فعال‌کردن"}</button>` : ""}
         </div>`).join("") || '<p class="muted">دسته‌ای ثبت نشده است.</p>'}
       </div>`;
     }).join("");
@@ -6187,8 +8676,7 @@ async function financePageBase() {
             ).join("")}</details>` : "—";
         let actions = "—";
         if (x.status === "DRAFT") {
-          actions = `<button class="btn alt" data-income-post="${esc(x.id)}">تأیید درآمد</button>
-            <button class="btn" data-income-void="${esc(x.id)}">ابطال</button>`;
+          actions = isFinanceOwner ? `<button class="btn alt" data-income-post="${esc(x.id)}">تأیید درآمد</button><button class="btn" data-income-void="${esc(x.id)}">ابطال</button>` : "پیش‌نویس؛ تأیید با مدیر اصلی";
         } else if (x.status === "POSTED" && b.remaining !== "0") {
           actions = `<div class="radin-finance-form">
             <select data-income-account="${esc(x.id)}"><option value="">انتخاب حساب</option>
@@ -6196,7 +8684,7 @@ async function financePageBase() {
             <input data-income-amount="${esc(x.id)}" inputmode="numeric" placeholder="مبلغ دریافتی">
             <input data-income-date="${esc(x.id)}" type="date" aria-label="تاریخ دریافت">
             <button class="btn" data-income-receive="${esc(x.id)}">ثبت دریافت</button>
-          </div><button class="btn" data-income-void="${esc(x.id)}">ابطال بدون دریافت</button>`;
+          </div>${isFinanceOwner ? `<button class="btn" data-income-void="${esc(x.id)}">ابطال بدون دریافت</button>` : ""}`;
         } else if (x.status === "POSTED") actions = "وصول کامل";
         return `<tr>
           <td>${esc(x.title)}</td><td>${esc(x.category?.name || "-")}</td>
@@ -6285,7 +8773,7 @@ async function financePageBase() {
           <td>${e.status === "VOIDED"
             ? "—"
             : e.status === "DRAFT"
-              ? `<button class="btn alt" data-expense-post="${esc(e.id)}">تأیید هزینه</button><button class="btn" data-expense-void="${esc(e.id)}">ابطال</button>`
+              ? (isFinanceOwner ? `<button class="btn alt" data-expense-post="${esc(e.id)}">تأیید هزینه</button><button class="btn" data-expense-void="${esc(e.id)}">ابطال</button>` : "پیش‌نویس؛ تأیید با مدیر اصلی")
               : b.remaining !== "0"
                 ? `<div class="radin-finance-form">
                   <select data-expense-account="${esc(e.id)}">
@@ -6295,7 +8783,7 @@ async function financePageBase() {
                   <input data-expense-amount="${esc(e.id)}" inputmode="numeric" placeholder="مبلغ پرداخت">
                   <input data-expense-date="${esc(e.id)}" type="date" aria-label="تاریخ پرداخت">
                   <button class="btn" data-expense-pay="${esc(e.id)}">ثبت پرداخت</button>
-                </div><button class="btn" data-expense-void="${esc(e.id)}">ابطال</button>` : "تسویه کامل"}
+                </div>${isFinanceOwner ? `<button class="btn" data-expense-void="${esc(e.id)}">ابطال</button>` : ""}` : "تسویه کامل"}
           </td>
         </tr>`;
       }).join("")}</tbody></table></div>` + '<div class="radin-cash-pagination"><button class="btn alt" data-expense-prev ' + (pagination.hasPrevious ? "" : "disabled") + '>قبلی</button><span>صفحه ' + pagination.page + ' از ' + pagination.totalPages + ' · ' + pagination.totalCount + ' سند</span><button class="btn alt" data-expense-next ' + (pagination.hasNext ? "" : "disabled") + '>بعدی</button></div>';
@@ -6674,6 +9162,8 @@ async function financePage() {
 async function suppliersManagementPage() {
   const root = document.getElementById("main");
   if (!root) return;
+  const canManageSupplierDocs=["OWNER","WAREHOUSE"].includes(currentStaff?.role);
+  const isOwner=currentStaff?.role==="OWNER";
 
   root.innerHTML = `
     <section class="radin-suppliers">
@@ -6686,7 +9176,7 @@ async function suppliersManagementPage() {
       </div>
 
       <div class="radin-supplier-grid">
-        <section class="radin-supplier-card">
+        <section class="radin-supplier-card" ${canManageSupplierDocs?"":"hidden"}>
           <h3>ثبت تأمین‌کننده جدید</h3>
           <form id="supplierCreateForm" class="radin-supplier-form">
             <input name="name" placeholder="نام تأمین‌کننده *" required>
@@ -6701,7 +9191,7 @@ async function suppliersManagementPage() {
           </form>
         </section>
 
-        <section class="radin-supplier-card">
+        <section class="radin-supplier-card" ${canManageSupplierDocs?"":"hidden"}>
           <h3>ساخت پیش‌نویس فاکتور خرید</h3>
           <form id="supplierInvoiceForm" class="radin-supplier-form">
             <select name="supplierId" id="supplierInvoiceSupplier" required>
@@ -6768,7 +9258,7 @@ async function suppliersManagementPage() {
     <button class="btn alt" type="button" id="supplierReturnsRefresh">به‌روزرسانی</button>
   </div>
 
-  <form id="supplierReturnForm" class="radin-supplier-form">
+  <form id="supplierReturnForm" class="radin-supplier-form" ${canManageSupplierDocs?"":"hidden"}>
     <h4 id="supplierReturnFormTitle">ثبت برگشت جدید</h4>
     <label>فاکتور خرید قطعی</label>
     <select id="supplierReturnInvoice" required>
@@ -7117,9 +9607,7 @@ const statementPanel = root.querySelector("#supplierStatementPanel");
             <td>${money(inv.totalAmount)} تومان</td>
             <td>${inv.status === "POSTED" ? "قطعی‌شده" : inv.status === "VOIDED" ? "باطل‌شده" : "پیش‌نویس"}</td>
             <td>
-              <button class="btn alt" data-view-supplier-invoice="${safe(inv.id)}">مشاهده</button> <button class="btn alt" data-edit-supplier-invoice="${safe(inv.id)}">ویرایش</button> ${inv.status === "DRAFT"
-                ? `<button class="btn" data-post-invoice="${safe(inv.id)}">قطعی‌کردن و ورود کالا</button>`
-                : ""}
+              <button class="btn alt" data-view-supplier-invoice="${safe(inv.id)}">مشاهده</button> ${canManageSupplierDocs ? `<button class="btn alt" data-edit-supplier-invoice="${safe(inv.id)}">ویرایش</button> ${inv.status === "DRAFT" ? `<button class="btn" data-post-invoice="${safe(inv.id)}">قطعی‌کردن و ورود کالا</button>` : ""}` : ""}
             </td>
           </tr>`).join("")}
         </tbody>
@@ -7262,12 +9750,12 @@ invoiceList.addEventListener("click", async event => {
           <tbody>${itemRows || "<tr><td colspan='10'>بدون کالا</td></tr>"}</tbody>
         </table></div>
         <p>${safe(invoice.note || "")}</p>
-        ${invoice.status === "DRAFT"
+        ${invoice.status === "DRAFT" && canManageSupplierDocs
           ? `<div class="radin-supplier-actions">
               <button class="btn alt" data-edit-supplier-invoice="${safe(invoice.id)}">ویرایش پیش‌نویس</button>
-              <button class="btn danger" data-void-supplier-invoice="${safe(invoice.id)}">ابطال پیش‌نویس</button>
+              ${isOwner ? `<button class="btn danger" data-void-supplier-invoice="${safe(invoice.id)}">ابطال پیش‌نویس</button>` : ""}
             </div>`
-          : "<p class='radin-supplier-hint'>این فاکتور قطعی یا باطل شده و قابل ویرایش نیست.</p>"}
+          : "<p class='radin-supplier-hint'>این فاکتور فقط در سطح دسترسی مجاز قابل ویرایش است.</p>"}
       `;
 
       supplierInvoiceDetailPanel.querySelector("#supplierPrintInvoice")
@@ -7552,7 +10040,7 @@ supplierList.addEventListener("click", async event => {
             <button class="btn alt" type="button" data-supplier-statement-page="${supplierStatementPage + 1}" ${!pagination.hasNext ? "disabled" : ""}>بعدی</button>
           </div>
         </div>
-        <form id="supplierPaymentForm" class="radin-supplier-form">
+        <form id="supplierPaymentForm" class="radin-supplier-form" ${isOwner?"":"hidden"}>
           <h4>ثبت پرداخت تأمین‌کننده</h4>
           <select name="invoiceId" required>
             <option value="">انتخاب فاکتور قطعی</option>
@@ -7652,7 +10140,7 @@ async function loadSupplierPayableCheques() {
       <tbody>
       ${items.map(item => {
         let actions = "";
-        if (!item.chequeNumber || !item.chequeStatus) {
+        if (isOwner && (!item.chequeNumber || !item.chequeStatus)) {
           actions = `
             <form data-cheque-register="${safe(item.id)}" class="radin-supplier-form">
               <input name="chequeNumber" placeholder="شماره چک *" required maxlength="64">
@@ -7662,7 +10150,7 @@ async function loadSupplierPayableCheques() {
               <input name="dueDate" type="date" required>
               <button class="btn" type="submit">ثبت مشخصات</button>
             </form>`;
-        } else {
+        } else if (isOwner) {
           const next = {
             REGISTERED: ["PRESENTED", "CANCELLED"],
             PRESENTED: ["CLEARED", "BOUNCED", "CANCELLED"],
@@ -7675,6 +10163,8 @@ async function loadSupplierPayableCheques() {
               data-cheque-id="${safe(item.id)}" data-cheque-next="${status}">
               ${{PRESENTED:"ارائه به بانک",CLEARED:"ثبت وصول",BOUNCED:"ثبت برگشت",CANCELLED:"ابطال"}[status]}
             </button>`).join(" ");
+        } else {
+          actions = "<small>مشاهده فقط؛ تغییر مشخصات و وضعیت چک در اختیار مدیر اصلی است.</small>";
         }
 
         const history = (item.history || []).map(h =>
@@ -7817,9 +10307,9 @@ async function loadSupplierReturns(page = returnListPage) {
           <td>
             <button class="btn alt" data-return-view="${safe(x.id)}" type="button">جزئیات</button>
             ${x.status === "DRAFT" ? `
-              <button class="btn alt" data-return-edit="${safe(x.id)}" type="button">ویرایش</button>
-              <button class="btn" data-return-post="${safe(x.id)}" type="button">ثبت نهایی</button>
-              <button class="btn alt" data-return-void="${safe(x.id)}" type="button">ابطال</button>
+              ${canManageSupplierDocs ? `<button class="btn alt" data-return-edit="${safe(x.id)}" type="button">ویرایش</button>` : ""}
+              ${canManageSupplierDocs ? `<button class="btn" data-return-post="${safe(x.id)}" type="button">ثبت نهایی</button>` : ""}
+              ${isOwner ? `<button class="btn alt" data-return-void="${safe(x.id)}" type="button">ابطال</button>` : ""}
             ` : ""}
           </td>
         </tr>`).join("")}</tbody>
@@ -8273,7 +10763,7 @@ async function radinCodesPage() {
       <div class="radin-supplier-head">
         <div>
           <h2>مرکز شناسه و کدهای رادین</h2>
-          <p>مدیریت شناسه داخلی، بارکد و QR اختصاصی هر تنوع کالا</p>
+          <p>مدیریت شناسه داخلی و یک بارکد CODE128 برای هر تنوع کالا</p>
         </div>
         <button class="btn alt" id="radinCodesRefresh">به‌روزرسانی</button>
       </div>
@@ -8293,7 +10783,7 @@ async function radinCodesPage() {
         <h3>راهنمای کدهای رادین</h3>
         <p>شناسه RD برای شناسایی داخلی کالا استفاده می‌شود.</p>
         <p>بارکد کارخانه و SKU اصلی کالا حفظ می‌شوند و با شناسه رادین جایگزین نمی‌شوند.</p>
-        <p>QR اختصاصی هر تنوع، صفحه عمومی همان کالا را باز می‌کند.</p>
+        <p>روی کالا فقط یک بارکد داخلی CODE128 چاپ می‌شود؛ QR کالا نداریم. QR ثابت برند فقط روی اسناد فروش و رسیدها قرار می‌گیرد و به وب‌سایت رادین می‌رود.</p>
       </section>
     </section>
   `;
@@ -8436,7 +10926,6 @@ async function radinCodesPage() {
             <th>بارکد رادین</th>
             <th>بارکد کارخانه</th>
             <th>موجودی</th>
-            <th>QR</th>
             <th>عملیات</th>
           </tr>
         </thead>
@@ -8449,15 +10938,10 @@ async function radinCodesPage() {
               <td dir="ltr">${safe(item.factoryBarcode || item.factorySku || "—")}</td>
               <td>${Number(item.stockQuantity || 0).toLocaleString("fa-IR")}</td>
               <td>
-                ${item.qrUrl
-                  ? `<a href="${safe(item.qrUrl)}" target="_blank" rel="noopener">مشاهده صفحه QR</a>`
-                  : "تولید نشده"}
-              </td>
-              <td>
                 <button class="btn alt" data-show-units="${safe(item.variantId)}">دستگاه‌ها</button>
-                ${item.radinCode && item.radinBarcode && item.qrToken
+                ${item.radinCode && item.radinBarcode
                   ? `<button class="btn alt" data-copy-code="${safe(item.radinCode)}">کپی شناسه</button>`
-                  : `<button class="btn" data-generate-code="${safe(item.variantId)}">تولید کدها</button>`}
+                  : `<button class="btn" data-generate-code="${safe(item.variantId)}">تولید شناسه و بارکد</button>`}
               </td>
             </tr>
           `).join("")}
@@ -8495,7 +10979,7 @@ async function radinCodesPage() {
     }
 
     if (!generate) return;
-    if (!confirm("برای این تنوع کالا شناسه، بارکد و QR اختصاصی ساخته شود؟")) return;
+    if (!confirm("برای این تنوع کالا شناسه داخلی و بارکد CODE128 ساخته شود؟")) return;
 
     generate.disabled = true;
     try {
@@ -8503,7 +10987,7 @@ async function radinCodesPage() {
         method: "POST",
         body: JSON.stringify({})
       });
-      alert("کدهای اختصاصی رادین ساخته شدند.");
+      alert("شناسه داخلی و بارکد رادین ساخته شدند.");
       await load(search.value.trim(),radinCodesPage);
     } catch (error) {
       alert(error.message || "ساخت کدها انجام نشد.");
@@ -8539,7 +11023,7 @@ async function radinLabelDesignerPage() {
       <div class="radin-supplier-head">
         <div>
           <h2>طراحی و چاپ لیبل رادین</h2>
-          <p>ساخت لیبل اختصاصی با بارکد و QR برای کالاهای فروشگاه</p>
+          <p>ساخت لیبل اختصاصی با یک بارکد داخلی CODE128 برای هر تنوع کالا</p>
         </div>
         <button class="btn alt" id="labelRefresh">به‌روزرسانی کالاها</button>
       </div>
@@ -8640,7 +11124,7 @@ async function radinLabelDesignerPage() {
                 </td>
                 <td>${safe(p.productName)}<br><small>${safe(p.variantName)}</small></td>
                 <td dir="ltr">${safe(p.radinCode || "بدون شناسه")}</td>
-                <td>${p.radinCode && p.qrToken && p.radinBarcode
+                <td>${p.radinCode && p.radinBarcode
                   ? "کدگذاری شده" : "نیازمند تولید کد"}</td>
                 <td>${Number(p.stockQuantity || 0).toLocaleString("fa-IR")}</td>
               </tr>
@@ -8694,18 +11178,14 @@ async function radinLabelDesignerPage() {
       return;
     }
 
-    status.textContent = "در حال آماده‌سازی بارکد و QR...";
+    status.textContent = "در حال آماده‌سازی بارکد داخلی...";
 
     try {
       await loadLibrary(
         "https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"
       );
-      await loadLibrary(
-        "https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"
-      );
-
-      if (typeof JsBarcode !== "function" || typeof QRCode !== "function") {
-        throw new Error("کتابخانه بارکد یا QR در دسترس نیست.");
+      if (typeof JsBarcode !== "function") {
+        throw new Error("کتابخانه بارکد در دسترس نیست.");
       }
 
       const chosen = products.filter(p => selected.has(p.variantId));
@@ -8726,14 +11206,11 @@ async function radinLabelDesignerPage() {
           <div class="radin-label-variant">${safe(p.variantName)}</div>
           <div class="radin-label-code" dir="ltr">${safe(p.radinCode)}</div>
           <svg class="radin-barcode"></svg>
-          <div class="radin-label-qr-row">
-            <div class="radin-qr"></div>
-            <div class="radin-label-details">
+          <div class="radin-label-details">
               ${priceMode === "yes"
                 ? `<strong>${Number(p.retailPrice || 0).toLocaleString("fa-IR")} تومان</strong>`
                 : ""}
               <small>موجودی: ${Number(p.stockQuantity || 0).toLocaleString("fa-IR")}</small>
-            </div>
           </div>
         </article>
       `).join("");
@@ -8741,8 +11218,6 @@ async function radinLabelDesignerPage() {
       chosen.forEach((p, index) => {
         const label = sheet.querySelector(`[data-label-index="${index}"]`);
         const barcode = label.querySelector(".radin-barcode");
-        const qr = label.querySelector(".radin-qr");
-
         JsBarcode(barcode, p.radinBarcode, {
           format: "CODE128",
           lineColor: "#111111",
@@ -8753,17 +11228,6 @@ async function radinLabelDesignerPage() {
           margin: 2
         });
 
-        const qrUrl = p.qrUrl ||
-          ("https://radin-store.onrender.com/public/radin/" + p.qrToken);
-
-        new QRCode(qr, {
-          text: qrUrl,
-          width: 64,
-          height: 64,
-          colorDark: "#111111",
-          colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.M
-        });
       });
 
       status.textContent = chosen.length.toLocaleString("fa-IR") +
@@ -8779,7 +11243,7 @@ async function radinLabelDesignerPage() {
 
     const missing = products.filter(p =>
       selected.has(p.variantId) &&
-      (!p.radinCode || !p.radinBarcode || !p.qrToken)
+      (!p.radinCode || !p.radinBarcode)
     );
 
     if (!missing.length) {
@@ -8787,7 +11251,7 @@ async function radinLabelDesignerPage() {
     }
 
     if (!confirm("برای " + missing.length +
-      " تنوع کالا شناسه، بارکد و QR تولید شود؟")) return;
+      " تنوع کالا شناسه داخلی و بارکد CODE128 تولید شود؟")) return;
 
     let done = 0;
     for (const p of missing) {
@@ -8876,7 +11340,7 @@ async function radinScannerPage() {
         <video id="radinScannerVideo" playsinline muted></video>
         <p id="radinScannerStatus">دوربین را فعال کن یا کد را دستی وارد کن.</p>
         <div class="radin-scanner-manual">
-          <input id="radinManualCode" placeholder="شناسه RD، بارکد یا QR">
+          <input id="radinManualCode" placeholder="شناسه RD یا بارکد داخلی / کارخانه">
           <button class="btn alt" id="radinManualSearch">جست‌وجو</button>
         </div>
         <div id="radinScannerResult"></div>
@@ -8909,24 +11373,13 @@ async function radinScannerPage() {
       "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
     }[ch]));
 
-  const brandUrl = "https://radin-store.onrender.com/public/radin-brand";
+  const brandUrl = "https://radin-store.pages.dev/";
   let stream = null;
   let detector = null;
   let scanning = false;
   let frame = null;
   let lastValue = "";
   let lastTime = 0;
-
-  async function loadQR() {
-    if (typeof QRCode === "function") return;
-    await new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js";
-      script.onload = resolve;
-      script.onerror = () => reject(new Error("کتابخانه QR بارگذاری نشد."));
-      document.head.appendChild(script);
-    });
-  }
 
   function stopCamera() {
     scanning = false;
@@ -9003,7 +11456,7 @@ async function radinScannerPage() {
     }
     try {
       const supported = await BarcodeDetector.getSupportedFormats();
-      const formats = ["qr_code","code_128","ean_13","ean_8","code_39","itf"]
+      const formats = ["code_128","ean_13","ean_8","code_39","itf"]
         .filter(format => supported.includes(format));
       detector = new BarcodeDetector({formats});
       stream = await navigator.mediaDevices.getUserMedia({
@@ -9033,19 +11486,20 @@ async function radinScannerPage() {
   });
 
   try {
-    await loadQR();
-    new QRCode(brandQr, {
-      text: brandUrl, width:220, height:220,
-      correctLevel:QRCode.CorrectLevel.H
-    });
+    const dataUrl = await radinBrandQrDataUrl();
+    const image = document.createElement("img");
+    image.alt = "QR ثابت ورود به وب‌سایت رادین";
+    image.width = 220;
+    image.height = 220;
+    image.src = dataUrl;
+    brandQr.replaceChildren(image);
   } catch (error) {
     brandQr.textContent = error.message || "ساخت QR ناموفق بود.";
   }
 
   function qrImage() {
-    const canvas = brandQr.querySelector("canvas");
-    const img = brandQr.querySelector("img");
-    return canvas?.toDataURL("image/png") || img?.src || "";
+    const image = brandQr.querySelector("img");
+    return image?.src || "";
   }
 
   $("#radinBrandQrDownload").addEventListener("click", () => {
@@ -9053,7 +11507,7 @@ async function radinScannerPage() {
     if (!url) return alert("QR آماده نیست.");
     const link = document.createElement("a");
     link.href = url;
-    link.download = "radin-brand-qr.png";
+    link.download = "radin-brand-qr.gif";
     link.click();
   });
 
@@ -9715,10 +12169,13 @@ async function posPage() {
   let lastInvoice = null;
   let posPendingRequest = null;
 
-  function printPosInvoice(invoice) {
+  async function printPosInvoice(invoice) {
     if (!invoice) return;
     const w = window.open("", "_blank");
     if (!w) return alert("مرورگر اجازه بازشدن پنجره چاپ را نداد.");
+    let brandQr;
+    try { brandQr = await radinBrandQrDataUrl(); }
+    catch (error) { w.close(); return alert(error.message || "ساخت QR رسمی رادین ناموفق بود."); }
 
     const safe = v => escapeHtml(String(v ?? "—"));
     const dateText = v => v ? new Date(v).toLocaleString("fa-IR") : "—";
@@ -9776,6 +12233,9 @@ async function posPage() {
       .cheque,.note{margin-top:15px;padding:13px;border-radius:8px;background:#faf6f0}
       .cheque{border:1px dashed #d7a477}.note{text-align:center;border-right:4px solid #e87524}
       .note p{font-size:12px;margin:5px}.note strong{font-size:16px}
+      .identity{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:14px;margin-top:22px;padding:14px;border:1px solid #e8d9c8;border-radius:10px;text-align:center}
+      .seal svg{width:104px;height:104px}.seal small,.signature small,.brand-qr small{display:block;color:#887b70;font-size:10px}
+      .sign-line{display:block;height:42px;border-bottom:1px solid #555;margin:8px}.brand-qr img{width:88px;height:88px}.identity-note{font-size:10px;color:#887b70;text-align:center;margin-top:7px}
       footer{text-align:center;margin-top:18px;color:#806d5d;font-size:12px}
       footer b{color:#e87524;font-size:15px}
       @media print{body{padding:0}.sheet{border-radius:0}}
@@ -9799,6 +12259,12 @@ async function posPage() {
       <p>در باشگاه مشتریان رادین، خریدهای شما بی‌تأثیر نمی‌مانند.
       با ادامه خرید، تخفیف‌های وفاداری برایتان فعال می‌شود.</p>
       <p>شاید خرید بعدی شما، شروع یک مزیت ویژه باشد!</p></section>
+      <section class="identity">
+        <div class="seal"><svg viewBox="0 0 160 160" role="img" aria-label="مهر اختصاصی رادین"><circle cx="80" cy="80" r="70" fill="none" stroke="#a85b2b" stroke-width="3"/><circle cx="80" cy="80" r="61" fill="none" stroke="#a85b2b" stroke-width="1.5" stroke-dasharray="3 3"/><text x="80" y="69" text-anchor="middle" font-size="27" font-weight="bold" fill="#a85b2b">رادین</text><path d="M42 82H118" stroke="#a85b2b" stroke-width="1.5"/><text x="80" y="101" text-anchor="middle" font-size="10" fill="#a85b2b">انتخاب هوشمندانه</text><text x="80" y="115" text-anchor="middle" font-size="10" fill="#a85b2b">خرید مطمئن</text></svg><small>مهر اختصاصی فروشگاه</small></div>
+        <div class="signature"><b>امضای مسئول مجاز فروش</b><span class="sign-line"></span><small>محل تأیید صادرکننده فاکتور</small></div>
+        <div class="brand-qr"><img src="${brandQr}" alt="QR وب‌سایت رسمی رادین"><small>وب‌سایت رسمی رادین</small></div>
+      </section>
+      <div class="identity-note">QR این سند فقط به وب‌سایت رادین هدایت می‌شود؛ مهر گرافیکی به‌تنهایی امضای الکترونیکی معتبر قانونی محسوب نمی‌شود.</div>
       <footer><b>رادین؛ انتخاب هوشمندانه، خرید مطمئن</b>
       <div>ممنون که ما را برای خریدتان انتخاب کردید.</div></footer>
       </div><script>window.onload=()=>window.print();<\/script></body></html>`);
@@ -9961,7 +12427,7 @@ async function posPage() {
       message.innerHTML = "فاکتور " + escapeHtml(result.orderNumber) +
         " ثبت شد. مبلغ: " + moneyText(result.totalAmount) +
         ' <button type="button" class="btn" id="posPrintLast">چاپ فاکتور / ذخیره PDF</button>';
-      document.getElementById("posPrintLast").onclick = () => printPosInvoice(lastInvoice);
+      document.getElementById("posPrintLast").onclick = () => void printPosInvoice(lastInvoice);
     } catch (_) {
       message.textContent = "فروش ثبت شد؛ برای چاپ، شماره فاکتور را در بخش بازیابی جست‌وجو کن.";
     }
@@ -10008,10 +12474,10 @@ async function chartOfAccountsPage() {
           <h2>کدینگ حسابداری رادین</h2>
           <p>مدیریت حساب‌های اصلی و زیرحساب‌های دفتر کل</p>
         </div>
-        <button type="button" class="btn alt" id="chartReload">به‌روزرسانی</button><button type="button" class="btn alt" id="chartTrialBtn">تراز آزمایشی</button>
+        <button type="button" class="btn alt" id="chartReload">به‌روزرسانی</button><button type="button" class="btn alt" id="chartTrialBtn" ${currentStaff?.role==="OWNER"?"":"hidden"}>تراز آزمایشی</button>
       </div>
 
-      <form id="chartCreateForm" class="finance-report-filters">
+      <form id="chartCreateForm" class="finance-report-filters" ${currentStaff?.role==="OWNER"?"":"hidden"}>
         <label>کد حساب<input id="chartCode" inputmode="numeric" maxlength="12" required placeholder="مثلاً 1011"></label>
         <label>نام حساب<input id="chartName" maxlength="120" required placeholder="نام حساب"></label>
         <label>نوع حساب
@@ -10107,7 +12573,7 @@ async function chartOfAccountsPage() {
         <td>${a.isActive ? "فعال" : "غیرفعال"}</td>
         <td>${quantity(a._count?.children || 0)}</td>
         <td>${quantity(a._count?.journalLines || 0)}</td>
-        <td><button type="button" class="btn alt chartEdit" data-id="${esc(a.id)}">ویرایش نام</button></td>
+        <td>${currentStaff?.role==="OWNER" ? `<button type="button" class="btn alt chartEdit" data-id="${esc(a.id)}">ویرایش نام</button>` : '<small class="muted">فقط مشاهده</small>'}</td>
       </tr>
     `).join("") : '<tr><td colspan="9">حسابی پیدا نشد.</td></tr>';
 
@@ -10375,13 +12841,232 @@ function clubAdminPaginationMarkup(meta) {
   </div>`;
 }
 
+async function weeklyAppreciationPage() {
+  const main = document.getElementById("main");
+  const escWeekly = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[char]));
+  main.innerHTML = `
+    <section class="panel">
+      <h2>قدردانی هفتگی همراهان رادین</h2>
+      <p class="muted">این بخش برای معرفی مشارکت‌های ارزشمند است. فقط پیام‌هایی نمایش داده می‌شوند که صاحب پیام درخواست انتشار عمومی داده و مدیریت نیز آن را تأیید کرده باشد. نام کامل یا شماره تماس مشتری در این صفحه نمایش داده نمی‌شود.</p>
+      <div class="toolbar">
+        <button class="btn alt" id="waReload">به‌روزرسانی نامزدهای مجاز</button>
+        <span class="muted" id="waCount">در حال دریافت...</span>
+      </div>
+      <div id="waCandidates">در حال دریافت پیام‌های واجد شرایط...</div>
+    </section>
+    <section class="panel">
+      <h3>ساخت معرفی هفته</h3>
+      <p class="muted">نام نمایشی را فقط با رضایت روشن همان عضو وارد کن. پاسخ‌های ارزشمند در این نسخه دستی ثبت می‌شوند، چون منبع نظرات هنوز رضایت انتشار نام را جداگانه ثبت نمی‌کند. هدیه را فقط پس از بررسی موجودی واقعی و بودجه ثبت کن. انتشار عمومی پیش‌فرض خاموش است.</p>
+      <form id="waForm">
+        <label>دسته قدردانی</label>
+        <select id="waCategory">
+          <option value="BEST_SUGGESTION">پیشنهاد برتر هفته</option>
+          <option value="HELPFUL_PARTICIPATION">مشارکت مفید هفته</option>
+          <option value="BEST_ANSWER">پاسخ ارزشمند هفته</option>
+        </select>
+        <label>نام نمایشی مورد تأیید عضو</label>
+        <input id="waDisplayName" maxlength="60" required placeholder="نام یا شناسه‌ای که خود عضو تأیید کرده">
+        <label>شرح کوتاه مشارکت</label>
+        <textarea id="waContribution" rows="3" maxlength="700" required placeholder="بدون اطلاعات خصوصی یا شماره تماس"></textarea>
+        <label>هدیه یا قدردانی واقعی (اختیاری)</label>
+        <input id="waGift" maxlength="160" placeholder="فقط هدیه‌ای که موجودی و بودجه‌اش تأیید شده">
+        <label>متن معرفی نهایی</label>
+        <textarea id="waBody" rows="5" minlength="10" maxlength="12000" required></textarea>
+        <div class="toolbar">
+          <label><input id="waConsent" type="checkbox" required> رضایت انتشار همین نام نمایشی و مشارکت را از عضو گرفته‌ام.</label>
+          <label><input id="waGiftConfirmed" type="checkbox"> موجودی و بودجه هدیه را بررسی و تأیید کرده‌ام (در صورت ثبت هدیه).</label>
+          <label><input id="waFeatured" type="checkbox"> نمایش به‌عنوان مطلب ویژه</label>
+        </div>
+        <label>وضعیت انتشار</label>
+        <select id="waStatus"><option value="DRAFT">پیش‌نویس (پیشنهادی)</option><option value="PUBLISHED">انتشار عمومی</option></select>
+        <div class="toolbar">
+          <button class="btn" type="submit">ذخیره معرفی هفته</button>
+          <button class="btn alt" type="button" id="waReset">پاک‌کردن فرم</button>
+        </div>
+        <p id="waMessage" class="muted" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="panel">
+      <h3>معرفی‌های هفتگی قبلی</h3>
+      <div id="waPublished">در حال دریافت...</div>
+    </section>`;
+  const el = id => document.getElementById(id);
+  const categoryLabel = value => ({ BEST_SUGGESTION:"پیشنهاد برتر هفته", HELPFUL_PARTICIPATION:"مشارکت مفید هفته", BEST_ANSWER:"پاسخ ارزشمند هفته" }[value] || "منتخب هفته");
+  const makeBody = () => {
+    const name = el("waDisplayName").value.trim();
+    const contribution = el("waContribution").value.trim();
+    const gift = el("waGift").value.trim();
+    return `🌟 ${categoryLabel(el("waCategory").value)}\n\nاز همراهی ${name} عزیز سپاسگزاریم.\n\n${contribution}${gift ? `\n\n🎁 قدردانی رادین: ${gift}` : ""}\n\n«انتخاب هوشمندانه، خرید مطمئن»`;
+  };
+  let candidatePage = 1;
+  const candidatePageSize = 50;
+  let currentCandidates = [];
+  const loadCandidates = async () => {
+    el("waCandidates").textContent = "در حال دریافت...";
+    try {
+      const result = await api(`/admin/club/feedback?feedbackPage=${candidatePage}&feedbackPageSize=${candidatePageSize}`);
+      const items = (result.items || []).filter(item =>
+        item.wantsPublic === true && item.publicApproved === true &&
+        item.status === "ANSWERED" && ["SUGGESTION","IDEA"].includes(item.category)
+      );
+      currentCandidates = items;
+      const pagination = result.pagination || {};
+      const pageNav = Number(pagination.totalPages) > 1 ? `
+        <div class="toolbar" style="justify-content:space-between;align-items:center">
+          <span class="muted">صفحه ${pagination.page || candidatePage} از ${pagination.totalPages}</span>
+          <span>
+            <button class="btn alt" type="button" data-wa-page="prev" ${!pagination.hasPrevious ? "disabled" : ""}>قبلی</button>
+            <button class="btn alt" type="button" data-wa-page="next" ${!pagination.hasNext ? "disabled" : ""}>بعدی</button>
+          </span>
+        </div>` : "";
+      el("waCount").textContent = `در این صفحه ${items.length} پیام دارای رضایت و تأیید انتشار`;
+      el("waCandidates").innerHTML = (items.length ? items.map(item => `
+        <article class="card" style="margin:10px 0;padding:14px">
+          <strong>${escWeekly(item.title)}</strong>
+          <p class="muted">${item.category === "SUGGESTION" ? "پیشنهاد" : "ایده"} · پاسخ‌داده‌شده و مجاز برای انتشار</p>
+          <p>${escWeekly(String(item.body || "").slice(0,360))}</p>
+          <button class="btn alt" type="button" data-wa-select="${escWeekly(item.id)}">استفاده به‌عنوان نامزد</button>
+        </article>`).join("") : "<p class='muted'>در این صفحه پیام واجد شرایطی نیست. برای بررسی صفحه‌های دیگر از دکمه‌های صفحه‌بندی استفاده کن.</p>") + pageNav;
+    } catch (error) {
+      el("waCandidates").textContent = error.message || "دریافت نامزدها انجام نشد.";
+      el("waCount").textContent = "خطا در دریافت";
+    }
+  };
+  let previousPage = 1;
+  const previousPageSize = 50;
+  const loadPrevious = async () => {
+    try {
+      const result = await api(`/admin/club/content?contentPage=${previousPage}&contentPageSize=${previousPageSize}`);
+      const items = (result.items || []).filter(item => item.type === "WEEKLY_SPOTLIGHT");
+      const pagination = result.pagination || {};
+      const pageNav = Number(pagination.totalPages) > 1 ? `
+        <div class="toolbar" style="justify-content:space-between;align-items:center">
+          <span class="muted">صفحه ${pagination.page || previousPage} از ${pagination.totalPages}</span>
+          <span>
+            <button class="btn alt" type="button" data-wa-history-page="prev" ${!pagination.hasPrevious ? "disabled" : ""}>قبلی</button>
+            <button class="btn alt" type="button" data-wa-history-page="next" ${!pagination.hasNext ? "disabled" : ""}>بعدی</button>
+          </span>
+        </div>` : "";
+      el("waPublished").innerHTML = (items.length ? items.map(item => `
+        <article class="card" style="margin:8px 0;padding:12px">
+          <strong>${escWeekly(item.title)}</strong>
+          <p class="muted">${item.status === "PUBLISHED" ? "منتشرشده" : item.status === "ARCHIVED" ? "آرشیو" : "پیش‌نویس"} · ${item.publishedAt ? new Date(item.publishedAt).toLocaleDateString("fa-IR") : "هنوز منتشر نشده"}</p>
+          <p>${escWeekly(item.summary || "")}</p>
+          <button class="btn alt" type="button" data-wa-audit="${escWeekly(item.id)}">مشاهده سوابق تأیید</button>
+          <div class="muted" data-wa-audit-host="${escWeekly(item.id)}" hidden></div>
+        </article>`).join("") : "<p class='muted'>در این صفحه معرفی هفتگی وجود ندارد.</p>") + pageNav;
+    } catch (error) { el("waPublished").textContent = error.message || "دریافت سوابق انجام نشد."; }
+  };
+  el("waPublished").addEventListener("click", async event => {
+    const pageButton = event.target.closest("[data-wa-history-page]");
+    if (pageButton && !pageButton.disabled) {
+      previousPage = Math.max(1, previousPage + (pageButton.dataset.waHistoryPage === "next" ? 1 : -1));
+      loadPrevious();
+      return;
+    }
+    const button = event.target.closest("[data-wa-audit]");
+    if (!button) return;
+    const contentId = button.dataset.waAudit;
+    const host = el("waPublished").querySelector(`[data-wa-audit-host="${contentId}"]`);
+    if (!host) return;
+    host.hidden = false;
+    host.textContent = "در حال دریافت سوابق تأیید...";
+    button.disabled = true;
+    try {
+      const result = await api(`/admin/club/content/${encodeURIComponent(contentId)}/audit`);
+      const actionLabels = { CREATED: "ایجاد معرفی", UPDATED: "ویرایش معرفی", PUBLISHED: "انتشار عمومی", ARCHIVED: "آرشیو معرفی" };
+      const items = result.items || [];
+      host.innerHTML = items.length ? items.map(entry => `
+        <div class="notice" style="margin-top:8px;padding:10px">
+          <strong>${escWeekly(actionLabels[entry.action] || entry.action)}</strong>
+          <p class="muted">${escWeekly(entry.staff?.fullName || "مدیر")} · ${entry.createdAt ? new Date(entry.createdAt).toLocaleString("fa-IR") : "زمان نامشخص"}</p>
+          <p class="muted">رضایت انتشار: ${entry.consentConfirmed ? "تأیید شد" : "تأیید نشده"} · تأیید هدیه: ${entry.giftConfirmed ? "تأیید شد" : "تأیید نشده"}</p>
+          ${entry.giftDescription ? `<p>هدیه ثبت‌شده: ${escWeekly(entry.giftDescription)}</p>` : ""}
+        </div>`).join("") : "<p class='muted'>هنوز سابقه تأییدی ثبت نشده است.</p>";
+    } catch (error) {
+      host.textContent = error.message || "دریافت سوابق تأیید انجام نشد.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+  el("waCandidates").addEventListener("click", event => {
+    const pageButton = event.target.closest("[data-wa-page]");
+    if (pageButton && !pageButton.disabled) {
+      candidatePage = Math.max(1, candidatePage + (pageButton.dataset.waPage === "next" ? 1 : -1));
+      loadCandidates();
+      return;
+    }
+    const selectButton = event.target.closest("[data-wa-select]");
+    if (!selectButton) return;
+    const item = currentCandidates.find(candidate => candidate.id === selectButton.dataset.waSelect);
+    if (!item) return;
+    el("waContribution").value = "";
+    el("waMessage").textContent = "نامزد انتخاب شد. متن خام پیام کپی نمی‌شود؛ خلاصه‌ای عمومی و بدون اطلاعات خصوصی بنویس و نام نمایشی را فقط با رضایت عضو وارد کن.";
+    if (el("waDisplayName").value.trim()) el("waBody").value = makeBody();
+  });
+  ["waDisplayName","waContribution","waGift","waCategory"].forEach(id => {
+    el(id).addEventListener("input", () => { if (el("waDisplayName").value.trim() && el("waContribution").value.trim()) el("waBody").value = makeBody(); });
+    el(id).addEventListener("change", () => { if (el("waDisplayName").value.trim() && el("waContribution").value.trim()) el("waBody").value = makeBody(); });
+  });
+  el("waForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const message = el("waMessage");
+    const gift = el("waGift").value.trim();
+    if (gift && !el("waGiftConfirmed").checked) {
+      message.textContent = "برای ثبت هدیه، ابتدا موجودی واقعی و بودجه آن را تأیید کن.";
+      return;
+    }
+    if (!el("waConsent").checked) {
+      message.textContent = "بدون تأیید رضایت عضو، امکان ثبت معرفی وجود ندارد.";
+      return;
+    }
+    try {
+      const name = el("waDisplayName").value.trim();
+      const contribution = el("waContribution").value.trim();
+      const body = el("waBody").value.trim() || makeBody();
+      const category = el("waCategory").value;
+      const result = await api("/admin/club/content", {
+        method: "POST",
+        body: JSON.stringify({
+          title: `${categoryLabel(category)} — ${name}`,
+          summary: contribution.slice(0,500),
+          body,
+          type: "WEEKLY_SPOTLIGHT",
+          status: el("waStatus").value,
+          audience: "ALL",
+          featured: el("waFeatured").checked,
+          consentConfirmed: el("waConsent").checked,
+          giftDescription: gift || null,
+          giftConfirmed: !gift || el("waGiftConfirmed").checked,
+          sourceName: "باشگاه مشتریان رادین",
+          sourceUrl: null,
+          imageUrl: null,
+          scheduledAt: null,
+          expiresAt: null
+        })
+      });
+      message.textContent = result.message || "معرفی هفته ذخیره شد.";
+      el("waForm").reset();
+      await loadPrevious();
+    } catch (error) {
+      message.textContent = error.message || "ذخیره معرفی هفته انجام نشد.";
+    }
+  });
+  el("waReset").onclick = () => { el("waForm").reset(); el("waMessage").textContent = ""; };
+  el("waReload").onclick = loadCandidates;
+  await Promise.all([loadCandidates(), loadPrevious()]);
+}
+
+
 async function clubContentPage() {
   const main = document.getElementById("main");
   let editingId = null;
   let page = 1;
   const pageSize = 25;
   const types = {
-    NEWS:"خبر فناوری", ARTICLE:"مقاله", GUIDE:"راهنمای خرید", WEEKLY_SPOTLIGHT:"قهرمانان و منتخب‌های هفته",
+    NEWS:"خبر فناوری", ARTICLE:"مقاله", GUIDE:"راهنمای خرید", ADVERTISEMENT:"تبلیغات", WEEKLY_SPOTLIGHT:"قهرمانان و منتخب‌های هفته",
     TIP:"نکته کاربردی", GADGET:"معرفی گجت", OFFER:"پیشنهاد ویژه",
     AUTO_NEWS:"خبر فناوری خودکار", AUTO_GADGET:"معرفی محصول خودکار", AUTO_TIP:"نکته روزانه خودکار"
   };
@@ -10412,6 +13097,11 @@ async function clubContentPage() {
         <label>زمان انتشار (برای زمان‌بندی)</label><input id="ccSchedule" type="datetime-local">
         <label>تاریخ پایان نمایش (اختیاری)</label><input id="ccExpires" type="datetime-local">
         <label><input id="ccFeatured" type="checkbox"> نمایش به‌عنوان مطلب ویژه</label>
+        <div id="ccWeeklyConsentWrap" class="notice" hidden>
+          <label><input id="ccWeeklyConsent" type="checkbox"> رضایت روشن عضو برای انتشار همین نام نمایشی و مشارکت را تأیید می‌کنم.</label>
+          <label><input id="ccWeeklyGiftConfirmed" type="checkbox"> اگر در متن هدیه‌ای ذکر شده، موجودی واقعی و بودجه آن را بررسی و تأیید کرده‌ام.</label>
+          <small>برای ثبت یا انتشار قهرمان هفته، تأیید رضایت الزامی است. درج هدیه نیز به تأیید موجودی و بودجه نیاز دارد. اطلاعات خصوصی را در متن عمومی وارد نکن.</small>
+        </div>
         <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
           <button class="btn" type="submit" id="ccSave">ذخیره محتوا</button>
           <button class="btn alt" type="button" id="ccCancel" hidden>لغو ویرایش</button>
@@ -10444,14 +13134,27 @@ async function clubContentPage() {
     audience:el("ccAudience").value, status:el("ccStatus").value,
     scheduledAt:el("ccSchedule").value ? new Date(el("ccSchedule").value).toISOString() : null,
     expiresAt:el("ccExpires").value ? new Date(el("ccExpires").value).toISOString() : null,
-    featured:el("ccFeatured").checked
+    featured:el("ccFeatured").checked,
+    ...(el("ccType").value === "WEEKLY_SPOTLIGHT" ? {
+      consentConfirmed: el("ccWeeklyConsent").checked,
+      giftConfirmed: el("ccWeeklyGiftConfirmed").checked
+    } : {})
   });
   const reset = () => {
     editingId = null;
     [...el("ccType").options].filter(option => option.dataset.generatedType === "true").forEach(option => option.remove());
     el("clubContentForm").reset();
+    el("ccWeeklyConsentWrap").hidden = el("ccType").value !== "WEEKLY_SPOTLIGHT";
+    el("ccWeeklyConsent").checked = false;
+    el("ccWeeklyGiftConfirmed").checked = false;
     el("ccCancel").hidden = true; el("ccSave").textContent = "ذخیره محتوا";
   };
+  const syncWeeklyConsent = () => {
+    const isWeekly = el("ccType").value === "WEEKLY_SPOTLIGHT";
+    el("ccWeeklyConsentWrap").hidden = !isWeekly;
+    if (!isWeekly) el("ccWeeklyConsent").checked = false;
+  };
+  el("ccType").addEventListener("change", syncWeeklyConsent);
   const load = async () => {
     try {
       const result = await api("/admin/club/content?contentPage=" + page + "&contentPageSize=" + pageSize);
@@ -10481,6 +13184,8 @@ async function clubContentPage() {
             el("ccType").appendChild(option);
           }
           el("ccType").value = item.type;
+          syncWeeklyConsent();
+          el("ccWeeklyConsent").checked = false;
           el("ccSummary").value = item.summary || "";
           el("ccBody").value = item.body;
           el("ccImage").value = item.imageUrl || "";
@@ -10543,14 +13248,14 @@ async function clubPointsPage() {
       <p id="cpMessage" class="muted"></p>
     </section>
     <section class="panel">
-      <h3>تعریف فعالیت و امتیاز</h3><p class="muted">برای ساخت ماموریت قابل مشاهده برای اعضا، شناسه را با MISSION_ شروع کن، گزینه «نیازمند تأیید مدیریت» را روشن بگذار و حد روزانه یا سقف هر عضو تعیین کن. امتیاز فقط پس از تأیید ثبت می‌شود.</p>
+      <h3>تعریف فعالیت و امتیاز</h3><p class="muted">برای ماموریت روزانه از شناسه MISSION_ و برای ماموریت هفتگی از MISSION_WEEKLY_ شروع کن. در ماموریت هفتگی، «حداکثر دفعات هر عضو» سقف هر هفته است؛ حد روزانه هم می‌تواند هم‌زمان فعال باشد. گزینه «نیازمند تأیید مدیریت» را روشن بگذار؛ امتیاز فقط پس از تأیید ثبت می‌شود.</p>
       <form id="cpRuleForm">
-        <label>شناسه انگلیسی و یکتا</label><input id="cpKey" required maxlength="60" placeholder="DAILY_QUIZ">
+        <label>شناسه انگلیسی و یکتا</label><input id="cpKey" required maxlength="60" placeholder="MISSION_WEEKLY_IDEA">
         <label>عنوان فعالیت</label><input id="cpTitle" required maxlength="120">
         <label>توضیحات</label><textarea id="cpDesc" maxlength="500"></textarea>
         <label>امتیاز</label><input id="cpPoints" type="number" min="0" max="1000000" value="0" required>
         <label>حداکثر دفعات روزانه (اختیاری)</label><input id="cpDaily" type="number" min="1">
-        <label>حداکثر دفعات هر عضو (اختیاری)</label><input id="cpMax" type="number" min="1">
+        <label>حداکثر دفعات هر عضو (برای MISSION_WEEKLY_ سقف هفتگی)</label><input id="cpMax" type="number" min="1">
         <label><input id="cpEnabled" type="checkbox"> فعال باشد</label>
         <label><input id="cpApproval" type="checkbox" checked> نیازمند تأیید مدیریت باشد</label>
         <button class="btn" type="submit">ثبت قانون</button>
@@ -11251,6 +13956,20 @@ async function clubAutomationPage() {
         <label><input type="checkbox" name="contentEnabled" ${x.contentEnabled ? "checked" : ""}> انتشار و آرشیو محتوا</label><br>
         <label><input type="checkbox" name="pollsEnabled" ${x.pollsEnabled ? "checked" : ""}> زمان‌بندی نظرسنجی‌ها</label><br>
         <label><input type="checkbox" name="contestsEnabled" ${x.contestsEnabled ? "checked" : ""}> زمان‌بندی مسابقه‌ها</label><br>
+        <hr><h3>نبض تازه رادین · پخش خودکار شبانه‌روزی</h3>
+        <label><input type="checkbox" name="livePulseEnabled" ${x.livePulseEnabled !== false ? "checked" : ""}> فعال‌بودن نبض تازه</label>
+        <label>مدت نمایش هر کارت (ثانیه)
+          <input type="number" name="livePulseIntervalSeconds" min="10" max="30" value="${Math.max(10, Math.min(30, Number(x.livePulseIntervalSeconds) || 10))}">
+        </label>
+        <div class="grid">
+          <label>سهمیه خبر در ۲۴ ساعت<input type="number" name="livePulseNewsPerDay" min="0" max="100" value="${x.livePulseNewsPerDay ?? 12}"></label>
+          <label>سهمیه تبلیغ در ۲۴ ساعت<input type="number" name="livePulseAdsPerDay" min="0" max="100" value="${x.livePulseAdsPerDay ?? 8}"></label>
+          <label>سهمیه تخفیف در ۲۴ ساعت<input type="number" name="livePulseDiscountsPerDay" min="0" max="100" value="${x.livePulseDiscountsPerDay ?? 8}"></label>
+          <label>سهمیه محصول در ۲۴ ساعت<input type="number" name="livePulseProductsPerDay" min="0" max="100" value="${x.livePulseProductsPerDay ?? 12}"></label>
+          <label>سهمیه سبد ترکیبی در ۲۴ ساعت<input type="number" name="livePulseBasketsPerDay" min="0" max="100" value="${x.livePulseBasketsPerDay ?? 8}"></label>
+          <label>سهمیه مطالب باشگاه در ۲۴ ساعت<input type="number" name="livePulseClubPerDay" min="0" max="100" value="${x.livePulseClubPerDay ?? 8}"></label>
+        </div>
+        <p class="muted">انتخاب و ترتیب محتوا خودکار است؛ سهمیه صفر یعنی آن گروه در نبض پخش نشود. محتوا فقط در صورت داشتن مقصد واقعی منتشر می‌شود.</p>
         <label>فاصله بررسی زمان‌بندی (دقیقه)
           <input type="number" name="intervalMinutes" min="60" max="1440" value="${Math.max(60, Number(x.intervalMinutes) || 60)}">
         </label>
@@ -11265,7 +13984,15 @@ async function clubAutomationPage() {
         contentEnabled: f.contentEnabled.checked,
         pollsEnabled: f.pollsEnabled.checked,
         contestsEnabled: f.contestsEnabled.checked,
-        intervalMinutes: Number(f.intervalMinutes.value)
+        intervalMinutes: Number(f.intervalMinutes.value),
+        livePulseEnabled: f.livePulseEnabled.checked,
+        livePulseIntervalSeconds: Number(f.livePulseIntervalSeconds.value),
+        livePulseNewsPerDay: Number(f.livePulseNewsPerDay.value),
+        livePulseAdsPerDay: Number(f.livePulseAdsPerDay.value),
+        livePulseDiscountsPerDay: Number(f.livePulseDiscountsPerDay.value),
+        livePulseProductsPerDay: Number(f.livePulseProductsPerDay.value),
+        livePulseBasketsPerDay: Number(f.livePulseBasketsPerDay.value),
+        livePulseClubPerDay: Number(f.livePulseClubPerDay.value)
       };
       try {
         await api("/admin/club/automation", { method: "PATCH", body: JSON.stringify(body) });

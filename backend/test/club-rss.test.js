@@ -84,3 +84,39 @@ test("ورودی بیش از حد بزرگ پذیرفته نمی‌شود", () =
     /حجم/
   );
 });
+
+test("تصویر خبر از CDN معتبر HTTPS پذیرفته می‌شود", () => {
+  const xml = `<rss><item>
+    <title>خبر فناوری</title>
+    <link>https://example.com/story</link>
+    <media:content url="https://images.examplecdn.com/story.webp" medium="image"/>
+  </item></rss>`;
+  const items = parseClubRss(xml, {...source, imageHosts:["images.examplecdn.com"]});
+  assert.equal(items[0].imageUrl, "https://images.examplecdn.com/story.webp");
+});
+
+test("تصویر از میزبان ناشناس یا HTTP رد می‌شود", () => {
+  const xml = `<rss><item>
+    <title>خبر فناوری</title>
+    <link>https://example.com/story</link>
+    <enclosure url="https://untrusted.example.net/story.webp" type="image/webp"/>
+  </item><item>
+    <title>خبر دوم</title>
+    <link>https://example.com/story-2</link>
+    <enclosure url="http://images.examplecdn.com/story.webp" type="image/webp"/>
+  </item></rss>`;
+  const items = parseClubRss(xml, {...source, imageHosts:["images.examplecdn.com"]});
+  assert.equal(items.length, 2);
+  assert.equal(items[0].imageUrl, null);
+  assert.equal(items[1].imageUrl, null);
+});
+
+test("تصویر Atom با تگ media thumbnail هم پشتیبانی می‌شود", () => {
+  const xml = `<feed><entry>
+    <title>خبر فناوری فارسی</title>
+    <link rel="alternate" href="https://example.com/story/3"/>
+    <media:thumbnail url="https://images.examplecdn.com/thumb.jpg"/>
+  </entry></feed>`;
+  const items = parseClubRss(xml, {...source, imageHosts:["images.examplecdn.com"]});
+  assert.equal(items[0].imageUrl, "https://images.examplecdn.com/thumb.jpg");
+});

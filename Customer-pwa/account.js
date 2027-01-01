@@ -41,6 +41,7 @@
   };
 
   let pendingWholesaleType = null;
+  let accountOrdersPage = 1;
 
   window.RadinCustomerAuth = {
     getToken: () => localStorage.getItem('radin-customer-token'),
@@ -207,15 +208,16 @@
     }
   }
 
-  async function loadOrders() {
+  async function loadOrders(page = 1) {
     $('accountOrderList').textContent = 'در حال دریافت سفارش‌ها…';
     try {
-      const response = await api('/orders');
+      const response = await api(`/orders?page=${Math.max(1, Number(page) || 1)}&limit=10`);
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'دریافت سفارش‌ها انجام نشد.');
 
       const list = $('accountOrderList');
       list.replaceChildren();
+      accountOrdersPage = data.pagination?.page || 1;
 
       if (!data.orders?.length) {
         list.textContent = 'هنوز سفارشی ثبت نکرده‌ای.';
@@ -245,6 +247,15 @@
         MAHEX: 'ماهکس (پس‌کرایه)',
         FREIGHT: 'باربری (پس‌کرایه)'
       };
+
+      let returnIntakeItems = [];
+      try {
+        const intakeResponse = await api('/club/feedback/mine?feedbackPage=1&feedbackPageSize=100');
+        const intakeData = await intakeResponse.json();
+        if (intakeResponse.ok) {
+          returnIntakeItems = (intakeData.items || []).filter(item => String(item.title || '').startsWith('[RETURN-REQUEST] '));
+        }
+      } catch (_) {}
 
       data.orders.forEach(order => {
         const card = document.createElement('article');
@@ -327,8 +338,144 @@
           }
         });
 
+        const existingIntakes = returnIntakeItems.filter(item => String(item.body || '').includes('شناسه سفارش: ' + order.id + '\\n'));
+        if (existingIntakes.length) {
+          const intakeHeading = document.createElement('strong');
+          intakeHeading.textContent = 'درخواست‌های مرجوعی ارسالی';
+          card.append(intakeHeading);
+          const intakeStatus = { NEW: 'دریافت شد؛ در انتظار بررسی', IN_REVIEW: 'در حال بررسی', ANSWERED: 'پاسخ داده شد', CLOSED: 'بسته شد' };
+          existingIntakes.forEach(item => {
+            const entry = document.createElement('p');
+            entry.textContent = (item.title || '').replace('[RETURN-REQUEST] ', '') + ' · ' + (intakeStatus[item.status] || item.status) + (item.adminReply ? ' · پاسخ: ' + item.adminReply : '');
+            card.append(entry);
+          });
+        }
+
+        const intakeForm = document.createElement('form');
+        intakeForm.className = 'account-order-return-request';
+        const intakeHeading = document.createElement('strong');
+        intakeHeading.textContent = 'درخواست بررسی مرجوعی';
+        const itemSelect = document.createElement('select');
+        itemSelect.required = true;
+        itemSelect.setAttribute('aria-label', 'انتخاب کالای سفارش برای درخواست مرجوعی');
+        const itemPlaceholder = document.createElement('option');
+        itemPlaceholder.value = '';
+        itemPlaceholder.textContent = 'کالای موردنظر را انتخاب کن';
+        itemSelect.append(itemPlaceholder);
+        (order.items || []).forEach((item, index) => {
+          const option = document.createElement('option');
+          option.value = String(index);
+          option.textContent = item.productTitle + (item.variantTitle ? ' · ' + item.variantTitle : '') + ' · تعداد خرید: ' + item.quantity;
+          itemSelect.append(option);
+        });
+        const quantityInput = document.createElement('input');
+        quantityInput.type = 'number';
+        quantityInput.min = '1';
+        quantityInput.step = '1';
+        quantityInput.value = '1';
+        quantityInput.required = true;
+        quantityInput.setAttribute('aria-label', 'تعداد کالای درخواستی');
+        const reasonInput = document.createElement('textarea');
+        reasonInput.required = true;
+        reasonInput.minLength = 10;
+        reasonInput.maxLength = 1500;
+        reasonInput.placeholder = 'علت درخواست و توضیح مشکل را بنویس…';
+        reasonInput.setAttribute('aria-label', 'علت درخواست مرجوعی');
+        const submit = document.createElement('button');
+        submit.type = 'submit';
+        submit.textContent = 'ارسال برای بررسی مدیریت';
+        const intakeMessage = document.createElement('p');
+        intakeMessage.setAttribute('aria-live', 'polite');
+        intakeForm.append(intakeHeading, itemSelect, quantityInput, reasonInput, submit, intakeMessage);
+        intakeForm.addEventListener('submit', async event => {
+          event.preventDefault();
+          const selectedIndex = Number(itemSelect.value);
+          const selectedItem = order.items?.[selectedIndex];
+          const quantity = Number(quantityInput.value);
+          const reasonText = reasonInput.value.trim();
+          if (!selectedItem || !Number.isInteger(quantity) || quantity < 1 || quantity > selectedItem.quantity || reasonText.length < 10) {
+            intakeMessage.textContent = 'کالا، تعداد و توضیح معتبر را بررسی کن.';
+            return;
+          }
+          submit.disabled = true;
+          intakeMessage.textContent = 'در حال ارسال درخواست…';
+          try {
+            const response = await api('/club/feedback', {
+              method: 'POST',
+              body: JSON.stringify({
+                category: 'COMPLAINT',
+                title: '[RETURN-REQUEST] درخواست مرجوعی سفارش ' + order.orderNumber,
+                body: 'شناسه سفارش: ' + order.id + '\\nشماره سفارش: ' + order.orderNumber + '\\nکالا: ' + selectedItem.productTitle + (selectedItem.variantTitle ? ' · ' + selectedItem.variantTitle : '') + '\\nتعداد درخواستی: ' + quantity + '\\nعلت درخواست: ' + reasonText,
+                wantsPublic: false
+              })
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(result.message || 'ارسال درخواست انجام نشد.');
+            intakeMessage.textContent = 'درخواست به مدیریت ارسال شد. این ثبت به معنی تأیید مرجوعی یا بازپرداخت نیست.';
+            itemSelect.disabled = true;
+            quantityInput.disabled = true;
+            reasonInput.disabled = true;
+            submit.disabled = true;
+          } catch (error) {
+            intakeMessage.textContent = error.message || 'ارتباط با سرور برقرار نشد.';
+            submit.disabled = false;
+          }
+        });
+        card.append(intakeForm);
+        if (existingIntakes.some(item => ['NEW', 'IN_REVIEW'].includes(item.status))) {
+          itemSelect.disabled = true;
+          quantityInput.disabled = true;
+          reasonInput.disabled = true;
+          submit.disabled = true;
+          intakeMessage.textContent = 'برای این سفارش یک درخواست در حال بررسی داری؛ تا دریافت پاسخ، درخواست تکراری ثبت نمی‌شود.';
+        }
+
+        if (Array.isArray(order.customerReturns) && order.customerReturns.length) {
+          const returnHeading = document.createElement('strong');
+          returnHeading.textContent = 'پیگیری مرجوعی‌های این سفارش';
+          card.append(returnHeading);
+          const returnStatusLabels = { REQUESTED: 'درخواست ثبت شده و در انتظار بررسی', RECEIVED: 'کالا دریافت شده', INSPECTING: 'در حال بررسی کالا', REVIEWED: 'بررسی انجام شده؛ نتیجه در پرونده ثبت شده', COMPLETED: 'پرونده تکمیل شده', REJECTED: 'درخواست پذیرفته نشده', CANCELLED: 'پرونده لغو شده' };
+          const decisionLabels = { REFUND: 'بازپرداخت', STORE_CREDIT: 'اعتبار خرید', EXCHANGE: 'تعویض کالا', NO_REFUND: 'بدون بازپرداخت' };
+          order.customerReturns.forEach(returnCase => {
+            const panel = document.createElement('section');
+            panel.className = 'account-order-return';
+            const title = document.createElement('p');
+            title.textContent = 'پرونده ' + returnCase.returnNumber + ' · ' + (returnStatusLabels[returnCase.status] || 'وضعیت ثبت‌شده');
+            panel.append(title);
+            const reason = document.createElement('p');
+            reason.textContent = 'علت ثبت‌شده: ' + (returnCase.reason || 'ثبت نشده');
+            panel.append(reason);
+            if (returnCase.decision) { const decision = document.createElement('p'); decision.textContent = 'نتیجه بررسی: ' + (decisionLabels[returnCase.decision] || 'ثبت‌شده'); panel.append(decision); }
+            if (Number(returnCase.refundAmount) > 0) { const refund = document.createElement('p'); refund.textContent = 'مبلغ بازپرداخت ثبت‌شده: ' + window.RadinLocale.formatMoney(returnCase.refundAmount); panel.append(refund); }
+            if (Number(returnCase.storeCreditAmount) > 0) { const credit = document.createElement('p'); credit.textContent = 'اعتبار خرید ثبت‌شده: ' + window.RadinLocale.formatMoney(returnCase.storeCreditAmount); panel.append(credit); }
+            (returnCase.items || []).forEach(item => { const line = document.createElement('p'); line.textContent = 'کالای مرتبط: ' + item.productTitle + (item.variantTitle ? ' · ' + item.variantTitle : '') + ' · تعداد ' + item.quantity; panel.append(line); });
+            card.append(panel);
+          });
+        }
+
         list.append(card);
       });
+
+      if (data.pagination && data.pagination.totalPages > 1) {
+        const navigation = document.createElement('div');
+        navigation.className = 'account-order-pagination';
+        navigation.setAttribute('aria-label', 'صفحه‌بندی سفارش‌ها');
+        const previous = document.createElement('button');
+        previous.type = 'button';
+        previous.textContent = 'سفارش‌های جدیدتر';
+        previous.disabled = !data.pagination.hasPrevious;
+        previous.dataset.accountOrderPage = String(accountOrdersPage - 1);
+        const pageLabel = document.createElement('span');
+        pageLabel.textContent = `صفحه ${accountOrdersPage} از ${data.pagination.totalPages} · ${data.pagination.total} سفارش`;
+        pageLabel.setAttribute('aria-live', 'polite');
+        const next = document.createElement('button');
+        next.type = 'button';
+        next.textContent = 'سفارش‌های قدیمی‌تر';
+        next.disabled = !data.pagination.hasNext;
+        next.dataset.accountOrderPage = String(accountOrdersPage + 1);
+        navigation.append(previous, pageLabel, next);
+        list.append(navigation);
+      }
     } catch (error) {
       $('accountOrderList').textContent = error.message;
     }
@@ -735,7 +882,12 @@
     }
   });
   $('verifyOtp').addEventListener('click', verifyOtp);
-  $('accountOrders').addEventListener('click', loadOrders);
+  $('accountOrders').addEventListener('click', () => loadOrders(1));
+  $('accountOrderList').addEventListener('click', event => {
+    const button = event.target.closest('[data-account-order-page]');
+    if (!button || button.disabled) return;
+    loadOrders(Number(button.dataset.accountOrderPage));
+  });
   $('accountAddresses').addEventListener('click', loadAddresses);
   $("accountWholesale").addEventListener("click", openWholesaleForm);
   $('accountLogout').addEventListener('click', logout);

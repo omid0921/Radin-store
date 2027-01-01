@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v164-voice-search-results';
+const CACHE = 'radin-customer-v174-club-arcade-art-20270102';
 const RUNTIME = 'radin-customer-runtime-v37';
 
 const CORE = [
@@ -8,7 +8,7 @@ const CORE = [
   './radin-photo-banners.css',
   './radin-visual-redesign.css',
   './radin-2026-photo-editorial.css',
-  './radin-2026-photo-editorial.css?v=159',
+  './radin-2026-photo-editorial.css?v=160',
   './radin-club-discovery.css?v=20261231-club-discovery-01',
   './radin-club-world.css?v=20261231-club-world-01',
   './radin-2026-experience-layer.css?v=20261231-storefront-grid-01',
@@ -22,6 +22,12 @@ const CORE = [
   './radin-smart-search.css',
   './radin-smart-search.css?v=164-voice-search-results',
   './assets/radin-homepage-atmosphere.svg',
+  './assets/radin-playground-world.svg',
+  './assets/radin-club-art.svg',
+  './assets/radin-memory-art.svg',
+  './assets/radin-reaction-art.svg',
+  './assets/radin-quiz-art.svg',
+  './assets/radin-guess-art.svg',
   './mobile-layout-correction.css',
   './radin-brand-identity.css',
   './radin-bottom-navigation.css',
@@ -29,8 +35,11 @@ const CORE = [
   './live-monitor-refinement.css',
   './radin-catalog-showcase.css',
   './club-image-fallbacks.css',
+  './radin-club-editorial.css?v=20270101-eleven-experiences-01',
+  './radin-club-polls.css?v=20270102-polls-01',
+  './radin-wholesale-editorial.css?v=20270101-editorial-03',
   './radin-club-experience.css',
-  './radin-club-experience.css?v=20261231-club-editorial-02',
+  './radin-club-experience.css?v=20261231-club-journey-missions-06',
   './radin-partnership-category-showcase.css',
   './assets/radin-live-monitor-art.svg',
   './storefront-redesign.css',
@@ -39,13 +48,14 @@ const CORE = [
   './locale.js',
   './search.js',
   './app.js',
-  './app.js?v=20261231-category-pages-02',
+  './app.js?v=20270101-custom-basket-live-01',
   './radin-bottom-navigation.js',
   './account.js',
   './partnership.js',
   './detail.js',
   './gallery.js',
-  './carousel.js', './live-monitor.js', './club.js',
+  './carousel.js', './live-monitor.js?v=20261231-live-pulse-02', './radin-live-pulse-autopilot.css?v=20261231-live-pulse-01', './club.js?v=20261231-club-journey-missions-06',
+  './club-polls.js?v=20270102-polls-01',
   './club-feedback.js', './club-reviews.js',
   './club-contests.js',
   './assets/banners/radin-storefront.svg',
@@ -58,7 +68,7 @@ const CORE = [
   "./assets/club/guide-cable.svg",
   "./assets/club/guide-battery.svg",
   "./assets/club/guide-audio.svg",
-  "./club-content.js"
+  "./club-content.js?v=20261231-club-photo-fallback-04"
 ];
 
 self.addEventListener('install', event => {

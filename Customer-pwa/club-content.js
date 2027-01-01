@@ -12,6 +12,14 @@ const safeUrl = value => {
   } catch { return ""; }
 };
 
+const localClubImage = (key = "", title = "") => {
+  const value = String(key + " " + title).replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLowerCase();
+  if (/club-guides|راهنما|باتری|شارژ|ظرفیت|مصرف/.test(value)) return "/assets/club/guide-battery.svg";
+  if (/club-tips|کابل|سیم|انتقال داده/.test(value)) return "/assets/club/guide-cable.svg";
+  if (/club-gadgets|صدا|هندزفری|هدفون|میکروفون|گجت/.test(value)) return "/assets/club/guide-audio.svg";
+  return "/assets/club/hero-gadgets.svg";
+};
+
 const sections = [
   ["📰","دانستنی‌های فناوری","club-news","نکته‌های کوتاه و فارسی درباره فناوری، بدون خبرهای ترجمه‌نشده.","https://images.pexels.com/photos/19967666/pexels-photo-19967666.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["📘","راهنمای خرید","club-guides","قبل از خرید، راهنمای انتخاب، مقایسه محصولات و نکته‌های کاربردی را بخوان تا انتخاب مطمئن‌تری داشته باشی.","https://images.pexels.com/photos/4032362/pexels-photo-4032362.jpeg?auto=compress&cs=tinysrgb&w=700"],
@@ -74,6 +82,13 @@ function modal(title, body, extra = "") {
   document.body.appendChild(el);
   el.querySelector("[data-club-close]")?.focus();
 }
+window.RadinOpenClubContent = item => {
+  if (!item || !item.title) return;
+  const source = safeUrl(item.sourceUrl);
+  const extra = source ? '<p style="margin-top:20px">منبع: <a href="' + escapeHtml(source) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(item.sourceName || "مشاهده منبع") + '</a></p>' : "";
+  modal(item.title, item.body || item.summary || "توضیحات این مطلب ثبت نشده است.", extra);
+};
+
 
 
 function openLocalGuide() {
@@ -142,9 +157,16 @@ function addNavigation() {
     </div>`;
   nav.querySelectorAll(".club-quick-photo").forEach(image => {
     image.addEventListener("error", () => {
+      const card = image.closest(".club-quick-card");
+      const fallback = localClubImage(card?.dataset.clubSection || "");
+      if (!image.dataset.fallbackAttempted) {
+        image.dataset.fallbackAttempted = "1";
+        image.src = fallback;
+        return;
+      }
       image.hidden = true;
-      image.closest(".club-quick-card")?.classList.add("club-photo-unavailable");
-    }, { once: true });
+      card?.classList.add("club-photo-unavailable");
+    });
   });
   anchor.parentNode.insertBefore(nav, anchor);
   nav.addEventListener("click", event => {
@@ -245,11 +267,62 @@ async function openContentSection(item) {
   }
 }
 
+function bindStaticContentCards(grid) {
+  if (!grid) return;
+  const details = {
+    "قبل از خرید لوازم جانبی چه چیزهایی مهم است؟": "قبل از انتخاب، مدل دقیق دستگاه و نوع درگاه آن را بررسی کن. کیفیت سوکت و کابل، توان پشتیبانی‌شده، سازگاری و ضمانت معتبر از قیمت پایین مهم‌ترند. اگر برای تماس، بازی یا استفاده روزانه خرید می‌کنی، نیاز اصلی‌ات را مشخص کن تا کالای مناسب همان کاربرد را انتخاب کنی.",
+    "چطور از باتری گوشی بهتر مراقبت کنیم؟": "گرمای زیاد مهم‌ترین دشمن سلامت باتری است. گوشی را در آفتاب یا محیط بسیار گرم رها نکن، هنگام داغ‌شدن به آن فشار نیاور و از شارژر و کابل سالم و سازگار استفاده کن. اگر شارژر یا کابل بیش از حد داغ می‌شود یا اتصال ناپایدار دارد، استفاده را متوقف و آن را بررسی کن.",
+    "برای انتخاب هندزفری به چه نکاتی دقت کنیم؟": "برای تماس، کیفیت میکروفون و حذف نویز محیط مهم است؛ برای موسیقی، کیفیت صدا و راحتی قرارگیری را بسنج. نسخه اتصال، دوام باتری، کنترل‌های لمسی یا فیزیکی و سازگاری با گوشی را هم بررسی کن. اگر امکانش هست، اندازه سری و راحتی آن را قبل از خرید امتحان کن."
+  };
+  grid.querySelectorAll(".club-content-card:not([data-radin-dynamic-content])").forEach(card => {
+    if (card.dataset.radinStaticBound) return;
+    card.dataset.radinStaticBound = "1";
+    const title = card.querySelector("h3")?.textContent?.trim() || "راهنمای رادین";
+    const summary = card.querySelector("p")?.textContent?.trim() || "";
+    const open = () => modal(title, details[title] || summary);
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "article");
+    card.setAttribute("aria-label", "مطالعه راهنما: " + title);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "club-content-open";
+    button.setAttribute("data-static-open","1");
+    button.textContent = "مطالعه راهنما";
+    button.addEventListener("click", open);
+    card.appendChild(button);
+    card.addEventListener("click", event => {
+      if (event.target.closest("button,a")) return;
+      open();
+    });
+    card.addEventListener("keydown", event => {
+      if (event.target === card && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        open();
+      }
+    });
+    const image = card.querySelector("img");
+    const applyStaticImageFallback = () => {
+      const fallback = localClubImage("", title);
+      if (!image.dataset.fallbackAttempted && image.getAttribute("src") !== fallback) {
+        image.dataset.fallbackAttempted = "1";
+        image.src = fallback;
+        return;
+      }
+      image.hidden = true;
+      image.closest(".club-content-visual")?.classList.add("club-image-unavailable");
+    };
+    image?.addEventListener("error", applyStaticImageFallback);
+    if (image?.complete && image.naturalWidth === 0) applyStaticImageFallback();
+  });
+}
+
 function renderContent(items) {
   const track = document.querySelector(".club-magazine-track");
   const grid = track || document.querySelector(".club-content-grid");
   if (!grid || !Array.isArray(items)) return;
   grid.querySelectorAll("[data-radin-dynamic-content]").forEach(x => x.remove());
+  if (items.length) grid.querySelectorAll(".club-content-card:not([data-radin-dynamic-content])").forEach(x => x.remove());
+  else bindStaticContentCards(grid);
 
   items.forEach(item => {
     const card = document.createElement("article");
@@ -259,13 +332,7 @@ function renderContent(items) {
     const titleText = String(item.title || "");
     const typeLabel = item.type === "WEEKLY_SPOTLIGHT" ? "🏆 منتخب هفته" : (item.type || "مطلب باشگاه");
     const normalizedTitle = titleText.replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLowerCase();
-    const fallbackImage = /پشتیبان|بک.?آپ|backup/.test(normalizedTitle)
-      ? "https://images.pexels.com/photos/4032362/pexels-photo-4032362.jpeg?auto=compress&cs=tinysrgb&w=1000"
-      : /محافظت|اطلاعات|حریم|امنیت/.test(normalizedTitle)
-        ? "https://images.pexels.com/photos/8004015/pexels-photo-8004015.jpeg?auto=compress&cs=tinysrgb&w=1000"
-        : /دمای|دما|لپ.?تاپ|حرارت/.test(normalizedTitle)
-          ? "https://images.pexels.com/photos/7742585/pexels-photo-7742585.jpeg?auto=compress&cs=tinysrgb&w=1000"
-          : "https://images.pexels.com/photos/4195332/pexels-photo-4195332.jpeg?auto=compress&cs=tinysrgb&w=1000";
+    const fallbackImage = localClubImage("", normalizedTitle);
     const source = safeUrl(item.sourceUrl);
     card.innerHTML = `
       <div class="club-content-visual"><img src="${escapeHtml(image || fallbackImage)}" data-fallback-src="${escapeHtml(fallbackImage)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async"><span>${escapeHtml(typeLabel)}</span><h3>${escapeHtml(item.title)}</h3></div>
@@ -274,7 +341,7 @@ function renderContent(items) {
     const articleImage=card.querySelector(".club-content-visual img");
     articleImage.addEventListener("error",()=>{
       const fallback=articleImage.dataset.fallbackSrc;
-      if(fallback && !articleImage.dataset.fallbackAttempted && articleImage.src!==fallback) {
+      if(fallback && !articleImage.dataset.fallbackAttempted && articleImage.getAttribute("src")!==fallback) {
         articleImage.dataset.fallbackAttempted = "1";
         articleImage.src=fallback;
         return;
@@ -282,12 +349,26 @@ function renderContent(items) {
       articleImage.hidden = true;
       articleImage.closest(".club-content-visual")?.classList.add("club-image-unavailable");
     });
-    card.querySelector("[data-open-radin-content]").addEventListener("click", () => {
+    const open = () => {
       const extra = source
         ? `<p style="margin-top:20px">منبع: <a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.sourceName || "مشاهده منبع")}</a></p>`
         : "";
       modal(item.title, item.body || item.summary || "توضیحات این مطلب ثبت نشده است.", extra);
+    };
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "article");
+    card.setAttribute("aria-label", "مطالعه مطلب: " + item.title);
+    card.addEventListener("click", event => {
+      if (event.target.closest("button,a")) return;
+      open();
     });
+    card.addEventListener("keydown", event => {
+      if (event.target === card && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        open();
+      }
+    });
+    card.querySelector("[data-open-radin-content]").addEventListener("click", open);
     grid.appendChild(card);
   });
 }
@@ -455,6 +536,7 @@ async function loadContent() {
 
  function init() {
   addNavigation();
+  bindStaticContentCards(document.querySelector(".club-content-grid"));
   loadContent();
 }
 

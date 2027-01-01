@@ -7,6 +7,8 @@ on:
       - "design/**"
     paths:
       - "Customer-pwa/**"
+      - "backend/test/**"
+      - ".github/workflows/radin-cloudflare-pages-pr-preview.yml"
     types:
       - opened
       - synchronize
@@ -29,6 +31,31 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Run storefront integrity tests
+        run: node --test backend/test/pwa-integrity.test.js backend/test/admin-staff.test.js backend/test/club-rss.test.js backend/test/club-news-service.test.js backend/test/radin-code-pagination.test.js backend/test/radin-document-identity.test.js backend/test/customer-pwa-checkout.test.js backend/test/customer-routes.test.js backend/test/analytics-product-reactions.test.js backend/test/club-mission-periods.test.js backend/test/club-missions.test.js backend/test/club-reward-journey-ui.test.js backend/test/club-weekly-appreciation.test.js backend/test/weekly-appreciation-audit-ui.test.js backend/test/weekly-appreciation-ui.test.js
+
+      - name: Check live pulse and storefront JavaScript syntax
+        run: |
+          node --check Customer-pwa/live-monitor.js
+          node --check Customer-pwa/detail.js
+          node --check Customer-pwa/club-content.js
+          node --check Customer-pwa/club.js
+          node --check Customer-pwa/club-polls.js
+          node --check backend/src/club-missions.js
+          node --check backend/src/club-weekly-appreciation.js
+          node --check backend/src/customer-routes.js
+          node --check backend/test/customer-routes.test.js
+          node --check backend/src/admin-staff-routes.js
+          node --check backend/src/club-rss.js
+          node --check backend/src/club-news-service.js
+          node --check backend/src/server.js
+          node --check Customer-pwa/admin/admin/app.js
+          node --check backend/test/radin-document-identity.test.js
+          node --check Customer-pwa/app.js
+          node --check Customer-pwa/account.js
+          node --check backend/test/customer-pwa-checkout.test.js
+          node --check backend/test/pwa-integrity.test.js
 
       - name: Check Cloudflare preview credentials
         env:
@@ -58,41 +85,86 @@ jobs:
           JS
 
       - name: Deploy isolated Cloudflare Pages preview
+        id: deploy-preview
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PREVIEW_BRANCH: pr-${{ github.event.pull_request.number }}-preview
         run: |
-          npx --yes wrangler@4 pages deploy Customer-pwa \
-            --project-name=radin-store \
-            --branch="$PREVIEW_BRANCH"
+          set -o pipefail
+          DEPLOY_OUTPUT="$(npx --yes wrangler@4 pages deploy Customer-pwa --project-name=radin-store --branch="$PREVIEW_BRANCH" 2>&1)"
+          echo "$DEPLOY_OUTPUT"
+          PREVIEW_URL="$(printf '%s' "$DEPLOY_OUTPUT" | grep -Eo 'https://[a-z0-9-]+\.radin-store\.pages\.dev' | head -n 1)"
+          if [ -z "$PREVIEW_URL" ]; then
+            echo "::error::Could not extract the unique Cloudflare Pages deployment URL."
+            exit 1
+          fi
+          echo "preview_url=$PREVIEW_URL" >> "$GITHUB_OUTPUT"
 
       - name: Verify preview assets
         env:
-          PREVIEW_URL: https://pr-${{ github.event.pull_request.number }}-preview.radin-store.pages.dev
+          PREVIEW_URL: ${{ steps.deploy-preview.outputs.preview_url }}
         run: |
           for attempt in 1 2 3 4 5 6 7 8; do
-            if curl --silent --show-error --fail "$PREVIEW_URL/?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-index.html &&
-               curl --silent --show-error --fail "$PREVIEW_URL/app.js?v=20261231-reference-storefront-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-app.js &&
-               curl --silent --show-error --fail "$PREVIEW_URL/radin-2026-experience-layer.css?v=20261231-reference-storefront-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-storefront.css &&
-               curl --silent --show-error --fail "$PREVIEW_URL/radin-smart-search.css?v=164-voice-search-results&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-smart-search.css &&
-               curl --silent --show-error --fail "$PREVIEW_URL/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-sw.js &&
-               curl --silent --show-error --fail "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
-               curl --silent --show-error --fail "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
-              if grep -Fq 'app.js?v=20261231-reference-storefront-01' /tmp/radin-preview-index.html &&
-                 grep -Fq 'radin-2026-experience-layer.css?v=20261231-reference-storefront-01' /tmp/radin-preview-index.html &&
+            if curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-index.html &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/app.js?v=20270101-custom-basket-live-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-app.js &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-2026-photo-editorial.css?v=160&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-storefront.css &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-smart-search.css?v=164-voice-search-results&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-smart-search.css &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-live-pulse-autopilot.css?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-pulse.css &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/live-monitor.js?v=20261231-live-pulse-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-monitor.js &&
+             curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/detail.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-detail.js &&
+             curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/club-content.js?v=20261231-club-photo-fallback-04&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-content.js &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-club-editorial.css?v=20270101-eleven-experiences-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-editorial.css &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-wholesale-editorial.css?v=20270101-editorial-03&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-wholesale-editorial.css &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/club.js?v=20261231-club-journey-missions-06&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club.js &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/club-polls.js?v=20270102-polls-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-polls.js &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-club-polls.css?v=20270102-polls-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-polls.css &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-sw.js &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/" --output /tmp/radin-preview-admin.html &&
+               curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/admin/admin/app.js" --output /tmp/radin-preview-admin.js; then
+              if grep -Fq 'app.js?v=20270101-custom-basket-live-01' /tmp/radin-preview-index.html &&
+                 grep -Fq 'radin-2026-photo-editorial.css?v=160' /tmp/radin-preview-index.html &&
                  grep -Fq 'id="categoryTiles"' /tmp/radin-preview-index.html &&
+                 grep -Fq 'live-monitor.js?v=20261231-live-pulse-02' /tmp/radin-preview-index.html &&
+                 grep -Fq 'radin-live-pulse-autopilot.css?v=20261231-live-pulse-01' /tmp/radin-preview-index.html &&
+                 grep -Fq 'setInterval(()=>show(index+1)' /tmp/radin-preview-live-monitor.js &&
+                 grep -Fq 'data-pulse-basket' /tmp/radin-preview-live-monitor.js &&
+                 grep -Fq 'data-pulse-product' /tmp/radin-preview-live-monitor.js &&
+                 grep -Fq 'RadinOpenProductDetail' /tmp/radin-preview-live-monitor.js &&
+                 grep -Fq 'window.RadinOpenProductDetail' /tmp/radin-preview-detail.js &&
+                 grep -Fq 'livePulseNewsPerDay' /tmp/radin-preview-admin.js &&
+                 grep -Fq '.radin-pulse-card' /tmp/radin-preview-live-pulse.css &&
                  grep -Fq 'class="radin-journey-nav"' /tmp/radin-preview-index.html &&
-                 grep -Fq 'product-category-grid' /tmp/radin-preview-app.js &&
-                 grep -Fq 'RADIN REFERENCE STOREFRONT' /tmp/radin-preview-storefront.css &&
+                 grep -Fq 'category-tile' /tmp/radin-preview-app.js &&
+                 grep -Fq 'RADIN STOREFRONT — consolidated editorial system' /tmp/radin-preview-storefront.css &&
                  grep -Fq 'radin-smart-search.css?v=164-voice-search-results' /tmp/radin-preview-index.html &&
                  grep -Fq '.radin-voice-search.is-fallback' /tmp/radin-preview-smart-search.css &&
-                 grep -Fq 'radin-customer-v164-voice-search-results' /tmp/radin-preview-sw.js &&
+                 grep -Fq 'radin-customer-v174-club-arcade-art-20270102' /tmp/radin-preview-sw.js &&
+                 grep -Fq '۱۱ راه برای همراهی، یادگیری و جایزه گرفتن' /tmp/radin-preview-index.html &&
+                 grep -Fq 'RADIN · CASH PARTNERSHIP' /tmp/radin-preview-index.html &&
+                 grep -Fq 'RADIN · CREDIT PARTNERSHIP' /tmp/radin-preview-index.html &&
+                 grep -Fq '.radin-club-experiences-grid' /tmp/radin-preview-club-editorial.css &&
+                 grep -Fq '#radinPartnership .radin-partnership-card.credit' /tmp/radin-preview-wholesale-editorial.css &&
+                 grep -Fq 'club-reward-journey' /tmp/radin-preview-club.js &&
+                 grep -Fq 'data-club-open-polls' /tmp/radin-preview-club-polls.js &&
+                 grep -Fq 'radin-club-poll-card' /tmp/radin-preview-club-polls.css &&
                  grep -Fq 'resolveComboBasketPhoto' /tmp/radin-preview-app.js &&
                  grep -Fq 'میکروفون صفحه‌کلید گوشی' /tmp/radin-preview-app.js &&
                  grep -Fq 'id="app"' /tmp/radin-preview-admin.html &&
-                 grep -Fq 'id="main"' /tmp/radin-preview-admin.js; then
-                echo "PR preview verified: customer homepage, versioned app.js, reference storefront CSS, category/product grid, and admin shell are all served."
+                 grep -Fq 'id="main"' /tmp/radin-preview-admin.js &&
+                 grep -Fq 'TEAM & ACCESS' /tmp/radin-preview-admin.js &&
+                 grep -Fq 'async function analyticsPage' /tmp/radin-preview-admin.js &&
+                 grep -Fq 'async function weeklyAppreciationPage' /tmp/radin-preview-admin.js &&
+                 grep -Fq 'data-staff-edit' /tmp/radin-preview-admin.js &&
+                 grep -Fq 'radinBrandQrDataUrl' /tmp/radin-preview-admin.js &&
+                 grep -Fq 'امضای مسئول مجاز فروش' /tmp/radin-preview-admin.js &&
+                 grep -Fq 'format: "CODE128"' /tmp/radin-preview-admin.js &&
+                 grep -Fq '/assets/club/hero-gadgets.svg' /tmp/radin-preview-club-content.js &&
+                 grep -Fq 'data-static-open' /tmp/radin-preview-club-content.js &&
+                 grep -Fq 'data-open-radin-content' /tmp/radin-preview-club-content.js &&
+                 grep -Fq 'club-content.js?v=20261231-club-photo-fallback-04' /tmp/radin-preview-sw.js &&
+                 grep -Fq 'club-content.js?v=20261231-club-photo-fallback-04' /tmp/radin-preview-index.html; then
+                echo "PR preview verified: customer homepage, category/product grid, smart search, live pulse assets, ten-second rotation, admin settings, and storefront shell are all served."
                 exit 0
               fi
             fi

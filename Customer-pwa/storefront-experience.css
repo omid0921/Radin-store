@@ -403,3 +403,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 @keyframes radinSpark{0%,100%{opacity:.55;transform:scale(.88) rotate(0)}50%{opacity:1;transform:scale(1.12) rotate(12deg)}}
 @media(max-width:700px){.radin-products-showcase{border-radius:20px}.radin-products-heading{padding:15px}.radin-feature-link{border-radius:16px!important}.radin-search-panel{border-radius:19px!important}}
 @media(prefers-reduced-motion:reduce){.radin-orbit,.custom-basket-orbit,.custom-basket-spark{animation:none!important}}
+
+
+/* Radin product sentiment controls — quiet, accessible and consistent with the brand */
+.product-reactions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:11px 0 13px;padding-top:10px;border-top:1px solid #e9e7e1}
+.product-reaction{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 10px;border:1px solid #e6e4de;border-radius:9px;background:#fff;color:#5d5a53;font:inherit;font-size:11px;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.product-reaction svg{width:15px;height:15px;flex:0 0 15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.product-reaction b{font-variant-numeric:tabular-nums;color:#716e67}
+.product-reaction:hover{transform:none;border-color:#d8b28f;background:#fffaf5;box-shadow:none}
+.product-reaction.is-selected{border-color:#e8c6aa;background:#fff3e9;color:#ad4f1d;box-shadow:none}
+.product-reaction.is-selected b{color:#ad4f1d}
+.product-reaction:disabled{opacity:.6;cursor:wait;transform:none}
+@media(prefers-reduced-motion:reduce){.product-reaction{transition:none}.product-reaction:hover{transform:none}}
