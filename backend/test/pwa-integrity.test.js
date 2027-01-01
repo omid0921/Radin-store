@@ -572,7 +572,16 @@ test("custom basket live preview is calculated server-side from current FIFO lan
   assert.ok(app.includes("/public/custom-basket-preview"));
   assert.ok(app.includes("data-custom-basket-preview"));
   assert.ok(server.includes('app.post("/public/custom-basket-preview"'));
-  assert.ok(server.includes("estimateCustomBasketFifoCost(lots, item.quantity, variant.purchasePrice)"));
+  assert.ok(server.includes("calculateCustomBasketLinePricing"));
+  assert.ok(server.includes("lots,"));
+  const previewStart = server.indexOf('app.post("/public/custom-basket-preview"');
+  const previewEnd = server.indexOf("\napp.", previewStart + 1);
+  const previewRoute = server.slice(previewStart, previewEnd);
+  assert.ok(previewStart >= 0 && previewEnd > previewStart);
+  assert.ok(previewRoute.includes("salesTotal: calculation.salesTotal"));
+  assert.ok(previewRoute.includes("costAvailable: calculation.costAvailable"));
+  assert.ok(!previewRoute.includes("...calculation"));
+  assert.ok(!previewRoute.includes("totalCost"));
   assert.ok(server.includes("profitShareBps"));
   assert.ok(html.includes("app.js?v=20270101-custom-basket-live-01"));
   assert.ok(worker.includes("./app.js?v=20270101-custom-basket-live-01"));

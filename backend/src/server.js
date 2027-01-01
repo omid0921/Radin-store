@@ -1040,7 +1040,10 @@ app.post("/public/custom-basket-preview", asyncRoute(async (req, res) => {
       title: `${variant.product.name} - ${variant.title}`,
       quantity: item.quantity,
       unitPrice,
-      ...calculation
+      salesTotal: calculation.salesTotal,
+      discountAmount: calculation.discountAmount,
+      lineTotal: calculation.lineTotal,
+      costAvailable: calculation.costAvailable
     };
   }));
 

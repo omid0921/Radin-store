@@ -783,10 +783,16 @@ test("custom basket settings flow from admin persistence into preview and final 
   assert.match(previewRoute, /getPricingSettings\(prisma\)/);
   assert.match(previewRoute, /settings\.customBasketEnabled === false/);
   assert.match(previewRoute, /profitShareBps/);
-  assert.match(previewRoute, /calculateCustomBasketProfitDiscount/);
+  assert.match(previewRoute, /calculateCustomBasketLinePricing/);
+  assert.ok(previewRoute.includes("salesTotal: calculation.salesTotal"));
+  assert.ok(previewRoute.includes("discountAmount: calculation.discountAmount"));
+  assert.ok(previewRoute.includes("lineTotal: calculation.lineTotal"));
+  assert.ok(previewRoute.includes("costAvailable: calculation.costAvailable"));
+  assert.ok(!previewRoute.includes("...calculation"));
+  assert.ok(!previewRoute.includes("totalCost"));
   assert.match(orderRoute, /getPricingSettings\(tx\)/);
   assert.match(orderRoute, /customBasketProfitShareBps/);
-  assert.match(orderRoute, /calculateCustomBasketProfitDiscount/);
+  assert.match(orderRoute, /calculateCustomBasketLinePricing/);
 
   assert.match(adminUi, /name="customBasketEnabled"/);
   assert.match(adminUi, /customBasketEnabled:form\.elements\.customBasketEnabled\.checked/);
