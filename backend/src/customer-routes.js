@@ -2,7 +2,7 @@ import { validateProductReviewInput } from "./product-reviews.js";
 import { validateContestOptions } from "./club-contests.js";
 import { summarizePollVoteGroups, validatePollOptions } from "./club-polls.js";
 import { getDailyClubQuiz } from "./club-quiz.js";
-import { isClubMissionRule, buildClubMissionEntryData } from "./club-missions.js";
+import { isClubMissionRule, buildClubMissionEntryData, getIranWeekStart, getIranDayStart, getClubMissionLimitState } from "./club-missions.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { Router } from "express";
 import { summarizeClubPointGroups, canRequestClubReward } from "./club-points.js";
@@ -1168,8 +1168,9 @@ router.get("/club/points", requireCustomerAuth, async (req, res, next) => {
 router.get("/club/missions", requireCustomerAuth, async (req, res, next) => {
   try {
     const customerId = req.customer.id;
-    const dayStart = new Date();
-    dayStart.setUTCHours(0, 0, 0, 0);
+    const now = new Date();
+    const dayStart = getIranDayStart(now);
+    const weekStart = getIranWeekStart(now);
     const rules = await prisma.clubPointRule.findMany({
       where: {
         key: { startsWith: "MISSION_" },
@@ -1188,7 +1189,7 @@ router.get("/club/missions", requireCustomerAuth, async (req, res, next) => {
       }
     });
     const ids = rules.map(rule => rule.id);
-    const [groups, todayGroups] = ids.length ? await Promise.all([
+    const [groups, todayGroups, weekGroups] = ids.length ? await Promise.all([
       prisma.clubPointEntry.groupBy({
         by: ["sourceId", "status"],
         where: {
@@ -1198,38 +1199,53 @@ router.get("/club/missions", requireCustomerAuth, async (req, res, next) => {
         _count: { _all: true }
       }),
       prisma.clubPointEntry.groupBy({
-        by: ["sourceId", "status"],
+        by: ["sourceId"],
         where: {
           customerId, sourceType: "CLUB_MISSION",
           sourceId: { in: ids }, status: { in: ["PENDING", "POSTED"] },
           createdAt: { gte: dayStart }
         },
         _count: { _all: true }
+      }),
+      prisma.clubPointEntry.groupBy({
+        by: ["sourceId"],
+        where: {
+          customerId, sourceType: "CLUB_MISSION",
+          sourceId: { in: ids }, status: { in: ["PENDING", "POSTED"] },
+          createdAt: { gte: weekStart }
+        },
+        _count: { _all: true }
       })
-    ]) : [[], []];
+    ]) : [[], [], []];
     const counts = new Map();
     const today = new Map();
+    const weekly = new Map();
     for (const row of groups) {
       const state = counts.get(row.sourceId) || { pending: 0, posted: 0 };
       if (row.status === "PENDING") state.pending = row._count?._all || 0;
       if (row.status === "POSTED") state.posted = row._count?._all || 0;
       counts.set(row.sourceId, state);
     }
-    for (const row of todayGroups) today.set(row.sourceId, (today.get(row.sourceId) || 0) + (row._count?._all || 0));
+    for (const row of todayGroups) today.set(row.sourceId, row._count?._all || 0);
+    for (const row of weekGroups) weekly.set(row.sourceId, row._count?._all || 0);
     res.json({
       items: rules.filter(isClubMissionRule).map(rule => {
         const state = counts.get(rule.id) || { pending: 0, posted: 0 };
         const submitted = state.pending + state.posted;
         const submittedToday = today.get(rule.id) || 0;
+        const submittedThisWeek = weekly.get(rule.id) || 0;
+        const limitState = getClubMissionLimitState(rule, { submitted, submittedToday, submittedThisWeek });
         return {
           ...rule,
           submitted,
           pending: state.pending,
           posted: state.posted,
           submittedToday,
-          canSubmit:
-            (rule.maxPerCustomer == null || submitted < rule.maxPerCustomer) &&
-            (rule.dailyLimit == null || submittedToday < rule.dailyLimit)
+          submittedThisWeek,
+          period: limitState.period,
+          periodCount: limitState.periodCount,
+          periodLimit: limitState.periodLimit,
+          canSubmit: limitState.canSubmit
         };
       })
     });
@@ -1255,17 +1271,23 @@ router.post("/club/missions/:id/complete", requireCustomerAuth, async (req, res,
         customerId, sourceType: "CLUB_MISSION", sourceId: rule.id,
         status: { in: ["PENDING", "POSTED"] }
       };
-      const dayStart = new Date();
-      dayStart.setUTCHours(0, 0, 0, 0);
-      const [submitted, submittedToday] = await Promise.all([
+      const now = new Date();
+      const dayStart = getIranDayStart(now);
+      const weekStart = getIranWeekStart(now);
+      const [submitted, submittedToday, submittedThisWeek] = await Promise.all([
         tx.clubPointEntry.count({ where }),
-        tx.clubPointEntry.count({ where: { ...where, createdAt: { gte: dayStart } } })
+        tx.clubPointEntry.count({ where: { ...where, createdAt: { gte: dayStart } } }),
+        tx.clubPointEntry.count({ where: { ...where, createdAt: { gte: weekStart } } })
       ]);
-      if (rule.maxPerCustomer != null && submitted >= rule.maxPerCustomer) {
-        throw Object.assign(new Error("سقف انجام این ماموریت برای حساب شما تکمیل شده است."), { status: 409 });
-      }
       if (rule.dailyLimit != null && submittedToday >= rule.dailyLimit) {
         throw Object.assign(new Error("سهمیه روزانه این ماموریت تکمیل شده است."), { status: 409 });
+      }
+      const limitState = getClubMissionLimitState(rule, { submitted, submittedToday, submittedThisWeek });
+      if (rule.maxPerCustomer != null && limitState.periodCount >= rule.maxPerCustomer) {
+        const message = limitState.period === "WEEKLY"
+          ? "سقف هفتگی این ماموریت برای حساب شما تکمیل شده است."
+          : "سقف انجام این ماموریت برای حساب شما تکمیل شده است.";
+        throw Object.assign(new Error(message), { status: 409 });
       }
       return tx.clubPointEntry.create({ data: entryData });
     }, { isolationLevel: "Serializable" });
