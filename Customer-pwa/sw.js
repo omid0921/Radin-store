@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v174-playground-visual-refresh';
+const CACHE = 'radin-customer-v175-club-arcade-art';
 const RUNTIME = 'radin-customer-runtime-v37';
 
 const CORE = [
@@ -16,7 +16,7 @@ const CORE = [
   './radin-storefront-story-sections.css?v=20261231-story-02',
   './radin-club-world.js?v=20270102-playground-02',
   './radin-storefront-unified.css?v=20261231-radin-unified-02',
-  './radin-homepage-journey.css?v=20270102-journey-03',
+  './radin-homepage-journey.css?v=20270102-club-arcade-04',
   './radin-search-refinement.css',
   './radin-search-refinement.css?v=137',
   './radin-smart-search.css',
