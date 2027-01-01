@@ -20,6 +20,18 @@ export const DEFAULT_SETTINGS = Object.freeze({
   customBasketProfitShareBps: 1700
 });
 
+export async function savePricingSettings(db, data) {
+  return db.pricingSettings.upsert({
+    where: { id: "global" },
+    create: {
+      id: "global",
+      ...DEFAULT_SETTINGS,
+      ...data
+    },
+    update: data
+  });
+}
+
 export async function getPricingSettings(db) {
   const settings = await db.pricingSettings.findUnique({
     where: { id: "global" }
