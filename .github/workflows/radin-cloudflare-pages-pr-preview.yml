@@ -130,7 +130,7 @@ jobs:
                  grep -Fq 'RADIN STOREFRONT — consolidated editorial system' /tmp/radin-preview-storefront.css &&
                  grep -Fq 'radin-smart-search.css?v=164-voice-search-results' /tmp/radin-preview-index.html &&
                  grep -Fq '.radin-voice-search.is-fallback' /tmp/radin-preview-smart-search.css &&
-                 grep -Fq 'radin-customer-v170-custom-basket-spacing' /tmp/radin-preview-sw.js &&
+                 grep -Fq 'radin-customer-v171-custom-basket-live' /tmp/radin-preview-sw.js &&
                  grep -Fq 'resolveComboBasketPhoto' /tmp/radin-preview-app.js &&
                  grep -Fq 'میکروفون صفحه‌کلید گوشی' /tmp/radin-preview-app.js &&
                  grep -Fq 'id="app"' /tmp/radin-preview-admin.html &&
