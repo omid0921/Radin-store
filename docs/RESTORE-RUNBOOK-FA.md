@@ -234,3 +234,20 @@ SMS_GATEWAY_USERNAME
 
 پس اجرای این اسکریپت با `DATABASE_URL` عملیاتی می‌تواند migration را روی دیتابیس مقصد اعمال کند. برای Restore Drill، Build را فقط با آدرس دیتابیس آزمایشی اجرا کنید. هرگز از DATABASE_URL سرویس Production در محیط آزمایش استفاده نکنید.
 
+
+
+### فهرست شاخه‌های فعلی Neon هنگام برخورد به سقف
+
+در بازبینی بعدی فهرست، تعداد شاخه‌ها ۱۰ عدد بود:
+- `production` — شاخه اصلی و زنده؛
+- `test-combo-folders-db-2026-12-23`
+- `test-schema-production-copy-2026-12-22`
+- `backup-production-before-product-onboarding-2026-12-23`
+- `test-combo-basket-folders-2026-12-23`
+- `test-schema-validation-copy-2026-12-22`
+- `backup-production-2026-12-22`
+- `backup-production-2026-12-21`
+- `lab-migration-checkpoint-2026-12-21`
+- `lab-migration-2026-12-21`
+
+این شاخه‌ها بدون بررسی مالکیت و محتوای داده نباید حذف شوند. تلاش برای ایجاد شاخه یازدهم با خطای سقف شاخه‌ها رد شد؛ هیچ شاخه‌ای تغییر نکرد.
