@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v150-club-missions';
+const CACHE = 'radin-customer-v151-club-eleven-experiences';
 const RUNTIME = 'radin-customer-runtime-v32';
 
 const CORE = [
@@ -19,6 +19,7 @@ const CORE = [
   './live-monitor-refinement.css',
   './radin-catalog-showcase.css',
   './club-image-fallbacks.css',
+  './radin-club-editorial.css?v=20270101-eleven-experiences-01',
   './radin-partnership-category-showcase.css',
   './assets/radin-live-monitor-art.svg',
   './storefront-redesign.css',
