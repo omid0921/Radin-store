@@ -5678,6 +5678,7 @@ async function pricingSettingsPage(){
           <span class="radin-settings-number">06</span>
           <div><h3>تخفیف سبد انتخابی مشتری</h3><p class="muted">سهم تخفیف از سود واقعی کالاها، با محاسبه بهای تمام‌شده FIFO</p></div>
         </div>
+        <label class="radin-settings-toggle"><input name="customBasketEnabled" type="checkbox" checked> فعال‌سازی سبد انتخابی مشتری</label>
         <label class="field">سهم مشتری از سود واقعی (درصد)
           <input name="customBasketProfitShare" type="number" min="0" max="100" step="0.01" value="17" required>
         </label>
@@ -5714,12 +5715,16 @@ async function pricingSettingsPage(){
       form.elements.wholesaleEnabled.checked=Boolean(data.wholesaleDiscountEnabled);
       setValue("wholesaleType",data.wholesaleDiscountType||"PERCENT");
       setValue("wholesaleValue",data.wholesaleDiscountValue??0);
+      form.elements.customBasketEnabled.checked=data.customBasketEnabled!==false;
       setValue("customBasketProfitShare",Number(data.customBasketProfitShareBps??1700)/100);
       message.textContent="تنظیمات با موفقیت دریافت شد.";
+      renderPricingPreview();
+      return true;
     }catch(error){
       message.textContent="دریافت تنظیمات انجام نشد: "+error.message;
+      renderPricingPreview();
+      return false;
     }
-    renderPricingPreview();
   }
 
   function percentToBps(name){
@@ -5809,13 +5814,17 @@ async function pricingSettingsPage(){
         wholesaleDiscountEnabled:form.elements.wholesaleEnabled.checked,
         wholesaleDiscountType:form.elements.wholesaleType.value,
         wholesaleDiscountValue:amountValue("wholesaleValue"),
+        customBasketEnabled:form.elements.customBasketEnabled.checked,
         customBasketProfitShareBps:percentToBps("customBasketProfitShare")
       };
       const result=await api("/admin/pricing-settings",{
         method:"PATCH",
         body:JSON.stringify(payload)
       });
-      message.textContent=result.message||"تنظیمات ذخیره شد.";
+      const reloaded=await loadSettings();
+      message.textContent=reloaded
+        ? "تنظیمات ذخیره و از سرور دوباره دریافت شد."
+        : "ذخیره انجام شد، اما بازخوانی مجدد تنظیمات ناموفق بود.";
     }catch(error){
       message.textContent="ذخیره انجام نشد: "+error.message;
     }finally{
