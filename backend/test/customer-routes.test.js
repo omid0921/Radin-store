@@ -762,3 +762,36 @@ test("reserved referral credit is spent on delivery, released on cancellation or
   assert.match(returnRoute, /referralCreditRestored/);
   assert.match(returnRoute, /isolationLevel:\s*"Serializable"/);
 });
+
+
+test("custom basket settings flow from admin persistence into preview and final order pricing", () => {
+  const getSettingsStart = server.indexOf('app.get("/admin/pricing-settings"');
+  const patchSettingsStart = server.indexOf('app.patch("/admin/pricing-settings"');
+  const previewStart = server.indexOf('app.post("/public/custom-basket-preview"');
+  const previewEnd = server.indexOf("\\napp.", previewStart + 1);
+  const orderStart = server.indexOf('app.post("/public/orders"');
+  const orderEnd = server.indexOf("\\napp.", orderStart + 1);
+
+  assert.ok(getSettingsStart >= 0 && patchSettingsStart > getSettingsStart);
+  assert.ok(previewStart >= 0 && previewEnd > previewStart);
+  assert.ok(orderStart >= 0 && orderEnd > orderStart);
+
+  const getRoute = server.slice(getSettingsStart, patchSettingsStart);
+  const patchRoute = server.slice(patchSettingsStart, previewStart);
+  const previewRoute = server.slice(previewStart, previewEnd);
+  const orderRoute = server.slice(orderStart, orderEnd);
+
+  assert.match(getRoute, /getPricingSettings\\(prisma\\)/);
+  assert.match(patchRoute, /savePricingSettings\\(prisma, data\\)/);
+  assert.match(previewRoute, /getPricingSettings\\(prisma\\)/);
+  assert.match(previewRoute, /settings\\.customBasketEnabled === false/);
+  assert.match(previewRoute, /profitShareBps/);
+  assert.match(previewRoute, /calculateCustomBasketProfitDiscount/);
+  assert.match(orderRoute, /getPricingSettings\\(tx\\)/);
+  assert.match(orderRoute, /customBasketProfitShareBps/);
+  assert.match(orderRoute, /calculateCustomBasketProfitDiscount/);
+
+  assert.match(adminUi, /name="customBasketEnabled"/);
+  assert.match(adminUi, /customBasketEnabled:form\\.elements\\.customBasketEnabled\\.checked/);
+  assert.match(adminUi, /const reloaded=await loadSettings\\(\\)/);
+});
