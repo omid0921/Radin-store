@@ -139,7 +139,7 @@ jobs:
                  grep -Fq 'RADIN STOREFRONT — consolidated editorial system' /tmp/radin-preview-storefront.css &&
                  grep -Fq 'radin-smart-search.css?v=164-voice-search-results' /tmp/radin-preview-index.html &&
                  grep -Fq '.radin-voice-search.is-fallback' /tmp/radin-preview-smart-search.css &&
-                 grep -Fq 'radin-customer-v173-radin-full-experience-polls-20270102' /tmp/radin-preview-sw.js &&
+                 grep -Fq 'radin-customer-v174-club-arcade-art-20270102' /tmp/radin-preview-sw.js &&
                  grep -Fq '۱۱ راه برای همراهی، یادگیری و جایزه گرفتن' /tmp/radin-preview-index.html &&
                  grep -Fq 'RADIN · CASH PARTNERSHIP' /tmp/radin-preview-index.html &&
                  grep -Fq 'RADIN · CREDIT PARTNERSHIP' /tmp/radin-preview-index.html &&
