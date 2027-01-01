@@ -24,6 +24,8 @@ function readStoredCart(){
 }
 const state = { products: [], categories: [], comboBaskets: [], comboBasketFolders: [], customBasketSettings: { enabled: true }, customBasketSelections: [], cart: readStoredCart(), categoryViewId: null, checkoutAddresses: [], storeCreditBalance: 0n, referralCreditBalance: 0n, wholesalePermissions: { cashWholesale: false, creditWholesale: false }, selectedPaymentMethod: 'STANDARD', chequeMonths: 1 };
 const apiBase = (window.RADIN_CONFIG?.API_BASE_URL || '').replace(/\/$/, '');
+let customBasketPreviewSequence=0;
+let customBasketPreviewTimer=null;
 function setMessage(text, show=true){ $('#message').textContent=text; $('#message').classList.toggle('hidden',!show); }
 function updateCartBadge(){ $('#cartCount').textContent=moneyCount(state.cart.reduce((n,x)=>n+(x.type==='custom'?(x.items||[]).reduce((a,i)=>a+i.quantity,0):x.qty),0)); }
 function moneyCount(n){return window.RadinLocale.formatNumber(n)}
@@ -583,6 +585,31 @@ function renderProducts(){
  });
  if(!list.length)setMessage('محصولی با این جست‌وجو پیدا نشد.');else setMessage('',false);
 }
+function refreshCustomBasketPreview(selected){
+ const host=$('[data-custom-basket-preview]');if(!host)return;
+ const sequence=++customBasketPreviewSequence;
+ if(customBasketPreviewTimer)clearTimeout(customBasketPreviewTimer);
+ if(selected.length<5){host.innerHTML='<span>برای محاسبهٔ زنده، دست‌کم ۵ مدل متفاوت انتخاب کن.</span>';return;}
+ host.innerHTML='<span>در حال محاسبهٔ قیمت و سهم تخفیف بر اساس بهای واقعی FIFO…</span>';
+ customBasketPreviewTimer=setTimeout(async()=>{
+  try{
+   const response=await fetch(apiBase+'/public/custom-basket-preview',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({items:selected.map(item=>({variantId:item.variantId,quantity:item.quantity}))}),
+    cache:'no-store'
+   });
+   const data=await response.json().catch(()=>({}));
+   if(sequence!==customBasketPreviewSequence)return;
+   if(!response.ok)throw new Error(data.message||'محاسبهٔ سبد انجام نشد.');
+   host.innerHTML='<div class="custom-basket-live-totals"><div><span>جمع قیمت کالاها</span><strong>'+money(data.subtotal)+'</strong></div><div><span>تخفیف سهم مشتری · '+moneyCount(Number(data.profitShareBps||0)/100)+'٪</span><strong>'+money(data.discountAmount)+'</strong></div><div class="is-total"><span>مبلغ برآوردی سبد</span><strong>'+money(data.total)+'</strong></div></div>'+
+    (!data.costDataComplete?'<small class="custom-basket-preview-note">برای بعضی کالاها بهای FIFO قابل محاسبه نبود؛ تخفیف آن کالاها صفر در نظر گرفته شده است.</small>':'')+
+    '<small class="custom-basket-preview-note">برآورد بر اساس قیمت خرده‌فروشی و بهای ثبت‌شدهٔ FIFO است؛ مبلغ نهایی هنگام ثبت سفارش دوباره از سرور محاسبه می‌شود.</small>';
+  }catch(error){
+   if(sequence!==customBasketPreviewSequence)return;
+   host.innerHTML='<span>محاسبهٔ زنده در دسترس نیست: '+escapeHtml(error.message||'ارتباط با سرور برقرار نشد.')+'</span>';
+  }
+ },250);
+}
 function renderCustomBasketBuilder(){
  const section=$('#customBasketSection');const host=$('#customBasketBuilder');if(!section||!host)return;
  const enabled=state.customBasketSettings?.enabled===true;section.classList.toggle('hidden',!enabled);if(!enabled)return;
@@ -590,7 +617,9 @@ function renderCustomBasketBuilder(){
  const details=selected.map(item=>{const product=state.products.find(p=>p.variants?.some(v=>v.id===item.variantId));const variant=product?.variants?.find(v=>v.id===item.variantId);return { ...item,title:(product?.name||'کالا')+' - '+(variant?.title||''),stock:Number(variant?.stockQuantity||0),price:Number(variant?.displayPrice??variant?.retailPrice??0)};});
  host.innerHTML='<div class="custom-basket-summary"><strong>'+moneyCount(selected.length)+' مدل انتخاب شده</strong><span>حداقل ۵ و حداکثر ۱۵ مدل متفاوت؛ حداکثر ۱۰ عدد از هر مدل.</span></div>'+
  (details.length?'<div class="custom-basket-selected">'+details.map(item=>'<div class="custom-basket-row"><div><strong>'+escapeHtml(item.title)+'</strong><small>'+money(item.price)+' برای هر عدد</small></div><div class="qty"><button type="button" data-custom-dec="'+escapeHtml(item.variantId)+'" '+(item.quantity<=1?'disabled':'')+'>−</button><span>'+moneyCount(item.quantity)+'</span><button type="button" data-custom-inc="'+escapeHtml(item.variantId)+'" '+(item.quantity>=Math.min(10,item.stock)?'disabled':'')+'>+</button><button type="button" data-custom-remove="'+escapeHtml(item.variantId)+'">حذف</button></div></div>').join('')+'</div>':'<p class="muted">از کارت کالاها، گزینه «انتخاب سبدی» را بزن تا مدل‌ها اینجا اضافه شوند.</p>')+
- '<div class="custom-basket-footer"><span>تخفیف نهایی بر اساس سود واقعی و در سرور محاسبه می‌شود؛ قیمت این بخش فعلاً برآوردی است.</span><button type="button" class="add" data-custom-add-cart '+(selected.length<5?'disabled':'')+'>افزودن سبد انتخابی به سبد خرید</button></div>';
+ '<div class="custom-basket-preview" data-custom-basket-preview><span>محاسبهٔ زندهٔ مبلغ سبد پس از انتخاب حداقل ۵ مدل نمایش داده می‌شود.</span></div>'+
+ '<div class="custom-basket-footer"><span>سهم تخفیف بر اساس سود واقعی محاسبه می‌شود و قیمت نهایی در سرور تأیید خواهد شد.</span><button type="button" class="add" data-custom-add-cart '+(selected.length<5?'disabled':'')+'>افزودن سبد انتخابی به سبد خرید</button></div>';
+ refreshCustomBasketPreview(selected);
 }
 const comboBasketPhotoUsage=new Set();
 function comboBasketPhotoOptions(name,preferred=''){
