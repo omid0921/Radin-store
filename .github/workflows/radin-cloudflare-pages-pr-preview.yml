@@ -109,8 +109,8 @@ jobs:
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-live-pulse-autopilot.css?v=20261231-live-pulse-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-pulse.css &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/live-monitor.js?v=20261231-live-pulse-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-live-monitor.js &&
              curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/detail.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-detail.js &&
-             curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/club-content.js?v=20261231-club-photo-fallback-04&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-content.js &&
-             curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-club-editorial.css?v=20270101-eleven-experiences-01&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-editorial.css &&
+             curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/club-content.js?v=20270102-discovery-order-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-content.js &&
+             curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-club-editorial.css?v=20270102-club-discovery-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-editorial.css &&
              curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-wholesale-editorial.css?v=20270101-editorial-03&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-wholesale-editorial.css &&
              curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/radin-club-experience.css?v=20261231-club-editorial-02&radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-club-experience.css &&
                curl --silent --show-error --fail --connect-timeout 5 --max-time 12 "$PREVIEW_URL/sw.js?radin_verify=$GITHUB_SHA" --output /tmp/radin-preview-sw.js &&
@@ -153,9 +153,9 @@ jobs:
               check_preview_marker '/assets/club/hero-gadgets.svg' '/tmp/radin-preview-club-content.js'
               check_preview_marker 'data-static-open' '/tmp/radin-preview-club-content.js'
               check_preview_marker 'data-open-radin-content' '/tmp/radin-preview-club-content.js'
-              check_preview_marker 'club-content.js?v=20261231-club-photo-fallback-04' '/tmp/radin-preview-sw.js'
-              check_preview_marker 'club-content.js?v=20261231-club-photo-fallback-04' '/tmp/radin-preview-index.html'
-              check_preview_marker 'radin-club-editorial.css?v=20270101-eleven-experiences-01' '/tmp/radin-preview-index.html'
+              check_preview_marker 'club-content.js?v=20270102-discovery-order-02' '/tmp/radin-preview-sw.js'
+              check_preview_marker 'club-content.js?v=20270102-discovery-order-02' '/tmp/radin-preview-index.html'
+              check_preview_marker 'radin-club-editorial.css?v=20270102-club-discovery-02' '/tmp/radin-preview-index.html'
               check_preview_marker 'radin-wholesale-editorial.css?v=20270101-editorial-03' '/tmp/radin-preview-index.html'
               check_preview_marker 'radinClubWorldTitle' '/tmp/radin-preview-index.html'
               check_preview_marker 'radin-partnership-card cash' '/tmp/radin-preview-index.html'
