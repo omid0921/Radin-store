@@ -226,8 +226,8 @@ test("club news and guide photos fall back to locally cached editorial artwork",
   assert.ok(source.includes("if (items.length) grid.querySelectorAll"));
   assert.ok(source.includes("card.addEventListener(\"click\""));
   assert.ok(source.includes("articleImage.getAttribute(\"src\")!==fallback"));
-  assert.ok(html.includes("club-content.js?v=20261231-club-photo-fallback-04"));
-  assert.ok(worker.includes("./club-content.js?v=20261231-club-photo-fallback-04"));
+  assert.ok(html.includes("club-content.js?v=20270102-discovery-order-02"));
+  assert.ok(worker.includes("./club-content.js?v=20270102-discovery-order-02"));
   for (const asset of ["hero-gadgets.svg","guide-battery.svg","guide-cable.svg","guide-audio.svg"]) {
     assert.ok(worker.includes("./assets/club/" + asset));
     assert.ok(existsSync(resolve(pwaRoot, "assets/club", asset)));
@@ -982,9 +982,9 @@ test("integrated Radin Club 11-experience cards and wholesale editorial assets h
   assert.doesNotMatch(html, /data-club-open-polls/, "do not advertise a poll action without an implemented poll handler");
   assert.match(html, /radin-partnership-card cash/);
   assert.match(html, /radin-partnership-card credit/);
-  assert.match(html, /radin-club-editorial\.css\?v=20270101-eleven-experiences-01/);
+  assert.match(html, /radin-club-editorial\.css\?v=20270102-club-discovery-02/);
   assert.match(html, /radin-wholesale-editorial\.css\?v=20270101-editorial-03/);
   assert.match(worker, /radin-customer-v173-full-editorial-analytics/);
-  assert.match(worker, /radin-club-editorial\.css\?v=20270101-eleven-experiences-01/);
+  assert.match(worker, /radin-club-editorial\.css\?v=20270102-club-discovery-02/);
   assert.match(worker, /radin-wholesale-editorial\.css\?v=20270101-editorial-03/);
 });
