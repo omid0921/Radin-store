@@ -22,6 +22,7 @@ const CORE = [
   './radin-smart-search.css',
   './radin-smart-search.css?v=164-voice-search-results',
   './assets/radin-homepage-atmosphere.svg',
+  './assets/radin-playground-world.svg',
   './assets/radin-club-art.svg',
   './assets/radin-memory-art.svg',
   './assets/radin-reaction-art.svg',
