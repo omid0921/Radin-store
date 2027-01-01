@@ -18,6 +18,7 @@ const sections = [
   ["💡","نکته‌های کاربردی","club-tips","ترفندهای استفاده و نگهداری از گوشی و لوازم جانبی را یاد بگیر و عمر وسایلت را بیشتر کن.","https://images.pexels.com/photos/4195332/pexels-photo-4195332.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🎧","گجت‌های جذاب","club-gadgets","با گجت‌های کاربردی آشنا شو، امکاناتشان را ببین و در صورت موجود بودن، مشخصات و صفحه خریدشان را بررسی کن.","https://images.pexels.com/photos/8004015/pexels-photo-8004015.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🎯","مسابقه و سؤال","club-games","در پرسش‌ها و مسابقه‌های رادین شرکت کن، پاسخ‌هایت را ثبت کن و نتیجه را ببین.","https://images.pexels.com/photos/10019142/pexels-photo-10019142.jpeg?auto=compress&cs=tinysrgb&w=700"],
+  ["🏆","قهرمانان هفته","club-weekly","بهترین مشارکت‌ها و پیشنهادهای منتخب هفته را ببین؛ انتشار نام فقط با رضایت عضو انجام می‌شود.","https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🎁","پیشنهادهای ویژه","club-offers","پیشنهادهای مخصوص اعضا، تخفیف‌ها و شرایط استفاده از آن‌ها را دنبال کن.","https://images.pexels.com/photos/17794870/pexels-photo-17794870.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["🤝","معرفی دوستان","club-referrals","دوستت را به رادین معرفی کن. پس از خرید واجد شرایط او، پاداش معرفی طبق قوانین باشگاه برایت ثبت می‌شود.","https://images.pexels.com/photos/4526419/pexels-photo-4526419.jpeg?auto=compress&cs=tinysrgb&w=700"],
   ["📊","نظرسنجی‌ها","club-polls","در نظرسنجی‌ها شرکت کن و به رادین کمک کن محصولات و خدمات بهتری ارائه دهد.","https://images.pexels.com/photos/7856670/pexels-photo-7856670.jpeg?auto=compress&cs=tinysrgb&w=700"],
@@ -29,22 +30,49 @@ const sections = [
 
 function modal(title, body, extra = "") {
   document.getElementById("radinClubDetail")?.remove();
+  const previouslyFocused = document.activeElement;
   const el = document.createElement("div");
   el.id = "radinClubDetail";
   el.setAttribute("role","dialog");
   el.setAttribute("aria-modal","true");
+  el.setAttribute("aria-labelledby","radinClubDetailTitle");
   el.innerHTML = `
     <div data-club-close style="position:fixed;inset:0;background:#111a;z-index:9998"></div>
-    <section style="position:fixed;z-index:9999;inset:5% 4%;max-width:680px;margin:auto;background:#fffaf3;color:#242424;border-radius:18px;padding:22px;overflow:auto;box-shadow:0 12px 45px #0003">
+    <section tabindex="-1" style="position:fixed;z-index:9999;inset:5% 4%;max-width:680px;margin:auto;background:#fffaf3;color:#242424;border-radius:18px;padding:22px;overflow:auto;box-shadow:0 12px 45px #0003">
       <button type="button" data-club-close style="float:left;padding:8px 14px">بستن ✕</button>
-      <h2 style="margin:36px 0 18px">${escapeHtml(title)}</h2>
+      <h2 id="radinClubDetailTitle" style="margin:36px 0 18px">${escapeHtml(title)}</h2>
       <div style="white-space:pre-wrap;line-height:2">${escapeHtml(body)}</div>
       ${extra}
     </section>`;
+  const close = () => {
+    el.remove();
+    if (previouslyFocused && typeof previouslyFocused.focus === "function") previouslyFocused.focus();
+  };
+  el.querySelectorAll("[data-club-close]").forEach(b => b.addEventListener("click", close));
+  el.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusable = [...el.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')];
+    if (!focusable.length) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
   document.body.appendChild(el);
-  el.querySelectorAll("[data-club-close]").forEach(b =>
-    b.addEventListener("click", () => el.remove())
-  );
+  el.querySelector("[data-club-close]")?.focus();
 }
 
 
@@ -166,6 +194,7 @@ async function openContentSection(item) {
   const base = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/+$/, "");
   const keywords = {
     "club-news": /خبر|news|rss|رویداد/i,
+    "club-weekly": /WEEKLY_SPOTLIGHT|قهرمان|منتخب هفته/i,
     "club-guides": /راهنما|guide|آموزش/i,
     "club-tips": /نکته|ترفند|tip|کاربردی/i,
     "club-gadgets": /گجت|gadget|معرفی محصول/i
@@ -182,11 +211,15 @@ async function openContentSection(item) {
     const all = Array.isArray(data.items) ? data.items : Array.isArray(data.content) ? data.content : [];
     const pattern = keywords[item[2]];
     const selected = all.filter(entry => pattern && pattern.test([entry.type,entry.title,entry.summary].join(" ")));
-    const articles = selected.length ? selected : (localArticles[item[2]] || []);
+    const articles = item[2] === "club-weekly"
+      ? selected
+      : (selected.length ? selected : (localArticles[item[2]] || []));
     const host = document.querySelector("#radinClubDetail section > div");
     if (!host) return;
     if (!articles.length) {
-      host.textContent = "هنوز مطلبی در این بخش ثبت نشده است.";
+      host.textContent = item[2] === "club-weekly"
+        ? "هنوز منتخب هفته‌ای پس از بررسی و تأیید مدیریت منتشر نشده است. به‌محض ثبت برگزیده‌های واقعی، همین‌جا نمایش داده می‌شوند. نام نمایشی اعضا فقط با رضایت آن‌ها منتشر خواهد شد."
+        : "هنوز مطلبی در این بخش ثبت نشده است.";
       return;
     }
     host.innerHTML = articles.map(entry => {
@@ -224,6 +257,7 @@ function renderContent(items) {
     card.dataset.radinDynamicContent = "1";
     const image = safeUrl(item.imageUrl);
     const titleText = String(item.title || "");
+    const typeLabel = item.type === "WEEKLY_SPOTLIGHT" ? "🏆 منتخب هفته" : (item.type || "مطلب باشگاه");
     const normalizedTitle = titleText.replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLowerCase();
     const fallbackImage = /پشتیبان|بک.?آپ|backup/.test(normalizedTitle)
       ? "https://images.pexels.com/photos/4032362/pexels-photo-4032362.jpeg?auto=compress&cs=tinysrgb&w=1000"
@@ -234,7 +268,7 @@ function renderContent(items) {
           : "https://images.pexels.com/photos/4195332/pexels-photo-4195332.jpeg?auto=compress&cs=tinysrgb&w=1000";
     const source = safeUrl(item.sourceUrl);
     card.innerHTML = `
-      <div class="club-content-visual"><img src="${escapeHtml(image || fallbackImage)}" data-fallback-src="${escapeHtml(fallbackImage)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async"><span>${escapeHtml(item.type || "مطلب باشگاه")}</span><h3>${escapeHtml(item.title)}</h3></div>
+      <div class="club-content-visual"><img src="${escapeHtml(image || fallbackImage)}" data-fallback-src="${escapeHtml(fallbackImage)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async"><span>${escapeHtml(typeLabel)}</span><h3>${escapeHtml(item.title)}</h3></div>
       <p>${escapeHtml(item.summary || "")}</p>
       <button type="button" data-open-radin-content>مطالعه توضیحات</button>`;
     const articleImage=card.querySelector(".club-content-visual img");
@@ -277,21 +311,51 @@ async function loadContent() {
    if (!api) return modal("نظرسنجی‌های رادین", "ارتباط با سرویس باشگاه برقرار نشد.");
    const old = document.getElementById("radinPollDialog");
    if (old) old.remove();
+   const previouslyFocused = document.activeElement;
    const overlay = document.createElement("div");
    overlay.id = "radinPollDialog";
+   overlay.setAttribute("role","dialog");
+   overlay.setAttribute("aria-modal","true");
+   overlay.setAttribute("aria-labelledby","radinPollTitle");
    overlay.style.cssText = "position:fixed;inset:0;z-index:10020;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
-   overlay.innerHTML = `<section dir="rtl" style="background:#fff;color:#252525;border-radius:18px;padding:20px;width:min(680px,100%);max-height:90vh;overflow:auto">
+   overlay.innerHTML = `<section dir="rtl" tabindex="-1" style="background:#fff;color:#252525;border-radius:18px;padding:20px;width:min(680px,100%);max-height:90vh;overflow:auto">
      <header style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-       <h2 style="margin:0">نظرسنجی‌های رادین 📊</h2>
+       <h2 id="radinPollTitle" style="margin:0">نظرسنجی‌های رادین 📊</h2>
        <button type="button" data-poll-close style="border:0;background:#f2eee8;border-radius:10px;padding:8px 13px">بستن ✕</button>
      </header>
      <p>نظر تو برای بهتر شدن رادین مهم است؛ شرکت در نظرسنجی‌ها برای همه آزاد است.</p>
-     <div data-poll-list>در حال دریافت نظرسنجی‌ها…</div>
+     <div data-poll-list aria-live="polite">در حال دریافت نظرسنجی‌ها…</div>
    </section>`;
    document.body.appendChild(overlay);
-   const close = () => overlay.remove();
+   const close = () => {
+     overlay.remove();
+     if (previouslyFocused && typeof previouslyFocused.focus === "function") previouslyFocused.focus();
+   };
    overlay.querySelector("[data-poll-close]").addEventListener("click", close);
    overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
+   overlay.addEventListener("keydown", event => {
+     if (event.key === "Escape") {
+       event.preventDefault();
+       close();
+       return;
+     }
+     if (event.key !== "Tab") return;
+     const focusable = [...overlay.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')];
+     if (!focusable.length) {
+       event.preventDefault();
+       return;
+     }
+     const first = focusable[0];
+     const last = focusable[focusable.length - 1];
+     if (event.shiftKey && document.activeElement === first) {
+       event.preventDefault();
+       last.focus();
+     } else if (!event.shiftKey && document.activeElement === last) {
+       event.preventDefault();
+       first.focus();
+     }
+   });
+   overlay.querySelector("[data-poll-close]")?.focus();
 
    const token = window.RadinCustomerAuth?.getToken?.();
    const headers = token ? { Authorization: "Bearer " + token } : {};

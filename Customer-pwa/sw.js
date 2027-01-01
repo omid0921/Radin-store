@@ -1,5 +1,5 @@
-const CACHE = 'radin-customer-v150-club-missions';
-const RUNTIME = 'radin-customer-runtime-v32';
+const CACHE = 'radin-customer-v164-voice-search-results';
+const RUNTIME = 'radin-customer-runtime-v37';
 
 const CORE = [
   './',
@@ -8,9 +8,19 @@ const CORE = [
   './radin-photo-banners.css',
   './radin-visual-redesign.css',
   './radin-2026-photo-editorial.css',
-  './radin-2026-photo-editorial.css?v=142',
+  './radin-2026-photo-editorial.css?v=159',
+  './radin-club-discovery.css?v=20261231-club-discovery-01',
+  './radin-club-world.css?v=20261231-club-world-01',
+  './radin-2026-experience-layer.css?v=20261231-storefront-grid-01',
+  './radin-2026-experience-layer.css?v=20261231-reference-storefront-01',
+  './radin-storefront-story-sections.css?v=20261231-story-02',
+  './radin-club-world.js?v=20261231-club-world-01',
+  './radin-storefront-unified.css?v=20261231-radin-unified-02',
+  './radin-homepage-journey.css',
   './radin-search-refinement.css',
   './radin-search-refinement.css?v=137',
+  './radin-smart-search.css',
+  './radin-smart-search.css?v=164-voice-search-results',
   './assets/radin-homepage-atmosphere.svg',
   './mobile-layout-correction.css',
   './radin-brand-identity.css',
@@ -19,6 +29,8 @@ const CORE = [
   './live-monitor-refinement.css',
   './radin-catalog-showcase.css',
   './club-image-fallbacks.css',
+  './radin-club-experience.css',
+  './radin-club-experience.css?v=20261231-club-editorial-02',
   './radin-partnership-category-showcase.css',
   './assets/radin-live-monitor-art.svg',
   './storefront-redesign.css',
@@ -27,6 +39,7 @@ const CORE = [
   './locale.js',
   './search.js',
   './app.js',
+  './app.js?v=20261231-category-pages-02',
   './radin-bottom-navigation.js',
   './account.js',
   './partnership.js',

@@ -21,6 +21,12 @@
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
+  const safeImageUrl = value => {
+    try {
+      const url = new URL(String(value || ""), window.location.origin);
+      return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+    } catch { return ""; }
+  };
   const show = () => {
     page.classList.remove("hidden");
     document.body.classList.add("club-active");
@@ -72,6 +78,9 @@
     const balance = points.balance || {};
     const available = Number(balance.available || 0);
     const rewards = points.rewards || [];
+    const nextReward = rewards.filter(item => Number(item.pointsCost) > available && Number(item.stockQuantity) > 0).sort((a,b) => Number(a.pointsCost)-Number(b.pointsCost))[0] || null;
+    const rewardProgress = nextReward ? Math.max(0,Math.min(100,Math.round(available / Number(nextReward.pointsCost) * 100))) : 100;
+    const missionCount = (missions.items || []).length;
     const requests = points.requests || [];
     const history = points.history || [];
     const rewardDate = value => value ? window.RadinLocale.formatDateTime(value) : null;
@@ -90,6 +99,16 @@
     panel.id = "clubExtrasPanel";
     panel.className = "club-extra-panel";
     panel.innerHTML = `
+      <div class="club-member-overview">
+        <article class="club-member-stat club-member-stat-points"><span>✨</span><small>امتیاز قابل استفاده</small><strong>${window.RadinLocale.formatNumber(available)}</strong><em>برای دریافت هدیه‌ها</em></article>
+        <article class="club-member-stat club-member-stat-missions"><span>🎯</span><small>ماموریت‌های فعال</small><strong>${window.RadinLocale.formatNumber(missionCount)}</strong><em>فرصت‌های مشارکت</em></article>
+        <article class="club-member-stat club-member-stat-friends"><span>🤝</span><small>دعوت‌های ثبت‌شده</small><strong>${window.RadinLocale.formatNumber(referral.counts?.total || 0)}</strong><em>همراهان دعوت‌شده</em></article>
+      </div>
+      ${nextReward ? `<section class="club-next-reward">
+        <div><span>🏆 قدم بعدی تو</span><strong>${esc(nextReward.title)}</strong><small>${window.RadinLocale.formatNumber(available)} از ${window.RadinLocale.formatNumber(nextReward.pointsCost)} امتیاز</small></div>
+        <div class="club-next-reward-track" role="progressbar" aria-label="پیشرفت تا هدیه بعدی" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${rewardProgress}"><span style="width:${rewardProgress}%"></span></div>
+        <b>${window.RadinLocale.formatNumber(rewardProgress)}٪</b>
+      </section>` : ""}
       <div class="club-welcome">
         <strong>امتیاز فعالیت و هدیه‌های رادین 🎁</strong>
         <p>برای یادگیری، مشارکت و همراهی با رادین امتیاز بگیر؛ خرید کردن شرط دریافت هدیه نیست.</p>
@@ -116,7 +135,7 @@
         ${rewards.length ? rewards.map(r => `
           <article class="club-history-row">
             <div>
-              ${r.imageUrl ? `<img src="${esc(r.imageUrl)}" alt="${esc(r.title)}" loading="lazy" style="width:76px;height:76px;object-fit:contain">` : ""}
+              ${safeImageUrl(r.imageUrl) ? `<img src="${esc(safeImageUrl(r.imageUrl))}" alt="${esc(r.title)}" loading="lazy" style="width:76px;height:76px;object-fit:contain">` : ""}
               <strong>${esc(r.title)}</strong>
               <small>${esc(r.description || "")}</small>
               <small>${esc(r.pointsCost)} امتیاز · موجودی ${esc(r.stockQuantity)}</small>
@@ -198,7 +217,7 @@
     panel.querySelectorAll("[data-mission-submit]").forEach(button => {
       button.addEventListener("click", async () => {
         const id = button.dataset.missionSubmit;
-        const field = panel.querySelector('[data-mission-evidence="' + id + '"]');
+        const field = [...panel.querySelectorAll("[data-mission-evidence]")].find(node => node.dataset.missionEvidence === id);
         const evidence = String(field?.value || "").trim();
         if (evidence.length < 10) {
           message.textContent = "شرح انجام ماموریت باید حداقل ۱۰ نویسه باشد.";
