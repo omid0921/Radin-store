@@ -768,7 +768,7 @@ test("custom basket settings flow from admin persistence into preview and final 
   const routeBlock = (source, marker) => {
     const start = source.indexOf(marker);
     if (start < 0) return "";
-    const end = source.indexOf("\\napp.", start + marker.length);
+    const end = source.indexOf("\napp.", start + marker.length);
     return source.slice(start, end < 0 ? source.length : end);
   };
 
@@ -778,17 +778,17 @@ test("custom basket settings flow from admin persistence into preview and final 
   const orderRoute = routeBlock(server, 'app.post("/public/orders"');
 
   assert.ok(getRoute && patchRoute && previewRoute && orderRoute);
-  assert.match(getRoute, /getPricingSettings\\(prisma\\)/);
-  assert.match(patchRoute, /savePricingSettings\\(prisma, data\\)/);
-  assert.match(previewRoute, /getPricingSettings\\(prisma\\)/);
-  assert.match(previewRoute, /settings\\.customBasketEnabled === false/);
+  assert.match(getRoute, /getPricingSettings\(prisma\)/);
+  assert.match(patchRoute, /savePricingSettings\(prisma, data\)/);
+  assert.match(previewRoute, /getPricingSettings\(prisma\)/);
+  assert.match(previewRoute, /settings\.customBasketEnabled === false/);
   assert.match(previewRoute, /profitShareBps/);
   assert.match(previewRoute, /calculateCustomBasketProfitDiscount/);
-  assert.match(orderRoute, /getPricingSettings\\(tx\\)/);
+  assert.match(orderRoute, /getPricingSettings\(tx\)/);
   assert.match(orderRoute, /customBasketProfitShareBps/);
   assert.match(orderRoute, /calculateCustomBasketProfitDiscount/);
 
   assert.match(adminUi, /name="customBasketEnabled"/);
-  assert.match(adminUi, /customBasketEnabled:form\\.elements\\.customBasketEnabled\\.checked/);
-  assert.match(adminUi, /const reloaded=await loadSettings\\(\\)/);
+  assert.match(adminUi, /customBasketEnabled:form\.elements\.customBasketEnabled\.checked/);
+  assert.match(adminUi, /const reloaded=await loadSettings\(\)/);
 });
