@@ -650,3 +650,23 @@ test("public order creation validates idempotency, aggregates variant quantities
   assert.match(route, /customBasketVariantIds\.size < 5/);
   assert.match(route, /isolationLevel:\s*"Serializable"/);
 });
+
+test("public order creation enforces approved wholesale and retail credit permissions before pricing", () => {
+  const start = server.indexOf('app.post("/public/orders"');
+  const end = server.indexOf('app.', start + 1);
+  assert.ok(start >= 0 && end > start);
+  const route = server.slice(start, end);
+  const cashGate = route.indexOf('pricingType === "WHOLESALE_CASH" && !cashPermission');
+  const chequeGate = route.indexOf('pricingType === "WHOLESALE_CHEQUE" && !creditPermission');
+  const retailCreditGate = route.indexOf('pricingType === "RETAIL_CREDIT"');
+  const paymentSelection = route.indexOf('let paymentMethod =');
+  assert.ok(cashGate >= 0 && chequeGate > cashGate);
+  assert.ok(retailCreditGate > chequeGate);
+  assert.ok(paymentSelection > retailCreditGate);
+  assert.match(route, /creditCheckStatus:\s*"VERIFIED"/);
+  assert.match(route, /customer\.retailCreditStatus !== "APPROVED"/);
+  assert.match(route, /\[1, 2, 3\]\.includes\(body\.chequeMonths\)/);
+  assert.match(route, /body\.paymentMethod !== paymentMethod/);
+  assert.match(route, /status:\s*403/);
+  assert.match(route, /status:\s*400/);
+});
