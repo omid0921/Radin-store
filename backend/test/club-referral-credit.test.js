@@ -115,7 +115,9 @@ test("مصرف دوباره اعتبار رزروشده را خرج نمی‌ک�
 test("مصرف هم‌زمانی که قبلاً تثبیت شده، دوباره اعمال نمی‌شود", async () => {
   let reads = 0;
   const tx = {clubReferralCreditUsage:{
-    findUnique:async()=>{reads++;return {id:"usage-1",status:"SPENT",reservedAmount:250n,spentAmount:250n};},
+    findUnique:async()=>{reads++;return reads===1
+      ? {id:"usage-1",status:"RESERVED",reservedAmount:250n,spentAmount:0n}
+      : {id:"usage-1",status:"SPENT",reservedAmount:250n,spentAmount:250n};},
     updateMany:async args=>{assert.equal(args.where.status,"RESERVED");return {count:0};}
   }};
   assert.equal(await spendReservedReferralCredit(tx,{id:"order-1"}),false);
