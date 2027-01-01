@@ -3799,45 +3799,149 @@ body.club-active main{background:#f5f7f4!important;min-height:100vh}
 }
 
 
-/* RADIN — photographic business partnership cards */
-#radinPartnership .radin-partnership-card{
-  min-height:100%;
-  padding-top:194px;
-  background-color:#fff;
-  background-image:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.98) 100%);
+/* RADIN — partnership cards: independent photography + high-contrast content */
+#radinPartnership .radin-partnership-cards{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:24px;
+  align-items:stretch;
 }
-#radinPartnership .radin-partnership-card:before{
+#radinPartnership .radin-partnership-card{
+  position:relative;
+  z-index:0;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:0;
+  padding:0!important;
+  overflow:hidden;
+  isolation:isolate;
+  border:1px solid #e8e4dc;
+  border-radius:24px;
+  background:#fff!important;
+  box-shadow:0 16px 42px rgba(34,39,34,.09);
+}
+#radinPartnership .radin-partnership-card:before{content:none!important;display:none!important}
+#radinPartnership .radin-partnership-photo{
+  position:relative;
+  height:230px;
+  min-height:190px;
+  overflow:hidden;
+  background:#eee9df;
+}
+#radinPartnership .radin-partnership-photo:after{
   content:"";
   position:absolute;
-  z-index:-1;
-  top:0;right:0;left:0;
-  height:178px;
-  border-radius:23px 23px 0 0;
-  background-image:
-    linear-gradient(180deg,rgba(25,32,25,.04) 0%,rgba(25,32,25,.12) 48%,rgba(255,255,255,.98) 100%),
-    url("https://images.pexels.com/photos/4004228/pexels-photo-4004228.jpeg?auto=compress&cs=tinysrgb&w=1200");
-  background-position:center,center 48%;
-  background-size:cover,cover;
-  background-repeat:no-repeat;
+  inset:0;
+  background:linear-gradient(180deg,rgba(16,23,20,.04) 35%,rgba(16,23,20,.48) 100%);
+  pointer-events:none;
 }
-#radinPartnership .radin-partnership-card.credit:before{
-  background-image:
-    linear-gradient(180deg,rgba(25,38,28,.04) 0%,rgba(25,38,28,.12) 48%,rgba(248,251,246,.98) 100%),
-    url("https://images.pexels.com/photos/6693655/pexels-photo-6693655.jpeg?auto=compress&cs=tinysrgb&w=1200");
+#radinPartnership .radin-partnership-photo img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  transition:transform .55s cubic-bezier(.2,.7,.2,1);
 }
-#radinPartnership .radin-partnership-card.credit{
-  background-color:#f8fbf6;
-  background-image:linear-gradient(180deg,#f8fbf6 0%,#fff 100%);
+#radinPartnership .radin-partnership-card:hover .radin-partnership-photo img{transform:scale(1.035)}
+#radinPartnership .radin-partnership-photo-label{
+  position:absolute;
+  z-index:1;
+  right:18px;
+  bottom:15px;
+  color:#fff;
+  font:700 10px/1.4 system-ui,sans-serif;
+  letter-spacing:1.5px;
+  text-shadow:0 2px 8px rgba(0,0,0,.45);
 }
-#radinPartnership .radin-partnership-card .radin-partnership-kicker{
-  box-shadow:0 3px 12px rgba(55,45,33,.08);
+#radinPartnership .radin-partnership-card-content{
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  align-items:flex-start;
+  padding:23px 25px 25px;
+  color:#252923;
+  background:#fff;
 }
-#radinPartnership .radin-partnership-card .radin-partnership-button,
+#radinPartnership .radin-partnership-card.credit .radin-partnership-card-content{background:#fbfcf8}
+#radinPartnership .radin-partnership-kicker{
+  display:inline-flex;
+  align-items:center;
+  max-width:100%;
+  margin:0 0 12px;
+  padding:7px 12px;
+  border:1px solid #f1dfcf;
+  border-radius:999px;
+  background:#fff7ef;
+  color:#a64f20;
+  font-size:12px;
+  font-weight:800;
+  line-height:1.6;
+  box-shadow:none!important;
+}
+#radinPartnership .radin-partnership-card.credit .radin-partnership-kicker{
+  border-color:#dce8d8;
+  background:#f0f6ed;
+  color:#42643d;
+}
+#radinPartnership .radin-partnership-card h3{
+  margin:0 0 10px;
+  color:#20251f;
+  font-size:clamp(21px,2vw,27px);
+  font-weight:850;
+  line-height:1.45;
+}
+#radinPartnership .radin-partnership-card p{
+  margin:0 0 14px;
+  color:#4c514b;
+  font-size:14px;
+  font-weight:500;
+  line-height:2;
+}
+#radinPartnership .radin-partnership-card ul{
+  display:grid;
+  gap:8px;
+  width:100%;
+  margin:0 0 21px;
+  padding:14px 18px;
+  border:1px solid #eeeae3;
+  border-radius:15px;
+  background:#faf9f6;
+  color:#343a33;
+}
+#radinPartnership .radin-partnership-card li{
+  padding-inline-start:2px;
+  color:#343a33;
+  font-size:13px;
+  font-weight:650;
+  line-height:1.8;
+}
+#radinPartnership .radin-partnership-button{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  width:100%;
+  min-height:50px;
+  margin-top:auto;
+  padding:12px 18px;
+  border:0;
+  border-radius:14px;
+  background:linear-gradient(110deg,#e98743,#c85d25);
+  color:#fff!important;
+  font-size:14px;
+  font-weight:800;
+  line-height:1.6;
+  box-shadow:0 8px 19px rgba(190,91,35,.2)!important;
+}
 #radinPartnership .radin-partnership-card.credit .radin-partnership-button{
-  background:linear-gradient(110deg,#e98743,#ca5f25 70%,#b95320);
-  box-shadow:0 8px 19px rgba(190,91,35,.20);
+  background:linear-gradient(110deg,#67885b,#42683d);
+  box-shadow:0 8px 19px rgba(66,104,61,.18)!important;
 }
-@media(max-width:700px){
-  #radinPartnership .radin-partnership-card{padding:184px 16px 17px}
-  #radinPartnership .radin-partnership-card:before{height:168px;border-radius:18px 18px 0 0}
+@media(max-width:760px){
+  #radinPartnership .radin-partnership-cards{grid-template-columns:minmax(0,1fr);gap:17px}
+  #radinPartnership .radin-partnership-photo{height:205px;min-height:180px}
+  #radinPartnership .radin-partnership-card-content{padding:19px 18px 20px}
+  #radinPartnership .radin-partnership-card h3{font-size:22px}
 }
