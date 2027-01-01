@@ -552,16 +552,16 @@ const orderSchema = z.object({
   chequeMonths: z.coerce.number().int().min(1).max(3).optional().nullable(),
   items: z.array(z.object({ variantId: z.string().min(1), quantity: z.coerce.number().int().min(1).max(50) })).max(50).default([]),
   comboBaskets: z.array(z.object({ basketId: z.string().min(1), quantity: z.coerce.number().int().min(1).max(10) }).strict()).max(20).default([]),
-  customBasketItems: z.array(z.object({ variantId: z.string().min(1), quantity: z.coerce.number().int().min(1).max(10) }).strict()).default([]),
+  customBasketItems: z.array(z.object({ variantId: z.string().min(1), quantity: z.coerce.number().int().min(1).max(10) }).strict()).max(15).default([]),
 }).strict().superRefine((data, ctx) => {
   if (!data.items.length && !data.comboBaskets.length && !data.customBasketItems.length) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["items"], message: "سبد خرید خالی است." });
   if (data.customBasketItems.length > 0) {
     const distinctCustomVariants = new Set(data.customBasketItems.map(item => item.variantId));
-    if (distinctCustomVariants.size < 5 || distinctCustomVariants.size !== data.customBasketItems.length) {
+    if (distinctCustomVariants.size < 5 || distinctCustomVariants.size > 15 || distinctCustomVariants.size !== data.customBasketItems.length) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["customBasketItems"],
-        message: "سبد انتخابی باید حداقل ۵ تنوع کالای متفاوت داشته باشد و هر تنوع فقط یک‌بار ثبت شود."
+        message: "سبد انتخابی باید بین ۵ تا ۱۵ مدل متفاوت داشته باشد و هر مدل فقط یک‌بار ثبت شود."
       });
     }
   }
@@ -988,7 +988,7 @@ function serializePricingSettings(settings) {
 app.get("/public/custom-basket-settings", asyncRoute(async (_req, res) => {
   const settings = await getPricingSettings(prisma);
   res.set("Cache-Control", "no-store");
-  res.json({ enabled: settings.customBasketEnabled !== false, minDistinctProducts: 5, maxQuantityPerProduct: 10 });
+  res.json({ enabled: settings.customBasketEnabled !== false, minDistinctProducts: 5, maxDistinctProducts: 15, maxQuantityPerProduct: 10 });
 }));
 
 app.get("/admin/pricing-settings", requireAuth, allowRoles("OWNER"), asyncRoute(async (_req, res) => {
