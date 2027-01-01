@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const apiBase = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\\/+$/, "");
+  const apiBase = String(window.RADIN_CONFIG?.API_BASE_URL || "").replace(/\/+$/, "");
   const token = () => window.RadinCustomerAuth?.getToken?.() || "";
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
