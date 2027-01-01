@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v172-full-editorial-preview';
+const CACHE = 'radin-customer-v173-full-editorial-analytics';
 const RUNTIME = 'radin-customer-runtime-v37';
 
 const CORE = [
