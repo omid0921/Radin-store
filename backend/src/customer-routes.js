@@ -1857,6 +1857,63 @@ router.post("/club/polls/:id/vote", requireCustomerAuth, async (req, res, next) 
 });
 
 
+router.get("/product-reactions/mine", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const items = await prisma.productReaction.findMany({
+      where: { customerId: req.customer.id },
+      select: { productId: true, value: true }
+    });
+    res.json(items);
+  } catch (error) { next(error); }
+});
+
+// Product reactions are one active vote per signed-in customer and product.
+router.get("/products/:id/reactions", optionalCustomerAuth, async (req, res, next) => {
+  try {
+    const productId = String(req.params.id || "");
+    const [groups, mine] = await Promise.all([
+      prisma.productReaction.groupBy({
+        by: ["value"], where: { productId }, _count: { _all: true }
+      }),
+      req.customer?.id
+        ? prisma.productReaction.findUnique({
+            where: { customerId_productId: { customerId: req.customer.id, productId } },
+            select: { value: true }
+          })
+        : Promise.resolve(null)
+    ]);
+    const result = { likes: 0, dislikes: 0, myVote: mine?.value || null };
+    for (const group of groups) result[group.value === "LIKE" ? "likes" : "dislikes"] = group._count._all;
+    res.json(result);
+  } catch (error) { next(error); }
+});
+
+router.put("/products/:id/reactions", requireCustomerAuth, async (req, res, next) => {
+  try {
+    const productId = String(req.params.id || "");
+    const value = req.body?.value;
+    if (value !== "LIKE" && value !== "DISLIKE") {
+      return res.status(400).json({ message: "رأی باید پسندیدم یا نپسندیدم باشد." });
+    }
+    const product = await prisma.product.findFirst({
+      where: { id: productId, isActive: true },
+      select: { id: true }
+    });
+    if (!product) return res.status(404).json({ message: "محصول پیدا نشد." });
+    await prisma.productReaction.upsert({
+      where: { customerId_productId: { customerId: req.customer.id, productId } },
+      create: { customerId: req.customer.id, productId, value },
+      update: { value }
+    });
+    const groups = await prisma.productReaction.groupBy({
+      by: ["value"], where: { productId }, _count: { _all: true }
+    });
+    const result = { likes: 0, dislikes: 0, myVote: value };
+    for (const group of groups) result[group.value === "LIKE" ? "likes" : "dislikes"] = group._count._all;
+    res.json(result);
+  } catch (error) { next(error); }
+});
+
 // Verified product reviews
 router.get("/products/:id/reviews", optionalCustomerAuth, async (req, res, next) => {
   try {
