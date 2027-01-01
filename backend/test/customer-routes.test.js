@@ -729,7 +729,7 @@ test("public order creation reserves store and referral credits atomically witho
 
 test("reserved referral credit is spent on delivery, released on cancellation or expiry, and restored on completed returns", () => {
   const statusStart = server.indexOf('app.patch("/admin/orders/:id/status"');
-  const statusEnd = server.indexOf("\\napp.", statusStart + 1);
+  const statusEnd = server.indexOf("\napp.", statusStart + 1);
   assert.ok(statusStart >= 0 && statusEnd > statusStart);
   const statusRoute = server.slice(statusStart, statusEnd);
 
@@ -749,8 +749,8 @@ test("reserved referral credit is spent on delivery, released on cancellation or
   assert.match(expiry, /if \(changed\.count !== 1\) return false/);
   assert.match(expiry, /isolationLevel:\s*"Serializable"/);
 
-  const returnStart = server.indexOf('app.patch(\\n  "/admin/customer-returns/:id/complete"');
-  const returnEnd = server.indexOf('app.patch(\\n  "/admin/customer-returns/:id/confirm-refund"', returnStart);
+  const returnStart = server.indexOf('app.patch(\n  "/admin/customer-returns/:id/complete"');
+  const returnEnd = server.indexOf('app.patch(\n  "/admin/customer-returns/:id/confirm-refund"', returnStart);
   assert.ok(returnStart >= 0 && returnEnd > returnStart);
   const returnRoute = server.slice(returnStart, returnEnd);
   assert.match(returnRoute, /referralUsage\?\.status === "SPENT"/);
