@@ -275,7 +275,7 @@ async function dashboard(){
   <section class="radin-admin-nav-group radin-nav-people">
    <div class="radin-admin-nav-heading"><span class="radin-admin-nav-symbol" aria-hidden="true">${adminIcon('customers')}</span><div><strong>مشتریان و باشگاه رادین</strong><small>ارتباط با مشتریان و مدیریت باشگاه</small></div></div>
    <div class="radin-admin-nav-items">
-    <button class="btn alt" id="customersTab" onclick="customersPage()"><span class="radin-nav-item-icon">${adminIcon('customers')}</span><span class="radin-nav-item-label">مدیریت مشتریان</span></button><button class="btn alt" id="wholesaleTab"><span class="radin-nav-item-icon">${adminIcon('wholesale')}</span><span class="radin-nav-item-label">همکاری‌ها</span></button><button class="btn alt" id="clubContentTab"><span class="radin-nav-item-icon">${adminIcon('club')}</span><span class="radin-nav-item-label">مدیریت باشگاه</span></button><button class="btn alt" id="clubAutomationTab"><span class="radin-nav-item-icon">${adminIcon('automation')}</span><span class="radin-nav-item-label">مدیریت هوشمند باشگاه</span></button><button class="btn alt" id="clubNewsTab"><span class="radin-nav-item-icon">${adminIcon('news')}</span><span class="radin-nav-item-label">خبرهای فناوری</span></button><button class="btn alt" id="clubReferralSettingsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">اعتبار معرفی دوستان</span></button><button class="btn alt" id="clubReferralsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">پیگیری دعوت‌ها</span></button><button class="btn alt" id="clubPollsTab"><span class="radin-nav-item-icon">${adminIcon('polls')}</span><span class="radin-nav-item-label">نظرسنجی‌ها</span></button><button class="btn alt" id="clubContestsTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">مسابقات باشگاه</span></button><button class="btn alt" id="clubFeedbackTab"><span class="radin-nav-item-icon">${adminIcon('feedback')}</span><span class="radin-nav-item-label">پیام‌های کاربران</span></button><button class="btn alt" id="productReviewsTab"><span class="radin-nav-item-icon">${adminIcon('reviews')}</span><span class="radin-nav-item-label">نظرات محصولات</span></button><button class="btn alt" id="clubPointsTab"><span class="radin-nav-item-icon">${adminIcon('gift')}</span><span class="radin-nav-item-label">امتیازها و هدایا</span></button>
+    <button class="btn alt" id="customersTab" onclick="customersPage()"><span class="radin-nav-item-icon">${adminIcon('customers')}</span><span class="radin-nav-item-label">مدیریت مشتریان</span></button><button class="btn alt" id="wholesaleTab"><span class="radin-nav-item-icon">${adminIcon('wholesale')}</span><span class="radin-nav-item-label">همکاری‌ها</span></button><button class="btn alt" id="clubContentTab"><span class="radin-nav-item-icon">${adminIcon('club')}</span><span class="radin-nav-item-label">مدیریت باشگاه</span></button><button class="btn alt" id="weeklyAppreciationTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">قدردانی هفتگی</span></button><button class="btn alt" id="clubAutomationTab"><span class="radin-nav-item-icon">${adminIcon('automation')}</span><span class="radin-nav-item-label">مدیریت هوشمند باشگاه</span></button><button class="btn alt" id="clubNewsTab"><span class="radin-nav-item-icon">${adminIcon('news')}</span><span class="radin-nav-item-label">خبرهای فناوری</span></button><button class="btn alt" id="clubReferralSettingsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">اعتبار معرفی دوستان</span></button><button class="btn alt" id="clubReferralsTab"><span class="radin-nav-item-icon">${adminIcon('referral')}</span><span class="radin-nav-item-label">پیگیری دعوت‌ها</span></button><button class="btn alt" id="clubPollsTab"><span class="radin-nav-item-icon">${adminIcon('polls')}</span><span class="radin-nav-item-label">نظرسنجی‌ها</span></button><button class="btn alt" id="clubContestsTab"><span class="radin-nav-item-icon">${adminIcon('trophy')}</span><span class="radin-nav-item-label">مسابقات باشگاه</span></button><button class="btn alt" id="clubFeedbackTab"><span class="radin-nav-item-icon">${adminIcon('feedback')}</span><span class="radin-nav-item-label">پیام‌های کاربران</span></button><button class="btn alt" id="productReviewsTab"><span class="radin-nav-item-icon">${adminIcon('reviews')}</span><span class="radin-nav-item-label">نظرات محصولات</span></button><button class="btn alt" id="clubPointsTab"><span class="radin-nav-item-icon">${adminIcon('gift')}</span><span class="radin-nav-item-label">امتیازها و هدایا</span></button>
    </div>
   </section>
   <section class="radin-admin-nav-group radin-nav-tools">
@@ -317,6 +317,7 @@ document.getElementById("financeTab").onclick=financePage;
 document.getElementById("chartOfAccountsTab").onclick=chartOfAccountsPage;
  document.getElementById("financialStatementsTab").onclick=financialStatementsPage;
 document.getElementById("clubContentTab").onclick=clubContentPage;
+document.getElementById("weeklyAppreciationTab").onclick=weeklyAppreciationPage;
 document.getElementById("clubAutomationTab").onclick=clubAutomationPage;
 document.getElementById("clubNewsTab").onclick=clubNewsPage;
 document.getElementById("clubReferralSettingsTab").onclick=clubReferralSettingsPage;
@@ -12803,6 +12804,225 @@ function clubAdminPaginationMarkup(meta) {
   </div>`;
 }
 
+async function weeklyAppreciationPage() {
+  const main = document.getElementById("main");
+  const escWeekly = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[char]));
+  main.innerHTML = `
+    <section class="panel">
+      <h2>قدردانی هفتگی همراهان رادین</h2>
+      <p class="muted">این بخش برای معرفی مشارکت‌های ارزشمند است. فقط پیام‌هایی نمایش داده می‌شوند که صاحب پیام درخواست انتشار عمومی داده و مدیریت نیز آن را تأیید کرده باشد. نام کامل یا شماره تماس مشتری در این صفحه نمایش داده نمی‌شود.</p>
+      <div class="toolbar">
+        <button class="btn alt" id="waReload">به‌روزرسانی نامزدهای مجاز</button>
+        <span class="muted" id="waCount">در حال دریافت...</span>
+      </div>
+      <div id="waCandidates">در حال دریافت پیام‌های واجد شرایط...</div>
+    </section>
+    <section class="panel">
+      <h3>ساخت معرفی هفته</h3>
+      <p class="muted">نام نمایشی را فقط با رضایت روشن همان عضو وارد کن. پاسخ‌های ارزشمند در این نسخه دستی ثبت می‌شوند، چون منبع نظرات هنوز رضایت انتشار نام را جداگانه ثبت نمی‌کند. هدیه را فقط پس از بررسی موجودی واقعی و بودجه ثبت کن. انتشار عمومی پیش‌فرض خاموش است.</p>
+      <form id="waForm">
+        <label>دسته قدردانی</label>
+        <select id="waCategory">
+          <option value="BEST_SUGGESTION">پیشنهاد برتر هفته</option>
+          <option value="HELPFUL_PARTICIPATION">مشارکت مفید هفته</option>
+          <option value="BEST_ANSWER">پاسخ ارزشمند هفته</option>
+        </select>
+        <label>نام نمایشی مورد تأیید عضو</label>
+        <input id="waDisplayName" maxlength="60" required placeholder="نام یا شناسه‌ای که خود عضو تأیید کرده">
+        <label>شرح کوتاه مشارکت</label>
+        <textarea id="waContribution" rows="3" maxlength="700" required placeholder="بدون اطلاعات خصوصی یا شماره تماس"></textarea>
+        <label>هدیه یا قدردانی واقعی (اختیاری)</label>
+        <input id="waGift" maxlength="160" placeholder="فقط هدیه‌ای که موجودی و بودجه‌اش تأیید شده">
+        <label>متن معرفی نهایی</label>
+        <textarea id="waBody" rows="5" minlength="10" maxlength="12000" required></textarea>
+        <div class="toolbar">
+          <label><input id="waConsent" type="checkbox" required> رضایت انتشار همین نام نمایشی و مشارکت را از عضو گرفته‌ام.</label>
+          <label><input id="waGiftConfirmed" type="checkbox"> موجودی و بودجه هدیه را بررسی و تأیید کرده‌ام (در صورت ثبت هدیه).</label>
+          <label><input id="waFeatured" type="checkbox"> نمایش به‌عنوان مطلب ویژه</label>
+        </div>
+        <label>وضعیت انتشار</label>
+        <select id="waStatus"><option value="DRAFT">پیش‌نویس (پیشنهادی)</option><option value="PUBLISHED">انتشار عمومی</option></select>
+        <div class="toolbar">
+          <button class="btn" type="submit">ذخیره معرفی هفته</button>
+          <button class="btn alt" type="button" id="waReset">پاک‌کردن فرم</button>
+        </div>
+        <p id="waMessage" class="muted" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="panel">
+      <h3>معرفی‌های هفتگی قبلی</h3>
+      <div id="waPublished">در حال دریافت...</div>
+    </section>`;
+  const el = id => document.getElementById(id);
+  const categoryLabel = value => ({ BEST_SUGGESTION:"پیشنهاد برتر هفته", HELPFUL_PARTICIPATION:"مشارکت مفید هفته", BEST_ANSWER:"پاسخ ارزشمند هفته" }[value] || "منتخب هفته");
+  const makeBody = () => {
+    const name = el("waDisplayName").value.trim();
+    const contribution = el("waContribution").value.trim();
+    const gift = el("waGift").value.trim();
+    return `🌟 ${categoryLabel(el("waCategory").value)}\n\nاز همراهی ${name} عزیز سپاسگزاریم.\n\n${contribution}${gift ? `\n\n🎁 قدردانی رادین: ${gift}` : ""}\n\n«انتخاب هوشمندانه، خرید مطمئن»`;
+  };
+  let candidatePage = 1;
+  const candidatePageSize = 50;
+  let currentCandidates = [];
+  const loadCandidates = async () => {
+    el("waCandidates").textContent = "در حال دریافت...";
+    try {
+      const result = await api(`/admin/club/feedback?feedbackPage=${candidatePage}&feedbackPageSize=${candidatePageSize}`);
+      const items = (result.items || []).filter(item =>
+        item.wantsPublic === true && item.publicApproved === true &&
+        item.status === "ANSWERED" && ["SUGGESTION","IDEA"].includes(item.category)
+      );
+      currentCandidates = items;
+      const pagination = result.pagination || {};
+      const pageNav = Number(pagination.totalPages) > 1 ? `
+        <div class="toolbar" style="justify-content:space-between;align-items:center">
+          <span class="muted">صفحه ${pagination.page || candidatePage} از ${pagination.totalPages}</span>
+          <span>
+            <button class="btn alt" type="button" data-wa-page="prev" ${!pagination.hasPrevious ? "disabled" : ""}>قبلی</button>
+            <button class="btn alt" type="button" data-wa-page="next" ${!pagination.hasNext ? "disabled" : ""}>بعدی</button>
+          </span>
+        </div>` : "";
+      el("waCount").textContent = `در این صفحه ${items.length} پیام دارای رضایت و تأیید انتشار`;
+      el("waCandidates").innerHTML = (items.length ? items.map(item => `
+        <article class="card" style="margin:10px 0;padding:14px">
+          <strong>${escWeekly(item.title)}</strong>
+          <p class="muted">${item.category === "SUGGESTION" ? "پیشنهاد" : "ایده"} · پاسخ‌داده‌شده و مجاز برای انتشار</p>
+          <p>${escWeekly(String(item.body || "").slice(0,360))}</p>
+          <button class="btn alt" type="button" data-wa-select="${escWeekly(item.id)}">استفاده به‌عنوان نامزد</button>
+        </article>`).join("") : "<p class='muted'>در این صفحه پیام واجد شرایطی نیست. برای بررسی صفحه‌های دیگر از دکمه‌های صفحه‌بندی استفاده کن.</p>") + pageNav;
+    } catch (error) {
+      el("waCandidates").textContent = error.message || "دریافت نامزدها انجام نشد.";
+      el("waCount").textContent = "خطا در دریافت";
+    }
+  };
+  let previousPage = 1;
+  const previousPageSize = 50;
+  const loadPrevious = async () => {
+    try {
+      const result = await api(`/admin/club/content?contentPage=${previousPage}&contentPageSize=${previousPageSize}`);
+      const items = (result.items || []).filter(item => item.type === "WEEKLY_SPOTLIGHT");
+      const pagination = result.pagination || {};
+      const pageNav = Number(pagination.totalPages) > 1 ? `
+        <div class="toolbar" style="justify-content:space-between;align-items:center">
+          <span class="muted">صفحه ${pagination.page || previousPage} از ${pagination.totalPages}</span>
+          <span>
+            <button class="btn alt" type="button" data-wa-history-page="prev" ${!pagination.hasPrevious ? "disabled" : ""}>قبلی</button>
+            <button class="btn alt" type="button" data-wa-history-page="next" ${!pagination.hasNext ? "disabled" : ""}>بعدی</button>
+          </span>
+        </div>` : "";
+      el("waPublished").innerHTML = (items.length ? items.map(item => `
+        <article class="card" style="margin:8px 0;padding:12px">
+          <strong>${escWeekly(item.title)}</strong>
+          <p class="muted">${item.status === "PUBLISHED" ? "منتشرشده" : item.status === "ARCHIVED" ? "آرشیو" : "پیش‌نویس"} · ${item.publishedAt ? new Date(item.publishedAt).toLocaleDateString("fa-IR") : "هنوز منتشر نشده"}</p>
+          <p>${escWeekly(item.summary || "")}</p>
+          <button class="btn alt" type="button" data-wa-audit="${escWeekly(item.id)}">مشاهده سوابق تأیید</button>
+          <div class="muted" data-wa-audit-host="${escWeekly(item.id)}" hidden></div>
+        </article>`).join("") : "<p class='muted'>در این صفحه معرفی هفتگی وجود ندارد.</p>") + pageNav;
+    } catch (error) { el("waPublished").textContent = error.message || "دریافت سوابق انجام نشد."; }
+  };
+  el("waPublished").addEventListener("click", async event => {
+    const pageButton = event.target.closest("[data-wa-history-page]");
+    if (pageButton && !pageButton.disabled) {
+      previousPage = Math.max(1, previousPage + (pageButton.dataset.waHistoryPage === "next" ? 1 : -1));
+      loadPrevious();
+      return;
+    }
+    const button = event.target.closest("[data-wa-audit]");
+    if (!button) return;
+    const contentId = button.dataset.waAudit;
+    const host = el("waPublished").querySelector(`[data-wa-audit-host="${contentId}"]`);
+    if (!host) return;
+    host.hidden = false;
+    host.textContent = "در حال دریافت سوابق تأیید...";
+    button.disabled = true;
+    try {
+      const result = await api(`/admin/club/content/${encodeURIComponent(contentId)}/audit`);
+      const actionLabels = { CREATED: "ایجاد معرفی", UPDATED: "ویرایش معرفی", PUBLISHED: "انتشار عمومی", ARCHIVED: "آرشیو معرفی" };
+      const items = result.items || [];
+      host.innerHTML = items.length ? items.map(entry => `
+        <div class="notice" style="margin-top:8px;padding:10px">
+          <strong>${escWeekly(actionLabels[entry.action] || entry.action)}</strong>
+          <p class="muted">${escWeekly(entry.staff?.fullName || "مدیر")} · ${entry.createdAt ? new Date(entry.createdAt).toLocaleString("fa-IR") : "زمان نامشخص"}</p>
+          <p class="muted">رضایت انتشار: ${entry.consentConfirmed ? "تأیید شد" : "تأیید نشده"} · تأیید هدیه: ${entry.giftConfirmed ? "تأیید شد" : "تأیید نشده"}</p>
+          ${entry.giftDescription ? `<p>هدیه ثبت‌شده: ${escWeekly(entry.giftDescription)}</p>` : ""}
+        </div>`).join("") : "<p class='muted'>هنوز سابقه تأییدی ثبت نشده است.</p>";
+    } catch (error) {
+      host.textContent = error.message || "دریافت سوابق تأیید انجام نشد.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+  el("waCandidates").addEventListener("click", event => {
+    const pageButton = event.target.closest("[data-wa-page]");
+    if (pageButton && !pageButton.disabled) {
+      candidatePage = Math.max(1, candidatePage + (pageButton.dataset.waPage === "next" ? 1 : -1));
+      loadCandidates();
+      return;
+    }
+    const selectButton = event.target.closest("[data-wa-select]");
+    if (!selectButton) return;
+    const item = currentCandidates.find(candidate => candidate.id === selectButton.dataset.waSelect);
+    if (!item) return;
+    el("waContribution").value = "";
+    el("waMessage").textContent = "نامزد انتخاب شد. متن خام پیام کپی نمی‌شود؛ خلاصه‌ای عمومی و بدون اطلاعات خصوصی بنویس و نام نمایشی را فقط با رضایت عضو وارد کن.";
+    if (el("waDisplayName").value.trim()) el("waBody").value = makeBody();
+  });
+  ["waDisplayName","waContribution","waGift","waCategory"].forEach(id => {
+    el(id).addEventListener("input", () => { if (el("waDisplayName").value.trim() && el("waContribution").value.trim()) el("waBody").value = makeBody(); });
+    el(id).addEventListener("change", () => { if (el("waDisplayName").value.trim() && el("waContribution").value.trim()) el("waBody").value = makeBody(); });
+  });
+  el("waForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const message = el("waMessage");
+    const gift = el("waGift").value.trim();
+    if (gift && !el("waGiftConfirmed").checked) {
+      message.textContent = "برای ثبت هدیه، ابتدا موجودی واقعی و بودجه آن را تأیید کن.";
+      return;
+    }
+    if (!el("waConsent").checked) {
+      message.textContent = "بدون تأیید رضایت عضو، امکان ثبت معرفی وجود ندارد.";
+      return;
+    }
+    try {
+      const name = el("waDisplayName").value.trim();
+      const contribution = el("waContribution").value.trim();
+      const body = el("waBody").value.trim() || makeBody();
+      const category = el("waCategory").value;
+      const result = await api("/admin/club/content", {
+        method: "POST",
+        body: JSON.stringify({
+          title: `${categoryLabel(category)} — ${name}`,
+          summary: contribution.slice(0,500),
+          body,
+          type: "WEEKLY_SPOTLIGHT",
+          status: el("waStatus").value,
+          audience: "ALL",
+          featured: el("waFeatured").checked,
+          consentConfirmed: el("waConsent").checked,
+          giftDescription: gift || null,
+          giftConfirmed: !gift || el("waGiftConfirmed").checked,
+          sourceName: "باشگاه مشتریان رادین",
+          sourceUrl: null,
+          imageUrl: null,
+          scheduledAt: null,
+          expiresAt: null
+        })
+      });
+      message.textContent = result.message || "معرفی هفته ذخیره شد.";
+      el("waForm").reset();
+      await loadPrevious();
+    } catch (error) {
+      message.textContent = error.message || "ذخیره معرفی هفته انجام نشد.";
+    }
+  });
+  el("waReset").onclick = () => { el("waForm").reset(); el("waMessage").textContent = ""; };
+  el("waReload").onclick = loadCandidates;
+  await Promise.all([loadCandidates(), loadPrevious()]);
+}
+
+
 async function clubContentPage() {
   const main = document.getElementById("main");
   let editingId = null;
@@ -12840,6 +13060,11 @@ async function clubContentPage() {
         <label>زمان انتشار (برای زمان‌بندی)</label><input id="ccSchedule" type="datetime-local">
         <label>تاریخ پایان نمایش (اختیاری)</label><input id="ccExpires" type="datetime-local">
         <label><input id="ccFeatured" type="checkbox"> نمایش به‌عنوان مطلب ویژه</label>
+        <div id="ccWeeklyConsentWrap" class="notice" hidden>
+          <label><input id="ccWeeklyConsent" type="checkbox"> رضایت روشن عضو برای انتشار همین نام نمایشی و مشارکت را تأیید می‌کنم.</label>
+          <label><input id="ccWeeklyGiftConfirmed" type="checkbox"> اگر در متن هدیه‌ای ذکر شده، موجودی واقعی و بودجه آن را بررسی و تأیید کرده‌ام.</label>
+          <small>برای ثبت یا انتشار قهرمان هفته، تأیید رضایت الزامی است. درج هدیه نیز به تأیید موجودی و بودجه نیاز دارد. اطلاعات خصوصی را در متن عمومی وارد نکن.</small>
+        </div>
         <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
           <button class="btn" type="submit" id="ccSave">ذخیره محتوا</button>
           <button class="btn alt" type="button" id="ccCancel" hidden>لغو ویرایش</button>
@@ -12872,14 +13097,27 @@ async function clubContentPage() {
     audience:el("ccAudience").value, status:el("ccStatus").value,
     scheduledAt:el("ccSchedule").value ? new Date(el("ccSchedule").value).toISOString() : null,
     expiresAt:el("ccExpires").value ? new Date(el("ccExpires").value).toISOString() : null,
-    featured:el("ccFeatured").checked
+    featured:el("ccFeatured").checked,
+    ...(el("ccType").value === "WEEKLY_SPOTLIGHT" ? {
+      consentConfirmed: el("ccWeeklyConsent").checked,
+      giftConfirmed: el("ccWeeklyGiftConfirmed").checked
+    } : {})
   });
   const reset = () => {
     editingId = null;
     [...el("ccType").options].filter(option => option.dataset.generatedType === "true").forEach(option => option.remove());
     el("clubContentForm").reset();
+    el("ccWeeklyConsentWrap").hidden = el("ccType").value !== "WEEKLY_SPOTLIGHT";
+    el("ccWeeklyConsent").checked = false;
+    el("ccWeeklyGiftConfirmed").checked = false;
     el("ccCancel").hidden = true; el("ccSave").textContent = "ذخیره محتوا";
   };
+  const syncWeeklyConsent = () => {
+    const isWeekly = el("ccType").value === "WEEKLY_SPOTLIGHT";
+    el("ccWeeklyConsentWrap").hidden = !isWeekly;
+    if (!isWeekly) el("ccWeeklyConsent").checked = false;
+  };
+  el("ccType").addEventListener("change", syncWeeklyConsent);
   const load = async () => {
     try {
       const result = await api("/admin/club/content?contentPage=" + page + "&contentPageSize=" + pageSize);
@@ -12909,6 +13147,8 @@ async function clubContentPage() {
             el("ccType").appendChild(option);
           }
           el("ccType").value = item.type;
+          syncWeeklyConsent();
+          el("ccWeeklyConsent").checked = false;
           el("ccSummary").value = item.summary || "";
           el("ccBody").value = item.body;
           el("ccImage").value = item.imageUrl || "";
@@ -12971,14 +13211,14 @@ async function clubPointsPage() {
       <p id="cpMessage" class="muted"></p>
     </section>
     <section class="panel">
-      <h3>تعریف فعالیت و امتیاز</h3><p class="muted">برای ساخت ماموریت قابل مشاهده برای اعضا، شناسه را با MISSION_ شروع کن، گزینه «نیازمند تأیید مدیریت» را روشن بگذار و حد روزانه یا سقف هر عضو تعیین کن. امتیاز فقط پس از تأیید ثبت می‌شود.</p>
+      <h3>تعریف فعالیت و امتیاز</h3><p class="muted">برای ماموریت روزانه از شناسه MISSION_ و برای ماموریت هفتگی از MISSION_WEEKLY_ شروع کن. در ماموریت هفتگی، «حداکثر دفعات هر عضو» سقف هر هفته است؛ حد روزانه هم می‌تواند هم‌زمان فعال باشد. گزینه «نیازمند تأیید مدیریت» را روشن بگذار؛ امتیاز فقط پس از تأیید ثبت می‌شود.</p>
       <form id="cpRuleForm">
-        <label>شناسه انگلیسی و یکتا</label><input id="cpKey" required maxlength="60" placeholder="DAILY_QUIZ">
+        <label>شناسه انگلیسی و یکتا</label><input id="cpKey" required maxlength="60" placeholder="MISSION_WEEKLY_IDEA">
         <label>عنوان فعالیت</label><input id="cpTitle" required maxlength="120">
         <label>توضیحات</label><textarea id="cpDesc" maxlength="500"></textarea>
         <label>امتیاز</label><input id="cpPoints" type="number" min="0" max="1000000" value="0" required>
         <label>حداکثر دفعات روزانه (اختیاری)</label><input id="cpDaily" type="number" min="1">
-        <label>حداکثر دفعات هر عضو (اختیاری)</label><input id="cpMax" type="number" min="1">
+        <label>حداکثر دفعات هر عضو (برای MISSION_WEEKLY_ سقف هفتگی)</label><input id="cpMax" type="number" min="1">
         <label><input id="cpEnabled" type="checkbox"> فعال باشد</label>
         <label><input id="cpApproval" type="checkbox" checked> نیازمند تأیید مدیریت باشد</label>
         <button class="btn" type="submit">ثبت قانون</button>
