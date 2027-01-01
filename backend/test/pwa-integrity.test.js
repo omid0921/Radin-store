@@ -561,7 +561,7 @@ test("consolidated editorial CSS retains accessible category shortcuts without t
   assert.ok(html.includes('radin-2026-photo-editorial.css?v=160'));
   assert.ok(html.includes('radin-2026-experience-layer.css?v=20261231-reference-storefront-01'));
   assert.ok(html.includes('app.js?v=20261231-category-pages-02'));
-  assert.match(worker, /radin-customer-v169-static-club-image-fallback/);
+  assert.match(worker, /radin-customer-v170-custom-basket-spacing/);
   assert.ok(worker.includes("'./app.js?v=20261231-category-pages-02'"));
   assert.ok(html.includes('radin-storefront-story-sections.css?v=20261231-story-02'));
   assert.ok(worker.includes("'./radin-storefront-story-sections.css?v=20261231-story-02'"));
@@ -750,7 +750,7 @@ test("Radin live pulse rotates eligible real destinations on a configurable ten-
   assert.ok(schema.includes("livePulseBasketsPerDay"));
   assert.ok(styles.includes(".radin-pulse-card"));
   assert.ok(styles.includes(".radin-pulse-dialog"));
-  assert.ok(worker.includes("radin-customer-v169-static-club-image-fallback"));
+  assert.ok(worker.includes("radin-customer-v170-custom-basket-spacing"));
 });
 
 test("live pulse product, basket, and club actions open their real destinations", () => {
