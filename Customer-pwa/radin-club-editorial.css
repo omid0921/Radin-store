@@ -25,3 +25,50 @@
 @media(max-width:850px){#clubPage .radin-club-experiences-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#clubPage .radin-club-card-feature{grid-column:span 2}}
 @media(max-width:560px){#clubPage .radin-club-experiences{padding:13px;border-radius:22px}#clubPage .radin-club-experiences-head{align-items:start}#clubPage .radin-club-experiences-count{font-size:10px;padding:8px 10px}#clubPage .radin-club-experiences-grid{grid-template-columns:1fr;gap:12px}#clubPage .radin-club-card-feature{grid-column:auto;grid-template-columns:1fr}#clubPage .radin-club-card-feature>img{height:180px;min-height:0}#clubPage .radin-club-experiences-card>img{height:178px}#clubPage .radin-club-card-copy p{min-height:0}}
 @media(prefers-reduced-motion:reduce){#clubPage .radin-club-experiences-card{transition:none}#clubPage .radin-club-experiences-card:hover{transform:none}}
+
+
+/* RADIN CLUB DISCOVERY DESTINATIONS — prominent editorial cards, not tiny shortcuts. */
+#radinClubQuickNav{
+  width:min(1240px,calc(100% - 32px));margin:30px auto 38px;padding:clamp(18px,2.6vw,30px);
+  border:1px solid #e6dfd1;border-radius:26px;
+  background:linear-gradient(145deg,#fffdf8 0%,#f7f8f2 54%,#fff5e9 100%);
+  box-shadow:0 18px 44px rgba(48,65,48,.075);color:#2e4034;
+}
+#radinClubQuickNav .club-quick-heading{position:relative;margin:0 0 20px;padding:4px 0 16px;border-bottom:1px solid #e5e8dc;text-align:right}
+#radinClubQuickNav .club-quick-heading>span{display:inline-flex;align-items:center;gap:8px;color:#b56b38;font-size:11px;font-weight:950;letter-spacing:.03em}
+#radinClubQuickNav .club-quick-heading>span:before{content:"";width:22px;height:3px;border-radius:9px;background:#d18b50}
+#radinClubQuickNav .club-quick-heading h2{margin:7px 0 5px;color:#2d4938;font-size:clamp(23px,3vw,32px);font-weight:950;line-height:1.55}
+#radinClubQuickNav .club-quick-heading p{margin:0;color:#738074;font-size:13px;line-height:1.9}
+#radinClubQuickNav .club-quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#radinClubQuickNav .club-quick-card{
+  position:relative;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;
+  min-width:0;padding:0!important;overflow:hidden;border:1px solid #e1e6dc!important;border-radius:19px!important;
+  background:#fff!important;color:#344638!important;text-align:right!important;cursor:pointer;
+  box-shadow:0 7px 20px rgba(43,65,47,.055)!important;
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease!important;
+}
+#radinClubQuickNav .club-quick-card:hover{transform:translateY(-5px);border-color:#d6b58f!important;box-shadow:0 16px 30px rgba(43,65,47,.12)!important}
+#radinClubQuickNav .club-quick-photo{display:block!important;grid-area:auto!important;width:100%!important;height:154px!important;object-fit:cover!important;border-radius:0!important;background:#edf1e9}
+#radinClubQuickNav .club-quick-card:after{content:"";position:absolute;top:125px;inset-inline:0;height:30px;background:linear-gradient(transparent,rgba(255,255,255,.98));pointer-events:none}
+#radinClubQuickNav .club-quick-card strong{display:block!important;grid-area:auto!important;margin:13px 15px 5px!important;color:#304735!important;font-size:15px!important;font-weight:950!important;line-height:1.7}
+#radinClubQuickNav .club-quick-card small{display:block!important;grid-area:auto!important;margin:0 15px!important;min-height:48px;color:#748074!important;font-size:11px!important;line-height:1.9!important}
+#radinClubQuickNav .club-quick-arrow{display:flex!important;grid-area:auto!important;align-items:center;justify-content:space-between;margin:12px 15px 15px!important;padding-top:10px;border-top:1px solid #edf0e9;color:#ad6838!important;font-size:11px!important;font-weight:950!important}
+#radinClubQuickNav .club-quick-arrow:after{content:"↗";display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#fff2e4;color:#a96032;font-size:15px}
+#radinClubQuickNav .club-quick-card:focus-visible{outline:3px solid #d59a62;outline-offset:3px}
+@media(max-width:760px){
+  #radinClubQuickNav{width:calc(100% - 20px);margin:22px auto 28px;padding:15px 12px;border-radius:20px}
+  #radinClubQuickNav .club-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #radinClubQuickNav .club-quick-photo{height:116px!important}
+  #radinClubQuickNav .club-quick-card:after{top:90px;height:26px}
+  #radinClubQuickNav .club-quick-card strong{margin:10px 10px 4px!important;font-size:12px!important;line-height:1.65}
+  #radinClubQuickNav .club-quick-card small{margin:0 10px!important;min-height:62px;font-size:10px!important;line-height:1.8!important}
+  #radinClubQuickNav .club-quick-arrow{margin:9px 10px 11px!important;padding-top:8px;font-size:10px!important}
+  #radinClubQuickNav .club-quick-arrow:after{width:23px;height:23px}
+}
+@media(max-width:360px){
+  #radinClubQuickNav .club-quick-grid{gap:8px}
+  #radinClubQuickNav .club-quick-photo{height:100px!important}
+  #radinClubQuickNav .club-quick-card strong{font-size:11px!important}
+  #radinClubQuickNav .club-quick-card small{font-size:9px!important;min-height:66px}
+}
+@media(prefers-reduced-motion:reduce){#radinClubQuickNav .club-quick-card{transition:none!important}}
