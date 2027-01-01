@@ -1,4 +1,4 @@
-const CACHE = 'radin-customer-v170-custom-basket-spacing';
+const CACHE = 'radin-customer-v171-custom-basket-live';
 const RUNTIME = 'radin-customer-runtime-v37';
 
 const CORE = [
@@ -39,7 +39,7 @@ const CORE = [
   './locale.js',
   './search.js',
   './app.js',
-  './app.js?v=20261231-category-pages-02',
+  './app.js?v=20270101-custom-basket-live-01',
   './radin-bottom-navigation.js',
   './account.js',
   './partnership.js',
