@@ -580,3 +580,35 @@ test("order down-payment registration and review serialize aggregate caps and ma
   assert.match(errorHandler, /err\.code === "P2034"/);
   assert.match(errorHandler, /status\(409\)/);
 });
+
+test("customer return completion serializes inventory restock caps and rejects stale completion", () => {
+  const start = server.indexOf('app.patch(\\n  "/admin/customer-returns/:id/complete"');
+  const end = server.indexOf('app.patch(\\n  "/admin/customer-returns/:id/confirm-refund"', start);
+  assert.ok(start >= 0 && end > start);
+  const route = server.slice(start, end);
+
+  assert.match(route, /customerReturnItem\\.aggregate/);
+  assert.match(route, /customerReturn:\\s*\\{\\s*status:\\s*"COMPLETED"/);
+  assert.match(route, /cumulativeQuantity\\s*>\\s*orderItem\\.quantity/);
+  assert.match(route, /customerReturn\\.updateMany/);
+  assert.match(route, /where:\\s*\\{\\s*id:\\s*current\\.id,\\s*status:\\s*"REVIEWED"/);
+  assert.match(route, /changed\\.count !== 1/);
+  assert.match(route, /isolationLevel:\\s*"Serializable"/);
+});
+
+test("customer refund confirmation serializes the remaining paid-balance cap and conditional payment transition", () => {
+  const start = server.indexOf('app.patch(\\n  "/admin/customer-returns/:id/confirm-refund"');
+  const end = server.indexOf("// ---------------- END CUSTOMER RETURNS ----------------", start);
+  assert.ok(start >= 0 && end > start);
+  const route = server.slice(start, end);
+
+  assert.match(route, /paymentRecord\\.aggregate/);
+  assert.match(route, /type:\\s*\\{\\s*not:\\s*"REFUND"\\s*\\}/);
+  assert.match(route, /type:\\s*"REFUND"/);
+  assert.match(route, /const available = BigInt\\(paid\\._sum\\.amount \\|\\| 0\\) - BigInt\\(refunded\\._sum\\.amount \\|\\| 0\\)/);
+  assert.match(route, /BigInt\\(payment\\.amount\\) > available/);
+  assert.match(route, /paymentRecord\\.updateMany/);
+  assert.match(route, /where:\\s*\\{\\s*id:\\s*payment\\.id,\\s*status:\\s*"PENDING"/);
+  assert.match(route, /changed\\.count !== 1/);
+  assert.match(route, /isolationLevel:\\s*"Serializable"/);
+});
