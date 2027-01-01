@@ -13217,7 +13217,7 @@ const clubContentSchema = z.object({
   title: z.string().trim().min(3).max(160),
   summary: z.string().trim().max(500).optional().nullable(),
   body: z.string().trim().min(10).max(12000),
-  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "ADVERTISEMENT"]),
+  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "ADVERTISEMENT", "WEEKLY_SPOTLIGHT"]),
   status: z.enum(["DRAFT", "SCHEDULED", "PUBLISHED"]),
   imageUrl: z.string().trim().max(1000).optional().nullable(),
   sourceName: z.string().trim().max(120).optional().nullable(),
@@ -13225,11 +13225,14 @@ const clubContentSchema = z.object({
   audience: z.enum(["ALL", "RETAIL", "WHOLESALE"]).default("ALL"),
   featured: z.boolean().default(false),
   scheduledAt: z.string().optional().nullable(),
-  expiresAt: z.string().optional().nullable()
+  expiresAt: z.string().optional().nullable(),
+  consentConfirmed: z.boolean().optional(),
+  giftDescription: z.string().trim().max(160).optional().nullable(),
+  giftConfirmed: z.boolean().optional()
 });
 
 const clubContentUpdateSchema = clubContentSchema.partial().extend({
-  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "ADVERTISEMENT", "AUTO_NEWS", "AUTO_GADGET", "AUTO_TIP"]).optional(),
+  type: z.enum(["NEWS", "ARTICLE", "GUIDE", "TIP", "GADGET", "OFFER", "ADVERTISEMENT", "WEEKLY_SPOTLIGHT", "AUTO_NEWS", "AUTO_GADGET", "AUTO_TIP"]).optional(),
   status: z.enum(["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"]).optional()
 });
 
@@ -14187,7 +14190,8 @@ app.patch("/admin/club/content/:id", requireAuth, allowRoles("OWNER"), asyncRout
   }
   const scheduled = Object.hasOwn(data, "scheduledAt") ? data.scheduledAt : current.scheduledAt;
   const expires = Object.hasOwn(data, "expiresAt") ? data.expiresAt : current.expiresAt;
-  if (merged.status === "SCHEDULED") {
+  const nextStatus = input.status || current.status;
+  if (nextStatus === "SCHEDULED") {
     if (!scheduled || scheduled <= new Date()) {
       throw Object.assign(new Error("برای زمان‌بندی، تاریخ آینده انتخاب کنید."), { status: 400 });
     }
@@ -14196,7 +14200,7 @@ app.patch("/admin/club/content/:id", requireAuth, allowRoles("OWNER"), asyncRout
     }
     data.publishedAt = null;
   }
-  if (merged.status === "PUBLISHED" && expires && expires <= new Date()) {
+  if (nextStatus === "PUBLISHED" && expires && expires <= new Date()) {
     throw Object.assign(new Error("تاریخ انقضای محتوای منتشرشده باید در آینده باشد."), { status: 400 });
   }
   if (input.status === "PUBLISHED") {
@@ -14207,14 +14211,26 @@ app.patch("/admin/club/content/:id", requireAuth, allowRoles("OWNER"), asyncRout
     data.publishedAt = null;
     data.scheduledAt = null;
   }
-  const changed = await prisma.clubContent.updateMany({
-    where: { id: req.params.id, updatedAt: current.updatedAt },
-    data
+  const item = await prisma.$transaction(async tx => {
+    const changed = await tx.clubContent.updateMany({
+      where: { id: req.params.id, updatedAt: current.updatedAt },
+      data
+    });
+    if (changed.count !== 1) {
+      throw Object.assign(new Error("این محتوا هم‌زمان تغییر کرده است؛ صفحه را تازه‌سازی و دوباره تلاش کنید."), { status: 409 });
+    }
+    const updated = await tx.clubContent.findUnique({ where: { id: req.params.id } });
+    if (updated?.type === "WEEKLY_SPOTLIGHT") {
+      const action = updated.status === "ARCHIVED" ? "ARCHIVED" : input.status === "PUBLISHED" ? "PUBLISHED" : "UPDATED";
+      await tx.clubModerationAudit.create({
+        data: buildWeeklyModerationAuditData({
+          contentId: updated.id, staffId: req.staff.id, action,
+          consentConfirmed, giftConfirmed, giftDescription: giftDescription ?? listedGift
+        })
+      });
+    }
+    return updated;
   });
-  if (changed.count !== 1) {
-    throw Object.assign(new Error("این محتوا هم‌زمان تغییر کرده است؛ صفحه را تازه‌سازی و دوباره تلاش کنید."), { status: 409 });
-  }
-  const item = await prisma.clubContent.findUnique({ where: { id: req.params.id } });
   res.json({ message: "محتوا به‌روزرسانی شد.", item });
 }));
 
