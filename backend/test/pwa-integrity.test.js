@@ -974,7 +974,7 @@ test("admin product image removal detaches only the selected product reference a
 test("integrated Radin Club 11-experience cards and wholesale editorial assets have real destinations and cached styles", () => {
   const html = readFileSync(resolve(pwaRoot, "index.html"), "utf8");
   const worker = readFileSync(resolve(pwaRoot, "sw.js"), "utf8");
-  const cards = html.match(/class="radin-club-experiences-card(?:\\s|")/g) || [];
+  const cards = html.match(/class="radin-club-experiences-card(?:\s|")/g) || [];
   assert.equal(cards.length, 11, "the integrated Club experience must contain exactly 11 cards");
   assert.match(html, /href="#clubQuizQuestion"/, "daily question card must navigate to the real quiz");
   assert.match(html, /data-club-open-contests/, "contest card must use the existing contest opener");
