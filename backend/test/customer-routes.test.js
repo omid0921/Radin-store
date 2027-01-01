@@ -632,3 +632,21 @@ test("customer return registration validates cumulative quantities and exact sol
   assert.match(route, /units\.length !== entry\.inventoryUnitIds\.length/);
   assert.match(route, /isolationLevel: "Serializable"/);
 });
+
+test("public order creation validates idempotency, aggregates variant quantities and prevents duplicate basket selections", () => {
+  const start = server.indexOf('app.post("/public/orders"');
+  const end = server.indexOf('app.', start + 1);
+  assert.ok(start >= 0 && end > start);
+  const route = server.slice(start, end);
+
+  assert.match(route, /Idempotency-Key/);
+  assert.match(route, /\^\[a-zA-Z0-9-\]\{20,80\}\$/);
+  assert.match(route, /customerId_idempotencyKey/);
+  assert.match(route, /if \(previousOrder\)/);
+  assert.match(route, /return res\.status\(200\)\.json/);
+  assert.match(route, /quantities\.set\(/);
+  assert.match(route, /q > 50/);
+  assert.match(route, /quantities\.has\(item\.variantId\)/);
+  assert.match(route, /customBasketVariantIds\.size < 5/);
+  assert.match(route, /isolationLevel:\s*"Serializable"/);
+});
