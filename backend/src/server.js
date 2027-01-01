@@ -5,6 +5,7 @@ import { calculateComboAvailability, calculateComboLineAllocations, calculateCom
 import { applyLoyaltyDiscount } from "./loyalty.js";
 import "dotenv/config";
 import { getClientIp } from "./client-ip.js";
+import { buildWeeklyModerationAuditData, extractWeeklyGiftDescription, validateWeeklyAppreciation, validateWeeklySpotlightTypeChange } from "./club-weekly-appreciation.js";
 import { isTrustedPagesProxyRequest } from "./pages-proxy-auth.js";
 import multer from "multer";
 import { inspectProductImage } from "./product-image-validation.js";
@@ -14113,11 +14114,46 @@ app.get("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(asyn
   res.json({ items, pagination: buildClubAdminPagination(pagination, total) });
 }));
 
+app.get("/admin/club/content/:id/audit", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
+  const content = await prisma.clubContent.findUnique({
+    where: { id: req.params.id },
+    select: { id: true, type: true }
+  });
+  if (!content) throw Object.assign(new Error("محتوا پیدا نشد."), { status: 404 });
+  if (content.type !== "WEEKLY_SPOTLIGHT") return res.json({ items: [] });
+  const items = await prisma.clubModerationAudit.findMany({
+    where: { contentId: content.id },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: 50,
+    include: { staff: { select: { fullName: true } } }
+  });
+  res.json({ items });
+}));
+
 app.post("/admin/club/content", requireAuth, allowRoles("OWNER"), asyncRoute(async (req, res) => {
   const input = clubContentSchema.parse(req.body);
-  const data = clubContentData(input);
-  const item = await prisma.clubContent.create({
-    data: { ...data, createdById: req.staff.id }
+  const bodyForGiftCheck = String(input.body || "");
+  const listedGift = extractWeeklyGiftDescription(bodyForGiftCheck);
+  validateWeeklyAppreciation({ ...input, giftDescription: input.giftDescription ?? listedGift, requireConsent: true });
+  const { consentConfirmed, giftDescription, giftConfirmed, ...contentInput } = input;
+  const data = clubContentData(contentInput);
+  const item = await prisma.$transaction(async tx => {
+    const created = await tx.clubContent.create({
+      data: { ...data, createdById: req.staff.id }
+    });
+    if (created.type === "WEEKLY_SPOTLIGHT") {
+      await tx.clubModerationAudit.create({
+        data: buildWeeklyModerationAuditData({
+          contentId: created.id,
+          staffId: req.staff.id,
+          action: created.status === "PUBLISHED" ? "PUBLISHED" : "CREATED",
+          consentConfirmed,
+          giftConfirmed,
+          giftDescription: giftDescription ?? listedGift
+        })
+      });
+    }
+    return created;
   });
   res.status(201).json({ message: "محتوای باشگاه ثبت شد.", item });
 }));
@@ -14126,9 +14162,18 @@ app.patch("/admin/club/content/:id", requireAuth, allowRoles("OWNER"), asyncRout
   const input = clubContentUpdateSchema.parse(req.body);
   const current = await prisma.clubContent.findUnique({ where: { id: req.params.id } });
   if (!current) throw Object.assign(new Error("محتوا پیدا نشد."), { status: 404 });
-  const merged = { ...current, ...input };
+  validateWeeklySpotlightTypeChange(current.type, input.type);
+  const bodyForGiftCheck = String(input.body ?? current.body ?? "");
+  const listedGift = extractWeeklyGiftDescription(bodyForGiftCheck);
+  validateWeeklyAppreciation({
+    ...current, ...input,
+    giftDescription: input.giftDescription ?? listedGift,
+    type: input.type || current.type,
+    status: input.status || current.status
+  });
+  const { consentConfirmed, giftDescription, giftConfirmed, ...contentInput } = input;
   const data = {};
-  for (const key of Object.keys(input)) data[key] = input[key];
+  for (const key of Object.keys(contentInput)) data[key] = contentInput[key];
   if ("scheduledAt" in input || "expiresAt" in input) {
     for (const key of ["scheduledAt", "expiresAt"]) {
       if (key in input) {
