@@ -8,6 +8,7 @@ test("pricing defaults preserve approved wholesale tiers and enable customer-bui
   assert.equal(DEFAULT_SETTINGS.cashTier2DiscountBps, 700);
   assert.equal(DEFAULT_SETTINGS.cashTier3DiscountBps, 1000);
   assert.equal(DEFAULT_SETTINGS.customBasketEnabled, true);
+  assert.equal(DEFAULT_SETTINGS.customBasketProfitShareBps, 1700);
 });
 
 test("persisted pricing settings inherit missing defaults without overwriting saved values", async () => {
